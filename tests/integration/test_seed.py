@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.seed import seed_sample_profile
 from src.db.models import Evidence, Profile, User
+from src.models.profile import Exclusions
 
 SAMPLE: dict[str, Any] = json.loads(
     (Path(__file__).resolve().parents[2] / "data" / "samples" / "sample_evidence.json").read_text()
@@ -58,4 +59,4 @@ async def test_a_second_run_picks_up_changed_settings(session: AsyncSession):
 
     # Read the column, not the ORM object: the upsert bypasses the session's memory.
     exclusions = await session.scalar(select(Profile.exclusions))
-    assert exclusions == {"max_job_age_days": 14}
+    assert Exclusions.model_validate(exclusions).max_job_age_days == 14

@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.db.models import Job, RunJob, SearchRun, User
+from src.db.models import CvFile, Evidence, Job, ProfileChange, RunJob, SearchRun, User
 
 NOW = datetime(2026, 11, 24, 10, 0, tzinfo=UTC)
 
@@ -110,3 +110,103 @@ async def test_deleting_a_user_cascades_to_their_runs(session: AsyncSession):
     # Ask the database, not `session.get()`: that one answers from the session's own memory.
     remaining = await session.scalar(select(func.count()).select_from(SearchRun))
     assert remaining == 0
+
+
+def make_cv(user: User, active: bool = True) -> CvFile:
+    return CvFile(
+        user_id=user.id,
+        content=b"%PDF-1.7",
+        sha256="s",
+        page_count=1,
+        extracted_text="text",
+        active=active,
+    )
+
+
+def make_change(user: User, status: str = "pending") -> ProfileChange:
+    return ProfileChange(
+        user_id=user.id, base_profile_version=1, diff={}, status=status, expires_at=NOW
+    )
+
+
+def make_language(
+    user: User,
+    cv: CvFile | None = None,
+    label: str = "E1",
+    fields: dict[str, str | None] | None = None,
+) -> Evidence:
+    return Evidence(
+        user_id=user.id,
+        label=label,
+        kind="language",
+        name="English",
+        normalized_name="english",
+        strength="mention",
+        content_hash="h",
+        cv_file_id=cv.id if cv else None,
+        **{"language": "en", **(fields or {})},
+    )
+
+
+async def test_a_user_has_at_most_one_active_cv(session: AsyncSession):
+    ana = make_user("ana")
+    session.add(ana)
+    await session.flush()
+    session.add_all([make_cv(ana, active=False), make_cv(ana, active=False), make_cv(ana)])
+    await session.flush()  # any number of old CVs, one active
+
+    session.add(make_cv(ana))
+    with pytest.raises(IntegrityError, match="uq_cv_files_user_id_active"):
+        await session.flush()
+
+
+async def test_a_user_has_at_most_one_pending_profile_change(session: AsyncSession):
+    ana, bob = make_user("ana"), make_user("bob")
+    session.add_all([ana, bob])
+    await session.flush()
+    session.add_all([make_change(ana, "superseded"), make_change(ana), make_change(bob)])
+    await session.flush()
+
+    session.add(make_change(ana))
+    with pytest.raises(IntegrityError, match="uq_profile_changes_user_id_pending"):
+        await session.flush()
+
+
+@pytest.mark.parametrize(
+    ("fields", "constraint"),
+    [
+        ({"language": None}, "ck_evidence_language_named"),
+        ({"cefr": "B3"}, "ck_evidence_cefr"),
+        ({"level_source": "guessed"}, "ck_evidence_level_source"),
+    ],
+)
+async def test_language_evidence_rules(
+    session: AsyncSession, fields: dict[str, str | None], constraint: str
+):
+    ana = make_user("ana")
+    session.add(ana)
+    await session.flush()
+    session.add(make_language(ana, fields=fields))
+    with pytest.raises(IntegrityError, match=constraint):
+        await session.flush()
+
+
+async def test_deleting_a_cv_deletes_the_evidence_taken_from_it(session: AsyncSession):
+    ana = make_user("ana")
+    session.add(ana)
+    await session.flush()
+    cv = make_cv(ana)
+    session.add(cv)
+    await session.flush()
+    session.add_all(
+        [
+            make_language(ana, cv, "E1", {"cefr": "C1", "level_source": "certificate"}),
+            make_language(ana, label="E2"),  # added by the user in conversation
+        ]
+    )
+    await session.flush()
+
+    await session.delete(cv)
+    await session.flush()
+    labels = await session.scalars(select(Evidence.label).where(Evidence.user_id == ana.id))
+    assert list(labels) == ["E2"]
