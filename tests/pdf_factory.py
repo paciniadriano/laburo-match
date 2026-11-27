@@ -1,0 +1,46 @@
+"""Build tiny, valid text PDFs in memory, so tests can make an 11-page CV without a library."""
+
+
+def make_pdf(pages: list[str]) -> bytes:
+    """One page per string, each line in Helvetica. Offsets in the xref table are exact."""
+    count = len(pages)
+    page_ids = [4 + 2 * i for i in range(count)]
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        f"<< /Type /Pages /Kids [{' '.join(f'{i} 0 R' for i in page_ids)}] /Count {count} >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    for page_id, text in zip(page_ids, pages, strict=True):
+        lines = "".join(
+            f"({line.replace('(', '').replace(')', '')}) Tj 0 -14 Td " for line in text.split("\n")
+        )
+        stream = f"BT /F1 11 Tf 50 780 Td {lines}ET"
+        objects.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+            f"/Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R >>"
+        )
+        objects.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
+
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n{body}\nendobj\n".encode("latin-1")
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    out += "".join(f"{offset:010d} 00000 n \n" for offset in offsets).encode()
+    out += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
+    return bytes(out)
+
+
+CV_PAGE = "\n".join(
+    [
+        "Experience",
+        "Frontend Engineer at Example Studio, 2020 to 2024.",
+        "Built a design system in React and TypeScript used by six product teams.",
+        "Moved the main dashboard from REST polling to GraphQL subscriptions.",
+        "Mentored two junior developers and reviewed most pull requests.",
+    ]
+)

@@ -64,3 +64,60 @@ class UnknownModelPriceError(DomainError):
             f"No price for model {model!r} in core/usage.py. Add it from the current OpenAI "
             "pricing page: a budget cannot be enforced without a price."
         )
+
+
+class CvRejectedError(DomainError):
+    """A CV upload the server will not read. Subclasses say why, and what the user can do."""
+
+    error_code = "CV_REJECTED"
+
+
+class CvNotPdfError(CvRejectedError):
+    error_code = "CV_NOT_PDF"
+
+    def __init__(self) -> None:
+        super().__init__("The file is not a PDF. Export the CV as PDF and upload it again.")
+
+
+class CvTooLargeError(CvRejectedError):
+    error_code = "CV_TOO_LARGE"
+
+    def __init__(self, max_mb: int) -> None:
+        super().__init__(f"The PDF is larger than {max_mb} MB. Export a lighter version.")
+
+
+class CvTooManyPagesError(CvRejectedError):
+    error_code = "CV_TOO_MANY_PAGES"
+
+    def __init__(self, max_pages: int) -> None:
+        super().__init__(f"The CV has more than {max_pages} pages. Upload a shorter version.")
+
+
+class CvParseFailedError(CvRejectedError):
+    error_code = "CV_PARSE_FAILED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The PDF could not be read (it is damaged or too complex). "
+            "Export it again from the original document and upload it."
+        )
+
+
+class CvScannedError(CvRejectedError):
+    error_code = "CV_SCANNED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The PDF has no text, only images (a scan or a photo). "
+            "Upload a PDF exported from a text editor or CV builder."
+        )
+
+
+class CvUnreadableError(CvRejectedError):
+    error_code = "CV_UNREADABLE"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The PDF text comes out garbled (its fonts do not map to real characters). "
+            "Export it again with standard fonts, or print it to PDF, and upload it."
+        )

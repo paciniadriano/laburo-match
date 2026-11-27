@@ -43,3 +43,10 @@ PREFILTER_REASON_TEXT = {
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.
 LIST_JOBS_MAX_LIMIT = 50
+
+# CV upload limits (`specs/system.md` §16). Parsing runs in a child process that is killed at
+# the timeout and cannot use more memory than the cap; real CVs parse in under 0.2 s.
+CV_MAX_BYTES = 5 * 1024 * 1024
+CV_MAX_PAGES = 10
+CV_PARSE_TIMEOUT_SECONDS = 10.0
+CV_PARSE_MEMORY_BYTES = 512 * 1024 * 1024
