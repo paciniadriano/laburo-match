@@ -13,18 +13,12 @@ import json
 from datetime import datetime, timedelta
 from uuid import UUID
 
+from src.core.errors import UploadLinkExpiredError, UploadLinkInvalidError
+
 LOCAL_SUBJECT = "local"
 
 UPLOAD_PURPOSE = "cv_upload"
 UPLOAD_LINK_TTL = timedelta(minutes=15)
-
-
-class InvalidTokenError(Exception):
-    """The token was not signed by this server, was altered, or is for another purpose."""
-
-
-class ExpiredTokenError(Exception):
-    """The token is authentic but too old; the user asks for a new link."""
 
 
 def current_subject() -> str:
@@ -46,23 +40,30 @@ def sign_upload_token(user_id: UUID, secret: str, now: datetime) -> str:
     return f"{body}.{_b64encode(_signature(body, secret))}"
 
 
+def upload_url(public_base_url: str, token: str) -> str:
+    """The link `build_profile` hands out. The token rides in the fragment (after `#`), which
+    browsers never send to the server: it stays out of access logs and `Referer` headers, and
+    the page's script passes it in a header instead."""
+    return f"{public_base_url.rstrip('/')}/upload#t={token}"
+
+
 def verify_upload_token(token: str, secret: str, now: datetime) -> UUID:
     """The user the token belongs to. The signature is checked before anything is read."""
     body, _, signature = token.partition(".")
     try:
         given = _b64decode(signature)
     except ValueError as error:
-        raise InvalidTokenError() from error
+        raise UploadLinkInvalidError() from error
     # compare_digest takes the same time wherever the bytes differ, so response timing tells
     # an attacker nothing about how much of a forged signature was right.
     if not body or not hmac.compare_digest(given, _signature(body, secret)):
-        raise InvalidTokenError()
+        raise UploadLinkInvalidError()
 
     claims = json.loads(_b64decode(body))
     if claims.get("purpose") != UPLOAD_PURPOSE:
-        raise InvalidTokenError()
+        raise UploadLinkInvalidError()
     if now.timestamp() >= claims["exp"]:
-        raise ExpiredTokenError()
+        raise UploadLinkExpiredError()
     return UUID(claims["sub"])
 
 

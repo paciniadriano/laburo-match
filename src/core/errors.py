@@ -121,3 +121,21 @@ class CvUnreadableError(CvRejectedError):
             "The PDF text comes out garbled (its fonts do not map to real characters). "
             "Export it again with standard fonts, or print it to PDF, and upload it."
         )
+
+
+class UploadLinkInvalidError(DomainError):
+    """The token was not signed by this server, was altered, or is for another purpose."""
+
+    error_code = "UPLOAD_LINK_INVALID"
+
+    def __init__(self) -> None:
+        super().__init__("This upload link is not valid. Ask your assistant for a new one.")
+
+
+class UploadLinkExpiredError(DomainError):
+    """The token is authentic but too old."""
+
+    error_code = "UPLOAD_LINK_EXPIRED"
+
+    def __init__(self) -> None:
+        super().__init__("This upload link expired. Ask your assistant for a new one.")

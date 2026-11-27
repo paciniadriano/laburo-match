@@ -418,7 +418,7 @@ Both prompts are built from shared fragments in `src/prompts/fragments.py`; `get
 `.claude/skills/laburo-match/SKILL.md`: third-person description with trigger phrases (search jobs, review postings, check eligibility, set up profile, prepare an application); body: call `laburo-match:get_workflow_instructions` with the right workflow and follow it; stop where it says STOP; talk about jobs, fit and next actions only.
 
 ### 12.5 Custom HTTP routes
-- `GET/POST /upload?token=…`: signed (HMAC), 15-minute link bound to the user; PDF validation; stores in `cv_files`; a second upload replaces the first.
+- `GET/POST /upload`: the link is `/upload#t=<token>`, a signed (HMAC), 15-minute token bound to the user, in the URL fragment so it never reaches the server's logs; the page sends it in the `X-Upload-Token` header with the PDF as the raw body (read in chunks, cut off past 5 MB, never spooled to disk). Magic bytes, page cap and text quality are checked before storing (`CV_NOT_PDF`, `CV_TOO_LARGE`, `CV_TOO_MANY_PAGES`, `CV_PARSE_FAILED`, `CV_SCANNED`, `CV_UNREADABLE`; broken links `UPLOAD_LINK_INVALID` / `UPLOAD_LINK_EXPIRED`); stores in `cv_files`; a new PDF replaces the active one, the same PDF again changes nothing. The page has a strict CSP (nonce script, `connect-src 'self'`, `frame-ancestors 'none'`); FastMCP's Host/Origin guard covers this route too.
 - `GET /health` (liveness, version) and `GET /ready` (DB check).
 
 ---
