@@ -1,12 +1,14 @@
-"""Read the user's profile."""
+"""Read the user's profile, and keep its derived `is_complete` flag true to the data."""
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.completeness import missing_required_fields
 from src.core.errors import ProfileRequiredError
-from src.db.models import Profile, User
+from src.db.models import CvFile, Profile, User
 from src.models.profile import Constraints, Preferences
 
 
@@ -32,3 +34,41 @@ async def find_user_id(session: AsyncSession, subject: str) -> UUID:
     if user_id is None:
         raise ProfileRequiredError()
     return user_id
+
+
+async def ensure_profile(session: AsyncSession, user_id: UUID) -> None:
+    """Create the empty profile row if the user has none yet; never touches an existing one."""
+    await session.execute(
+        insert(Profile).values(user_id=user_id).on_conflict_do_nothing(index_elements=["user_id"])
+    )
+
+
+async def refresh_completeness(session: AsyncSession, user_id: UUID) -> list[str]:
+    """Recompute `is_complete` from the stored profile and CV; return what is still missing.
+
+    Called after every write that can change the answer. The row is read `FOR UPDATE`, so a
+    concurrent profile edit finishes first and the flag is computed from what it wrote.
+    `profile_version` is not bumped: the flag is derived, not an edit, and bumping it would
+    reject a pending preview for no reason.
+    """
+    # populate_existing: an upsert earlier in this session bypassed the ORM, so an object
+    # already in memory may hold old values; re-read the row instead of trusting it.
+    profile = await session.scalar(
+        select(Profile)
+        .where(Profile.user_id == user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if profile is None:
+        raise ProfileRequiredError()
+    has_active_cv = bool(
+        await session.scalar(select(exists().where(CvFile.user_id == user_id, CvFile.active)))
+    )
+    missing = missing_required_fields(
+        Constraints.model_validate(profile.constraints),
+        Preferences.model_validate(profile.preferences),
+        has_active_cv,
+    )
+    profile.is_complete = not missing
+    await session.flush()
+    return missing

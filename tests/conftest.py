@@ -68,14 +68,18 @@ def fake_llm() -> Iterator[FakeLLM]:
         yield fake
 
 
-SAMPLE_EVIDENCE = Path(__file__).resolve().parents[1] / "data" / "samples" / "sample_evidence.json"
+SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples"
+SAMPLE_EVIDENCE = SAMPLES / "sample_evidence.json"
+SAMPLE_CV = SAMPLES / "sample_cv.pdf"
 
 
 @pytest.fixture
 async def user_id(session: AsyncSession) -> uuid.UUID:
     """The seeded `local` user: a complete fictional profile (AR, remote, frontend roles)."""
     sample = json.loads(SAMPLE_EVIDENCE.read_text())
-    return (await seed_sample_profile(session, sample, max_job_age_days=30)).user_id
+    return (
+        await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
+    ).user_id
 
 
 @pytest.fixture

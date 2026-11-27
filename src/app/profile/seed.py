@@ -2,15 +2,19 @@
 
 Everything is an upsert (`INSERT ... ON CONFLICT DO UPDATE`): the database decides whether a row
 exists, atomically, so running the seed twice never duplicates anything and picks up edits made
-to the sample file. The real profile arrives through CV upload in phase 3.
+to the sample file. The sample CV goes through the same intake as an upload, so `is_complete` is
+computed, never set by hand. It seeds the `local` user, which is also the user of a local real
+profile: seeding replaces that profile and its CV.
 """
 
 from dataclasses import dataclass
 from typing import Any
+from uuid import UUID
 
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.cv.intake import store_cv
 from src.app.profile.evidence import content_hash, union_years
 from src.core.text import normalize_name
 from src.db.models import Evidence, Profile, User
@@ -26,7 +30,7 @@ class SeedResult:
     languages_skipped: int
 
 
-def _evidence_row(user_id: Any, item: dict[str, Any]) -> dict[str, Any]:
+def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[str, Any]:
     periods = item.get("periods", [])
     quote = item.get("note", "")
     return {
@@ -48,21 +52,24 @@ def _evidence_row(user_id: Any, item: dict[str, Any]) -> dict[str, Any]:
             quote=quote,
         ),
         "active": True,
+        "cv_file_id": cv_file_id,
     }
 
 
 async def seed_sample_profile(
-    session: AsyncSession, sample: dict[str, Any], max_job_age_days: int
+    session: AsyncSession, sample: dict[str, Any], cv_pdf: bytes, max_job_age_days: int
 ) -> SeedResult:
-    """`sample` is the parsed sample file: the caller reads the disk, not this async function."""
+    """`sample` and `cv_pdf` come from the sample files: the caller reads the disk."""
 
     # The upsert returns the id whether the row was just created or already existed.
     users = insert(User).values(external_id=LOCAL_USER)
-    user_id = await session.scalar(
-        users.on_conflict_do_update(
-            index_elements=["external_id"], set_={"external_id": users.excluded.external_id}
-        ).returning(User.id)
-    )
+    user_id: UUID = (
+        await session.execute(
+            users.on_conflict_do_update(
+                index_elements=["external_id"], set_={"external_id": users.excluded.external_id}
+            ).returning(User.id)
+        )
+    ).scalar_one()
 
     profile = {
         "user_id": user_id,
@@ -76,7 +83,6 @@ async def seed_sample_profile(
             target_roles=["Frontend Engineer", "Full-Stack Developer"]
         ).model_dump(mode="json"),
         "exclusions": Exclusions(max_job_age_days=max_job_age_days).model_dump(mode="json"),
-        "is_complete": True,
     }
     profiles = insert(Profile).values(**profile)
     await session.execute(
@@ -86,9 +92,12 @@ async def seed_sample_profile(
         )
     )
 
-    # Language levels (CEFR) need columns and a mapping table that arrive in phase 3.
+    # The CV goes in after the profile, so the completeness it computes sees the constraints.
+    cv = await store_cv(session, user_id, cv_pdf)
+
+    # Language levels (CEFR) need the certificate table of task 3.4.
     items = [item for item in sample["evidence"] if item["kind"] != "language"]
-    rows = [_evidence_row(user_id, item) for item in items]
+    rows = [_evidence_row(user_id, cv.cv_file_id, item) for item in items]
     evidence = insert(Evidence)
     await session.execute(
         evidence.on_conflict_do_update(

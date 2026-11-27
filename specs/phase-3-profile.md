@@ -18,8 +18,8 @@
 ## 3.2 Signed upload link and CV intake (`/upload`)
 - [x] `core/security.py`: HMAC-signed token bound to the user, 15-minute expiry (`UPLOAD_SIGNING_SECRET`), constant-time check
 - [ ] `routers/ui.py` + `src/ui/upload.html` (plain HTML + vanilla JS): `GET` serves the page; `POST` checks magic bytes, ≤ 5 MB, ≤ 10 pages; a second upload replaces the first
-- [ ] `make seed` stores `data/samples/sample_cv.pdf` through the same intake and computes `is_complete` with `missing_required_fields`
-- [ ] PDF text with `pdfminer.six` in a subprocess with a timeout (ported from spike 1.6); quality check before any LLM call (100 chars/page, 5 % bad chars incl. `(cid:N)`, 60 % readable words) → `CV_SCANNED` / `CV_UNREADABLE`; stored in `cv_files`, never on disk
+- [x] `make seed` stores `data/samples/sample_cv.pdf` through the same intake and computes `is_complete` with `missing_required_fields`
+- [x] PDF text with `pdfminer.six` in a subprocess with a timeout (ported from spike 1.6); quality check before any LLM call (100 chars/page, 5 % bad chars incl. `(cid:N)`, 60 % readable words) → `CV_SCANNED` / `CV_UNREADABLE`; stored in `cv_files`, never on disk
 - [ ] Verified: whether FastMCP's Host/Origin guard covers custom routes (the token is the guard either way)
 - [ ] Tests: valid, expired and forged token; non-PDF, oversize, too many pages; scanned and garbled fixtures rejected; a subprocess timeout kills the worker. Fictional fixtures only (sample CV + generated hard PDFs)
 

@@ -10,9 +10,9 @@ from src.app.profile.seed import seed_sample_profile
 from src.db.models import Evidence, Profile, User
 from src.models.profile import Exclusions
 
-SAMPLE: dict[str, Any] = json.loads(
-    (Path(__file__).resolve().parents[2] / "data" / "samples" / "sample_evidence.json").read_text()
-)
+SAMPLES = Path(__file__).resolve().parents[2] / "data" / "samples"
+SAMPLE: dict[str, Any] = json.loads((SAMPLES / "sample_evidence.json").read_text())
+CV_PDF = (SAMPLES / "sample_cv.pdf").read_bytes()
 
 
 async def _count(session: AsyncSession, table: type) -> int:
@@ -20,7 +20,7 @@ async def _count(session: AsyncSession, table: type) -> int:
 
 
 async def test_seed_creates_a_complete_profile_with_evidence(session: AsyncSession):
-    result = await seed_sample_profile(session, SAMPLE, max_job_age_days=30)
+    result = await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
     assert (result.evidence_seeded, result.languages_skipped) == (28, 3)
     assert await _count(session, User) == 1
@@ -33,10 +33,10 @@ async def test_seed_creates_a_complete_profile_with_evidence(session: AsyncSessi
 
 
 async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
-    await seed_sample_profile(session, SAMPLE, max_job_age_days=30)
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
     ids_before = set(await session.scalars(select(Evidence.id)))
 
-    await seed_sample_profile(session, SAMPLE, max_job_age_days=30)
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
     assert await _count(session, User) == 1
     assert await _count(session, Evidence) == 28
@@ -44,7 +44,7 @@ async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
 
 
 async def test_react_years_are_the_union_of_its_two_periods(session: AsyncSession):
-    await seed_sample_profile(session, SAMPLE, max_job_age_days=30)
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
     react = (await session.execute(select(Evidence).where(Evidence.name == "React"))).scalar_one()
 
@@ -53,9 +53,9 @@ async def test_react_years_are_the_union_of_its_two_periods(session: AsyncSessio
 
 
 async def test_a_second_run_picks_up_changed_settings(session: AsyncSession):
-    await seed_sample_profile(session, SAMPLE, max_job_age_days=30)
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
-    await seed_sample_profile(session, SAMPLE, max_job_age_days=14)
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=14)
 
     # Read the column, not the ORM object: the upsert bypasses the session's memory.
     exclusions = await session.scalar(select(Profile.exclusions))

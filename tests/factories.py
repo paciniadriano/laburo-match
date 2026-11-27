@@ -92,12 +92,14 @@ async def queue_run(sessions: Any, jobs: int, job_changes: Any = None) -> tuple[
     from src.app.jobs.store import upsert_shared_jobs
     from src.app.profile.seed import seed_sample_profile
     from src.db.models import RunJob, SearchRun
-    from tests.conftest import SAMPLE_EVIDENCE
+    from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 
     now = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
     async with sessions() as session:
         sample = json.loads(SAMPLE_EVIDENCE.read_text())
-        user_id = (await seed_sample_profile(session, sample, max_job_age_days=30)).user_id
+        user_id = (
+            await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
+        ).user_id
         source_jobs = [
             make_source_job(
                 f"job-{n}", title=f"Role {n}", **(job_changes(n) if job_changes else {})

@@ -13,7 +13,7 @@ from src.app.profile.seed import seed_sample_profile
 from src.config.settings import Settings
 from src.llm import use_backend
 from src.server import create_mcp_server
-from tests.conftest import SAMPLE_EVIDENCE
+from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 from tests.factories import make_source_job
 from tests.fakes.fake_source import ExplodingSource, FakeSource
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
@@ -27,7 +27,7 @@ SETTINGS = Settings.from_env_file(None).model_copy(
 async def _seed_user(sessions: Sessions) -> None:
     async with sessions() as session:
         sample = json.loads(SAMPLE_EVIDENCE.read_text())
-        await seed_sample_profile(session, sample, max_job_age_days=30)
+        await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
         await session.commit()
 
 
