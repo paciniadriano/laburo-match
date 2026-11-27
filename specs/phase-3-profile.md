@@ -1,0 +1,72 @@
+# Phase 3 — Profile
+
+**Goal:** real onboarding. The user's own CV comes in through a signed upload link, becomes cited evidence, the user confirms or corrects it in conversation, and the profile becomes complete with known vs unknown fields (`system.md` §8, §9, §12). Searches then run on that profile instead of the seeded one. The phase also ships the first MCP prompt with a feedback stop (`setup_profile`).
+
+**Scope decisions for this phase:**
+- **Nothing in the phase table is cut** (user decision).
+- **Home location is stored as text only.** GeoNames resolution and the hybrid/on-site completeness check arrive with phase 4.
+- **`make seed` stays** for tests and demos; the real profile lives only in the local database.
+
+**Order:** 3.1 → 3.10. Each task ends with its test passing and a small commit.
+
+## 3.1 Profile model and tables
+- [ ] `models/profile.py` extended to the §8 fields needed now: constraints (country, citizenships, work authorizations, security clearance, visa sponsorship needed, accepted modalities, home location text + max commute km), preferences (target roles, seniority, preferred/avoided stack, min salary), exclusions (companies, keywords, max job age), writing style, contact. `None` = never asked, `[]` = confirmed empty
+- [ ] `is_complete` computed in code (one function in `app/profile/`): country, work authorizations, accepted modalities, target roles, active CV. The hybrid/on-site home location check waits for phase 4
+- [ ] Alembic migration: `cv_files`, `profile_changes`; on `evidence` the language, CEFR level, level source and `cv_file_id` columns (§9)
+- [ ] Tests: completeness rules; known vs unknown; migrations up/down/up
+
+## 3.2 Signed upload link and CV intake (`/upload`)
+- [ ] `core/security.py`: HMAC-signed token bound to the user, 15-minute expiry (`UPLOAD_SIGNING_SECRET`), constant-time check
+- [ ] `routers/ui.py` + `src/ui/upload.html` (plain HTML + vanilla JS): `GET` serves the page; `POST` checks magic bytes, ≤ 5 MB, ≤ 10 pages; a second upload replaces the first
+- [ ] PDF text with `pdfminer.six` in a subprocess with a timeout (ported from spike 1.6); quality check before any LLM call (100 chars/page, 5 % bad chars incl. `(cid:N)`, 60 % readable words) → `CV_SCANNED` / `CV_UNREADABLE`; stored in `cv_files`, never on disk
+- [ ] Verified: whether FastMCP's Host/Origin guard covers custom routes (the token is the guard either way)
+- [ ] Tests: valid, expired and forged token; non-PDF, oversize, too many pages; scanned and garbled fixtures rejected; a subprocess timeout kills the worker. Fictional fixtures only (sample CV + generated hard PDFs)
+
+## 3.3 `profile_build` LLM task
+- [ ] `llm/prompts/profile_build.py` and its schema in `models/`: evidence items (kind, name, quote, strength `detailed`/`mention`/`weak`, periods), language items (level, source), suggested target roles, inferred location. Registered in `LLM_TASKS`, stable prefix first, CV fenced as untrusted
+- [ ] Code verifies quotes verbatim against the CV text, computes years as the union of periods, assigns stable labels E1…, drops ID numbers and birth dates, deduplicates languages; a new CV deactivates the old CV's evidence. Cached by CV hash + version hash
+- [ ] Tests: fake LLM output with a fake quote, overlapping periods, a personal ID and a duplicate language
+- [ ] One real call verified on the sample CV
+
+## 3.4 CEFR table
+- [ ] `config/data/levels.py`: certificate → CEFR (§8). Certificate levels are shown "to confirm", never applied automatically
+- [ ] Tests per certificate family
+
+## 3.5 `build_profile` tool
+- [ ] No active CV → signed upload link. CV present → evidence summary, inferred fields, language levels to confirm, 2–3 vague (`weak`) mentions, missing required fields, `next_step_hint`
+- [ ] Idempotent: the same CV is never extracted twice. `CV_SCANNED` and `CV_UNREADABLE` mapped like the phase 2 errors
+- [ ] Tests: contract (simple parameter types, annotations); both branches; second call makes no LLM call
+
+## 3.6 `update_profile` (two-step)
+- [ ] `profile_update_parse` LLM task: natural language → structured diff validated by Pydantic
+- [ ] Preview stored in `profile_changes`, bound to `profile_version`; `apply=True, change_id=…` applies with `UPDATE … WHERE profile_version = :expected`; superseded, expired or unknown → `NO_PENDING_CHANGE`; stale → `PROFILE_CHANGED`
+- [ ] After applying, the result says the verdicts of the latest search are now stale (the fit delta waits for matching in phase 5). Writing style goes through the same path
+- [ ] Tests: preview then apply; a new preview supersedes the old one; a stale preview is rejected; isolation between users
+
+## 3.7 `setup_profile` MCP prompt
+- [ ] Shared fragments in `src/prompts/fragments.py`, also used by the server `instructions`; the §12.3 flow with its two STOPs
+- [ ] Contract test: the prompt is listed and its text contains both stops
+
+## 3.8 Search uses the real profile
+- [ ] `search_jobs`, prefilter and eligibility read country and target roles from the real profile; `PROFILE_REQUIRED` with an incomplete real profile
+- [ ] Tests: incomplete profile → `PROFILE_REQUIRED`; a profile completed through `update_profile` searches with its roles
+
+## 3.9 Terminal client
+- [ ] A command that runs an MCP prompt (`/prompt setup_profile`, §4) and prints the upload link
+- [ ] Client smoke test covers the command
+
+## 3.10 Profile eval
+- [ ] `evals/datasets/dev/profile_build.json` from the spike 1.6 hand labels of the fictional CVs (sample, two-column, design-tool export); the real CV's labels stay local, never committed
+- [ ] Metrics: experience and skill recall, quotes verbatim, no personal-ID leak, cost. Reuses the eval cache and budget guard
+- [ ] Result recorded here
+
+## Out of scope (later phases)
+- **Phase 4:** GeoNames resolution of the home location and the hybrid/on-site completeness check.
+- **Phase 5:** matching and the fit delta after a profile change.
+
+## Definition of done
+- [ ] `make test` green and `make lint` clean; CI green on the PR
+- [ ] Demo from Claude Code **and** from the terminal client: `setup_profile` → upload link → the user's own CV → confirmations → `update_profile` preview → apply → `search_jobs` uses the real roles and country (output shown). The real CV and profile live only in the local database
+- [ ] Profile eval on dev recorded here
+- [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
+- [ ] PR to `main`; **Current phase** → 4
