@@ -1,6 +1,30 @@
-"""Who is calling. Without auth every call is the single local user."""
+"""Who is calling, and the signed links that carry that identity outside an MCP session.
+
+Without auth every call is the single local user. The CV upload page runs in the user's
+browser, which has no MCP session, so `build_profile` hands out a short-lived link whose token
+says which user it belongs to. The token is signed with HMAC: only the server knows the secret,
+so nobody can mint a token for another user or extend one that expired.
+"""
+
+import base64
+import hashlib
+import hmac
+import json
+from datetime import datetime, timedelta
+from uuid import UUID
 
 LOCAL_SUBJECT = "local"
+
+UPLOAD_PURPOSE = "cv_upload"
+UPLOAD_LINK_TTL = timedelta(minutes=15)
+
+
+class InvalidTokenError(Exception):
+    """The token was not signed by this server, was altered, or is for another purpose."""
+
+
+class ExpiredTokenError(Exception):
+    """The token is authentic but too old; the user asks for a new link."""
 
 
 def current_subject() -> str:
@@ -10,3 +34,52 @@ def current_subject() -> str:
     from the validated token here; nothing else in the code knows how a caller is identified.
     """
     return LOCAL_SUBJECT
+
+
+def sign_upload_token(user_id: UUID, secret: str, now: datetime) -> str:
+    """A token that lets its holder upload a CV for `user_id` until `now + UPLOAD_LINK_TTL`."""
+    expires = int((now + UPLOAD_LINK_TTL).timestamp())
+    payload = json.dumps(
+        {"sub": str(user_id), "exp": expires, "purpose": UPLOAD_PURPOSE}, separators=(",", ":")
+    ).encode()
+    body = _b64encode(payload)
+    return f"{body}.{_b64encode(_signature(body, secret))}"
+
+
+def verify_upload_token(token: str, secret: str, now: datetime) -> UUID:
+    """The user the token belongs to. The signature is checked before anything is read."""
+    body, _, signature = token.partition(".")
+    try:
+        given = _b64decode(signature)
+    except ValueError as error:
+        raise InvalidTokenError() from error
+    # compare_digest takes the same time wherever the bytes differ, so response timing tells
+    # an attacker nothing about how much of a forged signature was right.
+    if not body or not hmac.compare_digest(given, _signature(body, secret)):
+        raise InvalidTokenError()
+
+    claims = json.loads(_b64decode(body))
+    if claims.get("purpose") != UPLOAD_PURPOSE:
+        raise InvalidTokenError()
+    if now.timestamp() >= claims["exp"]:
+        raise ExpiredTokenError()
+    return UUID(claims["sub"])
+
+
+def _signature(body: str, secret: str) -> bytes:
+    if not secret:
+        raise ValueError("UPLOAD_SIGNING_SECRET is empty: refusing to sign or verify links")
+    return hmac.new(secret.encode(), body.encode(), hashlib.sha256).digest()
+
+
+def _b64encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def _b64decode(text: str) -> bytes:
+    """URL-safe base64 without padding; any other character is an error, never ignored."""
+    try:
+        padded = text + "=" * (-len(text) % 4)
+        return base64.b64decode(padded, altchars=b"-_", validate=True)
+    except (ValueError, TypeError) as error:
+        raise ValueError("not base64url") from error
