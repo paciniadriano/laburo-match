@@ -71,3 +71,5 @@
 - [ ] Profile eval on dev recorded here
 - [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
+
+Stopped at: 3.1 and 3.2 done (2026-11-27). Next: 3.3, the `profile_build` LLM task. Open point for 3.5: CV_SCANNED / CV_UNREADABLE now come from `/upload`, not from `build_profile`.
