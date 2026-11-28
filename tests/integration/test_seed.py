@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -6,6 +7,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.evidence import years_of
 from src.app.profile.seed import seed_sample_profile
 from src.db.models import Evidence, Profile, User
 from src.models.profile import Exclusions
@@ -55,12 +57,16 @@ async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
     assert set(await session.scalars(select(Evidence.id))) == ids_before  # same rows, not new ones
 
 
-async def test_react_years_are_the_union_of_its_two_periods(session: AsyncSession):
+async def test_react_years_are_the_union_of_the_two_jobs_it_rests_on(session: AsyncSession):
     await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
-    react = (await session.execute(select(Evidence).where(Evidence.name == "React"))).scalar_one()
+    rows = list(await session.scalars(select(Evidence)))
+    react = next(row for row in rows if row.name == "React")
 
-    assert react.years == pytest.approx(7.48, abs=0.01)
+    # Nimbus (still going on, confirmed) and Pampa: Jun 2019 to the sample's date.
+    assert react.based_on == ["E1", "E2"]
+    years = years_of(react, {row.label: row for row in rows}, date(2026, 11, 22))
+    assert years == pytest.approx(7.48, abs=0.01)
     assert react.strength == "detailed"
 
 

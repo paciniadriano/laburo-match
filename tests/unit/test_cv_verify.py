@@ -4,7 +4,6 @@ from datetime import date
 from typing import Literal
 
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
-from src.app.profile.evidence import union_years
 from src.models.cv_profile import (
     Cefr,
     CvExperience,
@@ -98,16 +97,17 @@ def test_an_item_whose_quote_is_not_in_the_cv_is_dropped():
     assert result.inferred.dropped_unverified == 1
 
 
-def test_overlapping_jobs_count_once_in_a_skills_years():
-    # Example Fintech (Jun 2019 - Feb 2022) overlaps the freelance work (2021 - 2022).
+def test_a_skill_rests_on_the_kept_jobs_that_use_it_and_copies_no_dates():
+    # Position 7 does not exist: only items that survived verification can support a skill.
     draft = _draft(
-        skills=[_skill("React", "detailed", "Built the payments flows in React", jobs=[0, 1])]
+        skills=[_skill("React", "detailed", "Built the payments flows in React", jobs=[0, 1, 7])]
     )
 
     react = _named(verify_cv_draft(draft, CV_TEXT, TODAY).evidence, "React")
 
-    iso = [[start.isoformat(), end.isoformat()] for start, end in react.periods]
-    assert union_years(iso) == 3.59  # Jun 2019 to Dec 2022, not 2.75 + 2 years
+    # Its years are computed from these jobs when needed, so a corrected job corrects it.
+    assert react.based_on == ["experience:0", "experience:1"]
+    assert react.periods == []
 
 
 def test_an_item_with_a_personal_identifier_is_dropped_even_if_verbatim():
@@ -167,7 +167,8 @@ def test_a_skill_from_studies_is_real_evidence_without_professional_years():
     python = _named(verify_cv_draft(draft, CV_TEXT, TODAY).evidence, "Python")
 
     assert python.strength == "detailed"
-    assert python.periods == []  # six years at university are not six years of Python at work
+    # It rests on the degree, which proves the skill but adds no years of professional work.
+    assert (python.based_on, python.periods) == (["other:0"], [])
 
 
 def test_detailed_without_any_kept_support_becomes_a_mention():
@@ -189,7 +190,7 @@ def test_a_skill_listed_twice_is_merged_and_keeps_the_strongest_reading():
 
     assert len(skills) == 1
     assert (skills[0].strength, skills[0].quote) == ("detailed", "Built websites with React")
-    assert skills[0].periods == [(date(2021, 1, 1), date(2023, 1, 1))]
+    assert skills[0].based_on == ["experience:1"]
 
 
 def test_education_keeps_its_level_and_status():
@@ -229,7 +230,8 @@ def test_present_in_an_old_cv_means_the_day_it_was_saved():
     result = verify_cv_draft(draft, CV_TEXT, today=TODAY, document_date=saved)
 
     job = _named(result.evidence, "Frontend Developer at Example Fintech")
-    assert job.periods == [(date(2011, 5, 1), saved)]  # 2.8 years, not 15
+    # Still open, counted until the day the CV was saved (2.8 years, not 15) until confirmed.
+    assert (job.periods, job.counted_until) == ([(date(2011, 5, 1), None)], saved)
     assert result.inferred.counted_until == saved
 
 

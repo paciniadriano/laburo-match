@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import llm
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
-from src.app.profile.evidence import content_hash, union_years
+from src.app.profile.evidence import content_hash
 from src.config.constants import CV_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.text import normalize_name
@@ -90,9 +90,11 @@ async def _replace_cv_evidence(
         .values(active=False)
     )
     next_number = await _next_label_number(session, user_id)
+    numbered = [(f"E{next_number + i}", item) for i, item in enumerate(items)]
+    # A skill names the items it rests on by ref; stored, they are named by label.
+    label_of = {item.ref: label for label, item in numbered if item.ref}
     session.add_all(
-        _evidence_row(user_id, cv_file_id, f"E{next_number + i}", item)
-        for i, item in enumerate(items)
+        _evidence_row(user_id, cv_file_id, label, item, label_of) for label, item in numbered
     )
 
 
@@ -102,8 +104,11 @@ async def _next_label_number(session: AsyncSession, user_id: UUID) -> int:
     return max(numbers, default=0) + 1
 
 
-def _evidence_row(user_id: UUID, cv_file_id: UUID, label: str, item: EvidenceDraft) -> Evidence:
-    periods = [[start.isoformat(), end.isoformat()] for start, end in item.periods]
+def _evidence_row(
+    user_id: UUID, cv_file_id: UUID, label: str, item: EvidenceDraft, label_of: dict[str, str]
+) -> Evidence:
+    periods = [[start.isoformat(), end.isoformat() if end else None] for start, end in item.periods]
+    based_on = [label_of[ref] for ref in item.based_on if ref in label_of]
     return Evidence(
         user_id=user_id,
         label=label,
@@ -111,7 +116,8 @@ def _evidence_row(user_id: UUID, cv_file_id: UUID, label: str, item: EvidenceDra
         name=item.name,
         normalized_name=normalize_name(item.name),
         periods=periods,
-        years=union_years(periods) if periods else None,
+        based_on=based_on,
+        counted_until=item.counted_until,
         quote=item.quote,
         strength=item.strength,
         source="cv",
@@ -121,6 +127,8 @@ def _evidence_row(user_id: UUID, cv_file_id: UUID, label: str, item: EvidenceDra
             strength=item.strength,
             periods=periods,
             quote=item.quote,
+            based_on=based_on,
+            counted_until=item.counted_until,
         ),
         active=True,
         language=item.language,

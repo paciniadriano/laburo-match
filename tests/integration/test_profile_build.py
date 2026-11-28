@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.profile.build import build_from_cv
 from src.app.profile.cv.intake import store_cv
+from src.app.profile.evidence import years_of
+from src.core import clock
 from src.db.models import CvFile, Evidence, User
 from src.llm.runner import use_backend
 from tests.conftest import SAMPLE_CV
@@ -47,7 +49,10 @@ async def test_a_cv_becomes_verified_evidence(session: AsyncSession, fake_llm: F
     assert sorted(row.label for row in rows) == ["E1", "E2", "E3", "E4", "E5"]
     assert "Identity" not in by_name
     assert built.inferred.dropped_personal == 1
-    assert by_name["React"].years is not None and by_name["React"].years > 7
+    # React rests on both jobs; its years come from them: Jun 2019 to today.
+    assert by_name["React"].based_on == ["E1", "E2"]
+    react_years = years_of(by_name["React"], {row.label: row for row in rows}, clock.now().date())
+    assert react_years is not None and react_years > 7
     assert by_name["Docker"].strength == "weak"
     english = by_name["English"]
     assert (english.language, english.cefr, english.level_source) == ("en", "C1", "certificate")
@@ -111,7 +116,8 @@ async def test_present_in_an_old_pdf_is_counted_until_it_was_saved(
 
     assert built is not None and built.inferred.counted_until == date(2024, 1, 15)
     (job,) = await _evidence(session, user_id, active=True)
-    assert job.periods == [["2020-01-01", "2024-01-15"]]
+    # Still open, counted until the PDF's date until the user confirms it.
+    assert (job.periods, job.counted_until) == ([["2020-01-01", None]], date(2024, 1, 15))
 
 
 async def test_a_user_without_a_cv_has_nothing_to_build(session: AsyncSession):

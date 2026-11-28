@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.cv.intake import store_cv
-from src.app.profile.evidence import content_hash, union_years
+from src.app.profile.evidence import content_hash
 from src.config.data.levels import certificate_level
 from src.core.text import normalize_name
 from src.db.models import CvFile, Evidence, Profile, User
@@ -40,7 +40,10 @@ class SeedResult:
 
 
 def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[str, Any]:
+    """One sample item. Its ongoing job counts as confirmed (`counted_until` NULL): the sample
+    is a profile that has been through its review stop."""
     periods = item.get("periods", [])
+    based_on = item.get("based_on", [])
     quote = item.get("note", "")
     return {
         "user_id": user_id,
@@ -49,7 +52,8 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
         "name": item["name"],
         "normalized_name": normalize_name(item["name"]),
         "periods": periods,
-        "years": union_years(periods) if periods else None,
+        "based_on": based_on,
+        "counted_until": None,
         "quote": quote,
         "strength": item["strength"],
         "source": "cv",
@@ -59,6 +63,7 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
             strength=item["strength"],
             periods=periods,
             quote=quote,
+            based_on=based_on,
         ),
         "active": True,
         "cv_file_id": cv_file_id,

@@ -5,6 +5,7 @@ their evidence label (E1...), the only reference the rest of the system uses. No
 saved to the profile: the user confirms, then `update_profile` writes.
 """
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
@@ -13,9 +14,12 @@ from pydantic import BaseModel
 class ExperienceLine(BaseModel):
     label: str
     name: str
-    period: str  # "2019-06 to 2022-02", or "2022-03 to present (counted until 2026-11-28)"
-    years: float | None
-    ongoing: bool  # shown for confirmation: is the person still there?
+    # "2019-06 to 2022-02"; "2022-03 to present (counted until 2026-11-28, to confirm)" until
+    # the user confirms the job is still going on; then "2022-03 to present".
+    period: str
+    years: float | None  # as of today
+    ongoing: bool
+    counted_until: date | None  # set while an ongoing job waits for the user's confirmation
 
 
 class SkillLine(BaseModel):

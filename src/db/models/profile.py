@@ -75,10 +75,16 @@ class Evidence(Base):
     kind: Mapped[str]
     name: Mapped[str]
     normalized_name: Mapped[str]
-    # [[start, end], ...]: a skill used in several jobs has several periods. Years are the
-    # union of these intervals, so overlapping experiences never count twice.
+    # The item's own [[start, end], ...] as ISO dates; end null while it is still going on.
+    # A CV skill has none: it rests on the jobs in `based_on`. Years are never stored: they are
+    # computed when needed (`app.profile.evidence.years_of`), counting overlaps once.
     periods: Mapped[list[Any]] = mapped_column(JSONB, default=list)
-    years: Mapped[float | None]
+    # Labels of the items this one rests on: the jobs, studies and projects that use a skill.
+    # A correction to a job reaches every skill used there; only jobs add years.
+    based_on: Mapped[list[Any]] = mapped_column(JSONB, default=list, server_default="[]")
+    # For an open period: the last day it counts until the user confirms it is still going on
+    # (an old CV's "present" meant the day it was saved). NULL: it counts until today.
+    counted_until: Mapped[date | None]
     quote: Mapped[str] = mapped_column(default="")
     strength: Mapped[str]
     source: Mapped[str] = mapped_column(default="cv")

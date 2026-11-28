@@ -11,7 +11,7 @@
       "periods": [
         [
           "2022-03-01",
-          "2026-11-22"
+          null
         ]
       ],
       "note": "Mar 2022 - present; customer portal, shared component library used by 4 teams"
@@ -60,54 +60,39 @@
       "kind": "skill",
       "name": "React",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ],
-        [
-          "2019-06-01",
-          "2022-03-01"
-        ]
-      ],
-      "note": "component library, portal, onboarding and payments flows"
+      "note": "component library, portal, onboarding and payments flows",
+      "based_on": [
+        "E1",
+        "E2"
+      ]
     },
     {
       "id": "E6",
       "kind": "skill",
       "name": "TypeScript",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
-      ],
-      "note": "used with React in the component library"
+      "note": "used with React in the component library",
+      "based_on": [
+        "E1"
+      ]
     },
     {
       "id": "E7",
       "kind": "skill",
       "name": "Next.js",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
-      ],
-      "note": "led the migration from Create React App to Next.js, -40% initial load"
+      "note": "led the migration from Create React App to Next.js, -40% initial load",
+      "based_on": [
+        "E1"
+      ]
     },
     {
       "id": "E8",
       "kind": "skill",
       "name": "Redux",
       "strength": "detailed",
-      "periods": [
-        [
-          "2019-06-01",
-          "2022-03-01"
-        ]
+      "based_on": [
+        "E2"
       ]
     },
     {
@@ -115,50 +100,38 @@
       "kind": "skill",
       "name": "Node.js (Express)",
       "strength": "detailed",
-      "periods": [
-        [
-          "2019-06-01",
-          "2022-03-01"
-        ]
-      ],
-      "note": "backend-for-frontend with PostgreSQL"
+      "note": "backend-for-frontend with PostgreSQL",
+      "based_on": [
+        "E2"
+      ]
     },
     {
       "id": "E10",
       "kind": "skill",
       "name": "PostgreSQL",
       "strength": "detailed",
-      "periods": [
-        [
-          "2019-06-01",
-          "2022-03-01"
-        ]
-      ],
-      "note": "database of the Node.js backend-for-frontend"
+      "note": "database of the Node.js backend-for-frontend",
+      "based_on": [
+        "E2"
+      ]
     },
     {
       "id": "E11",
       "kind": "skill",
       "name": "Unit and component testing (Jest, React Testing Library)",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
-      ],
-      "note": "raised unit test coverage"
+      "note": "raised unit test coverage",
+      "based_on": [
+        "E1"
+      ]
     },
     {
       "id": "E12",
       "kind": "skill",
       "name": "Playwright end-to-end testing",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
+      "based_on": [
+        "E1"
       ]
     },
     {
@@ -166,50 +139,38 @@
       "kind": "skill",
       "name": "GraphQL APIs with Apollo Client",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
-      ],
-      "note": "consumed GraphQL APIs"
+      "note": "consumed GraphQL APIs",
+      "based_on": [
+        "E1"
+      ]
     },
     {
       "id": "E14",
       "kind": "skill",
       "name": "AWS S3 and CloudFront",
       "strength": "detailed",
-      "periods": [
-        [
-          "2019-06-01",
-          "2022-03-01"
-        ]
-      ],
-      "note": "deployed static assets"
+      "note": "deployed static assets",
+      "based_on": [
+        "E2"
+      ]
     },
     {
       "id": "E15",
       "kind": "skill",
       "name": "Vue.js",
       "strength": "detailed",
-      "periods": [
-        [
-          "2018-01-01",
-          "2021-01-01"
-        ]
-      ],
-      "note": "two single-page apps"
+      "note": "two single-page apps",
+      "based_on": [
+        "E3"
+      ]
     },
     {
       "id": "E16",
       "kind": "skill",
       "name": "WordPress and PHP",
       "strength": "detailed",
-      "periods": [
-        [
-          "2018-01-01",
-          "2021-01-01"
-        ]
+      "based_on": [
+        "E3"
       ]
     },
     {
@@ -217,15 +178,9 @@
       "kind": "skill",
       "name": "JavaScript, jQuery, HTML and CSS",
       "strength": "detailed",
-      "periods": [
-        [
-          "2016-03-01",
-          "2019-06-01"
-        ],
-        [
-          "2018-01-01",
-          "2021-01-01"
-        ]
+      "based_on": [
+        "E4",
+        "E3"
       ]
     },
     {
@@ -233,24 +188,18 @@
       "kind": "skill",
       "name": "ASP.NET MVC",
       "strength": "detailed",
-      "periods": [
-        [
-          "2016-03-01",
-          "2019-06-01"
-        ]
-      ],
-      "note": "bug fixes in an existing application"
+      "note": "bug fixes in an existing application",
+      "based_on": [
+        "E4"
+      ]
     },
     {
       "id": "E19",
       "kind": "other",
       "name": "Led the migration of the customer portal and made technical decisions",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
+      "based_on": [
+        "E1"
       ]
     },
     {
@@ -258,11 +207,8 @@
       "kind": "other",
       "name": "Mentored 3 junior developers and ran weekly code reviews",
       "strength": "detailed",
-      "periods": [
-        [
-          "2022-03-01",
-          "2026-11-22"
-        ]
+      "based_on": [
+        "E1"
       ]
     },
     {

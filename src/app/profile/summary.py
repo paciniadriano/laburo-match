@@ -2,13 +2,15 @@
 
 Pure functions over evidence rows, so every rule is testable without a database or a model.
 Questions are gathered into one list, because the review stop asks once, never item by item:
-ongoing jobs (an old CV's "present" may be long over), language levels, the language the CV is
-written in when it does not list it, vague claims, and the required fields still missing.
+ongoing jobs not yet confirmed (an old CV's "present" may be long over), language levels, the
+language the CV is written in when it does not list it, vague claims, and the required fields
+still missing.
 """
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, timedelta
 
+from src.app.profile.evidence import years_of
 from src.db.models import Evidence
 from src.models.build_profile import (
     EducationLine,
@@ -26,42 +28,66 @@ MAX_ONGOING_QUESTIONS = 3
 _STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}
 
 
-def experience_lines(rows: Sequence[Evidence], counted_until: date) -> list[ExperienceLine]:
-    """Most recent first. A job whose last period ends on `counted_until` is still open."""
+def experience_lines(rows: Sequence[Evidence], today: date) -> list[ExperienceLine]:
+    """Most recent first, with years as of today. An open period is a job still going on."""
+    by_label = {row.label: row for row in rows}
     jobs = [row for row in rows if row.kind == "experience"]
-    jobs.sort(key=lambda row: _last_period(row)[0] if row.periods else "", reverse=True)
-    return [_experience(row, counted_until.isoformat()) for row in jobs]
+    jobs.sort(key=lambda row: _latest_period(row)[0] if row.periods else "", reverse=True)
+    return [_experience(row, by_label, today) for row in jobs]
 
 
-def _experience(row: Evidence, counted_until: str) -> ExperienceLine:
+def _experience(row: Evidence, by_label: dict[str, Evidence], today: date) -> ExperienceLine:
     if not row.periods:
         return ExperienceLine(
-            label=row.label, name=row.name, period="dates unknown", years=None, ongoing=False
+            label=row.label,
+            name=row.name,
+            period="dates unknown",
+            years=None,
+            ongoing=False,
+            counted_until=None,
         )
-    start, end = _last_period(row)
-    ongoing = end == counted_until
-    until = f"present (counted until {end})" if ongoing else end[:7]
+    start, end = _latest_period(row)
+    ongoing = end is None
+    if not ongoing:
+        until = _last_month(end)
+    elif row.counted_until is not None:
+        until = f"present (counted until {row.counted_until.isoformat()}, to confirm)"
+    else:
+        until = "present"
     return ExperienceLine(
         label=row.label,
         name=row.name,
         period=f"{start[:7]} to {until}",
-        years=row.years,
+        years=years_of(row, by_label, today),
         ongoing=ongoing,
+        counted_until=row.counted_until if ongoing else None,
     )
 
 
-def _last_period(row: Evidence) -> tuple[str, str]:
-    start, end = max(row.periods, key=lambda period: period[1])
+def _latest_period(row: Evidence) -> tuple[str, str | None]:
+    start, end = max(row.periods, key=lambda period: period[0])
     return start, end
 
 
-def skill_lines(rows: Sequence[Evidence]) -> tuple[list[SkillLine], int]:
+def _last_month(end: str) -> str:
+    """Stored ends are the day after the period ("Feb 2022" ends on 2022-03-01): show Feb."""
+    return (date.fromisoformat(end) - timedelta(days=1)).isoformat()[:7]
+
+
+def skill_lines(rows: Sequence[Evidence], today: date) -> tuple[list[SkillLine], int]:
     """The strongest skills (used at work first, then by years) and how many there are."""
+    by_label = {row.label: row for row in rows}
+    years = {row.label: years_of(row, by_label, today) for row in rows if row.kind == "skill"}
     skills = [row for row in rows if row.kind == "skill"]
-    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -(row.years or 0), row.name))
+    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -(years[row.label] or 0), row.name))
     top = [
         SkillLine.model_validate(
-            {"label": row.label, "name": row.name, "years": row.years, "strength": row.strength}
+            {
+                "label": row.label,
+                "name": row.name,
+                "years": years[row.label],
+                "strength": row.strength,
+            }
         )
         for row in skills[:MAX_TOP_SKILLS]
     ]
@@ -118,11 +144,12 @@ def review_questions(
     missing: list[str],
 ) -> list[str]:
     """Everything the user should answer, in the order a person would go through it."""
+    # Only jobs still to confirm: once the user says they are still there, it is never re-asked.
     questions = [
         f"Are you still working as {job.name}? Its time is counted until "
-        f"{inferred.counted_until.isoformat()}."
+        f"{job.counted_until.isoformat()}."
         for job in experiences
-        if job.ongoing
+        if job.counted_until is not None
     ][:MAX_ONGOING_QUESTIONS]
 
     unknown = [lang.name for lang in languages if lang.cefr is None]

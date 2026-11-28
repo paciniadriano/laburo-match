@@ -1,4 +1,5 @@
-"""CV dates become intervals; the end month counts in full; nonsense gives no period."""
+"""CV dates become intervals; the end month counts in full; ongoing jobs stay open; nonsense
+gives no period."""
 
 from datetime import date
 
@@ -19,13 +20,14 @@ TODAY = date(2026, 11, 28)
         ("2018", "2018", (date(2018, 1, 1), date(2019, 1, 1))),  # same year: the whole year
         ("2013-08", "2015", (date(2013, 8, 1), date(2015, 7, 1))),
         ("2018", "2018-05", (date(2018, 1, 1), date(2018, 6, 1))),
-        ("2023", "present", (date(2023, 7, 1), TODAY)),
-        ("2022-03", "present", (date(2022, 3, 1), TODAY)),
-        ("2022-03", "Present", (date(2022, 3, 1), TODAY)),
-        ("2024-01", "2027-06", (date(2024, 1, 1), TODAY)),  # a planned end has not happened
+        # Ongoing: an open period. How long it counts is decided when years are computed.
+        ("2023", "present", (date(2023, 7, 1), None)),
+        ("2022-03", "present", (date(2022, 3, 1), None)),
+        ("2022-03", "Present", (date(2022, 3, 1), None)),
+        ("2024-01", "2027-06", (date(2024, 1, 1), None)),  # a planned end: still going on
     ],
 )
-def test_dates_become_intervals(start: str, end: str, expected: tuple[date, date]):
+def test_dates_become_intervals(start: str, end: str, expected: tuple[date, date | None]):
     assert parse_period(start, end, TODAY) == expected
 
 
@@ -59,6 +61,6 @@ def test_back_to_back_roles_given_in_years_do_not_overlap():
     earlier = parse_period("2012", "2014", TODAY)
     later = parse_period("2014", "2024", TODAY)
 
-    assert earlier is not None and later is not None
+    assert earlier is not None and later is not None and later[1] is not None
     assert earlier[1] == later[0]  # they meet at mid-2014
     assert (later[1] - later[0]).days // 365 == 10

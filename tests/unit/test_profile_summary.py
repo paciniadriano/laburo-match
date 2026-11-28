@@ -10,7 +10,14 @@ UNTIL = date(2026, 11, 28)
 
 
 def _row(label: str, kind: str, name: str, **fields: object) -> Evidence:
-    defaults: dict[str, object] = {"periods": [], "years": None, "strength": "mention", "quote": ""}
+    defaults: dict[str, object] = {
+        "periods": [],
+        "based_on": [],
+        "counted_until": None,
+        "active": True,
+        "strength": "mention",
+        "quote": "",
+    }
     return Evidence(label=label, kind=kind, name=name, **(defaults | fields))
 
 
@@ -30,16 +37,24 @@ def _inferred(**fields: object) -> CvInferredFields:
 
 def _questions(rows: list[Evidence], missing: list[str], **inferred: object) -> list[str]:
     info = _inferred(**inferred)
-    experiences = summary.experience_lines(rows, info.counted_until)
+    experiences = summary.experience_lines(rows, UNTIL)
     languages = summary.language_lines(rows)
     vague = summary.vague_mentions(rows)
     return summary.review_questions(experiences, languages, vague, info, missing)
 
 
-def test_only_open_jobs_are_asked_about():
+def test_only_ongoing_jobs_still_to_confirm_are_asked_about():
     rows = [
-        _row("E1", "experience", "QA at Example", periods=[["2019-07-01", UNTIL.isoformat()]]),
+        _row(
+            "E1",
+            "experience",
+            "QA at Example",
+            periods=[["2019-07-01", None]],
+            counted_until=UNTIL,
+        ),
         _row("E2", "experience", "Tester at Sample", periods=[["2015-01-01", "2019-07-01"]]),
+        # Confirmed by the user earlier: still going on, never asked again.
+        _row("E3", "experience", "Mentor at Sample", periods=[["2021-01-01", None]]),
     ]
 
     questions = _questions(rows, missing=[], cv_language="")  # only the jobs matter here
@@ -77,13 +92,41 @@ def test_missing_fields_are_asked_with_what_the_cv_suggests():
 
 def test_skills_used_at_work_come_first_then_by_years():
     rows = [
+        _row("E1", "experience", "QA at Example", periods=[["2021-06-01", "2024-06-01"]]),
+        _row("E2", "experience", "Tester at Sample", periods=[["2016-01-01", "2021-06-01"]]),
         _row("E5", "skill", "Jira", strength="mention"),
-        _row("E6", "skill", "Playwright", strength="detailed", years=3.0),
-        _row("E7", "skill", "Postman", strength="detailed", years=5.5),
+        _row("E6", "skill", "Playwright", strength="detailed", based_on=["E1"]),
+        _row("E7", "skill", "Postman", strength="detailed", based_on=["E1", "E2"]),
         _row("E8", "skill", "Python", strength="weak"),
     ]
 
-    top, total = summary.skill_lines(rows)
+    top, total = summary.skill_lines(rows, UNTIL)
 
-    assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
+    assert [(line.name, line.years) for line in top] == [
+        ("Postman", 8.42),  # both jobs
+        ("Playwright", 3.0),
+        ("Jira", None),
+        ("Python", None),
+    ]
     assert total == 4
+
+
+def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmation():
+    rows = [
+        _row("E1", "experience", "Dev at Example", periods=[["2019-06-01", "2022-03-01"]]),
+        _row(
+            "E2",
+            "experience",
+            "Lead at Sample",
+            periods=[["2022-03-01", None]],
+            counted_until=date(2026, 3, 1),
+        ),
+        _row("E3", "experience", "Mentor at Sample", periods=[["2023-01-01", None]]),
+    ]
+
+    lines = {line.label: line for line in summary.experience_lines(rows, UNTIL)}
+
+    assert lines["E1"].period == "2019-06 to 2022-02"  # stored end 2022-03-01: Feb was the last
+    assert lines["E2"].period == "2022-03 to present (counted until 2026-03-01, to confirm)"
+    assert (lines["E2"].years, lines["E2"].counted_until) == (4.0, date(2026, 3, 1))
+    assert (lines["E3"].period, lines["E3"].counted_until) == ("2023-01 to present", None)

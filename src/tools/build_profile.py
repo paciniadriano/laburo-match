@@ -52,8 +52,9 @@ async def build_profile_tool(
     rows = await active_evidence(session, user_id)
     inferred = built.inferred
     missing = await refresh_completeness(session, user_id)
-    experiences = summary.experience_lines(rows, inferred.counted_until)
-    top_skills, skills_total = summary.skill_lines(rows)
+    today = clock.now().date()
+    experiences = summary.experience_lines(rows, today)
+    top_skills, skills_total = summary.skill_lines(rows, today)
     languages = summary.language_lines(rows)
     vague = summary.vague_mentions(rows)
     return BuildProfileResult(
