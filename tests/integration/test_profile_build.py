@@ -4,11 +4,9 @@ import asyncio
 import uuid
 from datetime import date
 
-import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.profile import build
 from src.app.profile.build import build_from_cv
 from src.app.profile.cv.intake import store_cv
 from src.db.models import CvFile, Evidence, User
@@ -68,22 +66,24 @@ async def test_the_same_cv_is_never_read_twice(session: AsyncSession, fake_llm: 
     assert len(fake_llm.calls_for("profile_build")) == 1
 
 
-async def test_a_new_prompt_reads_the_cv_again_and_labels_keep_counting(
-    session: AsyncSession, fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+async def test_a_reading_made_with_an_older_prompt_is_kept(
+    session: AsyncSession, fake_llm: FakeLLM
 ):
+    # Once the user reviewed a reading it is their profile: a prompt or model change must not
+    # re-read the CV and wipe what they confirmed.
     user_id = await _user_with_cv(session)
-    fake_llm.script("profile_build", sample_reading(), sample_reading())
+    fake_llm.script("profile_build", sample_reading())  # one answer: a second reading fails
     await build_from_cv(session, user_id)
+    cv = await session.scalar(select(CvFile).where(CvFile.user_id == user_id, CvFile.active))
+    assert cv is not None
+    cv.profile_build_version = "an-older-prompt"
+    await session.flush()
 
-    monkeypatch.setattr(build, "version_hash", lambda task, settings: "a-newer-prompt")
-    rebuilt = await build_from_cv(session, user_id)
+    again = await build_from_cv(session, user_id)
 
-    assert rebuilt is not None and not rebuilt.from_cache
-    old = await _evidence(session, user_id, active=False)
-    new = await _evidence(session, user_id, active=True)
-    assert len(old) == len(new) == 5
-    # E1..E5 now name the old reading; the new one starts at E6, so no label names two items.
-    assert {row.label for row in new} == {"E6", "E7", "E8", "E9", "E10"}
+    assert again is not None and again.from_cache
+    labels = {row.label for row in await _evidence(session, user_id, active=True)}
+    assert labels == {"E1", "E2", "E3", "E4", "E5"}
 
 
 async def test_a_new_cv_keeps_counting_labels_after_the_old_one(

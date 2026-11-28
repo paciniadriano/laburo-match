@@ -1,5 +1,6 @@
 """`build_profile` the way a host calls it: through an MCP client, against a real database."""
 
+import json
 from typing import Any
 
 from fastmcp import Client
@@ -9,13 +10,14 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.app.profile.build import build_from_cv
 from src.app.profile.cv.intake import store_cv
+from src.app.profile.seed import seed_sample_profile
 from src.app.profile.store import ensure_user
 from src.config.settings import Settings
 from src.core import clock
 from src.core.security import verify_upload_token
 from src.db.models import User
 from src.server import create_mcp_server
-from tests.conftest import SAMPLE_CV
+from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 from tests.factories import sample_reading
 from tests.fakes.fake_llm import FakeLLM
 
@@ -111,3 +113,19 @@ async def test_a_user_replacing_their_cv_gets_a_new_link(
     result = await _call(engine, new_upload_link=True)
 
     assert result["status"] == "upload_needed"
+
+
+async def test_the_seeded_profile_is_reviewed_without_calling_the_model(
+    engine: AsyncEngine, committed_sessions: Sessions, fake_llm: FakeLLM
+):
+    async with committed_sessions() as session:
+        sample = json.loads(SAMPLE_EVIDENCE.read_text())
+        await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
+        await session.commit()
+
+    result = await _call(engine)  # nothing scripted: any LLM call would fail the test
+
+    assert result["status"] == "ready"
+    assert len(result["experiences"]) == 4
+    assert result["missing_required_fields"] == []
+    assert fake_llm.calls == []

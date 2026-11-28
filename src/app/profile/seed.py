@@ -8,9 +8,11 @@ profile: seeding replaces that profile and its CV.
 """
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,10 +20,15 @@ from src.app.profile.cv.intake import store_cv
 from src.app.profile.evidence import content_hash, union_years
 from src.config.data.levels import certificate_level
 from src.core.text import normalize_name
-from src.db.models import Evidence, Profile, User
+from src.db.models import CvFile, Evidence, Profile, User
+from src.models.cv_profile import CvInferredFields
 from src.models.profile import Constraints, Exclusions, Preferences
 
 LOCAL_USER = "local"
+# The sample evidence is a hand-made reading of the sample CV: it is stored as the CV's reading
+# (marked "seed"), so `build_profile` never sends the sample CV to the model and never replaces
+# the hand-made items.
+SEED_READING_VERSION = "seed"
 # The sample file names its languages in English; the table stores ISO 639-1 codes.
 _SAMPLE_LANGUAGES = {"Spanish": "es", "English": "en", "Portuguese": "pt"}
 
@@ -57,6 +64,20 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
         "cv_file_id": cv_file_id,
         **_language_fields(item),
     }
+
+
+def _sample_reading(sample: dict[str, Any]) -> CvInferredFields:
+    """What a reading of the sample CV suggests, as `profile_build` would store it."""
+    return CvInferredFields(
+        cv_language="en",
+        suggested_target_roles=["Senior Frontend Engineer", "Frontend Engineer"],
+        suggested_seniority="senior",
+        stated_location="Rosario, Santa Fe, Argentina",
+        stated_citizenships=["AR", "IT"],
+        counted_until=date.fromisoformat(sample["as_of"]),
+        dropped_unverified=0,
+        dropped_personal=0,
+    )
 
 
 def _language_fields(item: dict[str, Any]) -> dict[str, Any]:
@@ -118,6 +139,14 @@ async def seed_sample_profile(
 
     # The CV goes in after the profile, so the completeness it computes sees the constraints.
     cv = await store_cv(session, user_id, cv_pdf)
+    await session.execute(
+        update(CvFile)
+        .where(CvFile.id == cv.cv_file_id)
+        .values(
+            profile_build_version=SEED_READING_VERSION,
+            profile_build=_sample_reading(sample).model_dump(mode="json"),
+        )
+    )
 
     rows = [_evidence_row(user_id, cv.cv_file_id, item) for item in sample["evidence"]]
     evidence = insert(Evidence)

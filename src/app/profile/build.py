@@ -1,8 +1,9 @@
 """Read the user's active CV with the LLM once, and store what code verified as evidence.
 
-The result is cached on the CV row: while `profile_build_version` equals the task's version
-hash, the same CV is never sent to the model again. Changing the prompt, schema, model or its
-parameters changes the hash, so the next call reads the CV again.
+A stored reading is kept, whatever prompt or model produced it: once the user has reviewed
+and corrected it, it is their profile, not a cache that can be recomputed. A new CV is read
+(it is a new row), and a reading that failed is retried. `profile_build_version` records which
+prompt, schema and model produced the reading, for audit only.
 """
 
 import re
@@ -16,13 +17,11 @@ from src import llm
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
 from src.app.profile.evidence import content_hash, union_years
 from src.config.constants import CV_TEXT_MAX_CHARS
-from src.config.settings import get_settings
 from src.core import clock
 from src.core.text import normalize_name
 from src.db.models import CvFile, Evidence
 from src.llm.backend import Usage
 from src.llm.tasks import PROFILE_BUILD
-from src.llm.versioning import version_hash
 from src.models.cv_profile import CvInferredFields, CvProfileDraft
 
 _LABEL = re.compile(r"E(\d+)")
@@ -52,8 +51,7 @@ async def build_from_cv(session: AsyncSession, user_id: UUID) -> CvBuild | None:
     if cv is None:
         return None
 
-    current_version = version_hash(PROFILE_BUILD, get_settings())
-    if cv.profile_build_version == current_version and cv.profile_build is not None:
+    if cv.profile_build is not None:  # read before: never again, so nothing confirmed is lost
         inferred = CvInferredFields.model_validate(cv.profile_build)
         return CvBuild(cv.id, inferred, evidence_stored=0, from_cache=True, usage=Usage())
 

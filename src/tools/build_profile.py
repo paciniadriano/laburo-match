@@ -1,8 +1,8 @@
 """`build_profile`: the upload link, or what the user's CV says, ready for one review stop.
 
 Read it as the steps of the tool. The CV is normally read when it is uploaded, so this call
-only reads what is stored; it calls the model itself only when that reading failed or the
-prompt changed since. It never writes the profile: the user confirms, `update_profile` saves.
+only reads what is stored; it calls the model itself only when that reading failed. It never
+writes the profile: the user confirms, `update_profile` saves.
 """
 
 from uuid import UUID

@@ -26,7 +26,7 @@
 
 ## 3.3 `profile_build` LLM task
 - [x] `llm/prompts/profile_build.py` and its schema in `models/`: evidence items (kind, name, quote, strength `detailed`/`mention`/`weak`, periods), language items (level, source), suggested target roles, inferred location. Registered in `LLM_TASKS`, stable prefix first, CV fenced as untrusted
-- [x] Code verifies quotes verbatim against the CV text, computes years as the union of periods, assigns stable labels E1…, drops ID numbers and birth dates, deduplicates languages; a new CV deactivates the old CV's evidence. Cached by CV hash + version hash
+- [x] Code verifies quotes verbatim against the CV text, computes years as the union of periods, assigns stable labels E1…, drops ID numbers and birth dates, deduplicates languages; a new CV deactivates the old CV's evidence. Read once per CV and kept (after review it is the user's profile; the version hash is recorded for audit)
 - [x] Tests: fake LLM output with a fake quote, overlapping periods, a personal ID and a duplicate language
 - [x] One real call verified on the sample CV (and on 11 consented real CVs kept outside the repo: experiences match a hand count on all 12, 4 of ~600 items dropped, $0.02 in total)
 

@@ -69,7 +69,7 @@ def register_ui_routes(mcp: FastMCP, get_state: StateGetter) -> None:
             logger.exception("CV upload failed")
             return _error(500, "INTERNAL_ERROR", "The upload failed. Try again in a moment.")
 
-        # A CV read before costs nothing here: the reading is cached per CV and prompt version.
+        # A CV read before costs nothing here: its stored reading is kept.
         read = await read_uploaded_cv(state.sessions, stored.user_id)
 
         received = (
