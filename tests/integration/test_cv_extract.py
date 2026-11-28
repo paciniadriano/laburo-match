@@ -27,6 +27,27 @@ async def test_text_based_cvs_are_read(name: str):
     assert "React" in "".join(pages)
 
 
+async def test_justified_lines_are_read_in_order():
+    # Each tab is a wide justified space. With pdfminer's default margin the left halves came
+    # out as one column and the right halves as another, mixing the sentences.
+    page = "\n".join(
+        [
+            "Led the QA team\tof the payments platform",
+            "Cut the release\tbugs by half in a year",
+            "Wrote the test\tplan for every sprint",
+        ]
+    )
+
+    text = (await extract_pdf_pages(make_pdf([page])))[0]
+
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    assert lines == [
+        "Led the QA team of the payments platform",
+        "Cut the release bugs by half in a year",
+        "Wrote the test plan for every sprint",
+    ]
+
+
 async def test_a_scanned_cv_is_rejected_before_any_llm_call():
     pages = await extract_pdf_pages((SAMPLES / "hard/scanned.pdf").read_bytes())
     with pytest.raises(CvScannedError):

@@ -22,6 +22,7 @@
 - [x] PDF text with `pdfminer.six` in a subprocess with a timeout (ported from spike 1.6); quality check before any LLM call (100 chars/page, 5 % bad chars incl. `(cid:N)`, 60 % readable words) → `CV_SCANNED` / `CV_UNREADABLE`; stored in `cv_files`, never on disk
 - [x] Verified: FastMCP's Host/Origin guard covers custom routes (it is app-wide middleware): a foreign Host gets 421 and a foreign Origin 403 on `/upload`, and the same requests reach the route with the guard off
 - [x] Tests: valid, expired and forged token; non-PDF, oversize, too many pages; scanned and garbled fixtures rejected; a subprocess timeout kills the worker. Fictional fixtures only (sample CV + generated hard PDFs)
+- [x] Checked on 7 real CVs (kept outside the repo): one was wrongly rejected and two came out scrambled. Fixed: an unmapped glyph counts once, `char_margin=4`, blocks repeated from earlier pages are removed. All 7 pass; fictional tests cover each fix
 
 ## 3.3 `profile_build` LLM task
 - [ ] `llm/prompts/profile_build.py` and its schema in `models/`: evidence items (kind, name, quote, strength `detailed`/`mention`/`weak`, periods), language items (level, source), suggested target roles, inferred location. Registered in `LLM_TASKS`, stable prefix first, CV fenced as untrusted

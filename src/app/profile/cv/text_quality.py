@@ -20,6 +20,7 @@ MIN_WORD_RATIO = 0.60  # share of letter-bearing tokens made only of letters
 # Cc = control, Co = private use (icon fonts), Cn = unassigned.
 BAD_CATEGORIES = {"Cc", "Co", "Cn"}
 ALLOWED_CONTROL = {"\n", "\t", "\r"}
+UNMAPPED_GLYPH = re.compile(r"\(cid:\d+\)")
 
 Verdict = Literal["ok", "scanned", "unreadable"]
 
@@ -58,12 +59,13 @@ def word_ratio(text: str) -> float:
 
 
 def assess(pages: list[str]) -> TextQuality:
-    text = "\n".join(pages)
+    # pdfminer writes a glyph its font cannot map as the literal "(cid:N)". That is one glyph,
+    # not eight bad characters: a LaTeX CV whose ligatures and bullets are unmapped is still
+    # readable. Junk fonts are still caught, since there almost every glyph is one.
+    text = UNMAPPED_GLYPH.sub("�", "\n".join(pages))
     visible = [c for c in text if not c.isspace()]
     chars_per_page = len(visible) / max(len(pages), 1)
     bad_count = sum(1 for c in visible if is_bad_char(c))
-    # pdfminer writes unmapped glyphs as the literal "(cid:N)"; count those characters as bad too.
-    bad_count += sum(len(m) for m in re.findall(r"\(cid:\d+\)", text))
     bad_ratio = min(bad_count / max(len(visible), 1), 1.0)
     words = word_ratio(text)
 

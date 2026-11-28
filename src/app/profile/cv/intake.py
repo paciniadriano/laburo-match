@@ -12,6 +12,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.cv.extract import extract_pdf_pages
+from src.app.profile.cv.repeated_blocks import drop_repeated_blocks
 from src.app.profile.cv.text_quality import ensure_readable
 from src.app.profile.store import ensure_profile, refresh_completeness
 from src.config.constants import CV_MAX_BYTES
@@ -40,8 +41,9 @@ def check_pdf_bytes(content: bytes) -> None:
 async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> StoredCv:
     """Validate, read and store a CV as the user's only active one. The caller commits."""
     # 1. Reject what is cheap to reject, then read the text and judge it, all before writing.
+    # The stored text is the cleaned one: the model reads it and quotes are checked against it.
     check_pdf_bytes(content)
-    pages = await extract_pdf_pages(content)
+    pages = drop_repeated_blocks(await extract_pdf_pages(content))
     ensure_readable(pages)
     sha256 = hashlib.sha256(content).hexdigest()
 
