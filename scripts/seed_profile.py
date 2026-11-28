@@ -23,10 +23,7 @@ async def main() -> None:
             await session.commit()
     finally:
         await engine.dispose()
-    print(
-        f"Seeded user 'local': {result.evidence_seeded} evidence items "
-        f"({result.languages_skipped} language items skipped until task 3.4)."
-    )
+    print(f"Seeded user 'local': {result.evidence_seeded} evidence items.")
 
 
 if __name__ == "__main__":

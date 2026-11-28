@@ -19,6 +19,7 @@ from datetime import date
 from src.app.profile.periods import parse_period, present_date
 from src.app.profile.personal_data import looks_personal, strip_street
 from src.app.profile.quotes import contains_verbatim
+from src.config.data.levels import certificate_level
 from src.core.text import normalize_name
 from src.models.cv_profile import (
     CvExperience,
@@ -171,7 +172,12 @@ def _merge_skills(skills: Iterable[EvidenceDraft]) -> list[EvidenceDraft]:
 
 
 def _language(lang: CvLanguage) -> EvidenceDraft:
-    cefr = lang.cefr_estimate or None
+    # A certificate the table knows decides the level; otherwise the model's reading stands.
+    # The score may sit in either field ("IELTS" / "7.5").
+    from_table = (
+        certificate_level(f"{lang.certificate} {lang.stated_level}") if lang.certificate else None
+    )
+    cefr = from_table or lang.cefr_estimate or None
     return EvidenceDraft(
         kind="language",
         name=lang.name or lang.language,

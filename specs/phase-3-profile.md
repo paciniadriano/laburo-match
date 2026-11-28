@@ -31,8 +31,8 @@
 - [x] One real call verified on the sample CV (and on 11 consented real CVs kept outside the repo: experiences match a hand count on all 12, 4 of ~600 items dropped, $0.02 in total)
 
 ## 3.4 CEFR table
-- [ ] `config/data/levels.py`: certificate → CEFR (§8). Certificate levels are shown "to confirm", never applied automatically
-- [ ] Tests per certificate family
+- [x] `config/data/levels.py`: certificate → CEFR (§8). Certificate levels are shown "to confirm", never applied automatically
+- [x] Tests per certificate family (and the seed now stores the sample's languages through the table)
 
 ## 3.5 `build_profile` tool
 - [ ] No active CV → signed upload link. CV present → evidence summary, inferred fields, language levels to confirm, 2–3 vague (`weak`) mentions, missing required fields, `next_step_hint`
@@ -73,4 +73,4 @@
 - [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
 
-Stopped at: 3.1–3.3 done (2026-11-28). Next: 3.4, the CEFR table. Open points for 3.5: CV_SCANNED / CV_UNREADABLE now come from `/upload`, not from `build_profile`; show ongoing jobs with `counted_until` for confirmation; ask for the CV's own language when the CV does not list it (`cv_language`); contact fields (email, LinkedIn, GitHub) by regex in code.
+Stopped at: 3.1–3.4 done (2026-11-28). Next: 3.5, the `build_profile` tool. Open points for 3.5: CV_SCANNED / CV_UNREADABLE now come from `/upload`, not from `build_profile`; show ongoing jobs with `counted_until` for confirmation; ask for the CV's own language when the CV does not list it (`cv_language`); contact fields (email, LinkedIn, GitHub) by regex in code.

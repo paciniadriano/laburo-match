@@ -16,18 +16,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.cv.intake import store_cv
 from src.app.profile.evidence import content_hash, union_years
+from src.config.data.levels import certificate_level
 from src.core.text import normalize_name
 from src.db.models import Evidence, Profile, User
 from src.models.profile import Constraints, Exclusions, Preferences
 
 LOCAL_USER = "local"
+# The sample file names its languages in English; the table stores ISO 639-1 codes.
+_SAMPLE_LANGUAGES = {"Spanish": "es", "English": "en", "Portuguese": "pt"}
 
 
 @dataclass(frozen=True)
 class SeedResult:
     user_id: Any
     evidence_seeded: int
-    languages_skipped: int
 
 
 def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[str, Any]:
@@ -53,6 +55,28 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
         ),
         "active": True,
         "cv_file_id": cv_file_id,
+        **_language_fields(item),
+    }
+
+
+def _language_fields(item: dict[str, Any]) -> dict[str, Any]:
+    """CEFR level and its source, the way a CV reading would store them.
+
+    "native" is C2 as the person states it; a certificate goes through the same table as a
+    real CV, so the seeded English level comes from "Cambridge C1 Advanced".
+    """
+    if item["kind"] != "language":
+        return {"language": None, "cefr": None, "level_source": None}
+    if item["level_source"] == "certificate":
+        return {
+            "language": _SAMPLE_LANGUAGES[item["name"]],
+            "cefr": certificate_level(item.get("note", "")),
+            "level_source": "certificate",
+        }
+    return {
+        "language": _SAMPLE_LANGUAGES[item["name"]],
+        "cefr": "C2" if item["cefr"] == "native" else item["cefr"],
+        "level_source": "self_assessed",
     }
 
 
@@ -95,9 +119,7 @@ async def seed_sample_profile(
     # The CV goes in after the profile, so the completeness it computes sees the constraints.
     cv = await store_cv(session, user_id, cv_pdf)
 
-    # Language levels (CEFR) need the certificate table of task 3.4.
-    items = [item for item in sample["evidence"] if item["kind"] != "language"]
-    rows = [_evidence_row(user_id, cv.cv_file_id, item) for item in items]
+    rows = [_evidence_row(user_id, cv.cv_file_id, item) for item in sample["evidence"]]
     evidence = insert(Evidence)
     await session.execute(
         evidence.on_conflict_do_update(
@@ -108,8 +130,4 @@ async def seed_sample_profile(
         ),
         rows,
     )
-    return SeedResult(
-        user_id=user_id,
-        evidence_seeded=len(rows),
-        languages_skipped=len(sample["evidence"]) - len(items),
-    )
+    return SeedResult(user_id=user_id, evidence_seeded=len(rows))

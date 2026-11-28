@@ -1,10 +1,12 @@
 """Code decides what part of the model's reading of a CV becomes evidence."""
 
 from datetime import date
+from typing import Literal
 
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
 from src.app.profile.evidence import union_years
 from src.models.cv_profile import (
+    Cefr,
     CvExperience,
     CvLanguage,
     CvOtherItem,
@@ -238,3 +240,42 @@ def test_a_saved_date_older_than_the_cv_itself_is_a_placeholder():
     assert result.inferred.counted_until == TODAY
     job = _named(result.evidence, "Frontend Developer at Example Fintech")
     assert job.periods == [(date(2019, 6, 1), date(2022, 3, 1))]
+
+
+def _english(certificate: str, stated: str, estimate: Cefr | Literal[""]) -> CvProfileDraft:
+    return _draft(
+        languages=[
+            CvLanguage(
+                language="en",
+                name="English",
+                stated_level=stated,
+                certificate=certificate,
+                cefr_estimate=estimate,
+                quote="English: C1 (Cambridge C1 Advanced)",
+            ),
+        ]
+    )
+
+
+def test_a_certificate_the_table_knows_beats_the_models_reading():
+    english = _named(
+        verify_cv_draft(_english("B2 First", "", "C1"), CV_TEXT, TODAY).evidence, "English"
+    )
+
+    assert (english.cefr, english.level_source) == ("B2", "certificate")
+
+
+def test_a_score_in_the_stated_level_still_counts():
+    english = _named(
+        verify_cv_draft(_english("IELTS", "8.5", ""), CV_TEXT, TODAY).evidence, "English"
+    )
+
+    assert english.cefr == "C2"
+
+
+def test_an_unknown_certificate_keeps_the_models_reading():
+    draft = _english("International English Test", "B2", "B2")
+
+    english = _named(verify_cv_draft(draft, CV_TEXT, TODAY).evidence, "English")
+
+    assert (english.cefr, english.level_source) == ("B2", "certificate")

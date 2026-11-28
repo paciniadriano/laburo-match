@@ -22,14 +22,26 @@ async def _count(session: AsyncSession, table: type) -> int:
 async def test_seed_creates_a_complete_profile_with_evidence(session: AsyncSession):
     result = await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
-    assert (result.evidence_seeded, result.languages_skipped) == (28, 3)
+    assert result.evidence_seeded == 31
     assert await _count(session, User) == 1
     assert await _count(session, Profile) == 1
-    assert await _count(session, Evidence) == 28
+    assert await _count(session, Evidence) == 31
     row = (await session.execute(select(Profile))).scalar_one()
     assert row.is_complete is True
     assert row.constraints["country"] == "AR"
     assert row.exclusions["max_job_age_days"] == 30
+
+
+async def test_seeded_languages_carry_their_cefr_level(session: AsyncSession):
+    await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
+
+    rows = await session.scalars(select(Evidence).where(Evidence.kind == "language"))
+    levels = {row.language: (row.cefr, row.level_source) for row in rows}
+    assert levels == {
+        "es": ("C2", "self_assessed"),
+        "en": ("C1", "certificate"),  # from the certificate table: "Cambridge C1 Advanced"
+        "pt": ("B1", "self_assessed"),
+    }
 
 
 async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
@@ -39,7 +51,7 @@ async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
     await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
     assert await _count(session, User) == 1
-    assert await _count(session, Evidence) == 28
+    assert await _count(session, Evidence) == 31
     assert set(await session.scalars(select(Evidence.id))) == ids_before  # same rows, not new ones
 
 
