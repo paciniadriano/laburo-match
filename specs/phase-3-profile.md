@@ -42,6 +42,7 @@
 ## 3.6 `update_profile` (two-step)
 - [ ] `profile_update_parse` LLM task: natural language → structured diff validated by Pydantic
 - [ ] Preview stored in `profile_changes`, bound to `profile_version`; `apply=True, change_id=…` applies with `UPDATE … WHERE profile_version = :expected`; superseded, expired or unknown → `NO_PENDING_CHANGE`; stale → `PROFILE_CHANGED`
+- [ ] Evidence edits in the diff, because they are what `build_profile`'s questions ask for: confirm or set a language level (`level_source = user_confirmed`), confirm an ongoing job (clear `counted_until`) or close it at a date, add user evidence (`source=user`) for a vague mention, optionally `based_on` a job. A preview naming an inactive label is rejected, and every evidence write (new CV, reading, edit) bumps `profile_version`, so a preview computed before a new CV can never apply
 - [ ] After applying, the result says the verdicts of the latest search are now stale (the fit delta waits for matching in phase 5). Writing style goes through the same path
 - [ ] Tests: preview then apply; a new preview supersedes the old one; a stale preview is rejected; isolation between users
 
@@ -73,4 +74,4 @@
 - [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
 
-Stopped at: 3.1–3.5 done (2026-11-28). Next: 3.6, `update_profile`. Open point: contact fields (email, LinkedIn, GitHub) by regex in code, moved to phase 7 where drafts use them, so no email travels in tool results before then.
+Stopped at: 3.1–3.5 done, plus the two fixes from the review (stored reading kept; skills rest on items, years computed) (2026-11-28). Next: 3.6, `update_profile`, including evidence edits. Open point: contact fields (email, LinkedIn, GitHub) by regex in code, moved to phase 7 where drafts use them, so no email travels in tool results before then.
