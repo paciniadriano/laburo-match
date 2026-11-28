@@ -19,7 +19,7 @@ from src.config.constants import CV_MAX_BYTES
 from src.core import clock
 from src.core.errors import CvRejectedError, CvTooLargeError, DomainError
 from src.routers.context import AppState
-from src.tools.upload_cv import upload_cv_tool
+from src.tools.upload_cv import read_uploaded_cv, upload_cv_tool
 
 logger = logging.getLogger(__name__)
 
@@ -69,15 +69,21 @@ def register_ui_routes(mcp: FastMCP, get_state: StateGetter) -> None:
             logger.exception("CV upload failed")
             return _error(500, "INTERNAL_ERROR", "The upload failed. Try again in a moment.")
 
-        message = (
-            "This CV was already uploaded; nothing changed."
+        # A CV read before costs nothing here: the reading is cached per CV and prompt version.
+        read = await read_uploaded_cv(state.sessions, stored.user_id)
+
+        received = (
+            "This CV was already uploaded."
             if stored.unchanged
             else f"CV received ({stored.page_count} pages)."
         )
+        outcome = "It has been read." if read is not None else "It will be read in the chat."
+        back = "Go back to your assistant and say it is uploaded."
         return JSONResponse(
             {
                 "status": "unchanged" if stored.unchanged else "stored",
-                "message": f"{message} Go back to your assistant and say it is uploaded.",
+                "read": read is not None,
+                "message": f"{received} {outcome} {back}",
             }
         )
 

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.completeness import missing_required_fields
 from src.core.errors import ProfileRequiredError
-from src.db.models import CvFile, Profile, User
+from src.db.models import CvFile, Evidence, Profile, User
 from src.models.profile import Constraints, Preferences
 
 
@@ -36,6 +36,19 @@ async def find_user_id(session: AsyncSession, subject: str) -> UUID:
     return user_id
 
 
+async def ensure_user(session: AsyncSession, subject: str) -> UUID:
+    """The caller's user id, creating the account on first contact.
+
+    Setting up a profile is how a new user arrives, so it must not require one. An upsert, so
+    two first calls at once still make one account.
+    """
+    users = insert(User).values(external_id=subject)
+    upsert = users.on_conflict_do_update(
+        index_elements=["external_id"], set_={"external_id": users.excluded.external_id}
+    )
+    return (await session.execute(upsert.returning(User.id))).scalar_one()
+
+
 async def ensure_profile(session: AsyncSession, user_id: UUID) -> None:
     """Create the empty profile row if the user has none yet; never touches an existing one."""
     await session.execute(
@@ -61,14 +74,25 @@ async def refresh_completeness(session: AsyncSession, user_id: UUID) -> list[str
     )
     if profile is None:
         raise ProfileRequiredError()
-    has_active_cv = bool(
-        await session.scalar(select(exists().where(CvFile.user_id == user_id, CvFile.active)))
-    )
     missing = missing_required_fields(
         Constraints.model_validate(profile.constraints),
         Preferences.model_validate(profile.preferences),
-        has_active_cv,
+        await has_active_cv(session, user_id),
     )
     profile.is_complete = not missing
     await session.flush()
     return missing
+
+
+async def has_active_cv(session: AsyncSession, user_id: UUID) -> bool:
+    return bool(
+        await session.scalar(select(exists().where(CvFile.user_id == user_id, CvFile.active)))
+    )
+
+
+async def active_evidence(session: AsyncSession, user_id: UUID) -> list[Evidence]:
+    """What currently counts as the user's background: older readings and CVs are inactive."""
+    rows = await session.scalars(
+        select(Evidence).where(Evidence.user_id == user_id, Evidence.active)
+    )
+    return list(rows)

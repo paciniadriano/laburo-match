@@ -16,9 +16,11 @@ from src.config.constants import CV_MAX_BYTES
 from src.config.settings import Settings
 from src.core import clock
 from src.core.security import sign_upload_token
-from src.db.models import CvFile, User
+from src.db.models import CvFile, Evidence, User
 from src.server import create_mcp_server, http_options
 from tests.conftest import SAMPLE_CV
+from tests.factories import sample_reading
+from tests.fakes.fake_llm import FakeLLM
 
 SECRET = "route-test-secret"
 SETTINGS = Settings.from_env_file(None).model_copy(
@@ -87,6 +89,46 @@ async def test_a_valid_link_stores_the_cv_for_its_user(
         async with committed_sessions() as session:
             owners = await session.scalars(select(CvFile.user_id).where(CvFile.active))
             assert list(owners) == [user]
+
+
+async def test_an_uploaded_cv_is_read_right_away_and_only_once(
+    engine: AsyncEngine,
+    user: uuid.UUID,
+    committed_sessions: async_sessionmaker[AsyncSession],
+    fake_llm: FakeLLM,
+):
+    fake_llm.script("profile_build", sample_reading())  # one answer: a second reading fails
+    async with serve(engine) as client:
+        token = sign_upload_token(user, SECRET, clock.now())
+
+        first = await _post(client, SAMPLE_CV.read_bytes(), token)
+        again = await _post(client, SAMPLE_CV.read_bytes(), token)
+
+    assert first.json()["read"] is True and again.json()["read"] is True
+    assert "It has been read." in first.json()["message"]
+    assert len(fake_llm.calls_for("profile_build")) == 1
+    async with committed_sessions() as session:
+        labels = await session.scalars(select(Evidence.label).where(Evidence.user_id == user))
+        assert len(list(labels)) == 5
+
+
+async def test_a_failed_reading_never_loses_the_cv(
+    engine: AsyncEngine,
+    user: uuid.UUID,
+    committed_sessions: async_sessionmaker[AsyncSession],
+    fake_llm: FakeLLM,
+):
+    fake_llm.script("profile_build", RuntimeError("provider down"))
+    async with serve(engine) as client:
+        token = sign_upload_token(user, SECRET, clock.now())
+
+        response = await _post(client, SAMPLE_CV.read_bytes(), token)
+
+    assert (response.status_code, response.json()["read"]) == (200, False)
+    assert "It will be read in the chat." in response.json()["message"]
+    async with committed_sessions() as session:
+        cv = await session.scalar(select(CvFile).where(CvFile.user_id == user, CvFile.active))
+        assert cv is not None and cv.profile_build is None  # stored, waiting to be read
 
 
 async def test_an_expired_or_forged_link_is_refused(engine: AsyncEngine, user: uuid.UUID):

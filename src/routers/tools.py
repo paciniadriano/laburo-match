@@ -10,11 +10,13 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
+from src.models.build_profile import BuildProfileResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.tools.build_profile import build_profile_tool
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
@@ -28,6 +30,28 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             return mcp.tool(**options)(maps_domain_errors(function))
 
         return register
+
+    @tool(
+        name="build_profile",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # creates the account and profile row on first use
+            destructiveHint=False,
+            idempotentHint=True,  # the same CV is never read twice; repeating returns the same
+            openWorldHint=False,
+        ),
+    )
+    async def build_profile(ctx: Context, new_upload_link: bool = False) -> BuildProfileResult:
+        """Start or review the user's profile from their CV. Call it first when setting up.
+
+        Without a CV it returns a personal upload link (valid 15 minutes): give it to the user
+        and call again once they say it is uploaded. With a CV it returns what the CV shows
+        (experience, skills, education, languages) and the questions to ask, all at once. It
+        saves nothing to the profile: answers go through update_profile. Set
+        `new_upload_link=true` only when the user wants to replace their CV.
+        """
+        state = app_state(ctx)
+        async with user_session(state, create_user=True) as (session, user_id):
+            return await build_profile_tool(session, state.settings, user_id, new_upload_link)
 
     @tool(
         name="search_jobs",

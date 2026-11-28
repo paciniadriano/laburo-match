@@ -35,9 +35,9 @@
 - [x] Tests per certificate family (and the seed now stores the sample's languages through the table)
 
 ## 3.5 `build_profile` tool
-- [ ] No active CV → signed upload link. CV present → evidence summary, inferred fields, language levels to confirm, 2–3 vague (`weak`) mentions, missing required fields, `next_step_hint`
-- [ ] Idempotent: the same CV is never extracted twice. `CV_SCANNED` and `CV_UNREADABLE` mapped like the phase 2 errors
-- [ ] Tests: contract (simple parameter types, annotations); both branches; second call makes no LLM call
+- [x] No active CV → signed upload link. CV present → evidence summary, inferred fields, language levels to confirm, 2–3 vague (`weak`) mentions, missing required fields, `next_step_hint`
+- [x] Idempotent: the same CV is never extracted twice. `CV_SCANNED` and `CV_UNREADABLE` come from `/upload` (3.2), which now also reads the CV; `build_profile` raises neither
+- [x] Tests: contract (simple parameter types, annotations); both branches; second call makes no LLM call
 
 ## 3.6 `update_profile` (two-step)
 - [ ] `profile_update_parse` LLM task: natural language → structured diff validated by Pydantic
@@ -73,4 +73,4 @@
 - [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
 
-Stopped at: 3.1–3.4 done (2026-11-28). Next: 3.5, the `build_profile` tool. Open points for 3.5: CV_SCANNED / CV_UNREADABLE now come from `/upload`, not from `build_profile`; show ongoing jobs with `counted_until` for confirmation; ask for the CV's own language when the CV does not list it (`cv_language`); contact fields (email, LinkedIn, GitHub) by regex in code.
+Stopped at: 3.1–3.5 done (2026-11-28). Next: 3.6, `update_profile`. Open point: contact fields (email, LinkedIn, GitHub) by regex in code, moved to phase 7 where drafts use them, so no email travels in tool results before then.

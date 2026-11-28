@@ -24,6 +24,7 @@ PDF_MAGIC = b"%PDF-"
 
 @dataclass(frozen=True)
 class StoredCv:
+    user_id: UUID
     cv_file_id: UUID
     page_count: int
     replaced_previous: bool  # an older CV was active and is not anymore
@@ -53,7 +54,9 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
     await ensure_profile(session, user_id)
     active = await session.scalar(select(CvFile).where(CvFile.user_id == user_id, CvFile.active))
     if active is not None and active.sha256 == sha256:
-        return StoredCv(active.id, active.page_count, replaced_previous=False, unchanged=True)
+        return StoredCv(
+            user_id, active.id, active.page_count, replaced_previous=False, unchanged=True
+        )
 
     # 3. A new CV replaces the old one, and what was read from the old one stops counting.
     if active is not None:
@@ -76,4 +79,6 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
     session.add(cv)
     await session.flush()
     await refresh_completeness(session, user_id)
-    return StoredCv(cv.id, cv.page_count, replaced_previous=active is not None, unchanged=False)
+    return StoredCv(
+        user_id, cv.id, cv.page_count, replaced_previous=active is not None, unchanged=False
+    )

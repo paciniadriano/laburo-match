@@ -50,7 +50,7 @@
 
     send.addEventListener("click", async () => {
       send.disabled = true;
-      show("Uploading…", true);
+      show("Uploading and reading your CV… this can take up to a minute.", true);
       try {
         const response = await fetch("/upload", {
           method: "POST",

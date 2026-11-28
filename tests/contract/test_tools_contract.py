@@ -10,7 +10,7 @@ from mcp.types import Tool
 from src.config.settings import Settings
 from src.server import create_mcp_server
 
-EXPECTED_TOOLS = {"search_jobs", "screen_batch", "list_jobs"}
+EXPECTED_TOOLS = {"build_profile", "search_jobs", "screen_batch", "list_jobs"}
 
 
 @pytest.fixture
@@ -40,6 +40,9 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     assert not (search.destructiveHint or screen.destructiveHint)
     listing = tools["list_jobs"].annotations
     assert listing is not None and listing.readOnlyHint is True  # it never changes a verdict
+    profile = tools["build_profile"].annotations
+    assert profile is not None and profile.idempotentHint is True  # a CV is never read twice
+    assert not profile.destructiveHint
 
 
 async def test_every_tool_has_a_description_for_the_model(tools: dict[str, Tool]):

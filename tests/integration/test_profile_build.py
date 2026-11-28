@@ -13,103 +13,10 @@ from src.app.profile.build import build_from_cv
 from src.app.profile.cv.intake import store_cv
 from src.db.models import CvFile, Evidence, User
 from src.llm.runner import use_backend
-from src.models.cv_profile import (
-    CvExperience,
-    CvLanguage,
-    CvOtherItem,
-    CvProfileDraft,
-    CvSkill,
-)
 from tests.conftest import SAMPLE_CV
+from tests.factories import example_studio_reading, sample_reading
 from tests.fakes.fake_llm import FakeLLM
 from tests.pdf_factory import CV_PAGE, make_pdf
-
-
-def sample_reading() -> CvProfileDraft:
-    """What a model could answer for the fictional sample CV, with one personal item."""
-    return CvProfileDraft(
-        cv_language="en",
-        experiences=[
-            CvExperience(
-                title="Senior Frontend Engineer",
-                company="Nimbus Logistics",
-                start="2022-03",
-                end="present",
-                quote="Senior Frontend Engineer · Nimbus Logistics (remote)",
-            ),
-            CvExperience(
-                title="Frontend Developer",
-                company="Pampa Fintech",
-                start="2019-06",
-                end="2022-02",
-                quote="Frontend Developer · Pampa Fintech",
-            ),
-        ],
-        skills=[
-            CvSkill(
-                name="React",
-                strength="detailed",
-                quote="Built a shared component library in React and TypeScript",
-                used_in_experiences=[0, 1],
-                used_in_other=[],
-            ),
-            CvSkill(
-                name="Docker",
-                strength="weak",
-                quote="Docker (basic)",
-                used_in_experiences=[],
-                used_in_other=[],
-            ),
-        ],
-        other_items=[
-            CvOtherItem(
-                kind="other",
-                name="Identity",
-                start="",
-                end="",
-                level="",
-                status="",
-                quote="DNI 12.345.678",
-            ),
-        ],
-        languages=[
-            CvLanguage(
-                language="en",
-                name="English",
-                stated_level="C1",
-                certificate="Cambridge C1 Advanced",
-                cefr_estimate="C1",
-                quote="English: C1 (Cambridge C1 Advanced, 2018)",
-            ),
-        ],
-        suggested_target_roles=["Senior Frontend Engineer"],
-        suggested_seniority="senior",
-        stated_location="Rosario, Santa Fe, Argentina",
-        stated_citizenships=["AR", "IT"],
-    )
-
-
-def example_studio_reading() -> CvProfileDraft:
-    """A reading of `CV_PAGE`: one ongoing job."""
-    return CvProfileDraft(
-        cv_language="en",
-        experiences=[
-            CvExperience(
-                title="Frontend Engineer",
-                company="Example Studio",
-                start="2020-01",
-                end="present",
-                quote="Frontend Engineer at Example Studio",
-            )
-        ],
-        skills=[],
-        other_items=[],
-        languages=[],
-        suggested_target_roles=[],
-        suggested_seniority="",
-        stated_location="",
-        stated_citizenships=[],
-    )
 
 
 async def _user_with_cv(session: AsyncSession, pdf: bytes = SAMPLE_CV.read_bytes()) -> uuid.UUID:

@@ -8,7 +8,7 @@ from uuid import UUID
 from fastmcp import Context
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.profile.store import find_user_id
+from src.app.profile.store import ensure_user, find_user_id
 from src.config.settings import Settings
 from src.core.security import current_subject
 from src.sources.base import JobSource
@@ -34,9 +34,18 @@ async def current_user_id(state: AppState) -> UUID:
 
 
 @asynccontextmanager
-async def user_session(state: AppState) -> AsyncIterator[tuple[AsyncSession, UUID]]:
-    """One session and the caller's user id, committed if the block ends without an error."""
+async def user_session(
+    state: AppState, create_user: bool = False
+) -> AsyncIterator[tuple[AsyncSession, UUID]]:
+    """One session and the caller's user id, committed if the block ends without an error.
+
+    `create_user` is for the tool a new user starts with (`build_profile`); every other tool
+    needs an existing account and fails with PROFILE_REQUIRED without one.
+    """
     async with state.sessions() as session:
-        user_id = await find_user_id(session, current_subject())
+        subject = current_subject()
+        user_id = await (
+            ensure_user(session, subject) if create_user else find_user_id(session, subject)
+        )
         yield session, user_id
         await session.commit()
