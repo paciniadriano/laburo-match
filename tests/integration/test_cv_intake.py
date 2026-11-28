@@ -104,7 +104,7 @@ async def test_cheap_checks_reject_before_any_parsing(
     async def must_not_parse(*_: object) -> list[str]:
         raise AssertionError("parsed a file the cheap checks should have rejected")
 
-    monkeypatch.setattr("src.app.profile.cv.intake.extract_pdf_pages", must_not_parse)
+    monkeypatch.setattr("src.app.profile.cv.intake.read_pdf", must_not_parse)
     with pytest.raises(error):
         await store_cv(session, await _new_user(session), content)
 

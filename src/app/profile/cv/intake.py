@@ -11,7 +11,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.profile.cv.extract import extract_pdf_pages
+from src.app.profile.cv.extract import read_pdf
 from src.app.profile.cv.repeated_blocks import drop_repeated_blocks
 from src.app.profile.cv.text_quality import ensure_readable
 from src.app.profile.store import ensure_profile, refresh_completeness
@@ -43,7 +43,8 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
     # 1. Reject what is cheap to reject, then read the text and judge it, all before writing.
     # The stored text is the cleaned one: the model reads it and quotes are checked against it.
     check_pdf_bytes(content)
-    pages = drop_repeated_blocks(await extract_pdf_pages(content))
+    pdf = await read_pdf(content)
+    pages = drop_repeated_blocks(pdf.pages)
     ensure_readable(pages)
     sha256 = hashlib.sha256(content).hexdigest()
 
@@ -70,6 +71,7 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
         sha256=sha256,
         page_count=len(pages),
         extracted_text="\n".join(pages),
+        document_date=pdf.document_date,
     )
     session.add(cv)
     await session.flush()

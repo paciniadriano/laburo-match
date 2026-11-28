@@ -11,8 +11,11 @@ def _show_line(line: str) -> str:
     return "[" + f" -{JUSTIFIED_GAP} ".join(f"({part})" for part in parts) + "] TJ"
 
 
-def make_pdf(pages: list[str]) -> bytes:
-    """One page per string, each line in Helvetica. Offsets in the xref table are exact."""
+def make_pdf(pages: list[str], mod_date: str = "") -> bytes:
+    """One page per string, each line in Helvetica. Offsets in the xref table are exact.
+
+    `mod_date` ("D:20140206094544") adds an /Info dictionary saying when the PDF was saved.
+    """
     count = len(pages)
     page_ids = [4 + 2 * i for i in range(count)]
     objects = [
@@ -28,6 +31,10 @@ def make_pdf(pages: list[str]) -> bytes:
             f"/Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R >>"
         )
         objects.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
+    info = ""
+    if mod_date:
+        objects.append(f"<< /ModDate ({mod_date}) >>")
+        info = f" /Info {len(objects)} 0 R"
 
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
@@ -37,9 +44,8 @@ def make_pdf(pages: list[str]) -> bytes:
     xref = len(out)
     out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
     out += "".join(f"{offset:010d} 00000 n \n" for offset in offsets).encode()
-    out += (
-        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
-    )
+    trailer = f"<< /Size {len(objects) + 1} /Root 1 0 R{info} >>"
+    out += f"trailer\n{trailer}\nstartxref\n{xref}\n%%EOF\n".encode()
     return bytes(out)
 
 

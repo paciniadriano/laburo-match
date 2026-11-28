@@ -50,3 +50,6 @@ CV_MAX_BYTES = 5 * 1024 * 1024
 CV_MAX_PAGES = 10
 CV_PARSE_TIMEOUT_SECONDS = 10.0
 CV_PARSE_MEMORY_BYTES = 512 * 1024 * 1024
+# What `profile_build` reads of a CV. Ten pages of the densest real CV tested (4k characters
+# a page) fit; the cap bounds the cost and the room for hidden instructions in a hostile PDF.
+CV_TEXT_MAX_CHARS = 40_000

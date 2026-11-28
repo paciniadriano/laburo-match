@@ -1,13 +1,14 @@
 """PDF text extraction in a child process: real parser, real processes, fictional PDFs only."""
 
 import os
+from datetime import date
 from pathlib import Path
 
 import anyio
 import pytest
 
 from src.app.profile.cv import extract
-from src.app.profile.cv.extract import extract_pdf_pages
+from src.app.profile.cv.extract import read_pdf
 from src.app.profile.cv.text_quality import ensure_readable
 from src.core.errors import (
     CvParseFailedError,
@@ -22,7 +23,7 @@ SAMPLES = Path(__file__).resolve().parents[2] / "data" / "samples"
 
 @pytest.mark.parametrize("name", ["sample_cv.pdf", "hard/two_column.pdf"])
 async def test_text_based_cvs_are_read(name: str):
-    pages = await extract_pdf_pages((SAMPLES / name).read_bytes())
+    pages = (await read_pdf((SAMPLES / name).read_bytes())).pages
     ensure_readable(pages)
     assert "React" in "".join(pages)
 
@@ -38,7 +39,7 @@ async def test_justified_lines_are_read_in_order():
         ]
     )
 
-    text = (await extract_pdf_pages(make_pdf([page])))[0]
+    text = (await read_pdf(make_pdf([page]))).pages[0]
 
     lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
     assert lines == [
@@ -48,27 +49,42 @@ async def test_justified_lines_are_read_in_order():
     ]
 
 
+@pytest.mark.parametrize(
+    ("mod_date", "expected"),
+    [
+        ("D:20140206094544-03'00'", date(2014, 2, 6)),
+        ("", None),  # no /Info at all
+        ("D:1985", None),  # unreadable
+        ("D:19800101000000", None),  # before PDF CVs existed: a wrong clock, not a date
+    ],
+)
+async def test_the_document_date_bounds_an_old_cv(mod_date: str, expected: date | None):
+    pdf = await read_pdf(make_pdf([CV_PAGE], mod_date=mod_date))
+
+    assert pdf.document_date == expected
+
+
 async def test_a_scanned_cv_is_rejected_before_any_llm_call():
-    pages = await extract_pdf_pages((SAMPLES / "hard/scanned.pdf").read_bytes())
+    pages = (await read_pdf((SAMPLES / "hard/scanned.pdf").read_bytes())).pages
     with pytest.raises(CvScannedError):
         ensure_readable(pages)
 
 
 async def test_a_cv_whose_fonts_map_to_no_characters_is_rejected():
-    pages = await extract_pdf_pages((SAMPLES / "hard/garbled.pdf").read_bytes())
+    pages = (await read_pdf((SAMPLES / "hard/garbled.pdf").read_bytes())).pages
     with pytest.raises(CvUnreadableError):
         ensure_readable(pages)
 
 
 async def test_ten_pages_pass_and_eleven_are_too_many():
-    assert len(await extract_pdf_pages(make_pdf([CV_PAGE] * 10))) == 10
+    assert len((await read_pdf(make_pdf([CV_PAGE] * 10))).pages) == 10
     with pytest.raises(CvTooManyPagesError):
-        await extract_pdf_pages(make_pdf([CV_PAGE] * 11))
+        await read_pdf(make_pdf([CV_PAGE] * 11))
 
 
 async def test_bytes_that_only_start_like_a_pdf_fail_cleanly():
     with pytest.raises(CvParseFailedError):
-        await extract_pdf_pages(b"%PDF-1.7\nthis is not really a pdf")
+        await read_pdf(b"%PDF-1.7\nthis is not really a pdf")
 
 
 def _hanging_worker(tmp_path: Path) -> tuple[Path, Path]:
@@ -96,7 +112,7 @@ async def test_a_worker_past_the_deadline_is_killed(tmp_path: Path, monkeypatch)
 
     with anyio.fail_after(5):  # the test itself never hangs
         with pytest.raises(CvParseFailedError):
-            await extract_pdf_pages(make_pdf([CV_PAGE]), worker=worker)
+            await read_pdf(make_pdf([CV_PAGE]), worker=worker)
     assert not _is_alive(int(pid_file.read_text()))
 
 
@@ -106,5 +122,5 @@ async def test_a_cancelled_upload_kills_its_worker(tmp_path: Path):
 
     with pytest.raises(TimeoutError):
         with anyio.fail_after(0.5):
-            await extract_pdf_pages(make_pdf([CV_PAGE]), worker=worker)
+            await read_pdf(make_pdf([CV_PAGE]), worker=worker)
     assert not _is_alive(int(pid_file.read_text()))

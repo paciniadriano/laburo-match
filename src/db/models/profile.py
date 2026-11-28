@@ -1,7 +1,7 @@
 """Who the user is: account, profile and CV evidence."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, Index, LargeBinary, UniqueConstraint, text
@@ -59,6 +59,14 @@ class Evidence(Base):
             name="level_source",
         ),
         CheckConstraint("kind <> 'language' OR language IS NOT NULL", name="language_named"),
+        CheckConstraint(
+            "education_level IN ('secondary','technical','bachelor','master','doctorate','course')",
+            name="education_level",
+        ),
+        CheckConstraint(
+            "education_status IN ('completed','in_progress','incomplete','unknown')",
+            name="education_status",
+        ),
     )
 
     id: Mapped[UuidPk]
@@ -80,6 +88,9 @@ class Evidence(Base):
     language: Mapped[str | None]
     cefr: Mapped[str | None]
     level_source: Mapped[str | None]
+    # Education items only: a course never satisfies a degree, an incomplete degree is not one.
+    education_level: Mapped[str | None]
+    education_status: Mapped[str | None]
     # NULL for evidence the user added in conversation. Deleting a CV deletes what came from it.
     cv_file_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("cv_files.id", ondelete="CASCADE")
@@ -107,8 +118,14 @@ class CvFile(Base):
     sha256: Mapped[str]
     page_count: Mapped[int]
     extracted_text: Mapped[str]
+    # When the PDF says it was last saved: an old CV's "present" means present *then*.
+    document_date: Mapped[date | None]
     uploaded_at: Mapped[CreatedAt]
     active: Mapped[bool] = mapped_column(default=True)
+    # The `profile_build` cache: the version hash it ran with and the verified inferred fields.
+    # A matching version means this CV was already read with today's prompt, schema and model.
+    profile_build_version: Mapped[str | None]
+    profile_build: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
 
 class ProfileChange(Base):

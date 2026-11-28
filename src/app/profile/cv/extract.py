@@ -7,6 +7,8 @@ CPU loop could never be cancelled; a process can always be killed.
 import asyncio
 import json
 import sys
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import anyio
@@ -18,8 +20,15 @@ from src.core.errors import CvParseFailedError, CvTooManyPagesError
 WORKER = Path(__file__).with_name("pdf_worker.py")
 
 
-async def extract_pdf_pages(content: bytes, worker: Path = WORKER) -> list[str]:
-    """The text of each page. `worker` is replaceable so a test can prove the kill works.
+@dataclass(frozen=True)
+class PdfText:
+    pages: list[str]
+    document_date: date | None  # when the PDF was last saved, if it says
+
+
+async def read_pdf(content: bytes, worker: Path = WORKER) -> PdfText:
+    """The text of each page and the document date. `worker` is replaceable so a test can prove
+    the kill works.
 
     A caller that cancels (its own deadline, a closed request) kills the child too.
     """
@@ -48,7 +57,16 @@ async def extract_pdf_pages(content: bytes, worker: Path = WORKER) -> list[str]:
 
     if process.returncode != 0:
         raise CvParseFailedError()
-    pages: list[str] = json.loads(stdout)["pages"]
+    result = json.loads(stdout)
+    pages: list[str] = result["pages"]
     if len(pages) > CV_MAX_PAGES:
         raise CvTooManyPagesError(CV_MAX_PAGES)
-    return pages
+    return PdfText(pages, _parse_date(result.get("document_date")))
+
+
+def _parse_date(value: object) -> date | None:
+    """The child's output is untrusted like the PDF it read: anything but an ISO date is None."""
+    try:
+        return date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        return None

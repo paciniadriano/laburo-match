@@ -1,4 +1,5 @@
-"""Child process: read PDF bytes from stdin, write the text of each page as JSON to stdout.
+"""Child process: read PDF bytes from stdin, write each page's text and the document date as
+JSON to stdout.
 
 It runs in its own process, started with `python -I`, so a malicious or broken PDF that loops
 or eats memory can be killed by the parent without touching the server. It imports nothing
@@ -33,12 +34,40 @@ def extract_pages(content: bytes, max_pages: int) -> list[str]:
     return pages
 
 
+def document_date(content: bytes) -> str | None:
+    """When the PDF was last saved, as "YYYY-MM-DD", or None if it does not say.
+
+    An old CV that says "present" means present *then*: this date bounds it. PDF dates look
+    like "D:20140206094544-03'00'". Anything odd gives None, never an error: the date only
+    narrows a count, and the user confirms ongoing jobs anyway.
+    """
+    from pdfminer.pdfdocument import PDFDocument
+    from pdfminer.pdfparser import PDFParser
+    from pdfminer.pdftypes import resolve1
+
+    try:
+        info = PDFDocument(PDFParser(io.BytesIO(content))).info
+        for key in ("ModDate", "CreationDate"):
+            for entry in info:
+                raw = resolve1(entry.get(key))
+                if isinstance(raw, bytes):
+                    raw = raw.decode("latin-1")
+                if isinstance(raw, str):
+                    digits = raw.removeprefix("D:")[:8]
+                    if len(digits) == 8 and digits.isdigit() and digits >= "19900101":
+                        return f"{digits[:4]}-{digits[4:6]}-{digits[6:]}"
+    except Exception:  # metadata is optional; a broken one must not fail the upload
+        return None
+    return None
+
+
 def main() -> None:
     max_pages, memory_bytes = int(sys.argv[1]), int(sys.argv[2])
     # Above this the OS refuses more memory and the parser fails here, not in the server.
     resource.setrlimit(resource.RLIMIT_AS, (memory_bytes, memory_bytes))
-    pages = extract_pages(sys.stdin.buffer.read(), max_pages)
-    json.dump({"pages": pages}, sys.stdout)
+    content = sys.stdin.buffer.read()
+    pages = extract_pages(content, max_pages)
+    json.dump({"pages": pages, "document_date": document_date(content)}, sys.stdout)
 
 
 if __name__ == "__main__":
