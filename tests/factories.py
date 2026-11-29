@@ -10,6 +10,13 @@ from src.models.cv_profile import (
     CvSkill,
 )
 from src.models.job_facts import JobFacts, Restriction
+from src.models.profile_update import (
+    ConstraintsChange,
+    ExclusionsChange,
+    PreferencesChange,
+    ProfileDiff,
+    WritingStyleChange,
+)
 
 
 def make_restriction(**changes: Any) -> Restriction:
@@ -212,3 +219,22 @@ def example_studio_reading() -> CvProfileDraft:
         stated_location="",
         stated_citizenships=[],
     )
+
+
+def make_diff(**sections: Any) -> ProfileDiff:
+    """A diff that changes nothing, except the fields given per section:
+    `make_diff(constraints={"country": "AR"}, ongoing_confirmed=["E3"])`."""
+    blocks = {
+        "constraints": ConstraintsChange,
+        "preferences": PreferencesChange,
+        "exclusions": ExclusionsChange,
+        "writing_style": WritingStyleChange,
+    }
+    fields: dict[str, Any] = {
+        name: model(**{field: None for field in model.model_fields} | sections.pop(name, {}))
+        for name, model in blocks.items()
+    }
+    lists = ("language_levels", "ongoing_confirmed", "jobs_ended", "evidence_added")
+    fields |= {name: sections.pop(name, []) for name in (*lists, "not_understood")}
+    assert not sections, f"unknown diff parts: {sorted(sections)}"
+    return ProfileDiff(**fields)
