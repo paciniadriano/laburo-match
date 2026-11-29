@@ -17,18 +17,19 @@ from typing import Literal
 
 from pydantic import BaseModel, field_validator
 
+from src.config.data.countries import ISO_COUNTRY_CODES
 from src.models.cv_profile import Cefr, Strength
 from src.models.profile import Modality, Salary, Seniority
 
-_COUNTRY = re.compile(r"[A-Z]{2}")
 _MONTH = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
 def _country_code(value: str) -> str:
-    """ISO 3166-1 alpha-2, upper case. An invalid code makes the answer invalid, so the model
-    gets its one retry instead of a wrong country reaching eligibility."""
+    """ISO 3166-1 alpha-2, upper case. A code that is not on the ISO list ("UK", "XX") makes
+    the answer invalid, so the model gets its one retry instead of a wrong country reaching
+    eligibility."""
     code = value.strip().upper()
-    if not _COUNTRY.fullmatch(code):
+    if code not in ISO_COUNTRY_CODES:
         raise ValueError(f"{value!r} is not an ISO 3166-1 alpha-2 country code")
     return code
 

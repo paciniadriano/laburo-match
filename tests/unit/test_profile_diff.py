@@ -74,6 +74,8 @@ def test_never_asked_reads_differently_from_confirmed_empty():
         ("country", "Argentina"),
         ("citizenships", ["ARG"]),
         ("work_authorizations", ["European Union"]),
+        ("country", "UK"),  # two capital letters, but the ISO code is GB
+        ("citizenships", ["XX"]),
     ],
 )
 def test_country_fields_accept_only_iso_codes(part: str, value: Any):
