@@ -384,3 +384,73 @@ def test_an_office_in_the_users_country_waits_for_the_distance_check():
 def test_a_source_that_declares_nothing_changes_nothing():
     assert judged([LATAM], declared("unknown")).verdict == "eligible"
     assert judged([], declared("unknown")).verdict == "doubtful"
+
+
+# --- places left out -------------------------------------------------------------------------
+NOT_BRAZIL = make_restriction(
+    quotes=["Not open to candidates in Brazil"], places=["Brazil"], place_scope="countries"
+)
+BR = Constraints(country="BR")
+
+
+def test_an_exclusion_read_as_a_plain_place_never_lets_in_the_country_it_leaves_out():
+    assert verdict([LATAM, NOT_BRAZIL], BR).verdict == "doubtful"  # was eligible
+
+
+def test_an_exclusion_never_rules_out_a_country_it_does_not_name():
+    result = verdict([LATAM, NOT_BRAZIL])  # the user is in Argentina; was not_eligible
+
+    assert result.verdict == "doubtful"
+    assert "Not open to candidates in Brazil" in result.quotes
+    assert result.recruiter_questions == ["Is the role open to candidates living in Argentina?"]
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Remote worldwide, except Argentina",
+        "Remoto en LATAM, excepto Brasil",
+        "Remoto para LATAM salvo Venezuela",
+        "Remote in the Americas, excluding Cuba",
+    ],
+)
+def test_every_exclusion_marker_keeps_the_job_doubtful(quote: str):
+    excluding = make_restriction(quotes=[quote], places=["Latin America"])
+
+    assert verdict([excluding]).verdict == "doubtful"
+
+
+def test_excluyente_means_required_not_excluded():
+    required = make_restriction(
+        quotes=["Debes vivir en cualquier estado de USA (excluyente)"],
+        places=["any US state"],
+        place_scope="countries",
+    )
+
+    assert verdict([required]).verdict == "not_eligible"
+
+
+def test_a_sentence_with_no_in_it_is_not_an_exclusion():
+    anywhere = make_restriction(
+        quotes=["No matter where you live"], places=["Anywhere"], place_scope="worldwide"
+    )
+
+    assert verdict([anywhere]).verdict == "eligible"
+
+
+def test_a_source_open_to_anyone_does_not_turn_an_exclusion_into_a_note():
+    result = evaluate_eligibility(
+        make_facts(restrictions=[NOT_BRAZIL]), BR, declared("remote", residence="anywhere")
+    )
+
+    assert result.verdict == "doubtful"
+
+
+def test_a_place_named_after_a_country_does_not_match_that_country():
+    new_mexico = make_restriction(
+        quotes=["Must reside in Albuquerque, New Mexico"],
+        places=["Albuquerque, New Mexico"],
+        place_scope="countries",
+    )
+
+    assert verdict([new_mexico], Constraints(country="MX")).verdict == "doubtful"  # was eligible

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from src.config.data.locations import (
     AMBIGUOUS_TERMS,
     COUNTRIES,
+    NOT_THE_COUNTRY,
     REGION_NAMES,
     REGIONS,
     WORLDWIDE_WORDS,
@@ -48,6 +49,7 @@ def _build_names() -> list[tuple[str, frozenset[str]]]:
 _NAMES = _build_names()
 _AMBIGUOUS = {fold(term) for term in AMBIGUOUS_TERMS}
 _WORLDWIDE = {fold(word) for word in WORLDWIDE_WORDS}
+_NOT_THE_COUNTRY = [fold(name) for name in NOT_THE_COUNTRY]
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,10 @@ def _resolve_one(place: str) -> tuple[frozenset[str], bool, bool, bool]:
         return frozenset(), True, False, False
     if text in _AMBIGUOUS:
         return frozenset(), False, True, False
+    if any(
+        re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", text) for name in _NOT_THE_COUNTRY
+    ):
+        return frozenset(), False, False, True  # "New Mexico" is not Mexico: do not guess
 
     countries: set[str] = set()
     for name, members in _NAMES:
