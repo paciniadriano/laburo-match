@@ -6,6 +6,7 @@ same PDF uploaded twice changes nothing, so evidence already extracted from it i
 
 import hashlib
 from dataclasses import dataclass
+from datetime import date
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -39,14 +40,22 @@ def check_pdf_bytes(content: bytes) -> None:
         raise CvNotPdfError()
 
 
-async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> StoredCv:
-    """Validate, read and store a CV as the user's only active one. The caller commits."""
-    # 1. Reject what is cheap to reject, then read the text and judge it, all before writing.
-    # The stored text is the cleaned one: the model reads it and quotes are checked against it.
+async def read_cv_pages(content: bytes) -> tuple[list[str], date | None]:
+    """The cleaned text of each page and the date the PDF was saved, or an error when the file
+    is not a readable PDF. The one path to a CV's text: the upload and the profile eval both
+    take it, so what the eval measures is what the model reads in production."""
     check_pdf_bytes(content)
     pdf = await read_pdf(content)
     pages = drop_repeated_blocks(pdf.pages)
     ensure_readable(pages)
+    return pages, pdf.document_date
+
+
+async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> StoredCv:
+    """Validate, read and store a CV as the user's only active one. The caller commits."""
+    # 1. Reject what is cheap to reject, then read the text and judge it, all before writing.
+    # The stored text is the cleaned one: the model reads it and quotes are checked against it.
+    pages, document_date = await read_cv_pages(content)
     sha256 = hashlib.sha256(content).hexdigest()
 
     # 2. One upload per user at a time: a second one waits here and then sees the first.
@@ -74,7 +83,7 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
         sha256=sha256,
         page_count=len(pages),
         extracted_text="\n".join(pages),
-        document_date=pdf.document_date,
+        document_date=document_date,
     )
     session.add(cv)
     await session.flush()

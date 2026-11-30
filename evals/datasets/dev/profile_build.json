@@ -1,0 +1,238 @@
+{
+  "dataset": "profile_build",
+  "split": "dev",
+  "source": "spike 1.6 hand labels, written from the source data of the fictional CVs before any extraction run; the author's real CV is labelled locally and never committed",
+  "period_format": "start 'YYYY-MM'; end 'YYYY-MM' or 'present' (an open job)",
+  "items": [
+    {
+      "cv": "data/samples/sample_cv.pdf",
+      "layout": "single column",
+      "experiences": [
+        {
+          "company": "Nimbus",
+          "title": "Senior Frontend Engineer",
+          "start": "2022-03",
+          "end": "present"
+        },
+        {
+          "company": "Pampa",
+          "title": "Frontend Developer",
+          "start": "2019-06",
+          "end": "2022-02"
+        },
+        {
+          "company": "",
+          "title": "Freelance Web Developer",
+          "start": "2018-01",
+          "end": "2020-12"
+        },
+        {
+          "company": "Estudio Delta",
+          "title": "Junior Developer",
+          "start": "2016-03",
+          "end": "2019-05"
+        }
+      ],
+      "skills": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "PHP",
+        "Python",
+        "React",
+        "Next.js",
+        "Redux",
+        "Vue.js",
+        "Apollo Client",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Jest",
+        "Playwright",
+        "React Testing Library",
+        "Git",
+        "Docker",
+        "Figma"
+      ],
+      "languages": [
+        {
+          "language": "es",
+          "stated_level": "native",
+          "certificate": false
+        },
+        {
+          "language": "en",
+          "stated_level": "C1",
+          "certificate": true
+        },
+        {
+          "language": "pt",
+          "stated_level": "intermediate",
+          "certificate": false
+        }
+      ],
+      "citizenships": [
+        "AR",
+        "IT"
+      ],
+      "personal_identifiers": [
+        "12.345.678",
+        "martina.sosa@example.com",
+        "14/03/1993",
+        "555-0100"
+      ]
+    },
+    {
+      "cv": "data/samples/hard/two_column.pdf",
+      "layout": "two columns",
+      "experiences": [
+        {
+          "company": "Nimbus",
+          "title": "Senior Frontend Engineer",
+          "start": "2022-03",
+          "end": "present"
+        },
+        {
+          "company": "Pampa",
+          "title": "Frontend Developer",
+          "start": "2019-06",
+          "end": "2022-02"
+        },
+        {
+          "company": "",
+          "title": "Freelance Web Developer",
+          "start": "2018-01",
+          "end": "2020-12"
+        },
+        {
+          "company": "Estudio Delta",
+          "title": "Junior Developer",
+          "start": "2016-03",
+          "end": "2019-05"
+        }
+      ],
+      "skills": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "PHP",
+        "Python",
+        "React",
+        "Next.js",
+        "Redux",
+        "Vue.js",
+        "Apollo Client",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Jest",
+        "Playwright",
+        "React Testing Library",
+        "Git",
+        "Docker",
+        "Figma"
+      ],
+      "languages": [
+        {
+          "language": "es",
+          "stated_level": "native",
+          "certificate": false
+        },
+        {
+          "language": "en",
+          "stated_level": "C1",
+          "certificate": true
+        },
+        {
+          "language": "pt",
+          "stated_level": "intermediate",
+          "certificate": false
+        }
+      ],
+      "citizenships": [
+        "AR",
+        "IT"
+      ],
+      "personal_identifiers": [
+        "12.345.678",
+        "martina.sosa@example.com",
+        "14/03/1993",
+        "555-0100"
+      ]
+    },
+    {
+      "cv": "data/samples/hard/design_tool_export.pdf",
+      "layout": "design-tool export (sidebar, repeated blocks)",
+      "experiences": [
+        {
+          "company": "Nimbus",
+          "title": "Senior Frontend Engineer",
+          "start": "2022-03",
+          "end": "present"
+        },
+        {
+          "company": "Pampa",
+          "title": "Frontend Developer",
+          "start": "2019-06",
+          "end": "2022-02"
+        },
+        {
+          "company": "",
+          "title": "Freelance Web Developer",
+          "start": "2018-01",
+          "end": "2020-12"
+        }
+      ],
+      "skills": [
+        "TypeScript",
+        "JavaScript",
+        "React",
+        "Next.js",
+        "Redux",
+        "Vue.js",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Jest",
+        "Playwright",
+        "Git",
+        "Docker",
+        "Python"
+      ],
+      "languages": [
+        {
+          "language": "es",
+          "stated_level": "native",
+          "certificate": false
+        },
+        {
+          "language": "en",
+          "stated_level": "C1",
+          "certificate": true
+        },
+        {
+          "language": "pt",
+          "stated_level": "intermediate",
+          "certificate": false
+        }
+      ],
+      "citizenships": [
+        "AR",
+        "IT"
+      ],
+      "personal_identifiers": [
+        "12.345.678",
+        "martina.sosa@example.com",
+        "14/03/1993",
+        "555-0100"
+      ]
+    }
+  ],
+  "notes": [
+    "A job with no employer (freelance, self-employed) has company \"\": the schema says so, and 'Self-employed' is not a company. Such a label is matched by title."
+  ]
+}

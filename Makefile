@@ -1,4 +1,6 @@
 # Daily commands. Targets are added as the pieces they run are built.
+DATASET ?= eligibility
+
 .PHONY: setup db psql up down dev client eval eval-test record-fixtures migrate seed test test-fast lint format
 
 setup:  ## Install dependencies exactly as locked and enable the git hooks
@@ -20,14 +22,14 @@ down:  ## Stop the containers (the database volume is kept)
 dev:  ## Run the MCP server locally over HTTP on localhost:8000 (needs `make db` and `make migrate`)
 	uv run python -m src.main
 
-client:  ## Terminal chat over the running server (needs `make up` or `make dev`, and `make seed`)
+client:  ## Terminal chat over the running server (needs `make up` or `make dev`)
 	uv run python -m client.main
 
-eval:  ## Eligibility eval on the dev split (costs real money; $0.50 cap, see --budget)
-	uv run python -m evals.run_eval --dataset eligibility --split dev $(ARGS)
+eval:  ## Eval on the dev split: make eval DATASET=eligibility|profile_build (costs real money; $0.50 cap, see --budget)
+	uv run python -m evals.run_eval --dataset $(DATASET) --split dev $(ARGS)
 
 eval-test:  ## Same on the held-out test split. Milestones only: never tune on it
-	uv run python -m evals.run_eval --dataset eligibility --split test $(ARGS)
+	uv run python -m evals.run_eval --dataset $(DATASET) --split test $(ARGS)
 
 record-fixtures:  ## Record every Get on Board page of the category as scrubbed fixtures (free, manual only)
 	uv run python -m scripts.record_fixtures

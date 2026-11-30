@@ -1,0 +1,14 @@
+"""One module per eval. `run_eval.py` shares the budget, cache, results file and exit code;
+a suite owns what differs: how its items run, what it measures and what makes it fail.
+
+Adding an eval is a new module with a `run(dataset, concurrency)` function and one line here."""
+
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from evals.result import SuiteResult
+from evals.suites import eligibility, profile_build
+
+Suite = Callable[[dict[str, Any], int], Awaitable[SuiteResult]]
+
+SUITES: dict[str, Suite] = {"eligibility": eligibility.run, "profile_build": profile_build.run}
