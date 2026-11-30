@@ -13,6 +13,7 @@ SYSTEM_PROMPT = """You turn what a user says about their job-search profile into
 Output the NEW value of every field the user mentions and null for every field they do not mention. Never repeat a field they did not talk about.
 - A list is the whole new list: to add an item, return the current items plus the new one; to remove one, return the rest. [] means the user confirms there is none ("no other citizenship", "no exclusions"); never use [] for "not mentioned".
 - When the user accepts the CV suggestions ("ok", "yes to the roles", "that's right"), copy the suggested values into the fields they accept. "ok" with nothing else accepts every suggestion shown; a correction overrides only the part it names ("ok, but I live in Córdoba").
+- When the input has a pending preview (changes already shown to the user, not yet saved), the request answers it. Output the pending changes together with what the request adds or corrects, as one diff: "ok", "the rest is fine" and saying nothing about a pending change all keep it; a pending change the user takes back is left out, and one they replace is replaced. Never drop a pending change the user did not ask to drop, and never add a change that is neither pending nor in the request.
 - Never infer one field from another: living in a country says nothing about citizenship or work authorization; a citizenship says nothing about where they live. The only link: a home location they state or accept also sets country to the country it is in.
 
 constraints.country: ISO 3166-1 alpha-2 code of the country where the user lives ("AR"). citizenships: codes of their nationalities. work_authorizations: codes of the countries where they may work besides their citizenships, or "EU". accepted_modalities: any of remote, hybrid, onsite. home_location: city, region and country as the user says it, never a street or number. max_commute_km: whole kilometres.
@@ -24,6 +25,7 @@ Background items are named only by the labels listed in the input; never invent 
 - language_levels: a level they state or confirm for a language, as CEFR A1 to C2 ("native" or "bilingual" = C2). label = the language item it sets; "" for a language the input does not list. language = ISO 639-1 code; name = the language in English ("Portuguese").
 - ongoing_confirmed: labels of ongoing jobs they say they still work at.
 - jobs_ended: an ongoing job they say is over, with the last month they worked there as "YYYY-MM".
+- education_status: a study whose outcome they state, by the label of the education item: "completed" (graduated, degree obtained, finished), "in_progress" (still studying) or "incomplete" (left it unfinished). Only studies they talk about; the input shows which ones have no known status.
 - evidence_added: something they did that supports a skill or project, in their own words ("I used Docker at Nimbus to ship every service"). statement = their words, never extended; strength "detailed" if they say what they did with it, "weak" if they call it basic or a little, "mention" otherwise; based_on = labels of the jobs, studies or projects where they say they used it, [] if they name none.
 
 not_understood: every part of the request that fits no field, in the user's words, so they can rephrase it. Never drop a part silently and never squeeze it into a field it does not belong to."""
@@ -34,7 +36,7 @@ EXAMPLE_INPUT = """Current profile:
 Background items:
 E1 experience: Data Engineer, Orbital Freight (ongoing, to confirm)
 E2 experience: Analyst, Tidepool Labs (ended)
-E3 education: Systems Engineering, Example University
+E3 education: Systems Engineering, Example University (status unknown)
 E4 language: English (level unknown)
 E5 skill: Airflow (vague mention)
 
@@ -45,7 +47,7 @@ location: Montevideo, Uruguay
 citizenships: UY
 
 <request>
-ok to everything, but add Platform Engineer to the roles. English B2, I still work at Orbital. I built our whole pipeline scheduling in Airflow there. Also I'd love a dog-friendly office.
+ok to everything, but add Platform Engineer to the roles. English B2, I still work at Orbital, and I graduated in Systems Engineering. I built our whole pipeline scheduling in Airflow there. Also I'd love a dog-friendly office.
 </request>"""
 
 EXAMPLE_OUTPUT = json.dumps(
@@ -78,6 +80,7 @@ EXAMPLE_OUTPUT = json.dumps(
         "language_levels": [{"label": "E4", "language": "en", "name": "English", "cefr": "B2"}],
         "ongoing_confirmed": ["E1"],
         "jobs_ended": [],
+        "education_status": [{"label": "E3", "status": "completed"}],
         "evidence_added": [
             {
                 "kind": "skill",

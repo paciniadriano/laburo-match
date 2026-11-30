@@ -16,7 +16,13 @@ from src.app.profile.store import bump_profile_version, ensure_profile, ensure_u
 from src.core import clock
 from src.core.errors import NoPendingChangeError, ProfileChangedError
 from src.db.models import Evidence, Profile, ProfileChange
-from src.models.profile_update import JobEnded, LanguageLevelEdit, ProfileDiff, UserEvidenceItem
+from src.models.profile_update import (
+    EducationStatusEdit,
+    JobEnded,
+    LanguageLevelEdit,
+    ProfileDiff,
+    UserEvidenceItem,
+)
 from src.tools.update_profile import apply_profile_change_tool, preview_profile_change_tool
 from tests.factories import make_diff
 from tests.fakes.fake_llm import FakeLLM
@@ -124,6 +130,26 @@ async def test_an_ended_job_gets_its_period_closed(
     nimbus = await _row(session, user_id, "E1")
     assert nimbus.periods == [["2022-03-01", "2026-01-01"]]  # through Dec 2025
     assert nimbus.counted_until is None
+
+
+async def test_a_study_outcome_is_saved_and_changes_the_items_hash(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    before = await _row(session, user_id, "E28")  # the sample's degree: no outcome stored
+    assert before.education_status is None
+    hash_before = before.content_hash
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(education_status=[EducationStatusEdit(label="E28", status="completed")]),
+        )
+        await apply_profile_change_tool(session, user_id, change_id)
+
+    degree = await _row(session, user_id, "E28")
+    assert degree.education_status == "completed"
+    assert degree.content_hash != hash_before  # cached matching results notice it
 
 
 async def test_a_change_applies_once(session: AsyncSession, user_id: UUID, fake_llm: FakeLLM):

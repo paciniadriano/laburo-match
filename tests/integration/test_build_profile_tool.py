@@ -79,6 +79,10 @@ async def test_a_cv_read_at_upload_is_reviewed_without_calling_the_model(
     assert [skill["name"] for skill in first["top_skills"]][0] == "React"
     assert first["vague_mentions"][0]["name"] == "Docker"
     assert first["suggested"]["citizenships"] == ["AR", "IT"]
+    # A new profile has nothing saved ("never asked" is None, not empty) and every suggestion open.
+    assert first["saved"]["preferences"]["target_roles"] is None
+    assert first["suggested"]["target_roles"] != []
+    assert "Show this summary briefly" in first["next_step_hint"]
     assert first["missing_required_fields"] == [
         "country",
         "work_authorizations",
@@ -129,3 +133,21 @@ async def test_the_seeded_profile_is_reviewed_without_calling_the_model(
     assert len(result["experiences"]) == 4
     assert result["missing_required_fields"] == []
     assert fake_llm.calls == []
+
+
+async def test_the_review_shows_what_is_saved_and_suggests_only_what_is_still_open(
+    engine: AsyncEngine, committed_sessions: Sessions, fake_llm: FakeLLM
+):
+    async with committed_sessions() as session:
+        sample = json.loads(SAMPLE_EVIDENCE.read_text())
+        await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
+        await session.commit()
+
+    result = await _call(engine)
+
+    saved = result["saved"]
+    assert saved["constraints"]["country"] == "AR"
+    assert saved["preferences"]["target_roles"] == ["Frontend Engineer", "Full-Stack Developer"]
+    # The CV's roles are not offered again: the profile already has the user's own.
+    assert result["suggested"]["target_roles"] == []
+    assert result["suggested"]["citizenships"] == []  # AR is saved as the only citizenship

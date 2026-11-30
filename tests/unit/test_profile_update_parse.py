@@ -117,3 +117,37 @@ async def test_parse_change_makes_one_call_with_the_request_last(fake_llm: FakeL
     role, content = call.messages[-1]
     assert role == "user"
     assert "<request>\nI still work at Nimbus\n</request>" in content
+
+
+def test_a_suggestion_for_a_field_the_user_already_settled_is_not_shown_to_the_parser():
+    """Otherwise an "ok" could copy the CV's roles over the ones the user chose."""
+    settled = ProfileBlocks(
+        constraints=Constraints(country="AR", home_location="Example City, Buenos Aires"),
+        preferences=Preferences(target_roles=["Full-stack Developer", "AI Engineer"]),
+        exclusions=Exclusions(),
+        writing_style=WritingStyle(),
+    )
+
+    text = build_parse_input("ok", settled, EVIDENCE, SUGGESTIONS)
+
+    assert "target roles: none" in text
+    assert "Frontend Engineer, React Developer" not in text  # the CV's roles
+    assert "location: none" in text
+    assert "seniority: senior" in text  # still open
+
+
+def test_the_parser_sees_no_suggestions_section_when_nothing_is_left():
+    settled = ProfileBlocks(
+        constraints=Constraints(citizenships=["AR"], home_location="Rosario"),
+        preferences=Preferences(target_roles=["QA"], seniority="senior"),
+        exclusions=Exclusions(),
+        writing_style=WritingStyle(),
+    )
+
+    assert "CV suggestions" not in build_parse_input("ok", settled, EVIDENCE, SUGGESTIONS)
+
+
+def test_a_study_without_a_known_outcome_is_marked_so_the_parser_can_place_one():
+    text = build_parse_input("I graduated", BLOCKS, EVIDENCE, None)
+
+    assert "E6 education: Systems Engineering, Example University (status unknown)" in text

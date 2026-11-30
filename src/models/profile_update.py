@@ -107,6 +107,14 @@ class JobEnded(BaseModel):
         return value
 
 
+class EducationStatusEdit(BaseModel):
+    """How a study ended up, as the user says it. The CV often does not say, and a degree
+    requirement can only be met by a completed one."""
+
+    label: str  # the education item
+    status: Literal["completed", "in_progress", "incomplete"]  # incomplete: left unfinished
+
+
 class UserEvidenceItem(BaseModel):
     """The user's own argument for a skill ("I used Docker at Nimbus to ship every service").
 
@@ -128,6 +136,7 @@ class ProfileDiff(BaseModel):
     language_levels: list[LanguageLevelEdit]
     ongoing_confirmed: list[str]  # labels of ongoing jobs the user still works at
     jobs_ended: list[JobEnded]
+    education_status: list[EducationStatusEdit]
     evidence_added: list[UserEvidenceItem]
     # Parts of the request that map to no field: shown, so the user can rephrase them.
     not_understood: list[str]

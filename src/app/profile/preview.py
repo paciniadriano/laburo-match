@@ -11,6 +11,12 @@ from src.db.models import Evidence
 from src.models.profile_update import ProfileDiff
 from src.models.update_profile import FieldChangeLine
 
+_STATUS_WORDS = {
+    "completed": "completed",
+    "in_progress": "still studying",
+    "incomplete": "left unfinished",
+}
+
 
 def field_lines(changes: list[FieldChange]) -> list[FieldChangeLine]:
     return [
@@ -37,6 +43,10 @@ def evidence_lines(diff: ProfileDiff, by_label: Mapping[str, Evidence]) -> list[
     ]
     lines += [f"{name(label)}: you still work there" for label in diff.ongoing_confirmed]
     lines += [f"{name(job.label)}: ended in {job.last_month}" for job in diff.jobs_ended]
+    lines += [
+        f"{name(edit.label)}: {_STATUS_WORDS[edit.status]}, as you said"
+        for edit in diff.education_status
+    ]
     for item in diff.evidence_added:
         where = ", used at " + ", ".join(name(label) for label in item.based_on)
         lines.append(
@@ -51,5 +61,6 @@ def has_changes(fields: list[FieldChange], diff: ProfileDiff) -> bool:
         or diff.language_levels
         or diff.ongoing_confirmed
         or diff.jobs_ended
+        or diff.education_status
         or diff.evidence_added
     )

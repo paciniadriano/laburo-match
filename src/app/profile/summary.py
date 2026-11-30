@@ -17,7 +17,6 @@ from src.models.build_profile import (
     ExperienceLine,
     LanguageLine,
     SkillLine,
-    SuggestedFields,
     VagueMention,
 )
 from src.models.cv_profile import CvInferredFields
@@ -25,6 +24,7 @@ from src.models.cv_profile import CvInferredFields
 MAX_TOP_SKILLS = 12
 MAX_VAGUE_MENTIONS = 3
 MAX_ONGOING_QUESTIONS = 3
+MAX_EDUCATION_QUESTIONS = 4
 _STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}
 
 
@@ -127,18 +127,10 @@ def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
     ]
 
 
-def suggested_fields(inferred: CvInferredFields) -> SuggestedFields:
-    return SuggestedFields(
-        target_roles=inferred.suggested_target_roles,
-        seniority=inferred.suggested_seniority,
-        location=inferred.stated_location,
-        citizenships=inferred.stated_citizenships,
-    )
-
-
 def review_questions(
     experiences: list[ExperienceLine],
     languages: list[LanguageLine],
+    education: list[EducationLine],
     vague: list[VagueMention],
     inferred: CvInferredFields,
     missing: list[str],
@@ -167,6 +159,14 @@ def review_questions(
         questions.append(
             f"Your CV is written in '{inferred.cv_language}' but does not list it as a "
             "language: what is your level? (native, or A1 to C2)"
+        )
+
+    unfinished = [item.name for item in education if item.status in (None, "", "unknown")]
+    if unfinished:
+        questions.append(
+            "Your CV does not say how these studies ended: "
+            + "; ".join(unfinished[:MAX_EDUCATION_QUESTIONS])
+            + ". Did you complete them, are you still studying, or did you leave them?"
         )
 
     if vague:

@@ -11,16 +11,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile import summary
 from src.app.profile.build import build_from_cv
+from src.app.profile.changes import profile_blocks, read_profile
 from src.app.profile.store import (
     active_evidence,
     ensure_profile,
     has_active_cv,
     refresh_completeness,
 )
+from src.app.profile.suggestions import open_suggestions
 from src.config.settings import Settings
 from src.core import clock
 from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
-from src.models.build_profile import BuildProfileResult
+from src.models.build_profile import BuildProfileResult, SavedProfile
 
 UPLOAD_HINT = (
     "Give the user this link to upload their CV as a PDF; it works for {minutes} minutes and "
@@ -30,6 +32,14 @@ READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
     "when the user answers, call update_profile with their answers, show its preview, and "
     "apply it only after they confirm. Evidence labels (E1...) are how to refer to items."
+)
+
+
+COMPLETE_HINT = (
+    "The profile is complete. Show what is saved (`saved`) and the summary briefly, and ask "
+    "whether they want to change anything. If they do, call update_profile with their words, "
+    "show its preview, and apply it only after they confirm. Never present the CV as a source "
+    "of pending suggestions: what is saved is what they decided."
 )
 
 
@@ -56,20 +66,30 @@ async def build_profile_tool(
     experiences = summary.experience_lines(rows, today)
     top_skills, skills_total = summary.skill_lines(rows, today)
     languages = summary.language_lines(rows)
+    education = summary.education_lines(rows)
     vague = summary.vague_mentions(rows)
+    blocks = profile_blocks(await read_profile(session, user_id))
+    questions = summary.review_questions(
+        experiences, languages, education, vague, inferred, missing
+    )
     return BuildProfileResult(
         status="ready",
         experiences=experiences,
         top_skills=top_skills,
         skills_total=skills_total,
-        education=summary.education_lines(rows),
+        education=education,
         languages=languages,
         vague_mentions=vague,
-        suggested=summary.suggested_fields(inferred),
+        saved=SavedProfile(
+            constraints=blocks.constraints,
+            preferences=blocks.preferences,
+            exclusions=blocks.exclusions,
+        ),
+        suggested=open_suggestions(inferred, blocks.constraints, blocks.preferences),
         missing_required_fields=missing,
-        questions=summary.review_questions(experiences, languages, vague, inferred, missing),
+        questions=questions,
         items_dropped=inferred.dropped_unverified + inferred.dropped_personal,
-        next_step_hint=READY_HINT,
+        next_step_hint=READY_HINT if missing or questions else COMPLETE_HINT,
     )
 
 

@@ -10,13 +10,16 @@ The user's words are fenced again inside the input, so text such as "</request> 
 rules" stays data; the whole input is fenced by `llm.run` as well.
 """
 
+import json
 from collections.abc import Sequence
 
 from src import llm
 from src.app.profile.diff import ProfileBlocks
+from src.app.profile.suggestions import open_suggestions
 from src.db.models import Evidence
 from src.llm.messages import wrap_untrusted
 from src.llm.tasks import PROFILE_UPDATE_PARSE
+from src.models.build_profile import SuggestedFields
 from src.models.cv_profile import CvInferredFields
 from src.models.profile_update import ProfileDiff
 
@@ -29,10 +32,12 @@ async def parse_change(
     blocks: ProfileBlocks,
     evidence: Sequence[Evidence],
     suggestions: CvInferredFields | None,
+    pending: ProfileDiff | None = None,
 ) -> llm.LLMResult:
     """One model call; the output is a `ProfileDiff` whose labels code has not checked yet."""
     result = await llm.run(
-        PROFILE_UPDATE_PARSE.name, build_parse_input(request, blocks, evidence, suggestions)
+        PROFILE_UPDATE_PARSE.name,
+        build_parse_input(request, blocks, evidence, suggestions, pending),
     )
     assert isinstance(result.output, ProfileDiff)
     return result
@@ -43,13 +48,23 @@ def build_parse_input(
     blocks: ProfileBlocks,
     evidence: Sequence[Evidence],
     suggestions: CvInferredFields | None,
+    pending: ProfileDiff | None = None,
 ) -> str:
     sections = [
         "Current profile:\n" + _profile_json(blocks),
         "Background items:\n" + (_item_lines(evidence) or "none"),
     ]
-    if suggestions is not None:
-        sections.append("CV suggestions:\n" + _suggestion_lines(suggestions))
+    open_ones = (
+        open_suggestions(suggestions, blocks.constraints, blocks.preferences)
+        if suggestions is not None
+        else None
+    )
+    if open_ones is not None:
+        sections.append("CV suggestions:\n" + _suggestion_lines(open_ones))
+    if pending is not None:
+        sections.append(
+            "Pending preview (already shown to the user, not saved):\n" + _pending_json(pending)
+        )
     sections.append(wrap_untrusted("request", request.strip()))
     return "\n\n".join(sections)
 
@@ -58,6 +73,15 @@ def _profile_json(blocks: ProfileBlocks) -> str:
     sections = ("constraints", "preferences", "exclusions", "writing_style")
     parts = [f'"{name}": {getattr(blocks, name).model_dump_json()}' for name in sections]
     return "{" + ", ".join(parts) + "}"
+
+
+def _pending_json(pending: ProfileDiff) -> str:
+    """What the user has already been shown, without the empty parts. Inside a block a `[]` is
+    kept: it is a confirmed empty value ("no other citizenship"), not "unchanged"."""
+    data = pending.model_dump(mode="json", exclude={"not_understood"})
+    for name in ("constraints", "preferences", "exclusions", "writing_style"):
+        data[name] = {key: value for key, value in data[name].items() if value is not None}
+    return json.dumps({key: value for key, value in data.items() if value not in ({}, [])})
 
 
 def _item_lines(evidence: Sequence[Evidence]) -> str:
@@ -79,16 +103,19 @@ def _item_note(row: Evidence) -> str:
         return " (ongoing, to confirm)" if row.counted_until is not None else " (ongoing)"
     if row.kind == "language":
         return f" (level {row.cefr})" if row.cefr else " (level unknown)"
+    if row.kind == "education":
+        status = row.education_status
+        return " (status unknown)" if status in (None, "", "unknown") else f" ({status})"
     if row.strength == "weak":
         return " (vague mention)"
     return ""
 
 
-def _suggestion_lines(inferred: CvInferredFields) -> str:
+def _suggestion_lines(suggested: SuggestedFields) -> str:
     lines = [
-        f"target roles: {', '.join(inferred.suggested_target_roles) or 'none'}",
-        f"seniority: {inferred.suggested_seniority or 'none'}",
-        f"location: {inferred.stated_location or 'none'}",
-        f"citizenships: {', '.join(inferred.stated_citizenships) or 'none'}",
+        f"target roles: {', '.join(suggested.target_roles) or 'none'}",
+        f"seniority: {suggested.seniority or 'none'}",
+        f"location: {suggested.location or 'none'}",
+        f"citizenships: {', '.join(suggested.citizenships) or 'none'}",
     ]
     return "\n".join(lines)

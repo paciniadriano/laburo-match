@@ -4,6 +4,7 @@ Sample labels used here: E1 the ongoing Nimbus job, E2 an ended job, E22 a vague
 mention, E30 English (C1).
 """
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -12,9 +13,11 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.store import ensure_profile, ensure_user
+from src.config.constants import PROFILE_CHANGE_TTL_MINUTES
+from src.core import clock
 from src.core.errors import ProfileChangedError
 from src.db.models import Profile, ProfileChange
-from src.models.profile_update import LanguageLevelEdit, UserEvidenceItem
+from src.models.profile_update import EducationStatusEdit, LanguageLevelEdit, UserEvidenceItem
 from src.tools import update_profile as tool_module
 from src.tools.update_profile import preview_profile_change_tool
 from tests.factories import make_diff
@@ -172,3 +175,92 @@ async def test_previews_are_private_to_their_user(
 
     assert len(await _pending(session, other)) == 1
     assert len(await _pending(session, user_id)) == 1
+
+
+async def test_a_study_status_on_a_label_that_is_not_a_study_is_reported(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    fake_llm.script(
+        TASK,
+        make_diff(
+            education_status=[
+                EducationStatusEdit(label="E28", status="completed"),  # the sample's degree
+                EducationStatusEdit(label="E1", status="completed"),  # a job, not a study
+            ]
+        ),
+    )
+
+    result = await preview_profile_change_tool(session, user_id, "I finished my degree")
+
+    assert result.status == "preview"
+    assert result.evidence_changes == [
+        "Systems Engineering, Universidad Tecnologica Nacional (E28): completed, as you said"
+    ]
+    assert result.not_applied == ["Studies E1 completed: it is not one of your studies."]
+
+
+# --- a correction is read next to the preview it answers ----------------------------------------
+PENDING = "Pending preview (already shown to the user, not saved):"
+NOW = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+
+
+def _last_input(fake_llm: FakeLLM) -> str:
+    return fake_llm.calls_for(TASK)[-1].messages[-1][1]
+
+
+async def test_a_correction_reaches_the_model_with_the_preview_it_answers(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    first = make_diff(
+        preferences={"target_roles": ROLES}, constraints={"citizenships": []}, not_understood=["x"]
+    )
+    fake_llm.script(TASK, first, make_diff(preferences={"seniority": "senior"}))
+    with clock.freeze(NOW):
+        await preview_profile_change_tool(session, user_id, "roles, and no other passport")
+        await preview_profile_change_tool(session, user_id, "the rest is fine, senior")
+
+    content = _last_input(fake_llm)
+    pending = content.split(PENDING)[1].split("<request>")[0]
+    assert (
+        '"target_roles": ["Frontend Engineer", "Full-Stack Developer", "React Developer"]'
+        in pending
+    )
+    assert '"citizenships": []' in pending  # a confirmed empty value is not "unchanged"
+    assert "seniority" not in pending and "not_understood" not in pending  # empty parts left out
+    assert content.index(PENDING) < content.index("<request>")
+
+
+async def test_a_first_request_has_no_pending_section(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    fake_llm.script(TASK, make_diff(preferences={"target_roles": ROLES}))
+
+    await preview_profile_change_tool(session, user_id, "add React Developer")
+
+    assert PENDING not in _last_input(fake_llm)
+
+
+async def test_an_expired_preview_is_not_context(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    fake_llm.script(TASK, make_diff(preferences={"target_roles": ROLES}), make_diff())
+    with clock.freeze(NOW):
+        await preview_profile_change_tool(session, user_id, "add React Developer")
+    with clock.freeze(NOW + timedelta(minutes=PROFILE_CHANGE_TTL_MINUTES + 1)):
+        await preview_profile_change_tool(session, user_id, "the rest is fine")
+
+    assert PENDING not in _last_input(fake_llm)
+
+
+async def test_another_users_preview_is_not_context(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    other = await ensure_user(session, "bea")
+    await ensure_profile(session, other)
+    fake_llm.script(TASK, make_diff(constraints={"country": "UY"}), make_diff())
+    with clock.freeze(NOW):
+        await preview_profile_change_tool(session, other, "I live in Uruguay")
+        await preview_profile_change_tool(session, user_id, "the rest is fine")
+
+    assert PENDING not in _last_input(fake_llm)
+    assert "UY" not in _last_input(fake_llm)

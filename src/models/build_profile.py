@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from src.models.profile import Constraints, Exclusions, Preferences
+
 
 class ExperienceLine(BaseModel):
     label: str
@@ -62,6 +64,15 @@ class SuggestedFields(BaseModel):
     citizenships: list[str]  # ISO 3166-1 alpha-2
 
 
+class SavedProfile(BaseModel):
+    """What the profile holds now, as the user confirmed it. `None` is a field never asked and
+    `[]` one confirmed empty, so a host can tell "missing" from "none"."""
+
+    constraints: Constraints
+    preferences: Preferences
+    exclusions: Exclusions
+
+
 class BuildProfileResult(BaseModel):
     status: Literal["upload_needed", "ready"]
     upload_url: str = ""  # only with status "upload_needed"
@@ -72,6 +83,8 @@ class BuildProfileResult(BaseModel):
     education: list[EducationLine] = []
     languages: list[LanguageLine] = []
     vague_mentions: list[VagueMention] = []
+    saved: SavedProfile | None = None  # the profile as it stands; absent with an upload link
+    # What the CV suggests for fields not yet settled; None when nothing is left to suggest.
     suggested: SuggestedFields | None = None
     missing_required_fields: list[str] = []
     # Everything to ask, in one message: the review stop never asks item by item.

@@ -24,8 +24,9 @@ PROFILE_SETUP_STEPS = (
     "not applied or not understood, then ask them to confirm.",
     "STOP. Wait for the user to confirm or correct.",
     "4. If they confirm, call update_profile with apply=true and the change_id. If they "
-    "correct something, go back to step 3 with their whole answer, corrected. On "
-    "PROFILE_CHANGED, go back to step 3. If missing_required_fields is not empty after "
+    "correct something, go back to step 3 with everything they said, corrected: never send "
+    "the correction alone. On PROFILE_CHANGED, go back to step 3. If "
+    "missing_required_fields is not empty after "
     "applying, ask for those fields in one message and repeat steps 3 and 4.",
 )
 PROFILE_SETUP_SUMMARY = (

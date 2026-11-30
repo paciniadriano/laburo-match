@@ -123,6 +123,8 @@ def _evidence_row(
             based_on=based_on,
             counted_until=item.counted_until,
             cefr=item.cefr,
+            education_level=item.education_level,
+            education_status=item.education_status,
         ),
         active=True,
         language=item.language,

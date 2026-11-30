@@ -47,8 +47,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
 
         Without a CV it returns a personal upload link (valid 15 minutes): give it to the user
         and call again once they say it is uploaded. With a CV it returns what the CV shows
-        (experience, skills, education, languages) and the questions to ask, all at once. It
-        saves nothing to the profile: answers go through update_profile. Set
+        (experience, skills, education, languages), the profile as it is saved now (`saved`)
+        and the questions to ask, all at once. Use it too when the user asks what their profile
+        holds. It saves nothing: answers go through update_profile. Set
         `new_upload_link=true` only when the user wants to replace their CV.
         """
         state = app_state(ctx)
@@ -69,11 +70,13 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     ) -> UpdateProfileResult:
         """Change the user's profile in two steps, with their confirmation in between.
 
-        1. Pass the user's answer or correction in `change`, in their own words, whole (all
-        their answers to the review questions at once). Nothing is saved: you get a preview
-        and a change_id. Show it, including anything not applied or not understood.
+        1. Pass the user's answer in `change`, in their own words, whole (all their answers to
+        the review questions at once). Nothing is saved: you get a preview and a change_id.
+        Show it, including anything not applied or not understood.
         2. Only after the user confirms, call again with `apply=true` and that `change_id`.
-        A correction means a new preview with the whole corrected answer, never an apply. On
+        A correction is a new preview, never an apply: send the correction together with
+        everything they said before that still stands, not the correction alone. The server
+        reads it next to the preview it answers, but do not rely on that. On
         PROFILE_CHANGED, preview again.
         """
         state = app_state(ctx)

@@ -51,6 +51,26 @@ def profile_blocks(profile: Profile) -> ProfileBlocks:
     )
 
 
+async def pending_diff(
+    session: AsyncSession, user_id: UUID, base_version: int, now: datetime
+) -> ProfileDiff | None:
+    """The diff of the user's unexpired pending preview, if it was read against `base_version`.
+
+    It is context for the next request, never applied from here: "the rest is fine" only
+    means something next to what was shown. A preview made against an older version is left
+    out, since its labels may not hold any more.
+    """
+    change = await session.scalar(
+        select(ProfileChange).where(
+            ProfileChange.user_id == user_id,
+            ProfileChange.status == "pending",
+            ProfileChange.expires_at > now,
+            ProfileChange.base_profile_version == base_version,
+        )
+    )
+    return None if change is None else ProfileDiff.model_validate(change.diff)
+
+
 async def store_preview(
     session: AsyncSession, profile: Profile, diff: ProfileDiff, now: datetime
 ) -> ProfileChange:

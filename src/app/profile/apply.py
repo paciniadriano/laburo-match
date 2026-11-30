@@ -83,6 +83,10 @@ async def apply_evidence_edits(session: AsyncSession, user_id: UUID, diff: Profi
         _rehash(row)
     for ended in diff.jobs_ended:
         _close(by_label[ended.label], ended)
+    for edit in diff.education_status:
+        row = by_label[edit.label]
+        row.education_status = edit.status
+        _rehash(row)
     new_rows += [_user_evidence(user_id, item) for item in diff.evidence_added]
 
     number = await next_label_number(session, user_id)
@@ -152,4 +156,6 @@ def _rehash(row: Evidence) -> None:
         based_on=row.based_on,
         counted_until=row.counted_until,
         cefr=row.cefr,
+        education_level=row.education_level,
+        education_status=row.education_status,
     )

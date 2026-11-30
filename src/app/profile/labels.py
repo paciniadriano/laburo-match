@@ -50,6 +50,14 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
         else:
             rejected.append(f"Job {ended.label} ended: {ended.label} is not an ongoing job.")
 
+    education_status = []
+    for edit in diff.education_status:
+        row = by_label.get(edit.label)
+        if row is not None and row.kind == "education":
+            education_status.append(edit)
+        else:
+            rejected.append(f"Studies {edit.label} {edit.status}: it is not one of your studies.")
+
     evidence_added = []
     for item in diff.evidence_added:
         wrong = [label for label in item.based_on if not _can_support(by_label.get(label))]
@@ -65,6 +73,7 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
             "language_levels": language_levels,
             "ongoing_confirmed": ongoing_confirmed,
             "jobs_ended": jobs_ended,
+            "education_status": education_status,
             "evidence_added": evidence_added,
         }
     )

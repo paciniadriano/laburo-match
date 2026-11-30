@@ -16,6 +16,7 @@ from src.app.profile import preview
 from src.app.profile.apply import apply_evidence_edits, claim_pending_change, write_profile
 from src.app.profile.changes import (
     lock_profile,
+    pending_diff,
     profile_blocks,
     read_profile,
     store_preview,
@@ -70,9 +71,10 @@ async def preview_profile_change_tool(
     current = profile_blocks(profile)
     evidence = await active_evidence(session, user_id)
     suggestions = await stored_suggestions(session, user_id)
+    pending = await pending_diff(session, user_id, read_version, clock.now())
 
-    # 3. The user's words as a diff.
-    parsed = await parse_change(change, current, evidence, suggestions)
+    # 3. The user's words as a diff; a correction is read next to the preview it answers.
+    parsed = await parse_change(change, current, evidence, suggestions, pending)
     assert isinstance(parsed.output, ProfileDiff)
 
     # 4. Keep only what code can accept, and say what was taken out.

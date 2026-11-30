@@ -73,6 +73,8 @@ def content_hash(
     based_on: Sequence[str] = (),
     counted_until: date | None = None,
     cefr: str | None = None,
+    education_level: str | None = None,
+    education_status: str | None = None,
 ) -> str:
     """Fingerprint of everything stored on the item that can change a match result.
 
@@ -89,5 +91,8 @@ def content_hash(
         "based_on": list(based_on),
         "counted_until": counted_until.isoformat() if counted_until else None,
         "cefr": cefr,  # a language level decides language requirements
+        # A degree requirement is met by level and completion, so both change a match.
+        "education_level": education_level,
+        "education_status": education_status,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

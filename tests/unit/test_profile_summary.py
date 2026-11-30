@@ -40,7 +40,8 @@ def _questions(rows: list[Evidence], missing: list[str], **inferred: object) -> 
     experiences = summary.experience_lines(rows, UNTIL)
     languages = summary.language_lines(rows)
     vague = summary.vague_mentions(rows)
-    return summary.review_questions(experiences, languages, vague, info, missing)
+    education = summary.education_lines(rows)
+    return summary.review_questions(experiences, languages, education, vague, info, missing)
 
 
 def test_only_ongoing_jobs_still_to_confirm_are_asked_about():
@@ -130,3 +131,23 @@ def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmatio
     assert lines["E2"].period == "2022-03 to present (counted until 2026-03-01, to confirm)"
     assert (lines["E2"].years, lines["E2"].counted_until) == (4.0, date(2026, 3, 1))
     assert (lines["E3"].period, lines["E3"].counted_until) == ("2023-01 to present", None)
+
+
+def test_studies_without_a_known_outcome_are_asked_about_once_in_one_question():
+    rows = [
+        _row("E1", "education", "Systems Engineering", education_status="unknown"),
+        _row("E2", "education", "Professional Music", education_status=None),
+        _row("E3", "education", "High School", education_status="completed"),
+    ]
+
+    questions = [q for q in _questions(rows, []) if "studies" in q]
+
+    assert len(questions) == 1
+    assert "Systems Engineering" in questions[0] and "Professional Music" in questions[0]
+    assert "High School" not in questions[0]
+
+
+def test_no_studies_question_when_every_outcome_is_known():
+    rows = [_row("E1", "education", "Systems Engineering", education_status="in_progress")]
+
+    assert not [q for q in _questions(rows, []) if "studies" in q]

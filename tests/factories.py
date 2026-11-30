@@ -234,7 +234,13 @@ def make_diff(**sections: Any) -> ProfileDiff:
         name: model(**{field: None for field in model.model_fields} | sections.pop(name, {}))
         for name, model in blocks.items()
     }
-    lists = ("language_levels", "ongoing_confirmed", "jobs_ended", "evidence_added")
+    lists = (
+        "language_levels",
+        "ongoing_confirmed",
+        "jobs_ended",
+        "education_status",
+        "evidence_added",
+    )
     fields |= {name: sections.pop(name, []) for name in (*lists, "not_understood")}
     assert not sections, f"unknown diff parts: {sorted(sections)}"
     return ProfileDiff(**fields)
