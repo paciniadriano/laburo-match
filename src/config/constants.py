@@ -19,6 +19,8 @@ HTTP_CONNECT_TIMEOUT_SECONDS = 5
 
 # How long a search run stays usable by `screen_batch`.
 RUN_TTL_HOURS = 24
+# How long an `update_profile` preview can be applied: enough to read it, not forever.
+PROFILE_CHANGE_TTL_MINUTES = 60
 # Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
 SEARCH_FETCH_LIMIT = 500
 
@@ -43,3 +45,13 @@ PREFILTER_REASON_TEXT = {
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.
 LIST_JOBS_MAX_LIMIT = 50
+
+# CV upload limits (`specs/system.md` §16). Parsing runs in a child process that is killed at
+# the timeout and cannot use more memory than the cap; real CVs parse in under 0.2 s.
+CV_MAX_BYTES = 5 * 1024 * 1024
+CV_MAX_PAGES = 10
+CV_PARSE_TIMEOUT_SECONDS = 10.0
+CV_PARSE_MEMORY_BYTES = 512 * 1024 * 1024
+# What `profile_build` reads of a CV. Ten pages of the densest real CV tested (4k characters
+# a page) fit; the cap bounds the cost and the room for hidden instructions in a hostile PDF.
+CV_TEXT_MAX_CHARS = 40_000

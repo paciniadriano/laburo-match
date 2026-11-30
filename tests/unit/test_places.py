@@ -102,3 +102,18 @@ def test_the_same_quantifier_alone_still_means_anywhere():
 
 def test_a_spanish_exclusion_is_still_unreadable_even_with_the_quantifier():
     assert resolve_places(["cualquier pa\u00eds excepto Chile"]).unknown is True
+
+
+@pytest.mark.parametrize(
+    "place", ["Albuquerque, New Mexico", "Nuevo México", "Panama City, Florida", "New Jersey"]
+)
+def test_a_place_named_after_a_country_is_unknown_not_that_country(place: str):
+    resolved = resolve_places([place])
+
+    assert resolved.countries == frozenset()
+    assert resolved.unknown
+
+
+def test_the_country_itself_still_resolves_next_to_those_names():
+    assert resolve_places(["Mexico City, Mexico"]).countries == {"MX"}
+    assert resolve_places(["Panama"]).countries == {"PA"}

@@ -6,7 +6,7 @@ import pytest
 
 from evals.eligibility_run import RunReport, parse_fixture, posting_text_as_served, run_items
 from evals.metrics.eligibility import Outcome, score
-from evals.run_eval import format_report
+from evals.suites.eligibility import format_report
 from src import llm
 from src.core.usage import BudgetGuard
 from src.llm.backend import Usage
@@ -126,7 +126,7 @@ async def test_when_the_budget_is_spent_the_rest_is_skipped_and_listed(tmp_path:
 def test_the_report_states_the_gate_and_lists_each_disagreement():
     outcomes = [Outcome("7", "eligible", "not_eligible", "The posting restricts to Chile.")]
 
-    text = format_report(score(outcomes), RunReport(outcomes=outcomes), {"cost": "$0.0010"})
+    text = format_report(score(outcomes), RunReport(outcomes=outcomes))
 
     assert "valid jobs marked not_eligible (must be 0): FAIL ['7']" in text
     assert "job 7: expected eligible, got not_eligible" in text

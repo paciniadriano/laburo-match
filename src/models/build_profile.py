@@ -1,0 +1,93 @@
+"""What `build_profile` returns: an upload link, or what the CV says for the user to confirm.
+
+Compact on purpose: a tool result stays in the host's context for every later turn. Items carry
+their evidence label (E1...), the only reference the rest of the system uses. Nothing here is
+saved to the profile: the user confirms, then `update_profile` writes.
+"""
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel
+
+from src.models.profile import Constraints, Exclusions, Preferences
+
+
+class ExperienceLine(BaseModel):
+    label: str
+    name: str
+    # "2019-06 to 2022-02"; "2022-03 to present (counted until 2026-11-28, to confirm)" until
+    # the user confirms the job is still going on; then "2022-03 to present".
+    period: str
+    years: float | None  # as of today
+    ongoing: bool
+    counted_until: date | None  # set while an ongoing job waits for the user's confirmation
+
+
+class SkillLine(BaseModel):
+    label: str
+    name: str
+    years: float | None  # years at paid jobs; None when only listed or from studies
+    strength: Literal["detailed", "mention", "weak"]
+
+
+class EducationLine(BaseModel):
+    label: str
+    name: str
+    level: str | None
+    status: str | None
+
+
+class LanguageLine(BaseModel):
+    label: str
+    language: str  # ISO 639-1
+    name: str
+    cefr: str | None  # None: the CV gives no level, so the user is asked
+    level_source: str | None  # certificate / self_assessed / user_confirmed
+    to_confirm: bool  # every level not yet confirmed by the user
+
+
+class VagueMention(BaseModel):
+    """A claim the CV itself calls basic or vague: the user may want to strengthen it."""
+
+    label: str
+    name: str
+    quote: str
+
+
+class SuggestedFields(BaseModel):
+    """What the CV suggests for the profile, never saved without the user's yes."""
+
+    target_roles: list[str]
+    seniority: str | None
+    location: str  # city, region, country as the CV writes it; "" if not stated
+    citizenships: list[str]  # ISO 3166-1 alpha-2
+
+
+class SavedProfile(BaseModel):
+    """What the profile holds now, as the user confirmed it. `None` is a field never asked and
+    `[]` one confirmed empty, so a host can tell "missing" from "none"."""
+
+    constraints: Constraints
+    preferences: Preferences
+    exclusions: Exclusions
+
+
+class BuildProfileResult(BaseModel):
+    status: Literal["upload_needed", "ready"]
+    upload_url: str = ""  # only with status "upload_needed"
+    upload_link_minutes: int = 0
+    experiences: list[ExperienceLine] = []
+    top_skills: list[SkillLine] = []
+    skills_total: int = 0
+    education: list[EducationLine] = []
+    languages: list[LanguageLine] = []
+    vague_mentions: list[VagueMention] = []
+    saved: SavedProfile | None = None  # the profile as it stands; absent with an upload link
+    # What the CV suggests for fields not yet settled; None when nothing is left to suggest.
+    suggested: SuggestedFields | None = None
+    missing_required_fields: list[str] = []
+    # Everything to ask, in one message: the review stop never asks item by item.
+    questions: list[str] = []
+    items_dropped: int = 0  # proposed by the model but not kept (unverifiable or personal)
+    next_step_hint: str

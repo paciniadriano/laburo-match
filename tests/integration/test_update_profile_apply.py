@@ -1,0 +1,255 @@
+"""`update_profile` apply step on the seeded sample profile (AR, remote, frontend roles).
+
+Sample labels used here: E1 the ongoing Nimbus job, E30 English (C1). Labels E1...E31 are
+taken, so the first new item is E32.
+"""
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.app.profile.store import bump_profile_version, ensure_profile, ensure_user
+from src.core import clock
+from src.core.errors import NoPendingChangeError, ProfileChangedError
+from src.db.models import Evidence, Profile, ProfileChange
+from src.models.profile_update import (
+    EducationStatusEdit,
+    JobEnded,
+    LanguageLevelEdit,
+    ProfileDiff,
+    UserEvidenceItem,
+)
+from src.tools.update_profile import apply_profile_change_tool, preview_profile_change_tool
+from tests.factories import make_diff
+from tests.fakes.fake_llm import FakeLLM
+
+TASK = "profile_update_parse"
+NOW = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
+ROLES = ["Frontend Engineer", "Full-Stack Developer", "React Developer"]
+
+
+async def _preview(session: AsyncSession, user_id: UUID, fake: FakeLLM, diff: ProfileDiff) -> str:
+    fake.script(TASK, diff)
+    result = await preview_profile_change_tool(session, user_id, "the user's answer")
+    assert result.status == "preview"
+    return result.change_id
+
+
+async def _profile(session: AsyncSession, user_id: UUID) -> Profile:
+    profile = await session.get(Profile, user_id, populate_existing=True)
+    assert profile is not None
+    return profile
+
+
+async def _row(session: AsyncSession, user_id: UUID, label: str) -> Evidence:
+    row = await session.scalar(
+        select(Evidence)
+        .where(Evidence.user_id == user_id, Evidence.label == label)
+        .execution_options(populate_existing=True)
+    )
+    assert row is not None
+    return row
+
+
+async def test_applying_saves_fields_and_evidence_and_bumps_the_version(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    english_hash = (await _row(session, user_id, "E30")).content_hash
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(
+                preferences={"target_roles": ROLES},
+                language_levels=[
+                    LanguageLevelEdit(label="E30", language="en", name="English", cefr="C2"),
+                    LanguageLevelEdit(label="", language="it", name="Italian", cefr="A2"),
+                ],
+                ongoing_confirmed=["E1"],
+                evidence_added=[
+                    UserEvidenceItem(
+                        kind="skill",
+                        name="Docker",
+                        statement="I containerized every service at Nimbus",
+                        strength="detailed",
+                        based_on=["E1"],
+                    )
+                ],
+            ),
+        )
+        version_before = (await _profile(session, user_id)).profile_version
+
+        result = await apply_profile_change_tool(session, user_id, change_id)
+
+    assert result.status == "applied"
+    assert result.is_complete and result.missing_required_fields == []
+    assert result.earlier_results_stale is False  # the sample user never searched
+    profile = await _profile(session, user_id)
+    assert profile.preferences["target_roles"] == ROLES
+    assert profile.profile_version == version_before + 1
+    change = await session.get(ProfileChange, UUID(change_id))
+    assert change is not None and change.status == "applied"
+
+    english = await _row(session, user_id, "E30")
+    assert (english.cefr, english.level_source) == ("C2", "user_confirmed")
+    assert english.content_hash != english_hash  # matching caches see the new level
+    assert (await _row(session, user_id, "E1")).counted_until is None
+    italian = await _row(session, user_id, "E32")
+    assert (italian.kind, italian.name, italian.cefr, italian.source) == (
+        "language",
+        "Italian",
+        "A2",
+        "user",
+    )
+    docker = await _row(session, user_id, "E33")
+    assert (docker.source, docker.based_on, docker.quote, docker.cv_file_id) == (
+        "user",
+        ["E1"],
+        "I containerized every service at Nimbus",
+        None,
+    )
+
+
+async def test_an_ended_job_gets_its_period_closed(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(jobs_ended=[JobEnded(label="E1", last_month="2025-12")]),
+        )
+        await apply_profile_change_tool(session, user_id, change_id)
+
+    nimbus = await _row(session, user_id, "E1")
+    assert nimbus.periods == [["2022-03-01", "2026-01-01"]]  # through Dec 2025
+    assert nimbus.counted_until is None
+
+
+async def test_a_study_outcome_is_saved_and_changes_the_items_hash(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    before = await _row(session, user_id, "E28")  # the sample's degree: no outcome stored
+    assert before.education_status is None
+    hash_before = before.content_hash
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(education_status=[EducationStatusEdit(label="E28", status="completed")]),
+        )
+        await apply_profile_change_tool(session, user_id, change_id)
+
+    degree = await _row(session, user_id, "E28")
+    assert degree.education_status == "completed"
+    assert degree.content_hash != hash_before  # cached matching results notice it
+
+
+async def test_a_change_applies_once(session: AsyncSession, user_id: UUID, fake_llm: FakeLLM):
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session, user_id, fake_llm, make_diff(preferences={"target_roles": ROLES})
+        )
+        await apply_profile_change_tool(session, user_id, change_id)
+
+        with pytest.raises(NoPendingChangeError):
+            await apply_profile_change_tool(session, user_id, change_id)
+
+
+async def test_a_superseded_preview_cannot_apply(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    with clock.freeze(NOW):
+        first = await _preview(
+            session, user_id, fake_llm, make_diff(preferences={"target_roles": ROLES})
+        )
+        await _preview(session, user_id, fake_llm, make_diff(constraints={"country": "UY"}))
+
+        with pytest.raises(NoPendingChangeError):
+            await apply_profile_change_tool(session, user_id, first)
+
+
+async def test_an_expired_preview_cannot_apply(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session, user_id, fake_llm, make_diff(preferences={"target_roles": ROLES})
+        )
+
+    with clock.freeze(NOW + timedelta(minutes=61)), pytest.raises(NoPendingChangeError):
+        await apply_profile_change_tool(session, user_id, change_id)
+
+
+async def test_a_stale_preview_is_rejected_and_changes_nothing(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    with clock.freeze(NOW):
+        change_id = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(preferences={"target_roles": ROLES}, ongoing_confirmed=["E1"]),
+        )
+        await bump_profile_version(session, user_id)  # a new CV arrived after the preview
+
+        with pytest.raises(ProfileChangedError):
+            await apply_profile_change_tool(session, user_id, change_id)
+
+    assert (await _profile(session, user_id)).preferences["target_roles"] == ROLES[:2]
+
+
+@pytest.mark.parametrize("change_id", ["", "3", "not-a-uuid"])
+async def test_a_malformed_change_id_is_no_pending_change(
+    session: AsyncSession, user_id: UUID, change_id: str
+):
+    with pytest.raises(NoPendingChangeError):
+        await apply_profile_change_tool(session, user_id, change_id)
+
+
+async def test_another_users_change_id_does_not_exist_for_you(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    other = await ensure_user(session, "bea")
+    await ensure_profile(session, other)
+    with clock.freeze(NOW):
+        theirs = await _preview(session, other, fake_llm, make_diff(constraints={"country": "UY"}))
+
+        with pytest.raises(NoPendingChangeError):
+            await apply_profile_change_tool(session, user_id, theirs)
+
+    change = await session.get(ProfileChange, UUID(theirs))
+    assert change is not None and change.status == "pending"
+    assert (await _profile(session, user_id)).constraints["country"] == "AR"
+
+
+async def test_two_yes_at_once_apply_the_change_once(
+    committed_sessions: async_sessionmaker[AsyncSession], fake_llm: FakeLLM
+):
+    async with committed_sessions() as setup, setup.begin():
+        user_id = await ensure_user(setup, "ana")
+        await ensure_profile(setup, user_id)
+        change_id = await _preview(
+            setup, user_id, fake_llm, make_diff(preferences={"target_roles": ROLES})
+        )
+
+    async with committed_sessions() as first, committed_sessions() as second:
+        await apply_profile_change_tool(first, user_id, change_id)  # holds the change row
+        waiting = asyncio.create_task(apply_profile_change_tool(second, user_id, change_id))
+        await asyncio.sleep(0.2)
+        assert not waiting.done()
+
+        await first.commit()
+        with pytest.raises(NoPendingChangeError):
+            await waiting
+
+    async with committed_sessions() as check:
+        profile = await check.get(Profile, user_id)
+        assert profile is not None and profile.profile_version == 2  # one apply, one bump

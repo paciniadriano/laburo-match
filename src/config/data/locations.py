@@ -67,6 +67,20 @@ REGION_NAMES: dict[str, tuple[str, ...]] = {
     "SOUTH_AMERICA": ("South America", "Sudamerica", "America del Sur"),
 }
 
+# Places whose name contains a country's but are somewhere else ("Albuquerque, New Mexico" is in
+# the US). They resolve to unknown, never to the country inside their name.
+NOT_THE_COUNTRY = ("New Mexico", "Nuevo Mexico", "Panama City", "New Jersey")
+
+# Words that, in the quote of a location restriction, say some places are left out ("Remote in
+# LATAM. Not open to candidates in Brazil"). The extraction has no field for excluded places, so
+# an exclusion read as a plain place would let in the very country it leaves out. Whole words
+# only: Spanish "excluyente" means "required", not "excluded".
+EXCLUSION_MARKERS = (
+    "except", "excluding", "excluded", "not open", "not available",
+    "excepto", "exceptuando", "salvo", "excluido", "excluidos", "excluida", "excluidas",
+    "exceto",
+)  # fmt: skip
+
 # Words that say a job is open to people anywhere ("Worldwide", "Work from anywhere").
 # When nothing else in the posting excludes the user's country, this is a compatible location.
 WORLDWIDE_WORDS = (

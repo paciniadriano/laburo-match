@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from src.app.eligibility.declared import Declared, DeclaredSignal, read_declared
 from src.app.eligibility.result import EligibilityResult
-from src.config.data.locations import COUNTRIES, US_PAYROLL_MARKERS
+from src.config.data.locations import COUNTRIES, EXCLUSION_MARKERS, US_PAYROLL_MARKERS
 from src.core.places import resolve_places
 from src.core.text import fold
 from src.models.job_facts import JobFacts, Restriction
@@ -78,6 +78,18 @@ def _judge_location(
         )
         return
 
+    if _excludes_places(restriction):
+        # Not a "place" issue: a source's own "open to anyone" must not turn it into a note.
+        found.issues.append(
+            _Issue(
+                "The posting leaves some places out, and the code cannot be sure which.",
+                restriction.quotes,
+                recruiter_question=f"Is the role open to candidates living in "
+                f"{_country_name(country)}?",
+            )
+        )
+        return
+
     places = resolve_places(restriction.places)
     if country in places.countries:
         if restriction.evidence_kind == "explicit":
@@ -126,6 +138,21 @@ def _judge_location(
                 kind="place",
             )
         )
+
+
+def _excludes_places(restriction: Restriction) -> bool:
+    """The restriction's own words leave places out ("not open to candidates in Brazil").
+
+    Always doubtful, whoever the user is: the extraction cannot say which places are left out,
+    and a marker can also appear in a sentence that excludes nothing ("Must reside in Chile,
+    except during onboarding"), so neither a yes nor a no would be safe. The quotes are
+    verified against the posting, so this reads the employer's words, not the model's.
+    """
+    text = fold(" ".join(restriction.quotes))
+    return any(
+        re.search(rf"(?<![a-z0-9]){re.escape(marker)}(?![a-z0-9])", text)
+        for marker in EXCLUSION_MARKERS
+    )
 
 
 def _is_us_payroll(restriction: Restriction) -> bool:

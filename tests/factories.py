@@ -2,7 +2,21 @@
 
 from typing import Any
 
+from src.models.cv_profile import (
+    CvExperience,
+    CvLanguage,
+    CvOtherItem,
+    CvProfileDraft,
+    CvSkill,
+)
 from src.models.job_facts import JobFacts, Restriction
+from src.models.profile_update import (
+    ConstraintsChange,
+    ExclusionsChange,
+    PreferencesChange,
+    ProfileDiff,
+    WritingStyleChange,
+)
 
 
 def make_restriction(**changes: Any) -> Restriction:
@@ -92,12 +106,14 @@ async def queue_run(sessions: Any, jobs: int, job_changes: Any = None) -> tuple[
     from src.app.jobs.store import upsert_shared_jobs
     from src.app.profile.seed import seed_sample_profile
     from src.db.models import RunJob, SearchRun
-    from tests.conftest import SAMPLE_EVIDENCE
+    from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 
     now = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
     async with sessions() as session:
         sample = json.loads(SAMPLE_EVIDENCE.read_text())
-        user_id = (await seed_sample_profile(session, sample, max_job_age_days=30)).user_id
+        user_id = (
+            await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
+        ).user_id
         source_jobs = [
             make_source_job(
                 f"job-{n}", title=f"Role {n}", **(job_changes(n) if job_changes else {})
@@ -116,3 +132,115 @@ async def queue_run(sessions: Any, jobs: int, job_changes: Any = None) -> tuple[
             )
         await session.commit()
         return user_id, run.id
+
+
+def sample_reading() -> CvProfileDraft:
+    """What a model could answer for the fictional sample CV, with one personal item."""
+    return CvProfileDraft(
+        cv_language="en",
+        experiences=[
+            CvExperience(
+                title="Senior Frontend Engineer",
+                company="Nimbus Logistics",
+                start="2022-03",
+                end="present",
+                quote="Senior Frontend Engineer · Nimbus Logistics (remote)",
+            ),
+            CvExperience(
+                title="Frontend Developer",
+                company="Pampa Fintech",
+                start="2019-06",
+                end="2022-02",
+                quote="Frontend Developer · Pampa Fintech",
+            ),
+        ],
+        skills=[
+            CvSkill(
+                name="React",
+                strength="detailed",
+                quote="Built a shared component library in React and TypeScript",
+                used_in_experiences=[0, 1],
+                used_in_other=[],
+            ),
+            CvSkill(
+                name="Docker",
+                strength="weak",
+                quote="Docker (basic)",
+                used_in_experiences=[],
+                used_in_other=[],
+            ),
+        ],
+        other_items=[
+            CvOtherItem(
+                kind="other",
+                name="Identity",
+                start="",
+                end="",
+                level="",
+                status="",
+                quote="DNI 12.345.678",
+            ),
+        ],
+        languages=[
+            CvLanguage(
+                language="en",
+                name="English",
+                stated_level="C1",
+                certificate="Cambridge C1 Advanced",
+                cefr_estimate="C1",
+                quote="English: C1 (Cambridge C1 Advanced, 2018)",
+            ),
+        ],
+        suggested_target_roles=["Senior Frontend Engineer"],
+        suggested_seniority="senior",
+        stated_location="Rosario, Santa Fe, Argentina",
+        stated_citizenships=["AR", "IT"],
+    )
+
+
+def example_studio_reading() -> CvProfileDraft:
+    """A reading of `CV_PAGE`: one ongoing job."""
+    return CvProfileDraft(
+        cv_language="en",
+        experiences=[
+            CvExperience(
+                title="Frontend Engineer",
+                company="Example Studio",
+                start="2020-01",
+                end="present",
+                quote="Frontend Engineer at Example Studio",
+            )
+        ],
+        skills=[],
+        other_items=[],
+        languages=[],
+        suggested_target_roles=[],
+        suggested_seniority="",
+        stated_location="",
+        stated_citizenships=[],
+    )
+
+
+def make_diff(**sections: Any) -> ProfileDiff:
+    """A diff that changes nothing, except the fields given per section:
+    `make_diff(constraints={"country": "AR"}, ongoing_confirmed=["E3"])`."""
+    blocks = {
+        "constraints": ConstraintsChange,
+        "preferences": PreferencesChange,
+        "exclusions": ExclusionsChange,
+        "writing_style": WritingStyleChange,
+    }
+    fields: dict[str, Any] = {
+        name: model(**{field: None for field in model.model_fields} | sections.pop(name, {}))
+        for name, model in blocks.items()
+    }
+    lists = (
+        "language_levels",
+        "ongoing_confirmed",
+        "jobs_ended",
+        "education_status",
+        "evidence_added",
+    )
+    fields |= {name: sections.pop(name, []) for name in (*lists, "not_understood")}
+    assert not sections, f"unknown diff parts: {sorted(sections)}"
+    return ProfileDiff(**fields)

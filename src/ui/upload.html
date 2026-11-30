@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload your CV · laburo-match</title>
+  <style nonce="__NONCE__">
+    :root { color-scheme: light dark; --accent: #2563eb; --ok: #15803d; --bad: #b91c1c; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; }
+    .muted { opacity: .75; font-size: .9rem; }
+    button { font: inherit; padding: .55rem 1.1rem; border: 0; border-radius: .4rem;
+             background: var(--accent); color: #fff; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    input[type=file] { display: block; margin: 1rem 0; }
+    #result { margin-top: 1rem; font-weight: 600; }
+    #result.ok { color: var(--ok); }
+    #result.bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <h1>Upload your CV</h1>
+  <p>PDF only, up to 5 MB and 10 pages. It must be a PDF with real text (exported from a
+     text editor or CV builder), not a scan.</p>
+  <p class="muted">Your CV is stored only on this server and used only to build your profile.
+     This link works for 15 minutes.</p>
+
+  <input id="file" type="file" accept="application/pdf,.pdf">
+  <button id="send" disabled>Upload</button>
+  <p id="result" role="status" aria-live="polite"></p>
+
+  <script nonce="__NONCE__">
+    "use strict";
+    // The token lives in the fragment (#t=...), which the browser never sends to the server.
+    const token = new URLSearchParams(location.hash.slice(1)).get("t") || "";
+    // Drop it from the address bar so it is not left in history or shared by copy and paste.
+    history.replaceState(null, "", location.pathname);
+
+    const file = document.getElementById("file");
+    const send = document.getElementById("send");
+    const result = document.getElementById("result");
+
+    function show(text, ok) {
+      result.textContent = text;
+      result.className = ok ? "ok" : "bad";
+    }
+
+    if (!token) show("This link has no upload token. Ask your assistant for a new one.", false);
+    file.addEventListener("change", () => { send.disabled = !token || !file.files.length; });
+
+    send.addEventListener("click", async () => {
+      send.disabled = true;
+      show("Uploading and reading your CV… this can take up to a minute.", true);
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/pdf", "X-Upload-Token": token },
+          body: file.files[0],
+        });
+        const body = await response.json();
+        show(body.message, response.ok);
+      } catch {
+        show("The upload did not reach the server. Check your connection and try again.", false);
+      } finally {
+        send.disabled = !file.files.length;
+      }
+    });
+  </script>
+</body>
+</html>

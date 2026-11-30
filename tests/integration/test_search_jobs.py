@@ -5,12 +5,15 @@ import pytest
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.store import refresh_completeness
 from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ProfileRequiredError
 from src.db.models import Job, Profile, RunJob, SearchRun, User
 from src.tools.search_jobs import search_jobs_tool
-from tests.factories import make_source_job
+from src.tools.update_profile import apply_profile_change_tool, preview_profile_change_tool
+from tests.factories import make_diff, make_source_job
+from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_source import ExplodingSource, FakeSource
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -353,3 +356,32 @@ async def test_a_repeated_opening_is_queued_once_and_the_copy_is_recorded(
         summary = await search_jobs_tool(session, [FakeSource(copies)], SETTINGS, user_id)
 
     assert (summary.to_screen, summary.discarded) == (1, {"duplicate": 1})
+
+
+async def test_a_profile_completed_through_update_profile_searches_with_its_roles(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    """The profile is the only source of roles: no roles, no search; say them, and it runs."""
+    profile = await session.get_one(Profile, user_id)
+    profile.preferences = {**profile.preferences, "target_roles": []}
+    assert await refresh_completeness(session, user_id) == ["target_roles"]
+    source = FakeSource(
+        [make_source_job("front", "Frontend Engineer"), make_source_job("back", "Backend Engineer")]
+    )
+    with pytest.raises(ProfileRequiredError):
+        await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    fake_llm.script(
+        "profile_update_parse", make_diff(preferences={"target_roles": ["Backend Engineer"]})
+    )
+    preview = await preview_profile_change_tool(session, user_id, "I look for backend roles")
+    applied = await apply_profile_change_tool(session, user_id, preview.change_id)
+    assert applied.is_complete
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert "Backend Engineer" in summary.plan_summary
+    rows = await _rows(session, summary.run_id)
+    titles = [(await session.get_one(Job, row.job_id)).title for row in rows]
+    assert titles == ["Backend Engineer", "Frontend Engineer"]

@@ -13,8 +13,9 @@ from src.app.profile.seed import seed_sample_profile
 from src.config.settings import Settings
 from src.llm import use_backend
 from src.server import create_mcp_server
-from tests.conftest import SAMPLE_EVIDENCE
-from tests.factories import make_source_job
+from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
+from tests.factories import make_diff, make_source_job
+from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_source import ExplodingSource, FakeSource
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
 
@@ -27,7 +28,7 @@ SETTINGS = Settings.from_env_file(None).model_copy(
 async def _seed_user(sessions: Sessions) -> None:
     async with sessions() as session:
         sample = json.loads(SAMPLE_EVIDENCE.read_text())
-        await seed_sample_profile(session, sample, max_job_age_days=30)
+        await seed_sample_profile(session, sample, SAMPLE_CV.read_bytes(), max_job_age_days=30)
         await session.commit()
 
 
@@ -138,3 +139,30 @@ async def test_invalid_arguments_are_rejected_not_coerced(
         result = await client.call_tool(tool, arguments, raise_on_error=False)
 
     assert result.is_error
+
+
+async def test_update_profile_previews_then_applies_and_a_reused_id_is_refused(
+    engine: AsyncEngine, committed_sessions: Sessions, fake_llm: FakeLLM
+):
+    await _seed_user(committed_sessions)
+    roles = ["Frontend Engineer", "Full-Stack Developer", "React Developer"]
+    fake_llm.script("profile_update_parse", make_diff(preferences={"target_roles": roles}))
+
+    async with _client(engine) as client:
+        preview = (
+            await client.call_tool("update_profile", {"change": "add React Developer"})
+        ).structured_content
+        assert preview is not None and preview["status"] == "preview"
+        applied = (
+            await client.call_tool(
+                "update_profile", {"apply": True, "change_id": preview["change_id"]}
+            )
+        ).structured_content
+        again = await client.call_tool(
+            "update_profile",
+            {"apply": True, "change_id": preview["change_id"]},
+            raise_on_error=False,
+        )
+
+    assert applied is not None and applied["status"] == "applied"
+    assert _error_text(again).startswith("[NO_PENDING_CHANGE]")

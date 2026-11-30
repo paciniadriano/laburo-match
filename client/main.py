@@ -9,6 +9,7 @@ from langchain_core.messages import BaseMessage, SystemMessage
 
 from client.agent import ChatModel, run_turn
 from client.display import show_tool_result
+from client.prompts import prompt_names, prompt_text
 from client.tools import to_model_tools
 from src.config.settings import Settings, get_settings
 from src.llm.factory import build_chat_model
@@ -31,9 +32,20 @@ def build_model(settings: Settings, tools: list[dict]) -> ChatModel:
     return chat.bind_tools(tools)  # pyright: ignore[reportReturnType]
 
 
+async def resolve_prompt_command(mcp: Client, line: str) -> str:
+    """`/prompt NAME` becomes the prompt's text, to run as this turn's message. Without a valid
+    name it prints the available ones and returns "" (nothing to send to the model)."""
+    name = line.removeprefix("/prompt").strip()
+    names = await prompt_names(mcp)
+    if name not in names:
+        print(f"Usage: /prompt NAME. Available: {', '.join(names)}")
+        return ""
+    return await prompt_text(mcp, name)
+
+
 async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
     history: list[BaseMessage] = [SystemMessage(system_prompt)]
-    print("laburo-match. Type /quit to leave.")
+    print("laburo-match. /prompt setup_profile sets up your profile. /quit leaves.")
     while True:
         try:
             line = (await asyncio.to_thread(input, "you> ")).strip()
@@ -45,6 +57,10 @@ async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
             continue
         started = time.monotonic()
         try:
+            if line.startswith("/prompt"):
+                line = await resolve_prompt_command(mcp, line)
+                if not line:
+                    continue
             answer = await run_turn(model, mcp, history, line, show_tool_result)
             # The wait the user felt, end to end: the number the ~30 s target is about.
             print(f"{answer}\n({time.monotonic() - started:.0f} s)")

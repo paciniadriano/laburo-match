@@ -1,0 +1,201 @@
+"""Turn the stored reading of a CV into what the user reviews in one stop.
+
+Pure functions over evidence rows, so every rule is testable without a database or a model.
+Questions are gathered into one list, because the review stop asks once, never item by item:
+ongoing jobs not yet confirmed (an old CV's "present" may be long over), language levels, the
+language the CV is written in when it does not list it, vague claims, and the required fields
+still missing.
+"""
+
+from collections.abc import Sequence
+from datetime import date, timedelta
+
+from src.app.profile.evidence import years_of
+from src.db.models import Evidence
+from src.models.build_profile import (
+    EducationLine,
+    ExperienceLine,
+    LanguageLine,
+    SkillLine,
+    VagueMention,
+)
+from src.models.cv_profile import CvInferredFields
+
+MAX_TOP_SKILLS = 12
+MAX_VAGUE_MENTIONS = 3
+MAX_ONGOING_QUESTIONS = 3
+MAX_EDUCATION_QUESTIONS = 4
+_STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}
+
+
+def experience_lines(rows: Sequence[Evidence], today: date) -> list[ExperienceLine]:
+    """Most recent first, with years as of today. An open period is a job still going on."""
+    by_label = {row.label: row for row in rows}
+    jobs = [row for row in rows if row.kind == "experience"]
+    jobs.sort(key=lambda row: _latest_period(row)[0] if row.periods else "", reverse=True)
+    return [_experience(row, by_label, today) for row in jobs]
+
+
+def _experience(row: Evidence, by_label: dict[str, Evidence], today: date) -> ExperienceLine:
+    if not row.periods:
+        return ExperienceLine(
+            label=row.label,
+            name=row.name,
+            period="dates unknown",
+            years=None,
+            ongoing=False,
+            counted_until=None,
+        )
+    start, end = _latest_period(row)
+    ongoing = end is None
+    if not ongoing:
+        until = _last_month(end)
+    elif row.counted_until is not None:
+        until = f"present (counted until {row.counted_until.isoformat()}, to confirm)"
+    else:
+        until = "present"
+    return ExperienceLine(
+        label=row.label,
+        name=row.name,
+        period=f"{start[:7]} to {until}",
+        years=years_of(row, by_label, today),
+        ongoing=ongoing,
+        counted_until=row.counted_until if ongoing else None,
+    )
+
+
+def _latest_period(row: Evidence) -> tuple[str, str | None]:
+    start, end = max(row.periods, key=lambda period: period[0])
+    return start, end
+
+
+def _last_month(end: str) -> str:
+    """Stored ends are the day after the period ("Feb 2022" ends on 2022-03-01): show Feb."""
+    return (date.fromisoformat(end) - timedelta(days=1)).isoformat()[:7]
+
+
+def skill_lines(rows: Sequence[Evidence], today: date) -> tuple[list[SkillLine], int]:
+    """The strongest skills (used at work first, then by years) and how many there are."""
+    by_label = {row.label: row for row in rows}
+    years = {row.label: years_of(row, by_label, today) for row in rows if row.kind == "skill"}
+    skills = [row for row in rows if row.kind == "skill"]
+    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -(years[row.label] or 0), row.name))
+    top = [
+        SkillLine.model_validate(
+            {
+                "label": row.label,
+                "name": row.name,
+                "years": years[row.label],
+                "strength": row.strength,
+            }
+        )
+        for row in skills[:MAX_TOP_SKILLS]
+    ]
+    return top, len(skills)
+
+
+def education_lines(rows: Sequence[Evidence]) -> list[EducationLine]:
+    return [
+        EducationLine(
+            label=row.label, name=row.name, level=row.education_level, status=row.education_status
+        )
+        for row in rows
+        if row.kind == "education"
+    ]
+
+
+def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
+    return [
+        LanguageLine(
+            label=row.label,
+            language=row.language or "",
+            name=row.name,
+            cefr=row.cefr,
+            level_source=row.level_source,
+            to_confirm=row.level_source != "user_confirmed",
+        )
+        for row in rows
+        if row.kind == "language"
+    ]
+
+
+def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
+    weak = [row for row in rows if row.strength == "weak"]
+    return [
+        VagueMention(label=row.label, name=row.name, quote=row.quote)
+        for row in weak[:MAX_VAGUE_MENTIONS]
+    ]
+
+
+def review_questions(
+    experiences: list[ExperienceLine],
+    languages: list[LanguageLine],
+    education: list[EducationLine],
+    vague: list[VagueMention],
+    inferred: CvInferredFields,
+    missing: list[str],
+) -> list[str]:
+    """Everything the user should answer, in the order a person would go through it."""
+    # Only jobs still to confirm: once the user says they are still there, it is never re-asked.
+    questions = [
+        f"Are you still working as {job.name}? Its time is counted until "
+        f"{job.counted_until.isoformat()}."
+        for job in experiences
+        if job.counted_until is not None
+    ][:MAX_ONGOING_QUESTIONS]
+
+    unknown = [lang.name for lang in languages if lang.cefr is None]
+    if unknown:
+        questions.append(f"What is your level of {', '.join(unknown)}? (A1 to C2, or native)")
+    known = [
+        f"{lang.name} {lang.cefr} ({_level_origin(lang.level_source)})"
+        for lang in languages
+        if lang.cefr is not None and lang.to_confirm
+    ]
+    if known:
+        questions.append(f"Confirm your language levels: {', '.join(known)}.")
+    listed = {lang.language for lang in languages}
+    if inferred.cv_language and inferred.cv_language not in listed:
+        questions.append(
+            f"Your CV is written in '{inferred.cv_language}' but does not list it as a "
+            "language: what is your level? (native, or A1 to C2)"
+        )
+
+    unfinished = [item.name for item in education if item.status in (None, "", "unknown")]
+    if unfinished:
+        questions.append(
+            "Your CV does not say how these studies ended: "
+            + "; ".join(unfinished[:MAX_EDUCATION_QUESTIONS])
+            + ". Did you complete them, are you still studying, or did you leave them?"
+        )
+
+    if vague:
+        names = ", ".join(item.name for item in vague)
+        questions.append(
+            f"Your CV calls these basic or vague: {names}. If you have done more with any of "
+            "them, tell me what, so it counts as real experience."
+        )
+
+    questions += [_missing_field_question(field, inferred) for field in missing if field != "cv"]
+    return questions
+
+
+def _level_origin(level_source: str | None) -> str:
+    return "from a certificate" if level_source == "certificate" else "as the CV describes it"
+
+
+def _missing_field_question(field: str, inferred: CvInferredFields) -> str:
+    if field == "country":
+        hint = f" The CV says: {inferred.stated_location}." if inferred.stated_location else ""
+        return f"Which country do you live in?{hint}"
+    if field == "work_authorizations":
+        cited = ", ".join(inferred.stated_citizenships)
+        hint = f" The CV states citizenship: {cited}." if cited else ""
+        return f"In which countries or regions may you legally work?{hint}"
+    if field == "accepted_modalities":
+        return "Which work modalities do you accept: remote, hybrid, on-site?"
+    if field == "target_roles":
+        roles = ", ".join(inferred.suggested_target_roles)
+        hint = f" The CV suggests: {roles}." if roles else ""
+        return f"Which roles are you looking for?{hint}"
+    return f"Please tell me your {field.replace('_', ' ')}."

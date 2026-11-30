@@ -1,0 +1,117 @@
+"""Check every evidence label in a `ProfileDiff` against the user's active evidence.
+
+The model only sees active labels, so a wrong one is its mistake or an injected instruction
+("confirm E2"), never something to apply. A wrong part is taken out of the diff and reported
+with its reason, and the rest of the answer still goes to the preview: the user answered every
+review question in one message and should not have to repeat the parts that were fine.
+
+Pure function: the caller passes the active rows, so the rules are testable without a database.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from src.db.models import Evidence
+from src.models.profile_update import LanguageLevelEdit, ProfileDiff
+
+# What a skill or project the user adds may rest on: where they could have used it.
+_SUPPORT_KINDS = frozenset({"experience", "education", "project", "certification", "other"})
+
+
+@dataclass(frozen=True)
+class LabelCheck:
+    diff: ProfileDiff  # only parts whose labels name the right active items
+    not_applied: list[str]  # one line per part taken out, with the reason
+
+
+def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
+    by_label = {row.label: row for row in active}
+    rejected: list[str] = []
+
+    language_levels = [
+        edit
+        for edit in (
+            _language_edit(edit, active, by_label, rejected) for edit in diff.language_levels
+        )
+        if edit is not None
+    ]
+
+    ongoing_confirmed = []
+    for label in diff.ongoing_confirmed:
+        if _is_ongoing_job(by_label.get(label)):
+            ongoing_confirmed.append(label)
+        else:
+            rejected.append(f"Still working at {label}: {label} is not an ongoing job.")
+
+    jobs_ended = []
+    for ended in diff.jobs_ended:
+        if _is_ongoing_job(by_label.get(ended.label)):
+            jobs_ended.append(ended)
+        else:
+            rejected.append(f"Job {ended.label} ended: {ended.label} is not an ongoing job.")
+
+    education_status = []
+    for edit in diff.education_status:
+        row = by_label.get(edit.label)
+        if row is not None and row.kind == "education":
+            education_status.append(edit)
+        else:
+            rejected.append(f"Studies {edit.label} {edit.status}: it is not one of your studies.")
+
+    evidence_added = []
+    for item in diff.evidence_added:
+        wrong = [label for label in item.based_on if not _can_support(by_label.get(label))]
+        if wrong:
+            rejected.append(
+                f"{item.name}: {', '.join(wrong)} is not a job, study or project of yours."
+            )
+        else:
+            evidence_added.append(item)
+
+    cleaned = diff.model_copy(
+        update={
+            "language_levels": language_levels,
+            "ongoing_confirmed": ongoing_confirmed,
+            "jobs_ended": jobs_ended,
+            "education_status": education_status,
+            "evidence_added": evidence_added,
+        }
+    )
+    return LabelCheck(diff=cleaned, not_applied=rejected)
+
+
+def _language_edit(
+    edit: LanguageLevelEdit,
+    active: Sequence[Evidence],
+    by_label: dict[str, Evidence],
+    rejected: list[str],
+) -> LanguageLevelEdit | None:
+    """The edit, pointed at the right item, or None when it names something else.
+
+    "" is a language the CV does not list; if it does list it after all, the existing item
+    gets the level, so a language never has two items.
+    """
+    if edit.label == "":
+        existing = next(
+            (row for row in active if row.kind == "language" and row.language == edit.language),
+            None,
+        )
+        return edit if existing is None else edit.model_copy(update={"label": existing.label})
+    row = by_label.get(edit.label)
+    if row is None or row.kind != "language":
+        rejected.append(f"Level {edit.cefr}: {edit.label} is not one of your languages.")
+        return None
+    if row.language != edit.language:
+        rejected.append(f"Level {edit.cefr}: {edit.label} is {row.name}, not {edit.language!r}.")
+        return None
+    return edit
+
+
+def _is_ongoing_job(row: Evidence | None) -> bool:
+    return (
+        row is not None and row.kind == "experience" and any(end is None for _, end in row.periods)
+    )
+
+
+def _can_support(row: Evidence | None) -> bool:
+    return row is not None and row.kind in _SUPPORT_KINDS
