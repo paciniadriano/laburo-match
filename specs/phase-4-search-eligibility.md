@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.2 step 1 done (neutral `SourceQuery`); next: registry with `SourceSpec`
+Stopped at: 4.2 registry has name/label/live/replay (labels migrated); next: `LIVE_SOURCES` replacing `DEMO_MODE`, which adds the `quota` field to `SourceSpec` (box stays open until then)

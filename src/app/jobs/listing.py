@@ -11,10 +11,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.config.constants import PREFILTER_REASON_TEXT, SOURCE_LABELS
+from src.config.constants import PREFILTER_REASON_TEXT
 from src.core.relevance import title_relevance
 from src.db.models import Job, RunJob
 from src.models.listing import ListedJob, ListStatus
+from src.sources.registry import source_label
 
 
 async def list_judged_jobs(
@@ -91,7 +92,7 @@ def _listed(
         job_id=str(job.id),
         title=job.title,
         company=job.company,
-        source=SOURCE_LABELS.get(job.source, job.source),
+        source=source_label(job.source),
         verdict="filtered" if prefiltered else eligibility,  # pyright: ignore[reportArgumentType]
         reason=PREFILTER_REASON_TEXT.get(prefilter_reason, prefilter_reason)
         if prefiltered

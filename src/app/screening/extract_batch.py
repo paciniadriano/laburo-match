@@ -13,8 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.eligibility.declared import Declared
 from src.app.jobs.extraction import Extracted, extract_job_facts
-from src.config.constants import SOURCE_LABELS
 from src.db.models import Job
+from src.sources.registry import source_label
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ def declared_of(job: Job) -> Declared | None:
     if job.modality == "unknown":
         return None
     offices = job.location_text if job.modality in ("hybrid", "onsite") else ""
-    source = SOURCE_LABELS.get(job.source, job.source)
+    source = source_label(job.source)
     return Declared(source, job.modality, offices, job.residence_text)
 
 

@@ -27,12 +27,9 @@ SEARCH_FETCH_LIMIT = 500
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2
 
-# How each source is named to the user. Get on Board's terms require showing it as the source.
-SOURCE_LABELS = {
-    "getonbrd": "Get on Board",
-    "google_jobs": "Google Jobs",
-    "pasted": "Pasted by you",
-}
+# Jobs the user pasted are not from a source: `source_label` names the others from the registry.
+PASTED_SOURCE = "pasted"
+PASTED_SOURCE_LABEL = "Pasted by you"
 
 # Why the search prefilter left a job out, in words for the host to pass on.
 PREFILTER_REASON_TEXT = {

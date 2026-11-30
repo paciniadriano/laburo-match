@@ -7,10 +7,11 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.eligibility.result import DISCLAIMER
-from src.config.constants import SHORTLIST_SIZE, SOURCE_LABELS
+from src.config.constants import SHORTLIST_SIZE
 from src.core.relevance import title_relevance
 from src.db.models import Job, RunJob
 from src.models.screening import JobCard, ScreenBatchResult
+from src.sources.registry import source_label
 
 
 def _hint_partial(remaining: int) -> str:
@@ -106,7 +107,7 @@ async def _shortlist(
             job_id=str(job.id),
             title=job.title,
             company=job.company,
-            source=SOURCE_LABELS.get(job.source, job.source),
+            source=source_label(job.source),
             eligibility="eligible" if run_job.eligibility == "eligible" else "doubtful",
             reason=run_job.eligibility_reason,
             quotes=run_job.eligibility_quotes,
