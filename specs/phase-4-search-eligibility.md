@@ -64,4 +64,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.4 fixtures recorded; next: `sources/google_jobs.py` parser + replay on those fixtures (no more real searches needed)
+Stopped at: 4.4 fixtures recorded (2026-11-30); next: `sources/google_jobs.py` parser + replay on those fixtures, tests first, no more real searches. Design agreed in conversation, not yet coded:
+- `posted_at` = `clock.now()` minus the relative text ("hace N días", es/en units: hours, days, weeks, months); unparseable or missing → `None`, which never discards (7 of 30 have none). No date shifting in the replay: the date comes from the text at parse time.
+- `external_id` = `htidocid` decoded from the base64 JSON inside `job_id` (the rest of `job_id` is search-specific: `uule`, `gl`, `hl`, `fc`); fall back to the whole `job_id` if it cannot be decoded. Assumption to note: no overlap between the 3 recorded searches, so cross-search stability is not proven by data.
+- Pending question left to the user: a "hace 27 días" job vs one with no date, with `max_job_age_days=30` — expected answer: both pass (27 < 30; unknown never discards).
