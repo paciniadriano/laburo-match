@@ -19,6 +19,8 @@ HTTP_CONNECT_TIMEOUT_SECONDS = 5
 
 # How long a search run stays usable by `screen_batch`.
 RUN_TTL_HOURS = 24
+# How long an `update_profile` preview can be applied: enough to read it, not forever.
+PROFILE_CHANGE_TTL_MINUTES = 60
 # Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
 SEARCH_FETCH_LIMIT = 500
 
