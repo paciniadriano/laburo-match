@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 
 from src.core import clock
-from src.sources.base import SourceJob, SourceModality, SourceQuery, SourceResult
+from src.sources.base import FIXTURES_DIR, SourceJob, SourceModality, SourceQuery, SourceResult
 from src.sources.html_text import html_to_text
 
 BASE_URL = "https://www.getonbrd.com/api/v0"
@@ -28,6 +28,7 @@ PER_PAGE = 120  # the API silently caps larger values at 120
 TECH_CATEGORIES = ("programming",)
 MAX_PAGES_PER_CATEGORY = 5  # ~288 jobs today in the largest category: 3 pages
 MAX_RETRIES_ON_429 = 2
+RECORDINGS = FIXTURES_DIR / "getonbrd"
 DEFAULT_BACKOFF_SECONDS = 5.0
 MAX_BACKOFF_SECONDS = 30.0
 _CATEGORY = re.compile(r"^[a-z0-9-]{1,40}$")
@@ -211,6 +212,11 @@ def _backoff_seconds(response: httpx.Response) -> float:
         return min(float(response.headers["Retry-After"]), MAX_BACKOFF_SECONDS)
     except KeyError, ValueError:
         return DEFAULT_BACKOFF_SECONDS
+
+
+def recorded_pages(directory: Path = RECORDINGS) -> list[Path]:
+    """`page-1.json`, `page-2.json`... in page order (numeric, so page 10 comes after page 9)."""
+    return sorted(directory.glob("page-*.json"), key=lambda path: int(path.stem.split("-")[1]))
 
 
 class GetOnBoardReplay:

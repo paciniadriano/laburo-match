@@ -8,24 +8,15 @@ source for real, how to build its replay of recorded fixtures, and how it is sho
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 
 import httpx
 
 from src.config.constants import PASTED_SOURCE, PASTED_SOURCE_LABEL
 from src.config.settings import Settings
 from src.sources.base import JobSource
-from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
+from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource, recorded_pages
 
 logger = logging.getLogger(__name__)
-
-FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
-GETONBRD_RECORDINGS = FIXTURES_DIR / "getonbrd"
-
-
-def recorded_pages(directory: Path = GETONBRD_RECORDINGS) -> list[Path]:
-    """`page-1.json`, `page-2.json`... in page order (numeric, so page 10 comes after page 9)."""
-    return sorted(directory.glob("page-*.json"), key=lambda path: int(path.stem.split("-")[1]))
 
 
 @dataclass(frozen=True)

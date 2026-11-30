@@ -14,8 +14,7 @@ from typing import Any
 
 from scripts.scrub_fixtures import find_contact_data, scrub_json_values
 from src.core.http import make_http_client
-from src.sources.getonbrd import BASE_URL, page_params
-from src.sources.registry import GETONBRD_RECORDINGS, recorded_pages
+from src.sources.getonbrd import BASE_URL, RECORDINGS, page_params, recorded_pages
 
 RAW_DIR = Path.home() / ".cache" / "laburo-match" / "raw"  # outside the repository
 # 50 jobs per file keeps each one near 400 KB, under the 1 MB limit of the large-file hook.
@@ -43,7 +42,7 @@ async def fetch_all_pages() -> list[dict[str, Any]]:
 
 def write_pages(pages: list[dict[str, Any]]) -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    GETONBRD_RECORDINGS.mkdir(parents=True, exist_ok=True)
+    RECORDINGS.mkdir(parents=True, exist_ok=True)
     for old in recorded_pages():  # a shorter recording must not leave stale pages behind
         old.unlink()
     before = after = jobs = 0
@@ -51,13 +50,13 @@ def write_pages(pages: list[dict[str, Any]]) -> None:
         raw = json.dumps(payload, ensure_ascii=False)
         (RAW_DIR / f"getonbrd-page-{number}.json").write_text(raw, encoding="utf-8")
         text = json.dumps(scrub_json_values(payload), ensure_ascii=False, indent=1) + "\n"
-        (GETONBRD_RECORDINGS / f"page-{number}.json").write_text(text, encoding="utf-8")
+        (RECORDINGS / f"page-{number}.json").write_text(text, encoding="utf-8")
         before += len(find_contact_data(raw))
         after += len(find_contact_data(text))
         jobs += len(payload.get("data", []))
     print(
         f"Recorded {jobs} jobs in {len(pages)} pages; contact items before scrubbing: {before}, "
-        f"after: {after}. Wrote {GETONBRD_RECORDINGS}"
+        f"after: {after}. Wrote {RECORDINGS}"
     )
 
 

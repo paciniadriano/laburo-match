@@ -33,7 +33,7 @@ def office_abroad(candidate: Candidate, country: str | None) -> bool:
 
 def residence_abroad(candidate: Candidate, country: str | None) -> bool:
     """Remote, but the source says candidates must live in countries that are not the user's
-    (Get on Board's "Locally remote only: candidates must reside in Chile")."""
+    (for example "Locally remote only: candidates must reside in Chile")."""
     if country is None or candidate.modality != "remote":
         return False
     return _declared_elsewhere(candidate.residence_text, country)

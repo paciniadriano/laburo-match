@@ -1,11 +1,13 @@
 """What the source itself declares about who may apply, as evidence for eligibility.
 
-Get on Board pages carry a policy block the employer fills in: "Fully remote: candidates can
-reside anywhere in the world", "Locally remote only: candidates must reside in Chile", or a
-hybrid/on-site office country. It is explicit and structured, so it counts as an explicit
-signal, apart from the posting text: it can open a job that "says nothing about where", and it
-rules one out whatever the text says (user decision: the employer's form beats a company blurb).
-When it opens a job and the text names a country that excludes the user, the job is doubtful.
+Some sources carry a policy block the employer fills in. Get on Board, for example: "Fully
+remote: candidates can reside anywhere in the world", "Locally remote only: candidates must
+reside in Chile", or a hybrid/on-site office country. Each adapter maps it to
+`SourceJob.modality` and `residence_text`. It is explicit and structured, so it counts as an
+explicit signal, apart from the posting text: it can open a job that "says nothing about where",
+and it rules one out whatever the text says (user decision: the employer's form beats a company
+blurb). When it opens a job and the text names a country that excludes the user, the job is
+doubtful.
 """
 
 from dataclasses import dataclass
@@ -15,7 +17,7 @@ from src.core.places import resolve_places
 
 @dataclass(frozen=True)
 class Declared:
-    source: str = ""  # "Get on Board": named in the evidence shown to the user
+    source: str = ""  # the source's label, named in the evidence shown to the user
     modality: str = "unknown"  # remote / hybrid / onsite / unknown
     offices: str = ""  # countries of the office of a hybrid or on-site job: "Chile"
     residence: str = ""  # who may apply to a remote job: "anywhere", "Chile, Argentina", ""

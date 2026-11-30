@@ -12,7 +12,7 @@ class ListedJob(BaseModel):
     job_id: str  # the canonical id: what every other tool takes
     title: str
     company: str
-    source: str  # shown to the user: Get on Board requires naming it
+    source: str  # shown to the user: some sources' terms require naming them
     verdict: Literal["eligible", "doubtful", "not_eligible", "filtered"]
     reason: str  # why: the eligibility reason, or why the search left it out
     apply_url: str

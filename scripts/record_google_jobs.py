@@ -20,7 +20,7 @@ from src.core import clock
 from src.core.http import make_http_client
 from src.core.usage import reserve
 from src.db.session import make_engine, make_session_factory
-from src.sources.registry import FIXTURES_DIR
+from src.sources.base import FIXTURES_DIR
 
 SERPAPI_URL = "https://serpapi.com/search"
 SERPAPI_TIMEOUT_SECONDS = 60.0

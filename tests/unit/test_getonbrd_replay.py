@@ -4,8 +4,7 @@ from pathlib import Path
 
 from src.core import clock
 from src.sources.base import SourceQuery
-from src.sources.getonbrd import GetOnBoardReplay
-from src.sources.registry import recorded_pages
+from src.sources.getonbrd import GetOnBoardReplay, recorded_pages
 from tests.factories import gob_item
 
 QUERY = SourceQuery(max_jobs=500)

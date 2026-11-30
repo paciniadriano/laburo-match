@@ -2,7 +2,11 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Literal, Protocol
+
+# Each source keeps its recorded answers in its own folder here, in its own layout.
+FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
 
 SourceModality = Literal["remote", "hybrid", "onsite", "unknown"]
 
@@ -24,8 +28,9 @@ class SourceJob:
     # Where the work happens, as the source declares it (not read from the text). "unknown"
     # when the source does not say: never a reason to discard.
     modality: SourceModality = "unknown"
-    # Who may apply to a remote job, as the source declares it: "anywhere", "Chile, Argentina",
-    # or "" when it does not say.
+    # Who may apply to a remote job, as the source declares it: "anywhere" (any country in the
+    # world, never "anywhere in one country"), "Chile, Argentina", or "" when it does not say.
+    # It opens or rules out jobs, so only an explicit statement of the source may fill it.
     residence_text: str = ""
 
 
