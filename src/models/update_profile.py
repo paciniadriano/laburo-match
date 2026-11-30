@@ -16,11 +16,15 @@ class FieldChangeLine(BaseModel):
 
 
 class UpdateProfileResult(BaseModel):
-    status: Literal["preview", "no_changes"]
+    status: Literal["preview", "no_changes", "applied"]
     change_id: str = ""  # pass it back with apply=true to save the preview
     expires_in_minutes: int = 0
     changes: list[FieldChangeLine] = []
     evidence_changes: list[str] = []  # "E3 English: level C1, confirmed by you"
     not_applied: list[str] = []  # parts taken out, with the reason
     not_understood: list[str] = []  # parts that fit no field, in the user's words
+    # After applying:
+    is_complete: bool = False
+    missing_required_fields: list[str] = []
+    earlier_results_stale: bool = False  # verdicts of earlier searches used the old profile
     next_step_hint: str

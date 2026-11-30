@@ -149,3 +149,14 @@ class ProfileChangedError(DomainError):
             "The profile changed since this change was read. Call update_profile again with "
             "the user's whole answer to get a fresh preview."
         )
+
+
+class NoPendingChangeError(DomainError):
+    error_code = "NO_PENDING_CHANGE"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "There is no pending change with this change_id: it was replaced by a newer "
+            "preview, already applied, or expired. Call update_profile with the user's answer "
+            "to get a new preview."
+        )

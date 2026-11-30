@@ -21,7 +21,7 @@ exclusions: companies and keywords whose jobs they never want to see; max_job_ag
 writing_style: tone (formal, neutral, casual), length (short, standard), phrases to avoid, signature and short notes for application drafts, only when they talk about how drafts should read.
 
 Background items are named only by the labels listed in the input; never invent a label.
-- language_levels: a level they state or confirm for a language, as CEFR A1 to C2 ("native" or "bilingual" = C2). label = the language item it sets; "" for a language the input does not list. language = ISO 639-1 code.
+- language_levels: a level they state or confirm for a language, as CEFR A1 to C2 ("native" or "bilingual" = C2). label = the language item it sets; "" for a language the input does not list. language = ISO 639-1 code; name = the language in English ("Portuguese").
 - ongoing_confirmed: labels of ongoing jobs they say they still work at.
 - jobs_ended: an ongoing job they say is over, with the last month they worked there as "YYYY-MM".
 - evidence_added: something they did that supports a skill or project, in their own words ("I used Docker at Nimbus to ship every service"). statement = their words, never extended; strength "detailed" if they say what they did with it, "weak" if they call it basic or a little, "mention" otherwise; based_on = labels of the jobs, studies or projects where they say they used it, [] if they name none.
@@ -75,7 +75,7 @@ EXAMPLE_OUTPUT = json.dumps(
             "signature": None,
             "notes": None,
         },
-        "language_levels": [{"label": "E4", "language": "en", "cefr": "B2"}],
+        "language_levels": [{"label": "E4", "language": "en", "name": "English", "cefr": "B2"}],
         "ongoing_confirmed": ["E1"],
         "jobs_ended": [],
         "evidence_added": [

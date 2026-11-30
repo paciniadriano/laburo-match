@@ -1,5 +1,6 @@
 """Read the user's profile, and keep its derived `is_complete` flag true to the data."""
 
+import re
 from uuid import UUID
 
 from sqlalchemy import exists, select, update
@@ -11,6 +12,8 @@ from src.core.errors import ProfileRequiredError
 from src.db.models import CvFile, Evidence, Profile, User
 from src.models.cv_profile import CvInferredFields
 from src.models.profile import Constraints, Preferences
+
+_LABEL = re.compile(r"E(\d+)")
 
 
 async def load_constraints(session: AsyncSession, user_id: UUID) -> Constraints:
@@ -118,3 +121,11 @@ async def bump_profile_version(session: AsyncSession, user_id: UUID) -> None:
         .where(Profile.user_id == user_id)
         .values(profile_version=Profile.profile_version + 1)
     )
+
+
+async def next_label_number(session: AsyncSession, user_id: UUID) -> int:
+    """The number after every label the user ever had, inactive ones included, so a label
+    never names two items."""
+    labels = await session.scalars(select(Evidence.label).where(Evidence.user_id == user_id))
+    numbers = [int(match[1]) for label in labels if (match := _LABEL.fullmatch(label))]
+    return max(numbers, default=0) + 1

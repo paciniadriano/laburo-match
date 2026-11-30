@@ -123,6 +123,7 @@ def test_content_hash_is_stable():
         {"kind": "project"},
         {"periods": []},
         {"based_on": ["E1", "E2"]},
+        {"cefr": "C1"},
         {"counted_until": date(2014, 2, 6)},
     ],
 )

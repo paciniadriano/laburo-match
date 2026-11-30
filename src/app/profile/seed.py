@@ -64,6 +64,7 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
             periods=periods,
             quote=quote,
             based_on=based_on,
+            cefr=_language_fields(item).get("cefr"),
         ),
         "active": True,
         "cv_file_id": cv_file_id,

@@ -1,9 +1,11 @@
-"""`update_profile`, preview step: the user's words become a change to confirm, never a write.
+"""`update_profile`: the user's words become a preview to confirm; a confirmed preview is saved.
 
-Read it as the steps of the tool. The model call runs before the profile row is locked, so a
-slow answer never blocks the user's other writes; the version is compared after locking, and a
-profile that changed meanwhile (a new CV) means the change was read against old data. Parts the
-code cannot accept are taken out and shown, the rest previews.
+Read each function as the steps of one mode of the tool. In the preview, the model call runs
+before the profile row is locked, so a slow answer never blocks the user's other writes; the
+version is compared after locking, and a profile that changed meanwhile (a new CV) means the
+change was read against old data. Parts the code cannot accept are taken out and shown, the
+rest previews. Applying writes the stored, already checked diff, and only onto the version it
+was read against.
 """
 
 from uuid import UUID
@@ -11,6 +13,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile import preview
+from src.app.profile.apply import apply_evidence_edits, claim_pending_change, write_profile
 from src.app.profile.changes import (
     lock_profile,
     profile_blocks,
@@ -19,8 +22,9 @@ from src.app.profile.changes import (
 )
 from src.app.profile.diff import apply_field_changes, drop_invalid_fields, field_changes
 from src.app.profile.labels import check_labels
-from src.app.profile.store import active_evidence, stored_suggestions
+from src.app.profile.store import active_evidence, refresh_completeness, stored_suggestions
 from src.app.profile.update_parse import parse_change
+from src.app.search.runs import has_search_runs
 from src.config.constants import PROFILE_CHANGE_TTL_MINUTES
 from src.core import clock
 from src.core.errors import ProfileChangedError
@@ -32,6 +36,11 @@ PREVIEW_HINT = (
     "understood, and ask them to confirm. Only after they say yes, call update_profile with "
     "apply=true and this change_id. If they correct something, call update_profile again with "
     "their whole answer, corrected: the new preview replaces this one."
+)
+APPLIED_HINT = (
+    "Saved. Tell the user in one line. If earlier_results_stale is true, say that earlier job "
+    "verdicts used the old profile and the next search uses the new one. If "
+    "missing_required_fields is not empty, ask for those fields in one message."
 )
 NO_CHANGES_HINT = (
     "Nothing in the answer changes the profile. Tell the user what was not understood or not "
@@ -86,4 +95,32 @@ async def preview_profile_change_tool(
         not_applied=not_applied,
         not_understood=diff.not_understood,
         next_step_hint=PREVIEW_HINT,
+    )
+
+
+async def apply_profile_change_tool(
+    session: AsyncSession, user_id: UUID, change_id: str
+) -> UpdateProfileResult:
+    # 1. The user's own pending preview, locked: a second "yes" waits, then finds it applied.
+    now = clock.now()
+    change = await claim_pending_change(session, user_id, change_id, now)
+    diff = ProfileDiff.model_validate(change.diff)
+
+    # 2. The fields, only if the profile is still at the version the preview was read against.
+    profile = await read_profile(session, user_id)
+    blocks = apply_field_changes(profile_blocks(profile), diff)
+    await write_profile(session, user_id, blocks, change.base_profile_version)
+
+    # 3. The evidence edits; the version check above is what keeps their labels valid.
+    await apply_evidence_edits(session, user_id, diff)
+    change.status = "applied"
+
+    # 4. What the change means now.
+    missing = await refresh_completeness(session, user_id)
+    return UpdateProfileResult(
+        status="applied",
+        is_complete=not missing,
+        missing_required_fields=missing,
+        earlier_results_stale=await has_search_runs(session, user_id),
+        next_step_hint=APPLIED_HINT,
     )

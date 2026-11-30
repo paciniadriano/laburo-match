@@ -43,7 +43,9 @@ async def test_a_preview_shows_the_change_and_writes_nothing_to_the_profile(
         TASK,
         make_diff(
             preferences={"target_roles": ROLES},
-            language_levels=[LanguageLevelEdit(label="E30", language="en", cefr="C2")],
+            language_levels=[
+                LanguageLevelEdit(label="E30", language="en", name="English", cefr="C2")
+            ],
             ongoing_confirmed=["E1"],
             evidence_added=[
                 UserEvidenceItem(

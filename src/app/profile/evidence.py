@@ -72,6 +72,7 @@ def content_hash(
     quote: str,
     based_on: Sequence[str] = (),
     counted_until: date | None = None,
+    cefr: str | None = None,
 ) -> str:
     """Fingerprint of everything stored on the item that can change a match result.
 
@@ -87,5 +88,6 @@ def content_hash(
         "quote": quote,
         "based_on": list(based_on),
         "counted_until": counted_until.isoformat() if counted_until else None,
+        "cefr": cefr,  # a language level decides language requirements
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

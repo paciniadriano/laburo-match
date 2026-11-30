@@ -6,7 +6,6 @@ and corrected it, it is their profile, not a cache that can be recomputed. A new
 prompt, schema and model produced the reading, for audit only.
 """
 
-import re
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -16,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src import llm
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
 from src.app.profile.evidence import content_hash
-from src.app.profile.store import bump_profile_version
+from src.app.profile.store import bump_profile_version, next_label_number
 from src.config.constants import CV_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.text import normalize_name
@@ -24,8 +23,6 @@ from src.db.models import CvFile, Evidence
 from src.llm.backend import Usage
 from src.llm.tasks import PROFILE_BUILD
 from src.models.cv_profile import CvInferredFields, CvProfileDraft
-
-_LABEL = re.compile(r"E(\d+)")
 
 
 @dataclass(frozen=True)
@@ -91,19 +88,13 @@ async def _replace_cv_evidence(
         .where(Evidence.cv_file_id == cv_file_id, Evidence.active)
         .values(active=False)
     )
-    next_number = await _next_label_number(session, user_id)
+    next_number = await next_label_number(session, user_id)
     numbered = [(f"E{next_number + i}", item) for i, item in enumerate(items)]
     # A skill names the items it rests on by ref; stored, they are named by label.
     label_of = {item.ref: label for label, item in numbered if item.ref}
     session.add_all(
         _evidence_row(user_id, cv_file_id, label, item, label_of) for label, item in numbered
     )
-
-
-async def _next_label_number(session: AsyncSession, user_id: UUID) -> int:
-    labels = await session.scalars(select(Evidence.label).where(Evidence.user_id == user_id))
-    numbers = [int(match[1]) for label in labels if (match := _LABEL.fullmatch(label))]
-    return max(numbers, default=0) + 1
 
 
 def _evidence_row(
@@ -131,6 +122,7 @@ def _evidence_row(
             quote=item.quote,
             based_on=based_on,
             counted_until=item.counted_until,
+            cefr=item.cefr,
         ),
         active=True,
         language=item.language,

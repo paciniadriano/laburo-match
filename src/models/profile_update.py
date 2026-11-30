@@ -89,6 +89,7 @@ class LanguageLevelEdit(BaseModel):
 
     label: str  # the language item it sets; "" for a language the CV does not list
     language: str  # ISO 639-1, e.g. "es"
+    name: str  # the language in English ("Portuguese"); names a language the CV does not list
     cefr: Cefr  # "native" is C2
 
 

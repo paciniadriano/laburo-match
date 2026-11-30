@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, delete, select, text, update
+from sqlalchemy import ColumnElement, delete, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.search.plan import SearchPlan
@@ -167,3 +167,8 @@ async def mark_run_done(session: AsyncSession, run_id: UUID) -> None:
         .where(SearchRun.id == run_id, SearchRun.status == "running")
         .values(status="done")
     )
+
+
+async def has_search_runs(session: AsyncSession, user_id: UUID) -> bool:
+    """Whether the user has verdicts that a profile change makes stale."""
+    return bool(await session.scalar(select(exists().where(SearchRun.user_id == user_id))))

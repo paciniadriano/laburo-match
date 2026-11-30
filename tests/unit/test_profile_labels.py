@@ -32,7 +32,7 @@ def _evidence(based_on: list[str]) -> UserEvidenceItem:
 
 def test_right_labels_pass_untouched():
     diff = make_diff(
-        language_levels=[LanguageLevelEdit(label="E3", language="en", cefr="C1")],
+        language_levels=[LanguageLevelEdit(label="E3", language="en", name="English", cefr="C1")],
         ongoing_confirmed=["E1"],
         jobs_ended=[JobEnded(label="E1", last_month="2026-10")],
         evidence_added=[_evidence(["E1", "E5"])],
@@ -70,8 +70,8 @@ def test_a_label_that_is_not_active_is_taken_out_and_the_rest_stays():
 def test_a_level_for_another_language_or_a_non_language_is_taken_out():
     diff = make_diff(
         language_levels=[
-            LanguageLevelEdit(label="E3", language="pt", cefr="B1"),
-            LanguageLevelEdit(label="E1", language="en", cefr="C1"),
+            LanguageLevelEdit(label="E3", language="pt", name="Portuguese", cefr="B1"),
+            LanguageLevelEdit(label="E1", language="en", name="English", cefr="C1"),
         ]
     )
 
@@ -84,8 +84,8 @@ def test_a_level_for_another_language_or_a_non_language_is_taken_out():
 def test_a_new_language_the_profile_already_has_goes_to_its_item():
     diff = make_diff(
         language_levels=[
-            LanguageLevelEdit(label="", language="en", cefr="C1"),
-            LanguageLevelEdit(label="", language="pt", cefr="B1"),
+            LanguageLevelEdit(label="", language="en", name="English", cefr="C1"),
+            LanguageLevelEdit(label="", language="pt", name="Portuguese", cefr="B1"),
         ]
     )
 
