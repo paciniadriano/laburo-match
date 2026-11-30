@@ -1,9 +1,14 @@
 """The registry is the one place that knows which sources exist and how each presents itself."""
 
+import httpx
 import pytest
+from pydantic import SecretStr
 
+from src.config.settings import Settings
 from src.sources import registry
-from src.sources.registry import SOURCES, SourceSpec, source_label
+from src.sources.base import JobSource
+from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
+from src.sources.registry import SOURCES, SourceSpec, build_sources, source_label
 from tests.fakes.fake_source import FakeSource
 
 
@@ -34,3 +39,44 @@ def test_a_source_added_only_to_the_registry_is_labelled_everywhere(
     monkeypatch.setitem(registry.SOURCES, "third", spec)
 
     assert source_label("third") == "Third Portal"
+
+
+def _build(live_sources: str, **settings: str) -> list[JobSource]:
+    base = Settings.from_env_file(None).model_copy(update={"live_sources": live_sources})
+    base = base.model_copy(update={k: SecretStr(v) for k, v in settings.items()})
+    return list(build_sources(base, httpx.AsyncClient()))
+
+
+def test_with_no_live_sources_every_source_replays_its_fixtures():
+    assert [type(s) for s in _build("")] == [GetOnBoardReplay]
+
+
+def test_a_listed_source_is_live_and_the_list_tolerates_spaces_and_case():
+    assert [type(s) for s in _build(" GetOnBrd ,getonbrd")] == [GetOnBoardSource]
+
+
+def test_a_typo_in_live_sources_stops_startup_instead_of_silently_replaying():
+    with pytest.raises(ValueError, match="getonboard"):
+        _build("getonboard")
+
+
+def _keyed_spec() -> SourceSpec:
+    return SourceSpec(
+        name="paid",
+        label="Paid Portal",
+        live=lambda client: FakeSource([], name="live"),
+        replay=lambda: FakeSource([], name="replay"),
+        key_setting="serpapi_api_key",
+    )
+
+
+def test_a_source_with_a_key_is_never_live_without_it(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setitem(registry.SOURCES, "paid", _keyed_spec())
+
+    without_key = [s.name for s in _build("paid", serpapi_api_key="")]
+    with_key = [s.name for s in _build("paid", serpapi_api_key="k")]
+    not_listed = [s.name for s in _build("", serpapi_api_key="k")]
+
+    assert without_key == ["getonbrd", "replay"]  # listed but no key: replays, spends nothing
+    assert with_key == ["getonbrd", "live"]
+    assert not_listed == ["getonbrd", "replay"]  # a key alone never turns a source live

@@ -2,13 +2,10 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-import httpx
-
-from src.config.settings import Settings
 from src.core import clock
 from src.sources.base import SourceQuery
-from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
-from src.sources.registry import build_sources, recorded_pages
+from src.sources.getonbrd import GetOnBoardReplay
+from src.sources.registry import recorded_pages
 from tests.factories import gob_item
 
 QUERY = SourceQuery(max_jobs=500)
@@ -49,17 +46,6 @@ async def test_max_jobs_limits_the_replay():
     result = await GetOnBoardReplay(recorded_pages()).fetch(SourceQuery(max_jobs=5))
 
     assert len(result.jobs) == 5
-
-
-def test_demo_mode_uses_the_recording_and_normal_mode_uses_the_real_api():
-    base = Settings.from_env_file(None)
-    client = httpx.AsyncClient()
-
-    demo = build_sources(base.model_copy(update={"demo_mode": True}), client)
-    live = build_sources(base.model_copy(update={"demo_mode": False}), client)
-
-    assert [type(source) for source in demo] == [GetOnBoardReplay]
-    assert [type(source) for source in live] == [GetOnBoardSource]
 
 
 def _page(directory: Path, number: int, *ids: str) -> None:

@@ -130,7 +130,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `SERPAPI_MONTHLY_CAP` | Hard stop for SerpApi searches per calendar month (searches, replans and fixture recording) | 200 |
 | `OPIK_API_KEY`, `OPIK_PROJECT`, `OPIK_WORKSPACE` | Observability (optional) | empty |
 | `OBS_CAPTURE_PII` | Capture profile/draft content in traces | `false` |
-| `DEMO_MODE` | Sources replay fixtures (no SerpApi key needed) | `false` (set `true` in the local `.env` until phase 4) |
+| `LIVE_SOURCES` | Comma-separated names of the sources that call their real API (`getonbrd`, `google_jobs`); the others replay their recorded fixtures. A source with a key is live only when listed **and** its key is set; an unknown name stops startup | empty (everything replays; no money is spent) |
 | `SERVER_HOST`, `SERVER_PORT` | Bind address and port of the HTTP server (the container sets `0.0.0.0`) | `127.0.0.1`, 8000 |
 | `UPLOAD_SIGNING_SECRET` | HMAC for signed upload links and user hashes | — |
 | `PUBLIC_BASE_URL` | Base URL for upload links | `http://localhost:8000` |
@@ -243,9 +243,9 @@ Runtime:
 
 **Get on Board terms** (help article "How can I use Get on Board's public API to show jobs on my site?", binding text in Section 7.1 of its Terms; read in phase 2): free and no key, including inside an AI product, as long as: (1) "Get on Board" is shown as the source with a link to each job's `public_url`; (2) applicants apply on its page and we never collect applications, CVs or contact details for these jobs (the server never sends applications anyway); (3) job data is shown as the API returns it and our analysis is kept apart and labelled as ours; (4) jobs are refreshed at least every 24 h and removed within 24 h of the API no longer returning them; (5) stay under the rate limit (20 requests per 5 s per IP at the time of writing, not contractual; slow down on 429); (6) no charging job seekers, no selling the data, no model training, no profiling professionals. A personal assistant that fetches jobs at one user's request, only for that user, and builds no listing of its own is explicitly not affected: every search fetches live, `jobs` is a cache. Apply route for these jobs is `public_url`; none of the 15 spike postings carried an email. Phase 4 must mark jobs the API stops returning as closed; phase 8 must keep results per user's own fetch.
 
-`DEMO_MODE` replays one recorded page (`fixtures/sources/getonbrd/page-1.json`, 30 jobs, recorded with `scripts/record_fixtures.py`) and moves its dates forward so the newest job reads as published now.
+A source that is not in `LIVE_SOURCES` replays its recording; Get on Board replays one recorded page (`fixtures/sources/getonbrd/page-1.json`, 30 jobs, recorded with `scripts/record_fixtures.py`) and moves its dates forward so the newest job reads as published now.
 
-All adapters share one protocol, normalize to the same `Job` model (including the declared modality and countries when the source has them, as structured fields, never as text for the model), report per-source errors without failing the search, and replay fixtures in `DEMO_MODE`. There are no per-user source settings: parameters come from the profile and the plan, and a source is enabled when its key (if any) is configured.
+All adapters share one protocol, normalize to the same `Job` model (including the declared modality and countries when the source has them, as structured fields, never as text for the model), report per-source errors without failing the search, and replay fixtures unless listed in `LIVE_SOURCES`. There are no per-user source settings: parameters come from the profile and the plan, and a source with a key is live only when it is listed and its key is set.
 
 **Blocked sites** (`config/data/known_sites.py`, the single list): LinkedIn, Bumeran, ZonaJobs, Computrabajo, Indeed. The server never fetches any posting URL; the list tells hosts where to ask the user to paste the text and ranks apply links (company/ATS first, aggregators last).
 

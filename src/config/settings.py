@@ -43,7 +43,9 @@ class Settings(BaseSettings):
     # --- Sources ---
     serpapi_api_key: SecretStr = SecretStr("")
     serpapi_monthly_cap: int = Field(default=200, ge=0)
-    demo_mode: bool = False
+    # Names of the sources that call their real API, comma-separated. Empty = every source
+    # replays its recorded fixtures, so a fresh checkout never spends a paid quota by accident.
+    live_sources: str = ""
 
     # --- Observability ---
     opik_api_key: SecretStr = SecretStr("")
@@ -78,6 +80,11 @@ class Settings(BaseSettings):
         """Build the settings from one env file (`None` = environment variables only)."""
         # pyright does not see pydantic-settings' `_env_file` argument in the synthesized __init__.
         return cls(_env_file=env_file)  # pyright: ignore[reportCallIssue]
+
+    @property
+    def live_source_names(self) -> set[str]:
+        """`LIVE_SOURCES` as a set of lowercase names, tolerating spaces and repeats."""
+        return {name.strip().lower() for name in self.live_sources.split(",") if name.strip()}
 
     @model_validator(mode="after")
     def _production_needs_secrets(self) -> Self:
