@@ -260,6 +260,7 @@ alembic/                 # migrations
 - Human feedback in drafts becomes reviews with highest priority → one path for automatic and human corrections.
 - Draft approval is data (a saved decision), not a boolean flag → a flag can be faked by the host model.
 - `update_profile` is two-step: previews live in `profile_changes`, bound to the `profile_version` they were computed from; a new preview supersedes the previous one and stale previews are rejected (`PROFILE_CHANGED`) → explicit, safe confirmation without elicitation, and every profile write stays optimistic.
+- An LLM call never runs while a row lock is held: read without locks, call the model, then lock and compare the version, failing with `PROFILE_CHANGED` if it moved → a model answer takes seconds, and holding the profile lock meanwhile would block every other write of the user (a CV upload, an apply).
 - A part of an `update_profile` diff that names a wrong evidence label (inactive, or the wrong kind: an ended job "confirmed" as ongoing) is taken out and shown as not applied with its reason, while the rest still previews → the model only sees active labels, so a wrong one is its mistake or an injection and never applies; the user answers every review question in one message and must not repeat the parts that were fine.
 - HITL only through MCP prompts and conversation; no elicitation, no sampling → works in every host.
 - One review stop per batch, with defaults ("ok") and aggregated gaps and profile questions → feedback must not be annoying.

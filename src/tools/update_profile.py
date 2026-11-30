@@ -48,6 +48,15 @@ NO_CHANGES_HINT = (
 )
 
 
+async def update_profile_tool(
+    session: AsyncSession, user_id: UUID, change: str, apply: bool, change_id: str
+) -> UpdateProfileResult:
+    """Apply a preview only by its id: the user's words alone can never write the profile."""
+    if apply:
+        return await apply_profile_change_tool(session, user_id, change_id)
+    return await preview_profile_change_tool(session, user_id, change)
+
+
 async def preview_profile_change_tool(
     session: AsyncSession, user_id: UUID, change: str
 ) -> UpdateProfileResult:

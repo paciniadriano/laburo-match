@@ -68,6 +68,7 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
             tools = to_model_tools(await mcp.list_tools())
             assert {t["function"]["name"] for t in tools} == {
                 "build_profile",
+                "update_profile",
                 "search_jobs",
                 "screen_batch",
                 "list_jobs",

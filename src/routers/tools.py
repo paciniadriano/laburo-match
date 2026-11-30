@@ -14,12 +14,14 @@ from src.models.build_profile import BuildProfileResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
+from src.models.update_profile import UpdateProfileResult
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
 from src.tools.build_profile import build_profile_tool
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
+from src.tools.update_profile import update_profile_tool
 
 
 def register_mcp_tools(mcp: FastMCP) -> None:
@@ -52,6 +54,31 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         async with user_session(state, create_user=True) as (session, user_id):
             return await build_profile_tool(session, state.settings, user_id, new_upload_link)
+
+    @tool(
+        name="update_profile",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # applying writes the profile
+            destructiveHint=False,  # previewed and confirmed first; evidence is never deleted
+            idempotentHint=False,  # a preview is applied once; a second apply is an error
+            openWorldHint=False,
+        ),
+    )
+    async def update_profile(
+        ctx: Context, change: str = "", apply: bool = False, change_id: str = ""
+    ) -> UpdateProfileResult:
+        """Change the user's profile in two steps, with their confirmation in between.
+
+        1. Pass the user's answer or correction in `change`, in their own words, whole (all
+        their answers to the review questions at once). Nothing is saved: you get a preview
+        and a change_id. Show it, including anything not applied or not understood.
+        2. Only after the user confirms, call again with `apply=true` and that `change_id`.
+        A correction means a new preview with the whole corrected answer, never an apply. On
+        PROFILE_CHANGED, preview again.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return await update_profile_tool(session, user_id, change, apply, change_id)
 
     @tool(
         name="search_jobs",
