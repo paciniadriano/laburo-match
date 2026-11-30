@@ -77,7 +77,7 @@ Capstone project for the Agentic AI Engineering course (MCP server track). The f
 | `make test` | All tests (unit, integration, contract, e2e with fakes) on `laburo_test`. $0, no keys |
 | `make test-fast` | Unit + contract tests, no DB |
 | `make lint` | ruff + pyright |
-| `make eval` | Evals on the dev split (manual only; costs money; $0.50 per run by default, `--budget` overrides). `make eval-test` runs the held-out split at milestones |
+| `make eval DATASET=<name>` | One eval on the dev split (`eligibility` by default, `profile_build`; manual only; costs money; $0.50 per run by default, `--budget` overrides). `make eval-test` runs the held-out split at milestones |
 | `make record-fixtures` | Call real source APIs once, scrub contact data, save fixtures (manual only; counts against the SerpApi cap) |
 | `make scrub-fixtures` | Scrub contact data from fixtures added by hand |
 | `make update-geonames` | Download a fresh GeoNames snapshot and rewrite its `MANIFEST` (manual only) |
@@ -181,6 +181,7 @@ alembic/                 # migrations
 - Core value = eligibility from the user's location, not job aggregation → aggregation already exists in several MCP servers; eligibility for candidates outside the hiring country does not.
 - v1 targets tech roles (sources, planner, fixtures, evals); the architecture stays domain-agnostic → clear metrics and coherent examples without blocking other domains later.
 - Country, citizenships, work authorizations and modalities come from the profile; nothing is hardcoded → works for any country.
+- Nothing is fixed to a country: v1's source (Get on Board) and fixtures are centered on LATAM, so a user elsewhere gets fewer results until SerpApi (phase 4); widening coverage means adding sources and rows to the `config/data/` tables, not changing code → LATAM is where the job supply and the test data are, not a limit of the design; a place the tables do not know only makes a job `doubtful`.
 - Remote, hybrid and on-site supported; hybrid/on-site require an office within the max commute distance from the user's confirmed home location or in an extra accepted city → covers local markets too. No relocation countries → user decision: out of scope. It is the last, decoupled block of phase 4 → it can be postponed without touching the rest.
 - Office locations are normalized by the LLM (city, region, ISO country; a list when the posting names several offices) and resolved with a pinned GeoNames `cities500` snapshot; distance is computed in code; unresolvable locations → `doubtful` → global coverage without hand-made zone tables.
 - Hybrid/on-site whose office country is known and differs from the user's country is discarded even if the city is unknown; unknown country or unresolvable city in an acceptable country is `doubtful` → a border cannot be crossed daily, so waiting for a city adds nothing.
@@ -260,6 +261,9 @@ alembic/                 # migrations
 - Human feedback in drafts becomes reviews with highest priority → one path for automatic and human corrections.
 - Draft approval is data (a saved decision), not a boolean flag → a flag can be faked by the host model.
 - `update_profile` is two-step: previews live in `profile_changes`, bound to the `profile_version` they were computed from; a new preview supersedes the previous one and stale previews are rejected (`PROFILE_CHANGED`) → explicit, safe confirmation without elicitation, and every profile write stays optimistic.
+- An `update_profile` request is read next to the user's unexpired pending preview, when it was made against the same `profile_version`; the tool text and the recipe also say to send everything, never the correction alone → the first real demo lost an authorization, the modalities and a role on "the rest is fine", because the model saw only the saved profile; with the preview as context a short correction keeps what was shown (checked with the real model: without it those fields came back empty), and the host's habit of sending only the correction cannot be relied on.
+- `build_profile` returns the profile as saved next to the CV's summary, and CV suggestions are shown (to the user and to the `update_profile` parser) only for fields not yet settled → the first terminal-client demo answered "what roles does my profile have?" with the CV's suggestions, because nothing returned the saved values, and an "ok" could have copied the CV's roles over the user's own; a new session or a returning user must see what they already decided.
+- A study's outcome (`completed`, `in_progress`, `incomplete`) is an evidence edit like a job's end, `build_profile` asks for the ones the CV does not say, and level and outcome are part of the evidence hash → a completed degree could not be recorded at all, so it could never meet a degree requirement; the hash must change when the outcome does, or cached matching results would keep the old one.
 - An LLM call never runs while a row lock is held: read without locks, call the model, then lock and compare the version, failing with `PROFILE_CHANGED` if it moved → a model answer takes seconds, and holding the profile lock meanwhile would block every other write of the user (a CV upload, an apply).
 - A part of an `update_profile` diff that names a wrong evidence label (inactive, or the wrong kind: an ended job "confirmed" as ongoing) is taken out and shown as not applied with its reason, while the rest still previews → the model only sees active labels, so a wrong one is its mistake or an injection and never applies; the user answers every review question in one message and must not repeat the parts that were fine.
 - HITL only through MCP prompts and conversation; no elicitation, no sampling → works in every host.
@@ -281,6 +285,8 @@ alembic/                 # migrations
 - One usage/cost module for per-user quotas, global ceiling, SerpApi monthly cap, eval budget and cost display → one mechanism, five uses.
 - Migrations, checkpointer setup and the GeoNames load run at container start under one advisory lock → works locally and with multiple replicas.
 - Alembic runs on a synchronous engine (same psycopg 3 driver) while the app is async → startup scripts and test fixtures call it where an event loop may already be running, and `asyncio.run` inside it would fail.
+- `read_cv_pages` (PDF → cleaned text → readability check) is the one path to a CV's text, used by the upload and by the profile eval → what the eval measures is exactly what the model reads in production.
+- The terminal client prints the upload link itself from `build_profile`'s structured result, and `/prompt NAME` runs a server prompt as the user's message → the link carries a signed token in its fragment that a retyped copy could break; prompts are chosen by the user, like a host's slash command, never by the model.
 
 ### MCP interface
 - 12 tools, 2 prompts, 4 resources (see `specs/system.md`).
@@ -297,6 +303,8 @@ alembic/                 # migrations
 - Judge = base model by default; a larger model (e.g. Sol) is a candidate, adopted only if a judge-agreement experiment on the dev split justifies it → no cost commitment before evidence.
 - No LiteLLM as a direct dependency; current Opik already excludes the compromised versions, and a uv constraint keeps them excluded as defense in depth → LiteLLM was compromised twice on PyPI in 2026.
 - Eval criteria are binary (pass/fail) rubrics; deterministic criteria reuse the same functions as the draft reviewer → consistent, actionable, no duplicated logic.
+- One eval = one module in `evals/suites/` plus a line in `SUITES`; `run_eval.py` keeps only the budget, cache, results file and exit code, and each suite owns its metrics and its gate (`profile_build`: zero personal identifiers in stored evidence) → about twelve evals with different gates are planned, and an `if` per dataset would grow one file every phase.
+- Eval labels follow the output schema's own definitions (a job with no employer has `company: ""`), and the metric is judged on what code keeps, not on what the model proposed → the first profile run scored 8/11 because of a label that disagreed with the schema; the fix went in the label, not the prompt.
 
 ### Quality and operations
 - Evaluation starts in phase 1 (idea validation) and grows every phase; datasets split into dev (tuning) and held-out test (milestones only) → no inflated results from tuning on the test set.

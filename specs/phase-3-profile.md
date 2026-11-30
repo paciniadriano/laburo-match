@@ -46,32 +46,47 @@
 - [x] After applying, the result says the verdicts of the latest search are now stale (the fit delta waits for matching in phase 5). Writing style goes through the same path
 - [x] Tests: preview then apply; a new preview supersedes the old one; a stale preview is rejected; isolation between users
 
+- [x] Found in the first real demo (2026-11-30) and fixed: (1) a study's outcome could not be recorded (no diff part, no question): `education_status` edits, a `build_profile` question for studies with no known outcome, and `education_level` and `education_status` in the evidence hash; (2) a short correction ("the rest is fine") lost what the earlier preview had shown, because the model only saw the saved profile: the unexpired pending preview made against the same version now goes into the model's input, the tool text and the recipe say to send everything, never the correction alone. Checked with the real model on the demo's shape: without the pending preview the authorization, modalities and roles came back empty; with it they were kept, and the three studies became `completed`. `make test` 705 passed
+- [x] Found in the first terminal-client demo (2026-11-30) and fixed: nothing returned the saved profile, so "what roles does my profile have?" was answered with the CV's suggestions ("I see no other roles") and the review kept offering already-settled suggestions as pending. `build_profile` now returns `saved` (the three blocks as confirmed) and `suggested` only for fields not yet settled (`open_suggestions`, also what the `update_profile` parser is shown, so an "ok" can never overwrite the user's own roles); a complete profile gets its own hint. Checked on the real local profile. `make test` 713 passed
+
 ## 3.7 `setup_profile` MCP prompt
 - [x] Shared fragments in `src/prompts/fragments.py`, also used by the server `instructions`; the §12.3 flow with its two STOPs
 - [x] Contract test: the prompt is listed and its text contains both stops
 
 ## 3.8 Search uses the real profile
-- [ ] `search_jobs`, prefilter and eligibility read country and target roles from the real profile; `PROFILE_REQUIRED` with an incomplete real profile
-- [ ] Tests: incomplete profile → `PROFILE_REQUIRED`; a profile completed through `update_profile` searches with its roles
+- [x] `search_jobs`, prefilter and eligibility read country and target roles from the real profile; `PROFILE_REQUIRED` with an incomplete real profile
+- [x] Tests: incomplete profile → `PROFILE_REQUIRED`; a profile completed through `update_profile` searches with its roles
 
 ## 3.9 Terminal client
-- [ ] A command that runs an MCP prompt (`/prompt setup_profile`, §4) and prints the upload link
-- [ ] Client smoke test covers the command
+- [x] A command that runs an MCP prompt (`/prompt setup_profile`, §4) and prints the upload link
+- [x] Client smoke test covers the command
 
 ## 3.10 Profile eval
-- [ ] `evals/datasets/dev/profile_build.json` from the spike 1.6 hand labels of the fictional CVs (sample, two-column, design-tool export); the real CV's labels stay local, never committed
-- [ ] Metrics: experience and skill recall, quotes verbatim, no personal-ID leak, cost. Reuses the eval cache and budget guard
-- [ ] Result recorded here
+- [x] `evals/datasets/dev/profile_build.json` from the spike 1.6 hand labels of the fictional CVs (sample, two-column, design-tool export); the real CV's labels stay local, never committed
+- [x] Metrics: experience and skill recall, quotes verbatim, no personal-ID leak, cost. Reuses the eval cache and budget guard
+- [x] Result recorded here
+  - **2026-11-30, dev, `gpt-6-luna`, version `94a1c21a2fd3`, $0.0038:** experiences complete (company + title + period) 11/11; skills 56/56; languages 9/9; citizenships 3/3; quotes in the CV 110/110 (model's draft); personal data kept in stored evidence 0 (gate PASS), proposed by the model 0.
+  - The first run scored 8/11: the same freelance job failed on all three CVs. The model had read it right (title and dates, `company: ""`); the label said "Self-employed", but the schema defines `company` as `""` when there is none. Fixed in the label and the metric (no employer → matched by title), not in the prompt.
+  - **Limits:** 3 fictional CVs with two label sets, so this saturates and says little about hard cases; the real CVs were checked by hand in 3.3. The model never proposed a personal identifier here, so the leak gate is exercised by unit tests, not by this run. Names of references have no pattern and are not covered.
 
 ## Out of scope (later phases)
 - **Phase 4:** GeoNames resolution of the home location and the hybrid/on-site completeness check.
 - **Phase 5:** matching and the fit delta after a profile change.
 
+## Carried into phase 4
+Read these when writing the phase 4 spec.
+- The question about the language the CV is written in already exists (`summary.py`); what is left is to propose "native" in the same line when that language is not English, and never to infer a language from the country (user decision, 2026-11-30: not needed in phase 3).
+- Eligibility eval: add a case with an exclusion whose quote may be cut before the marker ("except", "salvo").
+- The profile eval saturates on 3 fictional CVs (11/11): add harder labelled cases when the extraction or prompt changes.
+- First real `profile_update_parse` call (2026-11-30, invented request, about $0.001): the strict schema is accepted and the diff is right, but "I live in Argentina" filled `home_location` with the country. That field is a city or town for the distance check: when phase 4 resolves it with GeoNames, make the prompt leave it null unless a place smaller than a country is named.
+- A job with a finished `run_jobs` row counts as already seen (`job_ids_already_seen`) whatever changed in the profile since: a job discarded by a rule that reads the profile (the title blocklist by target roles, `office_abroad` by country) is never reconsidered after the user adds a role or changes country. Decide in phase 4, with the profile-aware prefilters, whether those discards expire when `screening_hash` changes.
+- Contact fields by regex in code stay in phase 7.
+
 ## Definition of done
 - [ ] `make test` green and `make lint` clean; CI green on the PR
-- [ ] Demo from Claude Code **and** from the terminal client: `setup_profile` → upload link → the user's own CV → confirmations → `update_profile` preview → apply → `search_jobs` uses the real roles and country (output shown). The real CV and profile live only in the local database
-- [ ] Profile eval on dev recorded here
-- [ ] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
+- [x] Demo from Claude Code **and** from the terminal client: `setup_profile` → upload link → the user's own CV → confirmations → `update_profile` preview → apply → `search_jobs` uses the real roles and country (output shown). The real CV and profile live only in the local database
+- [x] Profile eval on dev recorded here
+- [x] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
 
-Stopped at: 3.6 done (2026-11-30): `profile_update_parse` task (sees the profile, labelled items and CV suggestions, so "ok" accepts them); wrong labels and invalid values are taken out and listed as `not_applied`; the preview is stored per user, bound to `profile_version`, with the model call outside any lock; apply checks the version with `UPDATE … WHERE`, writes evidence edits (CEFR now part of `content_hash`) and applies once; a new CV or its reading bumps the version; `make test` 675 passed, `make lint` clean. 3.7 done too: `setup_profile` prompt and server instructions built from `src/prompts/fragments.py`. Next: try the whole flow against the real model from Claude Code, then 3.8. Open points: (1) when the CV does not list the language it is written in: if that language is not English, propose it as native, to confirm in the same review line; an English CV keeps the level question; never infer a language from the country. (2) confirm as a `CLAUDE.md` decision that v1 users live in LATAM (architecture still works for any country). (3) phase 4: add an eligibility eval case with an exclusion whose quote may be cut before the marker. (4) `test_screen_round.py::test_when_the_time_is_up_unfinished_jobs_go_back_to_the_queue_uncounted` failed once in a full run and passed 7 times after: a timing test that is flaky under load. Still open from before: contact fields by regex in code, moved to phase 7.
+Stopped at: phase 3 built and demoed from Claude Code and the terminal client (2026-11-30); left: commits, PR to `main` with CI green, **Current phase** → 4. Then write the phase 4 spec in plan mode, starting from "Carried into phase 4".
