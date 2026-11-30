@@ -260,6 +260,7 @@ alembic/                 # migrations
 - Human feedback in drafts becomes reviews with highest priority → one path for automatic and human corrections.
 - Draft approval is data (a saved decision), not a boolean flag → a flag can be faked by the host model.
 - `update_profile` is two-step: previews live in `profile_changes`, bound to the `profile_version` they were computed from; a new preview supersedes the previous one and stale previews are rejected (`PROFILE_CHANGED`) → explicit, safe confirmation without elicitation, and every profile write stays optimistic.
+- A part of an `update_profile` diff that names a wrong evidence label (inactive, or the wrong kind: an ended job "confirmed" as ongoing) is taken out and shown as not applied with its reason, while the rest still previews → the model only sees active labels, so a wrong one is its mistake or an injection and never applies; the user answers every review question in one message and must not repeat the parts that were fine.
 - HITL only through MCP prompts and conversation; no elicitation, no sampling → works in every host.
 - One review stop per batch, with defaults ("ok") and aggregated gaps and profile questions → feedback must not be annoying.
 - Memory in Postgres: semantic (profile, evidence), episodic (decisions, runs), procedural (exclusions confirmed by the user).
