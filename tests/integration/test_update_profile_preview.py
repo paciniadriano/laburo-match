@@ -36,6 +36,9 @@ async def _pending(session: AsyncSession, user_id: UUID) -> list[ProfileChange]:
 async def test_a_preview_shows_the_change_and_writes_nothing_to_the_profile(
     session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
 ):
+    seeded = await session.get(Profile, user_id)
+    assert seeded is not None
+    version_before = seeded.profile_version
     fake_llm.script(
         TASK,
         make_diff(
@@ -76,7 +79,7 @@ async def test_a_preview_shows_the_change_and_writes_nothing_to_the_profile(
     assert str(stored.id) == result.change_id
     profile = await session.get(Profile, user_id, populate_existing=True)
     assert profile is not None
-    assert stored.base_profile_version == profile.profile_version == 1
+    assert stored.base_profile_version == profile.profile_version == version_before
     assert profile.preferences["target_roles"] == ROLES[:2]  # untouched until applied
 
 
