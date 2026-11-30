@@ -9,7 +9,7 @@ profile itself would reject (a negative commute, notes over 500 characters).
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from src.models.profile import Constraints, Exclusions, Preferences, WritingStyle
 from src.models.profile_update import ProfileDiff
@@ -41,6 +41,26 @@ def apply_field_changes(current: ProfileBlocks, diff: ProfileDiff) -> ProfileBlo
         exclusions=_replace(current.exclusions, diff.exclusions),
         writing_style=_replace(current.writing_style, diff.writing_style),
     )
+
+
+def drop_invalid_fields(current: ProfileBlocks, diff: ProfileDiff) -> tuple[ProfileDiff, list[str]]:
+    """The diff without the fields the profile would reject, and one line per field dropped.
+
+    Same rule as a wrong evidence label: one bad value ("notes" over 500 characters) must not
+    cost the user the rest of their answer, and it never reaches the profile.
+    """
+    dropped: list[str] = []
+    sections: dict[str, BaseModel] = {}
+    for section in ("constraints", "preferences", "exclusions", "writing_style"):
+        change: BaseModel = getattr(diff, section)
+        try:
+            _replace(getattr(current, section), change)
+        except ValidationError as error:
+            bad = {str(issue["loc"][0]) for issue in error.errors()}
+            dropped += [f"{section}.{name}: not a valid value" for name in sorted(bad)]
+            change = change.model_copy(update=dict.fromkeys(bad))
+        sections[section] = change
+    return diff.model_copy(update=sections), dropped
 
 
 def _replace[Block: BaseModel](block: Block, change: BaseModel) -> Block:

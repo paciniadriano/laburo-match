@@ -21,6 +21,14 @@ from src.models.profile import Constraints, Exclusions, Preferences, WritingStyl
 from src.models.profile_update import ProfileDiff
 
 
+async def read_profile(session: AsyncSession, user_id: UUID) -> Profile:
+    """The user's profile row, without a lock: for reads before a slow call."""
+    profile = await session.get(Profile, user_id, populate_existing=True)
+    if profile is None:
+        raise ProfileRequiredError()
+    return profile
+
+
 async def lock_profile(session: AsyncSession, user_id: UUID) -> Profile:
     """The user's profile row, locked until the caller commits, with its current version."""
     profile = await session.scalar(

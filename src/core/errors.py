@@ -139,3 +139,13 @@ class UploadLinkExpiredError(DomainError):
 
     def __init__(self) -> None:
         super().__init__("This upload link expired. Ask your assistant for a new one.")
+
+
+class ProfileChangedError(DomainError):
+    error_code = "PROFILE_CHANGED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The profile changed since this change was read. Call update_profile again with "
+            "the user's whole answer to get a fresh preview."
+        )

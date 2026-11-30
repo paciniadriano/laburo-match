@@ -1,0 +1,26 @@
+"""What `update_profile` returns to the host: a preview to confirm, or nothing to change.
+
+Values are already worded for a person ("not set", "none"), so the host shows them as they are
+instead of guessing what null means. Evidence edits are one line each, naming the item.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class FieldChangeLine(BaseModel):
+    field: str  # "preferences.target_roles"
+    before: str
+    after: str
+
+
+class UpdateProfileResult(BaseModel):
+    status: Literal["preview", "no_changes"]
+    change_id: str = ""  # pass it back with apply=true to save the preview
+    expires_in_minutes: int = 0
+    changes: list[FieldChangeLine] = []
+    evidence_changes: list[str] = []  # "E3 English: level C1, confirmed by you"
+    not_applied: list[str] = []  # parts taken out, with the reason
+    not_understood: list[str] = []  # parts that fit no field, in the user's words
+    next_step_hint: str

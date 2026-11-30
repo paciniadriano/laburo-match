@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.profile.completeness import missing_required_fields
 from src.core.errors import ProfileRequiredError
 from src.db.models import CvFile, Evidence, Profile, User
+from src.models.cv_profile import CvInferredFields
 from src.models.profile import Constraints, Preferences
 
 
@@ -96,3 +97,11 @@ async def active_evidence(session: AsyncSession, user_id: UUID) -> list[Evidence
         select(Evidence).where(Evidence.user_id == user_id, Evidence.active)
     )
     return list(rows)
+
+
+async def stored_suggestions(session: AsyncSession, user_id: UUID) -> CvInferredFields | None:
+    """What the active CV suggested, as `build_profile` showed it; None without a read CV."""
+    reading = await session.scalar(
+        select(CvFile.profile_build).where(CvFile.user_id == user_id, CvFile.active)
+    )
+    return None if reading is None else CvInferredFields.model_validate(reading)
