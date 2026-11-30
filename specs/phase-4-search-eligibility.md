@@ -16,7 +16,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] One registry entry per source in `sources/registry.py`: name, attribution label (replaces `SOURCE_LABELS`), live and replay factories, `key_setting`. The quota counter field arrives with 4.3, where it is first read; "declares modality" is dropped: a `SourceJob` already carries what the source declared. `listing.py`, `report.py`, `extract_batch.py` read the label from it.
 - [x] Replace `DEMO_MODE` with `LIVE_SOURCES` (comma-separated, default empty = every source replays its fixtures); a source with a quota is live only when listed and its key is set. Update `settings.py`, `.env.sample`, `system.md` §6, `CLAUDE.md` Environment note.
 - [x] Migration: the hardcoded `jobs.source` `CHECK` becomes two structural ones (name format; `pasted` if and only if the job has an owner); upsert validates the source against the registry (`pasted` stays reserved).
-- [ ] Tests: registry builds live/replay per `LIVE_SOURCES`; quota source never live without a key; a fake third source registered only in the registry flows through `search_jobs` → `screen_batch` → `list_jobs` with no other change.
+- [x] Tests: registry builds live/replay per `LIVE_SOURCES`; quota source never live without a key; a fake third source registered only in the registry flows through `search_jobs` → `screen_batch` → `list_jobs` with no other change.
 
 ## 4.3 SerpApi usage cap
 - [ ] Usage counter in Postgres (one row per counter and month, atomic "increment if below cap" before each request) in `core/usage.py`; `SERPAPI_MONTHLY_CAP` enforced in code; replans and `make record-fixtures` count. Test: concurrent reservations never exceed the cap; month rollover.
@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.2 migration done; next: the fake-third-source flow test (`search_jobs` → `screen_batch` → `list_jobs`), which closes 4.2
+Stopped at: 4.2 done; next: 4.3 SerpApi usage cap (`core/usage.py`)

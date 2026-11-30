@@ -13,6 +13,8 @@ from src.app.profile.seed import seed_sample_profile
 from src.config.settings import Settings
 from src.llm import use_backend
 from src.server import create_mcp_server
+from src.sources import registry
+from src.sources.registry import SourceSpec
 from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 from tests.factories import make_diff, make_source_job
 from tests.fakes.fake_llm import FakeLLM
@@ -65,6 +67,42 @@ async def test_search_then_screen_in_rounds_shows_results_every_round(
     assert final["processed"] == 5 and len(final["shortlist"]) == 5
     assert "not legal advice" in final["disclaimer"]
     assert [len(s["shortlist"]) for s in steps] == [2, 4, 5]  # the best so far, every round
+
+
+async def test_a_source_added_only_to_the_registry_flows_through_the_whole_pipeline(
+    engine: AsyncEngine, committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+):
+    """The proof that sources are generic: nothing but a registry entry names this one, and it
+    is searched, screened, listed and attributed with no other change."""
+    monkeypatch.setitem(
+        registry.SOURCES,
+        "third_portal",
+        SourceSpec(
+            name="third_portal",
+            label="Third Portal",
+            live=lambda client: FakeSource([], name="third_portal"),
+            replay=lambda: FakeSource([], name="third_portal"),
+        ),
+    )
+    await _seed_user(committed_sessions)
+    jobs = [
+        make_source_job(f"tp-{n}", title=f"Role {n}", source="third_portal", **LATAM_BODY)
+        for n in range(2)
+    ]
+
+    with use_backend(LatamLLM()):
+        async with _client(engine, FakeSource(jobs, name="third_portal")) as client:
+            search = (await client.call_tool("search_jobs", {})).structured_content
+            assert search is not None
+            screened = (
+                await client.call_tool("screen_batch", {"run_id": search["run_id"]})
+            ).structured_content
+            listed = (await client.call_tool("list_jobs", {})).structured_content
+
+    assert search["by_source"] == {"third_portal": 2}
+    assert screened is not None and screened["status"] == "done"
+    assert {card["source"] for card in screened["shortlist"]} == {"Third Portal"}
+    assert listed is not None and {item["source"] for item in listed["items"]} == {"Third Portal"}
 
 
 async def test_a_source_that_is_down_becomes_a_warning_and_the_search_goes_on(
