@@ -220,6 +220,7 @@ UUID primary keys exposed to the LLM; every private table has `user_id NOT NULL`
 | `atom_links` | user_id, atom_key, evidence_set_hash, version_hash, links JSONB (`evidence_id`, `relation`, `evidence_content_hash`), level, created_at | Linking cache (§11.4, §14) |
 | `decisions` | user_id, job_id (canonical), status (`saved`/`discarded`/`applied`/`interviewing`/`rejected`/`offer`), reason, reason_tags, eligibility_wrong, updated_at | One row per (user, job); idempotent upsert |
 | `drafts` | id, user_id, job_id (canonical), version, status (`running`/`done`/`failed`), lease_until, attempt, content JSONB, reviews JSONB, created_at, updated_at | One row per (user, job): the row is the lease. Each generation increments `version` and runs on `thread_id = {draft_id}:{version}`; when it ends, the result is stored in `content` and the LangGraph thread is deleted |
+| `usage_counters` | name, period (`YYYY-MM`, UTC), used; primary key (name, period) | Hard monthly caps (SerpApi): one atomic "increment if below cap" statement per reservation, no row until the month's first use |
 | `usage_events` | user_id, kind (`tool_call`/`llm`/`serpapi`), task, units, cost_usd, cached_tokens, created_at | Quotas, SerpApi monthly cap, ceilings, cost display |
 
 Runtime:

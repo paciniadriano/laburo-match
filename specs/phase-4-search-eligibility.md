@@ -19,7 +19,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] Tests: registry builds live/replay per `LIVE_SOURCES`; quota source never live without a key; a fake third source registered only in the registry flows through `search_jobs` → `screen_batch` → `list_jobs` with no other change.
 
 ## 4.3 SerpApi usage cap
-- [ ] Usage counter in Postgres (one row per counter and month, atomic "increment if below cap" before each request) in `core/usage.py`; `SERPAPI_MONTHLY_CAP` enforced in code; replans and `make record-fixtures` count. Test: concurrent reservations never exceed the cap; month rollover.
+- [x] Usage counter in Postgres (one row per counter and month, atomic "increment if below cap" before each request) in `core/usage.py`; `SERPAPI_MONTHLY_CAP` enforced in code; replans and `make record-fixtures` count. Test: concurrent reservations never exceed the cap; month rollover.
 
 ## 4.4 Google Jobs adapter
 - [ ] Record ~5 real searches (user's country/roles, `location`/`gl`), scrub with the existing script, save under `fixtures/sources/google_jobs/`.
@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.2 done; next: 4.3 SerpApi usage cap (`core/usage.py`)
+Stopped at: 4.3 done (`reserve` in `core/usage.py`; call sites arrive with 4.4 and `record-fixtures`); next: 4.4 Google Jobs adapter, starting with recording ~5 real searches (spends SerpApi quota: ask first)

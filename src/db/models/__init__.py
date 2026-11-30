@@ -3,6 +3,7 @@
 from src.db.models.job import Job, JobExtraction
 from src.db.models.profile import CvFile, Evidence, Profile, ProfileChange, User
 from src.db.models.run import RunJob, SearchRun
+from src.db.models.usage import UsageCounter
 
 __all__ = [
     "CvFile",
@@ -13,5 +14,6 @@ __all__ = [
     "ProfileChange",
     "RunJob",
     "SearchRun",
+    "UsageCounter",
     "User",
 ]
