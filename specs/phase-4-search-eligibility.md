@@ -1,0 +1,62 @@
+# Phase 4 — Search & eligibility
+
+**Goal:** a full search with audited discards: two sources (Get on Board + Google Jobs via SerpApi under a hard monthly cap), cross-portal dedupe with canonical jobs, an LLM planner with one replan, profile-aware prefilters that are reconsidered when the profile changes, freshness and agency/ghost flags, eligibility eval on the dev split. Last, decoupled block: hybrid/on-site with GeoNames.
+
+**Order:** 4.1 → 4.10; 4.10 can be cut without touching the rest. Each task ends with its test passing and a small commit.
+
+## 4.1 Carry-overs from the phase 3 review
+- [ ] `screen_round`: separate cancellation from failure. A non-cancellation exception from `screen_one` (eligibility, saving) goes through `record_failure` (counts the attempt; reuses `src/app/screening/results.py`), the call continues; `release_after_cancel` only on timeout/cancel. Test: rules raising for one job → it ends `failed` after 2 attempts and the run finishes.
+- [ ] `listing.py:38` → `postgresql.distinct_on`; `path_separator = os` in `alembic.ini` (warnings gone from `make test`).
+- [ ] `CLAUDE.md`: the "no LLM call under a row lock" decision names the profile row; the CV row lock during its first reading is the stated exception.
+- [ ] Local start with empty `UPLOAD_SIGNING_SECRET` → clear error from `build_profile` (domain error), not a masked generic one.
+
+## 4.2 Generic sources and demo mode per source
+Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only carries Get on Board categories, `plan.py` writes `{"getonbrd": …}`, `SOURCE_LABELS` lives in `config/constants.py`, and `jobs.source` has a hardcoded `CHECK` list. Goal: adding a source touches only `sources/<name>.py`, one registry entry and its fixtures.
+- [ ] Source-neutral `SourceQuery` (target roles/keywords, country, language, accepted modalities, max jobs); each adapter translates it (Get on Board → categories + keyword search; Google Jobs → `q` + `location`/`gl`).
+- [ ] One registry entry per source in `sources/registry.py`: name, attribution label (replaces `SOURCE_LABELS`), live and replay factories, optional quota counter, whether it declares modality/residence. `listing.py`, `report.py`, `extract_batch.py` read the label from it.
+- [ ] Replace `DEMO_MODE` with `LIVE_SOURCES` (comma-separated, default empty = every source replays its fixtures); a source with a quota is live only when listed and its key is set. Update `settings.py`, `.env.sample`, `system.md` §6, `CLAUDE.md` Environment note.
+- [ ] Migration: drop the hardcoded `jobs.source` `CHECK`; upsert validates the source against the registry (`pasted` stays reserved).
+- [ ] Tests: registry builds live/replay per `LIVE_SOURCES`; quota source never live without a key; a fake third source registered only in the registry flows through `search_jobs` → `screen_batch` → `list_jobs` with no other change.
+
+## 4.3 SerpApi usage cap
+- [ ] Usage counter in Postgres (one row per counter and month, atomic "increment if below cap" before each request) in `core/usage.py`; `SERPAPI_MONTHLY_CAP` enforced in code; replans and `make record-fixtures` count. Test: concurrent reservations never exceed the cap; month rollover.
+
+## 4.4 Google Jobs adapter
+- [ ] Record ~5 real searches (user's country/roles, `location`/`gl`), scrub with the existing script, save under `fixtures/sources/google_jobs/`.
+- [ ] `sources/google_jobs.py`: parse to `SourceJob` (modality `unknown`, relative `posted_at`, `apply_options` → best apply route skipping `config/data/known_sites.py`, `via` kept), `next_page_token`, 1 h cache respected, failures as warnings. Replay class like `GetOnBoardReplay`. Tests on the recorded fixtures with respx.
+- [ ] Office-country rule also at screening (modality unknown at search time): extracted `work_modality` + `office_locations`/`location` text.
+
+## 4.5 Cross-portal dedupe and canonical jobs
+- [ ] `fingerprint` (normalized company + title + location) computed on upsert (`app/jobs/store.py`); a new job matching a canonical gets `canonical_job_id` (no chains, first seen stays canonical); pasted jobs never take part.
+- [ ] Readers and tools resolve a duplicate's id to its canonical; best apply route computed across the group. Tests: two portals, same opening → one canonical, one run row.
+
+## 4.6 Profile-aware prefilters, reconsidered on change
+- [ ] Exclusions (companies, keywords) and the role-family blocklist (`config/data/role_families.py`, only when the title shares no keyword with target roles/stack) in `app/search/prefilter.py`.
+- [ ] Each discard stores the hash of the profile inputs it used (`prefilter_hash` on `run_jobs`); `job_ids_already_seen` treats a discard with a different hash as not seen. Migration + tests: changing country/roles/max age brings discarded jobs back; unchanged profile does not.
+
+## 4.7 Planner, replan and freshness
+- [ ] `search_plan` LLM task (prompt in `llm/prompts/`, registered in `LLM_TASKS`): categories + keywords (Get on Board `/search/jobs?query=`) + SerpApi queries; code validates (allowed sources, per-source caps, no duplicates); deterministic fallback = today's `build_plan`. Replan once if the pool after prefilter is below a constant. Stored in `search_runs.plan`.
+- [ ] Freshness: a shared job a complete fetch of its source no longer returns for 24 h gets `closed_at` (Get on Board terms); `closed` prefilter already exists.
+
+## 4.8 Agency and ghost flags
+- [ ] Warnings only (never discards): agency signals (table of phrases/company names) and ghost signals (very old repost, no company, generic text). Shown as `flags` on cards. Tests per signal.
+
+## 4.9 Eligibility and its eval
+- [ ] `system.md` §8/§11.3: timezone is a warning only (user decision).
+- [ ] Carried: native-language proposal in the CV-language question (`summary.py`), never inferred from country.
+- [ ] Eligibility eval: add the exclusion-quote-cut case, Google Jobs postings, a second profile (profile independence); run on dev; result recorded here.
+
+## 4.10 Hybrid/on-site (last, decoupled)
+- [ ] GeoNames `cities500` snapshot + `MANIFEST` in `data/geonames/`, `geo_places` table, load at startup under the migrations advisory lock, `make update-geonames`.
+- [ ] Home location resolved and confirmed (`build_profile` question, `update_profile` edit; `exact`/`nearest_town`); `profile_update_parse` leaves `home_location` null when only a country is named (carried); completeness requires it when hybrid/on-site is accepted.
+- [ ] Extraction schema: `office_locations` as `{city, region, country_code}` (re-extraction via version hash); decide residence-place ISO normalization with the Google Jobs samples (carried decision).
+- [ ] Distance in code vs `max_commute_km` / `extra_accepted_cities`; unresolvable → `doubtful`; `nearest_town` distances marked approximate. Eval: hybrid/on-site cases in several countries, multi-office.
+
+## Definition of done
+- [ ] `make test` green, `make lint` clean, CI green on the PR
+- [ ] Demo: a search with both sources shows audited discards by reason and dedupe; SerpApi count visible and under cap
+- [ ] Eligibility eval on dev recorded here
+- [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
+- [ ] PR to `main`; **Current phase** → 5
+
+Stopped at: spec written; next: 4.1

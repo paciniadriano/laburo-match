@@ -213,6 +213,8 @@ alembic/                 # migrations
 - The shortlist shows at most 10 cards, with totals for the rest → tool results enter the host's context on every later turn, and one review stop must stay something a person can judge in one pass; the others stay in `run_jobs` for `list_jobs`.
 - Best apply route: company/ATS link → `apply_email` (only if stated verbatim) → aggregator link → the most direct route first.
 - Agency and ghost-job signals are warnings, never automatic discards → the user decides.
+- Timezone overlap is a warning that never changes a verdict; no UTC-window table and no working-hours field (user decision, spike 1.5) → hours vary by team and are rarely stated, so a rule would discard valid jobs on a guess.
+- A discard that depends on the profile (country, roles, exclusions, max age) stores the hash of the inputs it used (`prefilter_hash`), and a job discarded under a different hash counts as not seen → "already seen" forever would hide jobs the user's corrected profile now allows; an unchanged profile re-judges nothing.
 
 ### Sources
 - Google Jobs via SerpApi + Get on Board; any other posting is pasted into `analyze_posting` → legal, public, no scraping.
@@ -221,6 +223,8 @@ alembic/                 # migrations
 - Remotive is not used → its terms (≤ 4 requests/day, no use to collect sign-ups) do not fit a multi-user server.
 - SerpApi has a hard monthly cap in code (200 of the 250 free searches); replans and fixture recording count against it → the quota is never exceeded by accident.
 - No per-user source settings: location and language come from the profile, categories from the planner, max age from the exclusions → no extra table and no tool to edit it.
+- SerpApi fixtures come from about 5 real searches recorded at the start of its block (scrubbed, counted against the cap) → the adapter is tested on real response shapes, not guesses, for a small slice of the free quota.
+- Sources are generic: adding one is one adapter file in `sources/`, one registry entry and its fixtures, with no change in search, screening, listing or the DB schema; `LIVE_SOURCES` (default empty = every source replays its fixtures) replaces `DEMO_MODE`; no plugin system or dynamic loading → source-specific knowledge must not leak into the pipeline, and turning one source live must not spend another's quota.
 - Company research (Tavily, orchestrator-workers) is roadmap, not v1 → not needed for the core value.
 
 ### Architecture
