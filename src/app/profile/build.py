@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src import llm
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
 from src.app.profile.evidence import content_hash
+from src.app.profile.store import bump_profile_version
 from src.config.constants import CV_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.text import normalize_name
@@ -64,6 +65,7 @@ async def build_from_cv(session: AsyncSession, user_id: UUID) -> CvBuild | None:
     )
 
     await _replace_cv_evidence(session, user_id, cv.id, verified.evidence)
+    await bump_profile_version(session, user_id)
     cv.profile_build_version = result.version_hash
     cv.profile_build = verified.inferred.model_dump(mode="json")
     await session.flush()

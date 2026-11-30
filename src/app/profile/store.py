@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -105,3 +105,16 @@ async def stored_suggestions(session: AsyncSession, user_id: UUID) -> CvInferred
         select(CvFile.profile_build).where(CvFile.user_id == user_id, CvFile.active)
     )
     return None if reading is None else CvInferredFields.model_validate(reading)
+
+
+async def bump_profile_version(session: AsyncSession, user_id: UUID) -> None:
+    """Mark a change to what a preview was computed from: a new CV, its reading, an edit.
+
+    A pending `update_profile` preview names evidence by label and was read against the old
+    version, so after this it can no longer apply (`PROFILE_CHANGED`).
+    """
+    await session.execute(
+        update(Profile)
+        .where(Profile.user_id == user_id)
+        .values(profile_version=Profile.profile_version + 1)
+    )

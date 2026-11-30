@@ -137,3 +137,23 @@ async def test_two_uploads_at_once_leave_one_active_cv(
         assert len(await _active_cvs(session, user_id)) == 1
         total = select(func.count()).select_from(CvFile).where(CvFile.user_id == user_id)
         assert await session.scalar(total) == 2  # both stored, the later one active
+
+
+async def _version(session: AsyncSession, user_id: uuid.UUID) -> int:
+    profile = await session.get(Profile, user_id, populate_existing=True)
+    assert profile is not None
+    return profile.profile_version
+
+
+async def test_a_new_cv_bumps_the_profile_version_and_the_same_pdf_does_not(
+    session: AsyncSession,
+):
+    user_id = await _new_user(session)
+    await store_cv(session, user_id, SAMPLE_CV.read_bytes())
+    after_first = await _version(session, user_id)
+
+    await store_cv(session, user_id, SAMPLE_CV.read_bytes())
+    assert await _version(session, user_id) == after_first  # nothing changed
+
+    await store_cv(session, user_id, OTHER_CV)
+    assert await _version(session, user_id) == after_first + 1  # a pending preview is now stale

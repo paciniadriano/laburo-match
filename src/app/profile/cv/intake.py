@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.profile.cv.extract import read_pdf
 from src.app.profile.cv.repeated_blocks import drop_repeated_blocks
 from src.app.profile.cv.text_quality import ensure_readable
-from src.app.profile.store import ensure_profile, refresh_completeness
+from src.app.profile.store import bump_profile_version, ensure_profile, refresh_completeness
 from src.config.constants import CV_MAX_BYTES
 from src.core.errors import CvNotPdfError, CvTooLargeError
 from src.db.models import CvFile, Evidence, User
@@ -78,6 +78,7 @@ async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> Stor
     )
     session.add(cv)
     await session.flush()
+    await bump_profile_version(session, user_id)
     await refresh_completeness(session, user_id)
     return StoredCv(
         user_id, cv.id, cv.page_count, replaced_previous=active is not None, unchanged=False

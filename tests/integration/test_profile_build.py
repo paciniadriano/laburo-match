@@ -11,7 +11,7 @@ from src.app.profile.build import build_from_cv
 from src.app.profile.cv.intake import store_cv
 from src.app.profile.evidence import years_of
 from src.core import clock
-from src.db.models import CvFile, Evidence, User
+from src.db.models import CvFile, Evidence, Profile, User
 from src.llm.runner import use_backend
 from tests.conftest import SAMPLE_CV
 from tests.factories import example_studio_reading, sample_reading
@@ -163,3 +163,22 @@ async def test_two_calls_at_once_pay_for_one_reading(
     async with committed_sessions() as session:
         cv = await session.scalar(select(CvFile).where(CvFile.user_id == user_id))
         assert cv is not None and cv.profile_build is not None
+
+
+async def test_storing_a_reading_bumps_the_profile_version_and_a_cached_one_does_not(
+    session: AsyncSession, fake_llm: FakeLLM
+):
+    user_id = await _user_with_cv(session)
+
+    async def version() -> int:
+        profile = await session.get(Profile, user_id, populate_existing=True)
+        assert profile is not None
+        return profile.profile_version
+
+    before = await version()
+    fake_llm.script("profile_build", sample_reading())
+    await build_from_cv(session, user_id)
+    assert await version() == before + 1  # new labels: a preview naming the old ones is stale
+
+    await build_from_cv(session, user_id)
+    assert await version() == before + 1
