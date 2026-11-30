@@ -16,6 +16,7 @@ import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.screening.claims import claim_jobs, release_after_cancel
+from src.app.screening.results import record_failure
 from src.app.screening.screen import ScreenStats, screen_one
 from src.models.profile import Constraints
 
@@ -26,6 +27,14 @@ class RoundLimits:
     workers: int  # jobs screened at the same time (`LLM_CONCURRENCY`)
     max_jobs: int  # a safety stop on the jobs one round may take
     stale_after_seconds: int  # claims older than this belong to a call that died
+
+
+async def _record_crash(
+    sessions: async_sessionmaker[AsyncSession], run_id: UUID, job_id: UUID, error: Exception
+) -> None:
+    async with sessions() as session:
+        await record_failure(session, run_id, job_id, type(error).__name__)
+        await session.commit()
 
 
 async def screen_round(
@@ -63,7 +72,13 @@ async def screen_round(
             finished = False
             try:
                 with anyio.move_on_after(deadline - anyio.current_time()):
-                    results.append(await screen_one(sessions, run_id, job_id, constraints, now))
+                    try:
+                        results.append(await screen_one(sessions, run_id, job_id, constraints, now))
+                    except Exception as error:
+                        # A crash outside extraction (rules, saving) is this job's failed
+                        # attempt, never the call's: one poison job must not block the run.
+                        await _record_crash(sessions, run_id, job_id, error)
+                        results.append(ScreenStats(errors=1))
                     finished = True
             finally:
                 if not finished:  # time ran out, or the host cancelled the call

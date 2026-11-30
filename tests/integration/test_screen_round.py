@@ -2,12 +2,14 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.screening import screen as screen_module
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
@@ -87,6 +89,31 @@ async def test_a_failing_job_gets_one_more_try_and_then_ends_failed(
     assert (stats.screened, stats.errors) == (2, 2)  # the others were not affected
     assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
     assert rows["Role 1"].last_error == "TimeoutError"
+    assert rows["Role 0"].status == rows["Role 2"].status == "done"
+
+
+async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes_on(
+    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+):
+    """A crash outside extraction (rules, saving) must count as that job's failed attempt, not
+    abort the call: otherwise one poison job would block the whole run for ever."""
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    poison = (await _rows(committed_sessions, run_id))["Role 1"].job_id
+    real_save = screen_module.save_verdict
+
+    async def save_or_crash(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
+        if job_id == poison:
+            raise RuntimeError("boom")
+        await real_save(session, run_id, job_id, *args)
+
+    monkeypatch.setattr(screen_module, "save_verdict", save_or_crash)
+
+    stats = await _round(committed_sessions, user_id, run_id)
+    rows = await _rows(committed_sessions, run_id)
+
+    assert stats.screened == 2  # the round finished instead of raising
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
+    assert rows["Role 1"].last_error == "RuntimeError"
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
 
 
