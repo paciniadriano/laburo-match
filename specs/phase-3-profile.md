@@ -89,4 +89,4 @@ Read these when writing the phase 4 spec.
 - [x] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
 - [ ] PR to `main`; **Current phase** → 4
 
-Stopped at: phase 3 built and demoed from Claude Code and the terminal client (2026-11-30); left: commits, PR to `main` with CI green, **Current phase** → 4. Then write the phase 4 spec in plan mode, starting from "Carried into phase 4".
+Stopped at: phase 3 done and in review (2026-11-30); left: CI green on the PR, merge to `main`, then write the phase 4 spec in plan mode, starting from "Carried into phase 4".
