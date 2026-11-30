@@ -83,10 +83,10 @@ Read these when writing the phase 4 spec.
 - Contact fields by regex in code stay in phase 7.
 
 ## Definition of done
-- [ ] `make test` green and `make lint` clean; CI green on the PR
+- [x] `make test` green and `make lint` clean; CI green on the PR
 - [x] Demo from Claude Code **and** from the terminal client: `setup_profile` → upload link → the user's own CV → confirmations → `update_profile` preview → apply → `search_jobs` uses the real roles and country (output shown). The real CV and profile live only in the local database
 - [x] Profile eval on dev recorded here
 - [x] New decisions as one line in `CLAUDE.md`; `system.md` updated only where a contract changed
-- [ ] PR to `main`; **Current phase** → 4
+- [x] PR to `main`; **Current phase** → 4
 
-Stopped at: phase 3 done and in review (2026-11-30); left: CI green on the PR, merge to `main`, then write the phase 4 spec in plan mode, starting from "Carried into phase 4".
+Stopped at: phase 3 done and merged (2026-11-30): `make test` 713 passed, lint clean, CI green. Next: the phase 4 spec in plan mode, starting from "Carried into phase 4".
