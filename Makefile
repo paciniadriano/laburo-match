@@ -1,7 +1,7 @@
 # Daily commands. Targets are added as the pieces they run are built.
 DATASET ?= eligibility
 
-.PHONY: setup db psql up down dev client eval eval-test record-fixtures migrate seed test test-fast lint format
+.PHONY: setup db psql up down dev client eval eval-test record-fixtures record-google-jobs migrate seed test test-fast lint format
 
 setup:  ## Install dependencies exactly as locked and enable the git hooks
 	uv sync --frozen
@@ -33,6 +33,9 @@ eval-test:  ## Same on the held-out test split. Milestones only: never tune on i
 
 record-fixtures:  ## Record every Get on Board page of the category as scrubbed fixtures (free, manual only)
 	uv run python -m scripts.record_fixtures
+
+record-google-jobs:  ## Record a few real Google Jobs searches as scrubbed fixtures (SPENDS SerpApi searches, manual only)
+	uv run python -m scripts.record_google_jobs
 
 migrate:  ## Apply migrations to the dev database (same routine as container start)
 	uv run python -m src.db.startup

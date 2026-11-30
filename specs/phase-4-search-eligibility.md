@@ -22,7 +22,12 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] Usage counter in Postgres (one row per counter and month, atomic "increment if below cap" before each request) in `core/usage.py`; `SERPAPI_MONTHLY_CAP` enforced in code; replans and `make record-fixtures` count. Test: concurrent reservations never exceed the cap; month rollover.
 
 ## 4.4 Google Jobs adapter
-- [ ] Record ~5 real searches (user's country/roles, `location`/`gl`), scrub with the existing script, save under `fixtures/sources/google_jobs/`.
+- [x] Record ~5 real searches (user's country/roles, `location`/`gl`), scrub with the existing script, save under `fixtures/sources/google_jobs/`. Recorded 2026-11-30 with `make record-google-jobs`: 6 reservations (one `ReadTimeout`), 5 files, 30 jobs. What the real answers showed:
+  - Two English queries (`AI Engineer`, `remote Full-stack Developer`) with `hl=en` in Argentina returned **0 results** ("Google hasn't returned any results", status `Success`): the query language must match the market. Kept as the empty-result fixtures (`search-3`, `search-4`); the adapter must treat them as "no jobs", not as an error.
+  - No `job_highlights`, no `work_from_home`: only `schedule_type` (28 of 30 "Tiempo completo"), `posted_at` (23 of 30, **relative and localized**: "hace 6 días"; the sample's other 7 have none) and `salary` (9 of 30, local text "De $92,7 M a $139 M por año").
+  - `location` is free text ("Argentina", "Cdad. Autónoma de Buenos Aires", "Argentina (y 78 ubicaciones más)") and missing on 1 of 30. Modality is only in the description (15 of 30 mention remote/hybrid/on-site), so `modality` stays `unknown`.
+  - `apply_options` has 1–8 links per job, almost all aggregators (BeBee, JobLeads, Expertini, LinkedIn, Indeed, Jooble, Glassdoor): the best apply route must skip `known_sites.py` hosts. `source_link` is the `via` portal's page. `job_id` is a long opaque string, unique across the 30.
+  - The scrubber turned a digit run inside a LinkedIn URL into `[phone removed]` (a false positive): harmless for fixtures, noted in case a test compares URLs.
 - [ ] `sources/google_jobs.py`: parse to `SourceJob` (modality `unknown`, relative `posted_at`, `apply_options` → best apply route skipping `config/data/known_sites.py`, `via` kept), `next_page_token`, 1 h cache respected, failures as warnings. Replay class like `GetOnBoardReplay`. Tests on the recorded fixtures with respx.
 - [ ] Office-country rule also at screening (modality unknown at search time): extracted `work_modality` + `office_locations`/`location` text.
 
@@ -59,4 +64,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.3 done (`reserve` in `core/usage.py`; call sites arrive with 4.4 and `record-fixtures`); next: 4.4 Google Jobs adapter, starting with recording ~5 real searches (spends SerpApi quota: ask first)
+Stopped at: 4.4 fixtures recorded; next: `sources/google_jobs.py` parser + replay on those fixtures (no more real searches needed)

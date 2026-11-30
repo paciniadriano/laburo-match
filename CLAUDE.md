@@ -78,7 +78,8 @@ Capstone project for the Agentic AI Engineering course (MCP server track). The f
 | `make test-fast` | Unit + contract tests, no DB |
 | `make lint` | ruff + pyright |
 | `make eval DATASET=<name>` | One eval on the dev split (`eligibility` by default, `profile_build`; manual only; costs money; $0.50 per run by default, `--budget` overrides). `make eval-test` runs the held-out split at milestones |
-| `make record-fixtures` | Call real source APIs once, scrub contact data, save fixtures (manual only; counts against the SerpApi cap) |
+| `make record-fixtures` | Record every Get on Board page, scrub contact data, save fixtures (free; manual only) |
+| `make record-google-jobs` | Record a few real Google Jobs searches the same way (SPENDS SerpApi searches through the monthly cap; skips searches already recorded; manual only) |
 | `make scrub-fixtures` | Scrub contact data from fixtures added by hand |
 | `make update-geonames` | Download a fresh GeoNames snapshot and rewrite its `MANIFEST` (manual only) |
 
