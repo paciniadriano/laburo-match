@@ -11,6 +11,7 @@ from src.app.jobs.candidate import Candidate
 from src.core.text import normalize_name
 from src.db.models import Job
 from src.sources.base import SourceJob
+from src.sources.registry import SOURCES
 
 # Columns refreshed when a known job is seen again. `id`, `first_seen_at` and the dedupe
 # columns stay as they were: a job keeps its identity when its text changes.
@@ -41,6 +42,9 @@ async def upsert_shared_jobs(
     unique = {(job.source, job.external_id): job for job in jobs}
     if not unique:
         return []
+    unknown = {job.source for job in unique.values()} - set(SOURCES)
+    if unknown:  # "pasted" is reserved for private jobs, so it is never a shared source
+        raise ValueError(f"Jobs from unregistered sources: {', '.join(sorted(unknown))}")
     rows = [
         {
             "source": job.source,

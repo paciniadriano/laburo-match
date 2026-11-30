@@ -32,7 +32,13 @@ class Job(Base):
             postgresql_where=text("owner_user_id IS NOT NULL"),
         ),
         Index("ix_jobs_fingerprint", "fingerprint"),
-        CheckConstraint("source IN ('google_jobs','getonbrd','pasted')", name="source"),
+        # Which sources exist is the registry's business, so a new source needs no migration.
+        # The database keeps the two rules that protect users: a name that looks like one, and
+        # "private if and only if pasted", so a pasted job can never become shared.
+        CheckConstraint("source ~ '^[a-z][a-z0-9_]*$'", name="source_format"),
+        CheckConstraint(
+            "(source = 'pasted') = (owner_user_id IS NOT NULL)", name="source_pasted_iff_owned"
+        ),
         CheckConstraint("modality IN ('remote','hybrid','onsite','unknown')", name="modality"),
     )
 

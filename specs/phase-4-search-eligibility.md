@@ -15,7 +15,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] Source-neutral `SourceQuery` (target roles/keywords, country, language, accepted modalities, max jobs); each adapter translates it (Get on Board → categories + keyword search; Google Jobs → `q` + `location`/`gl`).
 - [x] One registry entry per source in `sources/registry.py`: name, attribution label (replaces `SOURCE_LABELS`), live and replay factories, `key_setting`. The quota counter field arrives with 4.3, where it is first read; "declares modality" is dropped: a `SourceJob` already carries what the source declared. `listing.py`, `report.py`, `extract_batch.py` read the label from it.
 - [x] Replace `DEMO_MODE` with `LIVE_SOURCES` (comma-separated, default empty = every source replays its fixtures); a source with a quota is live only when listed and its key is set. Update `settings.py`, `.env.sample`, `system.md` §6, `CLAUDE.md` Environment note.
-- [ ] Migration: drop the hardcoded `jobs.source` `CHECK`; upsert validates the source against the registry (`pasted` stays reserved).
+- [x] Migration: the hardcoded `jobs.source` `CHECK` becomes two structural ones (name format; `pasted` if and only if the job has an owner); upsert validates the source against the registry (`pasted` stays reserved).
 - [ ] Tests: registry builds live/replay per `LIVE_SOURCES`; quota source never live without a key; a fake third source registered only in the registry flows through `search_jobs` → `screen_batch` → `list_jobs` with no other change.
 
 ## 4.3 SerpApi usage cap
@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.2 `LIVE_SOURCES` done; next: drop the `jobs.source` CHECK (structural one instead) + validate source in upsert, then the fake-third-source flow test
+Stopped at: 4.2 migration done; next: the fake-third-source flow test (`search_jobs` → `screen_batch` → `list_jobs`), which closes 4.2
