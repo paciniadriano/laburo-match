@@ -18,7 +18,7 @@ class ScreenStats:
     """What a call did; feeds the funnel counters of the run."""
 
     screened: int = 0  # jobs that got a verdict
-    errors: int = 0  # jobs whose extraction failed (retried or given up on, see `record_failure`)
+    errors: int = 0  # jobs that failed, in extraction or after it (see `record_failure`)
     cache_hits: int = 0
     llm_calls: int = 0
     input_tokens: int = 0

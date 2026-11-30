@@ -93,7 +93,9 @@ async def test_a_failing_job_gets_one_more_try_and_then_ends_failed(
 
 
 async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes_on(
-    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+    committed_sessions: Sessions,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ):
     """A crash outside extraction (rules, saving) must count as that job's failed attempt, not
     abort the call: otherwise one poison job would block the whole run for ever."""
@@ -115,6 +117,8 @@ async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes
     assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
     assert rows["Role 1"].last_error == "RuntimeError"
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
+    crashes = [r for r in caplog.records if r.getMessage() == "screening crashed"]
+    assert len(crashes) == 2 and crashes[0].exc_info  # one per attempt, with the traceback
 
 
 async def test_a_finished_job_is_never_screened_again(committed_sessions: Sessions):

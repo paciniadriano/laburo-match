@@ -8,6 +8,7 @@ the moment it exists. When the time is up, the jobs still in flight go back to t
 extraction, if it finished, is cached, so the next round does not pay for it again.
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -19,6 +20,8 @@ from src.app.screening.claims import claim_jobs, release_after_cancel
 from src.app.screening.results import record_failure
 from src.app.screening.screen import ScreenStats, screen_one
 from src.models.profile import Constraints
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,13 @@ class RoundLimits:
 async def _record_crash(
     sessions: async_sessionmaker[AsyncSession], run_id: UUID, job_id: UUID, error: Exception
 ) -> None:
+    # The traceback stays in the server log: the row keeps only the class name, so a bug in the
+    # rules or in saving is visible to whoever runs the server, never silently "a failed job".
+    logger.error(
+        "screening crashed",
+        extra={"job_id": str(job_id)},
+        exc_info=(type(error), error, error.__traceback__),
+    )
     async with sessions() as session:
         await record_failure(session, run_id, job_id, type(error).__name__)
         await session.commit()
