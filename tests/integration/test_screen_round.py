@@ -116,8 +116,11 @@ async def test_when_the_time_is_up_unfinished_jobs_go_back_to_the_queue_uncounte
 ):
     user_id, run_id = await queue_run(committed_sessions, 10, lambda n: LATAM_BODY)
 
-    with use_backend(LatamLLM(delay=0.2)):
-        stats = await _round(committed_sessions, user_id, run_id, seconds=0.5, workers=2)
+    # 10 jobs at 0.3 s each on 2 workers need 1.5 s: with a 1 s deadline some are judged and
+    # some are not, with 0.7 s of slack before the first one and 0.5 s before the last would
+    # fit. The margins are wide because a loaded machine delays a wall-clock test.
+    with use_backend(LatamLLM(delay=0.3)):
+        stats = await _round(committed_sessions, user_id, run_id, seconds=1.0, workers=2)
     rows = (await _rows(committed_sessions, run_id)).values()
 
     assert 0 < stats.screened < 10  # some were judged, the round did not wait for the rest
