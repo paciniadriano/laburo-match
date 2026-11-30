@@ -16,6 +16,7 @@ from src.db.session import make_engine, make_session_factory
 from src.prompts.workflow import server_instructions
 from src.routers.context import AppState
 from src.routers.health import register_health_routes
+from src.routers.prompts import register_mcp_prompts
 from src.routers.tools import register_mcp_tools
 from src.routers.ui import register_ui_routes
 from src.sources.base import JobSource
@@ -76,6 +77,7 @@ def create_mcp_server(
         strict_input_validation=True,
     )
     register_mcp_tools(mcp)
+    register_mcp_prompts(mcp)
     register_health_routes(mcp, database_is_reachable)
     register_ui_routes(mcp, lambda: running[0] if running else None)
     return mcp
