@@ -8,6 +8,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.config.constants import PREFILTER_REASON_TEXT, SOURCE_LABELS
@@ -33,9 +34,9 @@ async def list_judged_jobs(
     """
     latest = (
         select(RunJob)
+        .ext(distinct_on(RunJob.job_id))
         .where(RunJob.user_id == user_id, RunJob.status == "done")
         .order_by(RunJob.job_id, RunJob.screened_at.desc().nulls_last())
-        .distinct(RunJob.job_id)
         .subquery()
     )
     row = latest.c

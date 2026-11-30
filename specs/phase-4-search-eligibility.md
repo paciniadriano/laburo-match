@@ -6,7 +6,7 @@
 
 ## 4.1 Carry-overs from the phase 3 review
 - [x] `screen_round`: separate cancellation from failure. A non-cancellation exception from `screen_one` (eligibility, saving) goes through `record_failure` (counts the attempt; reuses `src/app/screening/results.py`), the call continues; `release_after_cancel` only on timeout/cancel. Test: rules raising for one job → it ends `failed` after 2 attempts and the run finishes.
-- [ ] `listing.py:38` → `postgresql.distinct_on`; `path_separator = os` in `alembic.ini` (warnings gone from `make test`).
+- [x] `listing.py:38` → `postgresql.distinct_on`; `path_separator = os` in `alembic.ini` (warnings gone from `make test`).
 - [ ] `CLAUDE.md`: the "no LLM call under a row lock" decision names the profile row; the CV row lock during its first reading is the stated exception.
 - [ ] Local start with empty `UPLOAD_SIGNING_SECRET` → clear error from `build_profile` (domain error), not a masked generic one.
 
@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.1 first item done (poison job); next: `distinct_on` + alembic `path_separator`
+Stopped at: 4.1 items 1-2 done; next: CLAUDE.md row-lock decision wording, then empty `UPLOAD_SIGNING_SECRET` error
