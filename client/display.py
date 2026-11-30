@@ -6,6 +6,7 @@ from typing import Any
 
 from fastmcp.client.client import CallToolResult
 
+from src.models.build_profile import BuildProfileResult
 from src.models.listing import ListJobsResult
 from src.models.screening import JobCard, ScreenBatchResult
 
@@ -22,6 +23,17 @@ _DISCARD_LABELS = {
     "too_old": "too old",
     "closed": "closed",
 }
+
+
+def format_upload_link(result: BuildProfileResult) -> str:
+    """The link comes from the tool's result, never from the model: it carries a token in its
+    fragment that a retyped copy could break. Empty when there is nothing to upload."""
+    if result.status != "upload_needed":
+        return ""
+    return (
+        f"Upload your CV here (PDF, valid {result.upload_link_minutes} minutes, only for you):\n"
+        f"  {result.upload_url}"
+    )
 
 
 def format_discards(discarded: dict[str, int]) -> str:
@@ -75,7 +87,11 @@ def show_tool_result(name: str, result: CallToolResult, out: Printer = print) ->
     data: Any = result.structured_content
     if result.is_error or data is None:
         return
-    if name == "search_jobs":
+    if name == "build_profile":
+        link = format_upload_link(BuildProfileResult.model_validate(data))
+        if link:
+            out(link)
+    elif name == "search_jobs":
         out(f"  [search] {data['to_screen']} jobs to screen")
     elif name == "screen_batch":
         out(format_shortlist(ScreenBatchResult.model_validate(data)))
