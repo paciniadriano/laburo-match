@@ -21,6 +21,7 @@ from src.app.profile.store import (
 from src.app.profile.suggestions import open_suggestions
 from src.config.settings import Settings
 from src.core import clock
+from src.core.errors import UploadNotConfiguredError
 from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
 from src.models.build_profile import BuildProfileResult, SavedProfile
 
@@ -94,9 +95,12 @@ async def build_profile_tool(
 
 
 def _upload_link(settings: Settings, user_id: UUID) -> BuildProfileResult:
-    token = sign_upload_token(
-        user_id, settings.upload_signing_secret.get_secret_value(), clock.now()
-    )
+    secret = settings.upload_signing_secret.get_secret_value()
+    if (
+        not secret
+    ):  # production refuses to start like this; locally it is only a missing `.env` line
+        raise UploadNotConfiguredError()
+    token = sign_upload_token(user_id, secret, clock.now())
     minutes = int(UPLOAD_LINK_TTL.total_seconds() // 60)
     return BuildProfileResult(
         status="upload_needed",
