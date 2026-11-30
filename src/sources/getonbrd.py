@@ -24,6 +24,8 @@ from src.sources.html_text import html_to_text
 
 BASE_URL = "https://www.getonbrd.com/api/v0"
 PER_PAGE = 120  # the API silently caps larger values at 120
+# v1 targets tech roles, and one Get on Board category covers them all.
+TECH_CATEGORIES = ("programming",)
 MAX_PAGES_PER_CATEGORY = 5  # ~288 jobs today in the largest category: 3 pages
 MAX_RETRIES_ON_429 = 2
 DEFAULT_BACKOFF_SECONDS = 5.0
@@ -125,14 +127,20 @@ def parse_job(item: Any) -> SourceJob | None:
 class GetOnBoardSource:
     name = "getonbrd"
 
-    def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        sleep: Sleep = asyncio.sleep,
+        categories: tuple[str, ...] = TECH_CATEGORIES,
+    ) -> None:
         self._client = client
+        self._categories = categories
         self._sleep = sleep
 
     async def fetch(self, query: SourceQuery) -> SourceResult:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
-        for category in query.categories:
+        for category in self._categories:
             if len(jobs) >= query.max_jobs:
                 break
             if not _CATEGORY.match(category):

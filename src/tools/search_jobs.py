@@ -48,7 +48,13 @@ async def search_jobs_tool(
 
     # 2. Plan, ask the sources, and store what they returned.
     plan = build_plan(preferences)
-    fetched = await fetch_all(sources, SourceQuery(plan.categories, SEARCH_FETCH_LIMIT))
+    query = SourceQuery(
+        max_jobs=SEARCH_FETCH_LIMIT,
+        target_roles=plan.target_roles,
+        country=constraints.country or "",
+        accepted_modalities=tuple(constraints.accepted_modalities or ()),
+    )
+    fetched = await fetch_all(sources, query)
     stored = await upsert_shared_jobs(session, fetched.jobs, now)
 
     # 3. Keep what this user has not judged yet (including what an earlier run left waiting),

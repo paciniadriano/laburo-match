@@ -11,7 +11,7 @@ from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
 from src.sources.registry import build_sources, recorded_pages
 from tests.factories import gob_item
 
-QUERY = SourceQuery(categories=("programming",), max_jobs=500)
+QUERY = SourceQuery(max_jobs=500)
 
 
 async def test_every_recorded_job_parses_so_the_adapter_understands_the_real_api_shape():
@@ -46,7 +46,7 @@ async def test_the_newest_recorded_job_reads_as_published_now_and_relative_ages_
 
 
 async def test_max_jobs_limits_the_replay():
-    result = await GetOnBoardReplay(recorded_pages()).fetch(SourceQuery(("programming",), 5))
+    result = await GetOnBoardReplay(recorded_pages()).fetch(SourceQuery(max_jobs=5))
 
     assert len(result.jobs) == 5
 

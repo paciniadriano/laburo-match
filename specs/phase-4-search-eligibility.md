@@ -12,7 +12,7 @@
 
 ## 4.2 Generic sources and demo mode per source
 Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only carries Get on Board categories, `plan.py` writes `{"getonbrd": …}`, `SOURCE_LABELS` lives in `config/constants.py`, and `jobs.source` has a hardcoded `CHECK` list. Goal: adding a source touches only `sources/<name>.py`, one registry entry and its fixtures.
-- [ ] Source-neutral `SourceQuery` (target roles/keywords, country, language, accepted modalities, max jobs); each adapter translates it (Get on Board → categories + keyword search; Google Jobs → `q` + `location`/`gl`).
+- [x] Source-neutral `SourceQuery` (target roles/keywords, country, language, accepted modalities, max jobs); each adapter translates it (Get on Board → categories + keyword search; Google Jobs → `q` + `location`/`gl`).
 - [ ] One registry entry per source in `sources/registry.py`: name, attribution label (replaces `SOURCE_LABELS`), live and replay factories, optional quota counter, whether it declares modality/residence. `listing.py`, `report.py`, `extract_batch.py` read the label from it.
 - [ ] Replace `DEMO_MODE` with `LIVE_SOURCES` (comma-separated, default empty = every source replays its fixtures); a source with a quota is live only when listed and its key is set. Update `settings.py`, `.env.sample`, `system.md` §6, `CLAUDE.md` Environment note.
 - [ ] Migration: drop the hardcoded `jobs.source` `CHECK`; upsert validates the source against the registry (`pasted` stays reserved).
@@ -59,4 +59,4 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
 
-Stopped at: 4.1 done; next: 4.2 (generic sources, `LIVE_SOURCES`)
+Stopped at: 4.2 step 1 done (neutral `SourceQuery`); next: registry with `SourceSpec`

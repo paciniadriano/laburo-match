@@ -15,7 +15,7 @@ from src.sources.getonbrd import (
 from tests.factories import gob_item, gob_page
 
 JOBS_URL = f"{BASE_URL}/categories/programming/jobs"
-QUERY = SourceQuery(categories=("programming",), max_jobs=500)
+QUERY = SourceQuery(max_jobs=500)
 
 
 class Sleeps:
@@ -101,7 +101,7 @@ async def test_it_stops_asking_for_pages_once_it_has_enough_jobs(
         json=gob_page([gob_item("a"), gob_item("b"), gob_item("c")], total_pages=9)
     )
 
-    result = await GetOnBoardSource(client).fetch(SourceQuery(("programming",), max_jobs=2))
+    result = await GetOnBoardSource(client).fetch(SourceQuery(max_jobs=2))
 
     assert [job.external_id for job in result.jobs] == ["a", "b"]
     assert route.call_count == 1
@@ -203,7 +203,7 @@ async def test_a_category_that_could_alter_the_url_path_is_never_requested(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient, category: str
 ):
     # No routes are registered: any request would raise, so reaching the end proves none was sent.
-    result = await GetOnBoardSource(client).fetch(SourceQuery((category,), max_jobs=10))
+    result = await GetOnBoardSource(client, categories=(category,)).fetch(SourceQuery(max_jobs=10))
 
     assert result.jobs == []
     assert "invalid category" in result.warnings[0]
@@ -217,7 +217,9 @@ async def test_the_same_job_in_two_categories_is_returned_once(
         json=gob_page([gob_item("same")])
     )
 
-    result = await GetOnBoardSource(client).fetch(SourceQuery(("programming", "data-science"), 50))
+    result = await GetOnBoardSource(client, categories=("programming", "data-science")).fetch(
+        SourceQuery(max_jobs=50)
+    )
 
     assert [job.external_id for job in result.jobs] == ["same"]
 

@@ -83,9 +83,8 @@ def test_a_closed_job_is_reported_as_closed_even_when_it_is_also_old():
 def test_the_plan_names_its_roles_and_serializes_for_audit():
     plan = build_plan(Preferences(target_roles=["Frontend Engineer"]))
 
-    assert plan.categories == ("programming",)
     assert "Frontend Engineer" in plan.summary()
-    assert plan.to_json()["sources"] == {"getonbrd": {"categories": ["programming"]}}
+    assert plan.to_json() == {"kind": "deterministic", "target_roles": ["Frontend Engineer"]}
 
 
 def test_a_plan_without_roles_still_searches():
@@ -160,3 +159,20 @@ def test_a_remote_job_stays_when_there_is_any_doubt(job: Candidate, why_it_stays
 def test_the_employers_policy_wins_over_what_the_prose_says(job: Candidate):
     """User decision: a declared office or residence elsewhere is enough, whatever the text."""
     assert prefilter_reason(job, NOW, 30, "AR") in {"office_abroad", "residence_abroad"}
+
+
+def test_a_source_query_carries_what_the_person_looks_for_not_a_sources_vocabulary():
+    from src.sources.base import SourceQuery
+
+    query = SourceQuery(
+        max_jobs=10,
+        target_roles=("Frontend Engineer",),
+        country="AR",
+        accepted_modalities=("remote",),
+    )
+
+    assert (query.target_roles, query.country, query.accepted_modalities) == (
+        ("Frontend Engineer",),
+        "AR",
+        ("remote",),
+    )

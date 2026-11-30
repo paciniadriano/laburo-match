@@ -74,7 +74,7 @@ async def test_the_plan_and_funnel_are_stored_in_the_run_for_audit(
 
     run = await session.get_one(SearchRun, UUID(summary.run_id))
     assert run.kind == "search" and run.status == "running"
-    assert run.plan["sources"] == {"getonbrd": {"categories": ["programming"]}}
+    assert run.plan["kind"] == "deterministic"
     assert run.funnel["fetched"] == 1
     assert run.expires_at == NOW + timedelta(hours=24)
 

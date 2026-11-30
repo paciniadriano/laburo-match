@@ -31,8 +31,16 @@ class SourceJob:
 
 @dataclass(frozen=True)
 class SourceQuery:
-    categories: tuple[str, ...]
+    """What the person looks for, in no source's vocabulary.
+
+    Each adapter translates it to its own API (Get on Board: categories; Google Jobs: a text
+    query and a country code), so the search never needs to know how a source is asked.
+    """
+
     max_jobs: int
+    target_roles: tuple[str, ...] = ()
+    country: str = ""  # ISO 3166-1 alpha-2 of the person's residence, "" when unknown
+    accepted_modalities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
