@@ -8,6 +8,7 @@ from src.config.settings import Settings
 from src.sources import registry
 from src.sources.base import JobSource, SourceContext, SourceSpec
 from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
+from src.sources.google_jobs import GoogleJobsReplay, GoogleJobsSource
 from src.sources.registry import SOURCES, build_sources, source_label
 from tests.fakes.fake_source import FakeSource
 
@@ -52,11 +53,11 @@ def _build(live_sources: str, **settings: str) -> list[JobSource]:
 
 
 def test_with_no_live_sources_every_source_replays_its_fixtures():
-    assert [type(s) for s in _build("")] == [GetOnBoardReplay]
+    assert [type(s) for s in _build("")] == [GetOnBoardReplay, GoogleJobsReplay]
 
 
 def test_a_listed_source_is_live_and_the_list_tolerates_spaces_and_case():
-    assert [type(s) for s in _build(" GetOnBrd ,getonbrd")] == [GetOnBoardSource]
+    assert [type(s) for s in _build(" GetOnBrd ,getonbrd")] == [GetOnBoardSource, GoogleJobsReplay]
 
 
 def test_a_typo_in_live_sources_stops_startup_instead_of_silently_replaying():
@@ -81,6 +82,13 @@ def test_a_source_with_a_key_is_never_live_without_it(monkeypatch: pytest.Monkey
     with_key = [s.name for s in _build("paid", serpapi_api_key="k")]
     not_listed = [s.name for s in _build("", serpapi_api_key="k")]
 
-    assert without_key == ["getonbrd", "replay"]  # listed but no key: replays, spends nothing
-    assert with_key == ["getonbrd", "live"]
-    assert not_listed == ["getonbrd", "replay"]  # a key alone never turns a source live
+    assert without_key == ["getonbrd", "google_jobs", "replay"]  # no key: replays, spends nothing
+    assert with_key == ["getonbrd", "google_jobs", "live"]
+    assert not_listed == ["getonbrd", "google_jobs", "replay"]  # a key alone is never enough
+
+
+def test_google_jobs_spends_searches_only_when_listed_and_given_a_key():
+    assert type(_build("google_jobs", serpapi_api_key="")[1]) is GoogleJobsReplay
+    assert type(_build("", serpapi_api_key="k")[1]) is GoogleJobsReplay
+    live = _build("google_jobs", serpapi_api_key="k")[1]
+    assert type(live) is GoogleJobsSource and live.refresh_days == 6

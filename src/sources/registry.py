@@ -8,12 +8,12 @@ import logging
 
 from src.config.constants import PASTED_SOURCE, PASTED_SOURCE_LABEL
 from src.config.settings import Settings
-from src.sources import getonbrd
+from src.sources import getonbrd, google_jobs
 from src.sources.base import JobSource, SourceContext, SourceSpec
 
 logger = logging.getLogger(__name__)
 
-SOURCES: dict[str, SourceSpec] = {spec.name: spec for spec in (getonbrd.SPEC,)}
+SOURCES: dict[str, SourceSpec] = {spec.name: spec for spec in (getonbrd.SPEC, google_jobs.SPEC)}
 
 
 def source_label(name: str) -> str:
