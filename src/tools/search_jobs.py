@@ -10,7 +10,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.store import upsert_shared_jobs
-from src.app.search.fetch import fetch_all
+from src.app.search.fetch import complete_from_index, fetch_all
 from src.app.search.hint import search_next_step
 from src.app.search.plan import build_plan
 from src.app.search.runs import (
@@ -46,7 +46,8 @@ async def search_jobs_tool(
     constraints = Constraints.model_validate(profile.constraints)
     now = clock.now()
 
-    # 2. Plan, ask the sources, and store what they returned.
+    # 2. Plan, ask the sources for what is due (the query index answers the rest), store what
+    #    they returned, and add what the index already knew.
     plan = build_plan(preferences)
     query = SourceQuery(
         max_jobs=SEARCH_FETCH_LIMIT,
@@ -54,8 +55,10 @@ async def search_jobs_tool(
         country=constraints.country or "",
         accepted_modalities=tuple(constraints.accepted_modalities or ()),
     )
-    fetched = await fetch_all(sources, query)
+    fetched = await fetch_all(session, sources, query, now)
     stored = await upsert_shared_jobs(session, fetched.jobs, now)
+    gathered = await complete_from_index(session, fetched, stored, now)
+    stored = gathered.candidates
 
     # 3. Keep what this user has not judged yet (including what an earlier run left waiting),
     #    then filter, rank and cap it.
@@ -78,7 +81,7 @@ async def search_jobs_tool(
     in_run_ids = to_screen_ids | {job.job_id for job, _ in selection.discarded}
     funnel = {
         "fetched": len(stored),
-        "by_source": fetched.by_source,
+        "by_source": gathered.by_source,
         "already_seen": len(seen),
         "carried_over": len(unfinished & to_screen_ids),
         "discarded": selection.discard_counts,

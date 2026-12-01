@@ -10,6 +10,7 @@ make the server call another address.
 import asyncio
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,12 +20,15 @@ import httpx
 
 from src.core import clock
 from src.sources.base import (
+    ALL_KEY,
+    EMPTY_DUE,
     FIXTURES_DIR,
     SourceJob,
     SourceModality,
     SourceQuery,
     SourceResult,
     SourceSpec,
+    SourceState,
 )
 from src.sources.html_text import html_to_text
 from src.sources.http import Sleep, get_json
@@ -142,7 +146,14 @@ class GetOnBoardSource:
         self._categories = categories
         self._sleep = sleep
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    refresh_days = 0  # asked on every search, never indexed
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [ALL_KEY]
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
         for category in self._categories:
@@ -215,7 +226,14 @@ class GetOnBoardReplay:
             payload = json.loads(page.read_text(encoding="utf-8"))
             self._items.extend(payload.get("data", []))
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    refresh_days = 0  # asked on every search, never indexed
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [ALL_KEY]
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         unique: dict[str, SourceJob] = {}
         for item in self._items:
             job = parse_job(item)

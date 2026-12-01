@@ -1,9 +1,11 @@
 """Save jobs coming from a source."""
 
 import hashlib
+from collections.abc import Collection
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,7 +27,7 @@ _REFRESHED = (
 # What the search steps need of each stored job, in `Candidate` field order.
 _CANDIDATE_COLUMNS = (
     Job.id, Job.title, Job.posted_at, Job.closed_at, Job.modality, Job.location_text, Job.raw_text,
-    Job.company_normalized, Job.residence_text,
+    Job.company_normalized, Job.residence_text, Job.first_seen_at,
 )  # fmt: skip
 
 
@@ -74,4 +76,12 @@ async def upsert_shared_jobs(
         set_={**{column: statement.excluded[column] for column in _REFRESHED}, "closed_at": None},
     ).returning(*_CANDIDATE_COLUMNS)
     result = await session.execute(statement, rows)
+    return [Candidate(*row) for row in result.all()]
+
+
+async def load_candidates(session: AsyncSession, job_ids: Collection[UUID]) -> list[Candidate]:
+    """Stored jobs by id, in the shape the search steps use."""
+    if not job_ids:
+        return []
+    result = await session.execute(select(*_CANDIDATE_COLUMNS).where(Job.id.in_(job_ids)))
     return [Candidate(*row) for row in result.all()]

@@ -10,6 +10,7 @@ import base64
 import binascii
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -19,6 +20,8 @@ import httpx
 
 from src.core import clock
 from src.sources.base import (
+    ALL_KEY,
+    EMPTY_DUE,
     FIXTURES_DIR,
     Reserve,
     SourceJob,
@@ -26,6 +29,7 @@ from src.sources.base import (
     SourceQuery,
     SourceResult,
     SourceSpec,
+    SourceState,
 )
 from src.sources.http import get_json
 
@@ -317,7 +321,14 @@ class GoogleJobsSource:
         self._reserve = reserve
         self._min_left = min_left
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    refresh_days = 0  # asked on every search, never indexed
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [ALL_KEY]
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         if query.country not in MARKETS:
             return SourceResult([], ["is not available for your country yet."])
         roles = distinct_roles(query.target_roles)
@@ -374,7 +385,14 @@ class GoogleJobsReplay:
             read_answer(json.loads(path.read_text(encoding="utf-8")))[0] for path in recorded
         ]
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    refresh_days = 0  # asked on every search, never indexed
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [ALL_KEY]
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         return SourceResult(_unique(self._batches, query.max_jobs))
 
 

@@ -42,11 +42,16 @@ def residence_abroad(candidate: Candidate, country: str | None) -> bool:
 def prefilter_reason(
     candidate: Candidate, now: datetime, max_age_days: int, country: str | None = None
 ) -> str | None:
-    """Why the job is discarded, or None to keep it. A job with no date is kept: absence of
-    information is never a reason to discard."""
+    """Why the job is discarded, or None to keep it.
+
+    A job with no date is judged by when we first saw it: it was published at least that long
+    ago, so that is a fact, not a guess. One we have just met is always kept: absence of
+    information is never a reason to discard.
+    """
     if candidate.closed_at is not None:
         return "closed"
-    if candidate.posted_at is not None and now - candidate.posted_at > timedelta(days=max_age_days):
+    published_by = candidate.posted_at or candidate.first_seen_at
+    if published_by is not None and now - published_by > timedelta(days=max_age_days):
         return "too_old"
     if office_abroad(candidate, country):
         return "office_abroad"

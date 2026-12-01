@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -72,6 +73,19 @@ def test_rank_without_roles_is_just_newest_first():
 )
 def test_prefilter_reasons(days_old: int | None, closed: bool, expected: str | None):
     job = candidate("Frontend Engineer", days_old=days_old, closed=closed)
+
+    assert prefilter_reason(job, NOW, max_age_days=30) == expected
+
+
+@pytest.mark.parametrize(("seen_days_ago", "expected"), [(2, None), (30, None), (31, "too_old")])
+def test_an_undated_job_is_at_least_as_old_as_the_first_time_we_saw_it(
+    seen_days_ago: int, expected: str | None
+):
+    # Not a guess: a job first seen 31 days ago was published at least 31 days ago.
+    job = replace(
+        candidate("Frontend Engineer", days_old=None),
+        first_seen_at=NOW - timedelta(days=seen_days_ago),
+    )
 
     assert prefilter_reason(job, NOW, max_age_days=30) == expected
 

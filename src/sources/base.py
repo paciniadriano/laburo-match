@@ -1,10 +1,11 @@
 """What every job source has to provide, and the normalized job it returns."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, Protocol
+from types import MappingProxyType
+from typing import Any, Literal, Protocol
 
 import httpx
 
@@ -59,12 +60,42 @@ class SourceResult:
     # A failing source never fails the search: it explains itself here and returns what it got.
     # Messages say what happened, not which source: the search adds the source's label.
     warnings: list[str] = field(default_factory=list)
+    # Only sources behind the query index fill this: for each request key that was answered,
+    # what it found and the state to hand back next time. A key that failed is left out, so it
+    # is not marked fresh and the next search asks it again.
+    answered: dict[str, RequestAnswer] = field(default_factory=dict)
+
+
+# A source's own memory of one request (Google Jobs keeps its date-filter tokens here). Only the
+# source reads it; the index stores it as JSON without looking inside.
+SourceState = dict[str, Any]
+EMPTY_DUE: Mapping[str, SourceState | None] = MappingProxyType({})
+ALL_KEY = "all"  # the one request of a source that always fetches the same listing
+
+
+@dataclass(frozen=True)
+class RequestAnswer:
+    external_ids: tuple[str, ...]  # the jobs this request returned, by the source's own id
+    state: SourceState
 
 
 class JobSource(Protocol):
     name: str
+    # How many days an answer stays good. 0 = asked on every search and never indexed (a free
+    # source, and every replay: a demo must neither read nor write the shared index).
+    refresh_days: int
 
-    async def fetch(self, query: SourceQuery) -> SourceResult: ...
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        """The requests this query becomes, each named by a key the source builds itself (the
+        same query from two users gives the same keys, so they share one answer)."""
+        ...
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
+        """Ask only the `due` keys, each with its previous state (None = never asked). A
+        source with `refresh_days == 0` gets every key and may ignore the argument."""
+        ...
 
 
 # Takes one unit of a capped resource: (counter name, cap, period) -> was there room? The server

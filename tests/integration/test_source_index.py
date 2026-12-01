@@ -1,0 +1,121 @@
+"""The query index: a source with `refresh_days` is asked at most that often per request key,
+and the jobs it found are served from the database in between, to every user."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.config.settings import Settings
+from src.core import clock
+from src.db.models import Profile, RunJob, SourceRequest, SourceRequestJob, User
+from src.tools.search_jobs import search_jobs_tool
+from tests.factories import make_source_job
+from tests.fakes.fake_source import FakeSource, IndexedFakeSource
+
+NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
+SETTINGS = Settings.from_env_file(None)
+
+
+def _jobs(*ids: str) -> list:
+    return [make_source_job(job_id, posted_at=NOW - timedelta(days=1)) for job_id in ids]
+
+
+async def _search(session: AsyncSession, user_id: UUID, source, at: datetime = NOW):
+    with clock.freeze(at):
+        return await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+
+async def test_the_first_search_asks_every_key_and_remembers_what_each_one_found(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource({"frontend|ar": _jobs("a", "b"), "react|ar": _jobs("b", "c")})
+
+    summary = await _search(session, user_id, source)
+
+    assert source.calls == [{"frontend|ar": None, "react|ar": None}]
+    assert summary.fetched == 3
+    requests = (await session.scalars(select(SourceRequest))).all()
+    assert sorted((r.request_key, r.state, r.last_fetched_at) for r in requests) == [
+        ("frontend|ar", {"fetches": 1}, NOW),
+        ("react|ar", {"fetches": 1}, NOW),
+    ]
+    assert await session.scalar(select(func.count()).select_from(SourceRequestJob)) == 4
+
+
+async def test_within_refresh_days_nothing_is_asked_and_the_jobs_come_from_the_index(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource({"frontend|ar": _jobs("a", "b")})
+    await _search(session, user_id, source)
+    await session.execute(update(RunJob).values(status="done"))  # as if screen_batch judged them
+
+    summary = await _search(session, user_id, source, NOW + timedelta(days=6, hours=23))
+
+    assert len(source.calls) == 1  # the second search spent nothing
+    assert (summary.fetched, summary.already_seen) == (2, 2)
+    assert summary.by_source == {"getonbrd": 2}
+
+
+async def test_after_refresh_days_the_key_is_asked_again_with_its_previous_state(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource({"frontend|ar": _jobs("a")})
+    await _search(session, user_id, source)
+    source.jobs_by_key["frontend|ar"] = _jobs("new")  # an incremental answer: only what is new
+
+    summary = await _search(session, user_id, source, NOW + timedelta(days=7))
+
+    assert source.calls[1] == {"frontend|ar": {"fetches": 1}}
+    request = await session.scalar(select(SourceRequest))
+    assert request is not None and request.state == {"fetches": 2}
+    assert summary.fetched == 2  # the new job plus the one the index already knew
+
+
+async def test_a_key_that_failed_is_not_marked_fresh_and_is_asked_again_next_time(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource(
+        {"frontend|ar": _jobs("a"), "react|ar": _jobs("b")}, failing=frozenset({"react|ar"})
+    )
+    summary = await _search(session, user_id, source)
+    assert summary.warnings == ["Get on Board: react|ar failed."]
+
+    await _search(session, user_id, source, NOW + timedelta(hours=1))
+
+    assert source.calls[1] == {"react|ar": None}
+
+
+async def _another_user(session: AsyncSession) -> UUID:
+    other = User(external_id="friend")
+    session.add(other)
+    await session.flush()
+    preferences = {"target_roles": ["Frontend Engineer"]}
+    session.add(Profile(user_id=other.id, is_complete=True, preferences=preferences))
+    await session.flush()
+    return other.id
+
+
+async def test_the_index_is_shared_so_another_user_gets_the_jobs_without_a_new_request(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource({"frontend|ar": _jobs("a", "b")})
+    await _search(session, user_id, source)
+
+    friend = await _another_user(session)
+    summary = await _search(session, friend, source, NOW + timedelta(hours=1))
+
+    assert len(source.calls) == 1
+    assert (summary.fetched, summary.to_screen) == (2, 2)
+
+
+async def test_a_source_without_refresh_days_never_touches_the_index(
+    session: AsyncSession, user_id: UUID
+):
+    source = FakeSource(_jobs("a"))
+    await _search(session, user_id, source)
+    await _search(session, user_id, source, NOW + timedelta(minutes=5))
+
+    assert len(source.queries) == 2  # asked every time, as always
+    assert await session.scalar(select(func.count()).select_from(SourceRequest)) == 0
