@@ -1,6 +1,6 @@
 # Phase 4 — Search & eligibility
 
-**Goal:** a full search with audited discards: two sources (Get on Board + Google Jobs via SerpApi, its quota checked against the provider), cross-portal dedupe with canonical jobs, an LLM planner with one replan, profile-aware prefilters that are reconsidered when the profile changes, freshness and agency/ghost flags, eligibility eval on the dev split. Last, decoupled block: hybrid/on-site with GeoNames.
+**Goal:** a full search with audited discards: two sources (Get on Board + Google Jobs via SerpApi, its quota checked against the provider), in-search dedupe (cross-portal canonicals deferred with data, see 4.5), an LLM planner with one replan, profile-aware prefilters that are reconsidered when the profile changes, freshness and agency/ghost flags, eligibility eval on the dev split. Last, decoupled block: hybrid/on-site with GeoNames.
 
 **Order:** 4.1 → 4.10; 4.10 can be cut without touching the rest. Each task ends with its test passing and a small commit.
 
@@ -40,9 +40,8 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] SerpApi quota against the provider, inside `sources/google_jobs.py`: once per search, read the Account API (no credit); below `SERPAPI_MIN_SEARCHES_LEFT` (50) or unreachable → skip SerpApi with a warning (Get on Board continues). The atomic local counter stays (concurrent searches); `core.usage.reserve` takes the period from its caller (the adapter passes `plan_renewal_date`, other uses the calendar month), so `core/` never knows SerpApi; `SERPAPI_MONTHLY_CAP` is replaced. Update `settings.py`, `.env.sample`, `system.md` §6 and the `usage_counters` row, the recording script. Done 2026-12-01: Account API sample (free plan) has `searches_per_month` 250, `plan_searches_left` 235, `this_month_usage` 15 (the local counter said 12: the playground spends too), `plan_renewal_date` 2026-12-18 (the calendar-month counter had reset on Dec 1 while SerpApi still counted 15), `extra_credits` 0, `account_rate_limit_per_hour` 250. Cap = `searches_per_month − SERPAPI_MIN_SEARCHES_LEFT`, period = renewal date; only `plan_searches_left` counts (extra credits cost money); an unreadable account skips Google. Live sources receive a `SourceContext(client, settings, reserve)`. Not measured: how fast `plan_searches_left` reflects a search (the reserve absorbs it). Google Jobs is still not in `registry.py`: it joins with the query index.
 - [x] Modality the profile does not accept (replaces the office-country item, moved to 4.10): prefilter `modality` when the source declares it; at screening `not_eligible` when the posting states it (explicit modality restriction, verified quote), `doubtful` otherwise. Profile assumed stable during a search (user decision).
 
-## 4.5 Cross-portal dedupe and canonical jobs
-- [ ] `fingerprint` (normalized company + title + location) computed on upsert (`app/jobs/store.py`); a new job matching a canonical gets `canonical_job_id` (no chains, first seen stays canonical); pasted jobs never take part.
-- [ ] Readers and tools resolve a duplicate's id to its canonical; best apply route computed across the group. Tests: two portals, same opening → one canonical, one run row.
+## 4.5 Cross-portal dedupe and canonical jobs — deferred (user decision 2026-12-01)
+- [x] Measured instead of built: 0 of 53 Google Jobs postings matched any of 289 Get on Board ones by employer + title (no shared employer at all); none lists Get on Board among its apply links; Google groups one posting across boards itself (`apply_options`) and our searches collapse it by `htidocid`; `split_duplicates` already merges repeats inside a search, whatever the source. Recordings come from different dates and queries, so check again in the live demo with both sources; if repeats show up, compare employer + title across sources inside one search (a few lines in `split_duplicates`), without canonicals.
 
 ## 4.6 Profile-aware prefilters, reconsidered on change
 - [ ] Exclusions (companies, keywords) and the role-family blocklist (`config/data/role_families.py`, only when the title shares no keyword with target roles/stack) in `app/search/prefilter.py`.
@@ -71,7 +70,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 
 ## Definition of done
 - [ ] `make test` green, `make lint` clean, CI green on the PR
-- [ ] Demo: a search with both sources shows audited discards by reason and dedupe; SerpApi searches left visible (Account API) and above the reserve
+- [ ] Demo: a search with both sources shows audited discards by reason (in-search `duplicate` included) and whether the two sources repeat any posting; SerpApi searches left visible (Account API) and above the reserve
 - [ ] Eligibility eval on dev recorded here
 - [ ] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed
 - [ ] PR to `main`; **Current phase** → 5
