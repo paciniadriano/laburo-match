@@ -37,6 +37,7 @@ PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
     "residence_abroad": "Remote, but only for people who live in other countries.",
+    "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
     "duplicate": "Another posting of the same opening was kept.",
 }
 

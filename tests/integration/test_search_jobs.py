@@ -385,3 +385,22 @@ async def test_a_profile_completed_through_update_profile_searches_with_its_role
     rows = await _rows(session, summary.run_id)
     titles = [(await session.get_one(Job, row.job_id)).title for row in rows]
     assert titles == ["Backend Engineer", "Frontend Engineer"]
+
+
+async def test_a_declared_modality_the_profile_does_not_accept_is_discarded_before_screening(
+    session: AsyncSession, user_id: UUID
+):
+    # The sample profile accepts remote work only.
+    source = FakeSource(
+        [
+            make_source_job("remote", modality="remote", location_text="Argentina"),
+            make_source_job("office", modality="hybrid", location_text="Argentina"),
+            make_source_job("unsaid", modality="unknown", location_text="Argentina"),
+        ]
+    )
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert summary.discarded == {"modality": 1}
+    assert summary.to_screen == 2  # the undeclared one is left to screening, which reads the text

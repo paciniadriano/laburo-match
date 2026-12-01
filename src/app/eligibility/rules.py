@@ -252,6 +252,45 @@ def _weigh_declared(signal: DeclaredSignal, found: _Findings, country: str) -> N
     found.declared_no = signal
 
 
+def _modality_evidence(
+    facts: JobFacts, declared: Declared | None, contradicted: set[str]
+) -> tuple[str, list[str]]:
+    """The job's modality and the evidence that states it; no evidence when it is only the
+    model's reading. The employer's own field beats a reading of the text."""
+    if declared is not None and declared.modality != "unknown":
+        kind = declared.modality.replace("onsite", "on-site")
+        where = f" in {declared.offices}" if declared.offices else ""
+        source = declared.source or "the source"
+        return declared.modality, [f"As listed on {source}: {kind} job{where}"]
+    if "modality" in contradicted:
+        return facts.work_modality, []
+    quotes = [
+        quote
+        for restriction in facts.restrictions
+        if restriction.kind == "modality" and restriction.evidence_kind == "explicit"
+        for quote in restriction.quotes
+    ]
+    return facts.work_modality, quotes
+
+
+def _modality_not_accepted(
+    modality: str, quotes: list[str], constraints: Constraints, warnings: list[str]
+) -> EligibilityResult | None:
+    """A hybrid or on-site job, stated by the posting or the source, that the user said they do
+    not accept. Only a stated modality rules a job out; the model's reading alone never does."""
+    accepted = constraints.accepted_modalities
+    if modality not in ("hybrid", "onsite") or not accepted or modality in accepted or not quotes:
+        return None
+    names = " or ".join(m.replace("onsite", "on-site") for m in accepted)
+    return EligibilityResult(
+        "not_eligible",
+        f'The job is {modality.replace("onsite", "on-site")} ("{quotes[0]}"), and your profile '
+        f"accepts only {names} work.",
+        quotes=quotes,
+        warnings=warnings,
+    )
+
+
 def evaluate_eligibility(
     facts: JobFacts, constraints: Constraints, declared: Declared | None = None
 ) -> EligibilityResult:
@@ -271,9 +310,10 @@ def evaluate_eligibility(
     if found.unmet or found.declared_no:  # a certain "no" outweighs any doubt elsewhere
         return _not_eligible(found, constraints)
 
-    modality = facts.work_modality
-    if declared is not None and declared.modality != "unknown":
-        modality = declared.modality  # the employer's own field beats a reading of the text
+    modality, modality_quotes = _modality_evidence(facts, declared, contradicted)
+    rejected = _modality_not_accepted(modality, modality_quotes, constraints, found.warnings)
+    if rejected is not None:
+        return rejected
     if modality in ("hybrid", "onsite"):
         found.issues.append(
             _Issue(

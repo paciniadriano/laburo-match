@@ -454,3 +454,58 @@ def test_a_place_named_after_a_country_does_not_match_that_country():
     )
 
     assert verdict([new_mexico], Constraints(country="MX")).verdict == "doubtful"  # was eligible
+
+
+# --- modality: the user says which ways of working they accept -------------------------------
+REMOTE_ONLY = AR.model_copy(update={"accepted_modalities": ["remote"]})
+HYBRID_QUOTE = "Modalidad híbrida: 3 días por semana en nuestra oficina de Palermo"
+HYBRID = make_restriction(
+    kind="modality", quotes=[HYBRID_QUOTE], places=[], place_scope="not_applicable"
+)
+
+
+def test_a_hybrid_job_stated_in_the_posting_is_not_eligible_for_someone_who_only_works_remotely():
+    result = verdict([LATAM, HYBRID], REMOTE_ONLY, work_modality="hybrid")
+
+    assert result.verdict == "not_eligible"
+    assert result.quotes == [HYBRID_QUOTE]
+    assert "hybrid" in result.reason and "remote" in result.reason
+
+
+def test_a_modality_the_user_accepts_keeps_the_office_doubt_until_distances_are_checked():
+    both = AR.model_copy(update={"accepted_modalities": ["remote", "hybrid"]})
+    result = verdict([LATAM, HYBRID], both, work_modality="hybrid")
+
+    assert result.verdict == "doubtful"
+    assert "not checked yet" in result.reason
+
+
+def test_a_modality_only_inferred_by_the_model_never_rules_a_job_out():
+    inferred = make_restriction(
+        kind="modality", evidence_kind="inferred", quotes=[], places=[],
+        place_scope="not_applicable",
+    )  # fmt: skip
+    assert verdict([LATAM, inferred], REMOTE_ONLY, work_modality="hybrid").verdict == "doubtful"
+    assert verdict([LATAM], REMOTE_ONLY, work_modality="hybrid").verdict == "doubtful"
+
+
+def test_a_posting_that_contradicts_itself_about_modality_stays_doubtful():
+    contradictory = make_restriction(
+        kind="modality", evidence_kind="contradictory",
+        quotes=["100% remoto", HYBRID_QUOTE], places=[], place_scope="not_applicable",
+    )  # fmt: skip
+    result = verdict([LATAM, contradictory], REMOTE_ONLY, work_modality="hybrid")
+    assert result.verdict == "doubtful"
+
+
+def test_without_accepted_modalities_in_the_profile_the_job_is_never_ruled_out_for_it():
+    assert verdict([LATAM, HYBRID], AR, work_modality="hybrid").verdict == "doubtful"
+
+
+def test_the_modality_the_source_declares_rules_the_job_out_too():
+    facts = make_facts(restrictions=[LATAM], work_modality="remote")
+    declared = Declared("Get on Board", "hybrid", "Argentina", "")
+    result = evaluate_eligibility(facts, REMOTE_ONLY, declared)
+
+    assert result.verdict == "not_eligible"
+    assert result.quotes == ["As listed on Get on Board: hybrid job in Argentina"]

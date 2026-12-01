@@ -90,6 +90,31 @@ def test_an_undated_job_is_at_least_as_old_as_the_first_time_we_saw_it(
     assert prefilter_reason(job, NOW, max_age_days=30) == expected
 
 
+@pytest.mark.parametrize(
+    ("modality", "accepted", "expected"),
+    [
+        ("hybrid", ("remote",), "modality"),
+        ("onsite", ("remote", "hybrid"), "modality"),
+        ("hybrid", ("remote", "hybrid"), None),
+        ("remote", ("remote",), None),
+        ("unknown", ("remote",), None),  # the source does not say: screening decides
+        ("hybrid", (), None),  # the profile does not say: never a reason to discard
+    ],
+)
+def test_a_modality_the_source_declares_and_the_user_does_not_accept_is_discarded(
+    modality: str, accepted: tuple[str, ...], expected: str | None
+):
+    job = replace(candidate("Frontend Engineer"), modality=modality, location_text="Argentina")
+
+    assert prefilter_reason(job, NOW, 30, "AR", accepted) == expected
+
+
+def test_an_office_abroad_is_the_reason_given_before_the_modality():
+    job = replace(candidate("Frontend Engineer"), modality="hybrid", location_text="Chile")
+
+    assert prefilter_reason(job, NOW, 30, "AR", ("remote",)) == "office_abroad"
+
+
 def test_a_closed_job_is_reported_as_closed_even_when_it_is_also_old():
     assert prefilter_reason(candidate("X", days_old=90, closed=True), NOW, 30) == "closed"
 

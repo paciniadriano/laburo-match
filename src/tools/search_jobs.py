@@ -74,6 +74,7 @@ async def search_jobs_tool(
         max_age_days=exclusions.max_job_age_days or settings.job_max_age_days,
         limit=max(1, min(max_new, settings.max_new_jobs_per_search)),
         country=constraints.country,
+        accepted_modalities=tuple(constraints.accepted_modalities or ()),
     )
 
     # 4. Save the run, take over the unfinished rows it now carries, and report.

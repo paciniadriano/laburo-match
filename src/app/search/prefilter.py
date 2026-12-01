@@ -39,8 +39,23 @@ def residence_abroad(candidate: Candidate, country: str | None) -> bool:
     return _declared_elsewhere(candidate.residence_text, country)
 
 
+def modality_not_accepted(candidate: Candidate, accepted: tuple[str, ...]) -> bool:
+    """Hybrid or on-site as the source declares it, and the user does not accept it. A profile
+    that does not say, or a source that does not declare, keeps the job: screening reads the
+    text. The profile is assumed stable while someone searches, so this discard is not undone."""
+    return (
+        bool(accepted)
+        and candidate.modality in ("hybrid", "onsite")
+        and (candidate.modality not in accepted)
+    )
+
+
 def prefilter_reason(
-    candidate: Candidate, now: datetime, max_age_days: int, country: str | None = None
+    candidate: Candidate,
+    now: datetime,
+    max_age_days: int,
+    country: str | None = None,
+    accepted_modalities: tuple[str, ...] = (),
 ) -> str | None:
     """Why the job is discarded, or None to keep it.
 
@@ -57,4 +72,6 @@ def prefilter_reason(
         return "office_abroad"
     if residence_abroad(candidate, country):
         return "residence_abroad"
+    if modality_not_accepted(candidate, accepted_modalities):
+        return "modality"
     return None
