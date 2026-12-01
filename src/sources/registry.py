@@ -6,12 +6,10 @@ fixtures: search, screening, listing and the database never name a source.
 
 import logging
 
-import httpx
-
 from src.config.constants import PASTED_SOURCE, PASTED_SOURCE_LABEL
 from src.config.settings import Settings
 from src.sources import getonbrd
-from src.sources.base import JobSource, SourceSpec
+from src.sources.base import JobSource, SourceContext, SourceSpec
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +38,9 @@ def _is_live(spec: SourceSpec, settings: Settings) -> bool:
     return False
 
 
-def build_sources(settings: Settings, client: httpx.AsyncClient) -> list[JobSource]:
+def build_sources(context: SourceContext) -> list[JobSource]:
     """Every registered source, live or replaying its fixtures according to `LIVE_SOURCES`."""
+    settings = context.settings
     unknown = settings.live_source_names - set(SOURCES)
     if unknown:  # a typo must not silently replay fixtures while the user thinks it is live
         raise ValueError(
@@ -49,6 +48,6 @@ def build_sources(settings: Settings, client: httpx.AsyncClient) -> list[JobSour
             f"Known: {', '.join(sorted(SOURCES))}."
         )
     return [
-        spec.live(client, settings) if _is_live(spec, settings) else spec.replay()
+        spec.live(context) if _is_live(spec, settings) else spec.replay()
         for spec in SOURCES.values()
     ]

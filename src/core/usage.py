@@ -1,4 +1,4 @@
-"""What model calls cost, a budget that stops spending when it runs out, and monthly caps."""
+"""What model calls cost, a budget that stops spending when it runs out, and capped resources."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -64,10 +64,19 @@ class BudgetGuard:
         return cost
 
 
+def calendar_month(now: datetime) -> str:
+    """The period name for caps that renew on the first of each month (UTC): "2026-12"."""
+    return now.astimezone(UTC).strftime("%Y-%m")
+
+
 async def reserve(
-    sessions: async_sessionmaker[AsyncSession], name: str, cap: int, now: datetime
+    sessions: async_sessionmaker[AsyncSession], name: str, cap: int, period: str
 ) -> bool:
-    """Take one unit of this month's `cap` for `name`, or say there is no room left.
+    """Take one unit of `cap` for `name` in `period`, or say there is no room left.
+
+    The caller names the period because providers renew on their own dates (SerpApi on the
+    account's sign-up day, so its period is the renewal date); `calendar_month` serves the
+    rest. A new period name simply starts a new row from zero.
 
     One statement does the comparison and the increment, so callers running at the same time
     can never pass the cap (reading the count and then adding to it would let two of them
@@ -77,7 +86,6 @@ async def reserve(
     """
     if cap <= 0:
         return False
-    period = now.astimezone(UTC).strftime("%Y-%m")
     statement = insert(UsageCounter).values(name=name, period=period, used=1)
     statement = statement.on_conflict_do_update(
         index_elements=["name", "period"],

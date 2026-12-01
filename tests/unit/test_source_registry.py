@@ -6,7 +6,7 @@ from pydantic import SecretStr
 
 from src.config.settings import Settings
 from src.sources import registry
-from src.sources.base import JobSource, SourceSpec
+from src.sources.base import JobSource, SourceContext, SourceSpec
 from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
 from src.sources.registry import SOURCES, build_sources, source_label
 from tests.fakes.fake_source import FakeSource
@@ -33,7 +33,7 @@ def test_a_source_added_only_to_the_registry_is_labelled_everywhere(
     spec = SourceSpec(
         name="third",
         label="Third Portal",
-        live=lambda client, settings: FakeSource([]),
+        live=lambda context: FakeSource([]),
         replay=lambda: FakeSource([]),
     )
     monkeypatch.setitem(registry.SOURCES, "third", spec)
@@ -44,7 +44,11 @@ def test_a_source_added_only_to_the_registry_is_labelled_everywhere(
 def _build(live_sources: str, **settings: str) -> list[JobSource]:
     base = Settings.from_env_file(None).model_copy(update={"live_sources": live_sources})
     base = base.model_copy(update={k: SecretStr(v) for k, v in settings.items()})
-    return list(build_sources(base, httpx.AsyncClient()))
+
+    async def no_quota(name: str, cap: int, period: str) -> bool:
+        return False
+
+    return list(build_sources(SourceContext(httpx.AsyncClient(), base, no_quota)))
 
 
 def test_with_no_live_sources_every_source_replays_its_fixtures():
@@ -64,7 +68,7 @@ def _keyed_spec() -> SourceSpec:
     return SourceSpec(
         name="paid",
         label="Paid Portal",
-        live=lambda client, settings: FakeSource([], name="live"),
+        live=lambda context: FakeSource([], name="live"),
         replay=lambda: FakeSource([], name="replay"),
         key_setting="serpapi_api_key",
     )

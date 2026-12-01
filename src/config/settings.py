@@ -42,7 +42,9 @@ class Settings(BaseSettings):
 
     # --- Sources ---
     serpapi_api_key: SecretStr = SecretStr("")
-    serpapi_monthly_cap: int = Field(default=200, ge=0)
+    # Searches of the plan never spent by the server: room for the playground, for searches
+    # running at the same time and for any delay before the account shows a search.
+    serpapi_min_searches_left: int = Field(default=50, ge=0)
     # Names of the sources that call their real API, comma-separated. Empty = every source
     # replays its recorded fixtures, so a fresh checkout never spends a paid quota by accident.
     live_sources: str = ""

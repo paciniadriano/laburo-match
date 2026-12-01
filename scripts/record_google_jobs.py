@@ -2,10 +2,11 @@
 
     uv run python -m scripts.record_google_jobs     (or: make record-google-jobs)
 
-Every search spends one of the monthly SerpApi searches, so each one goes through the same
-cap as the server (`reserve`). A search whose recording already exists is skipped, so a run that
-stopped half way can be repeated without spending quota twice. Raw answers stay outside the
-repo; only scrubbed copies go into `fixtures/`. Manual only: fixtures are recorded on purpose.
+Every search spends one of the plan's SerpApi searches, so the run goes through the same
+quota as the server: the Account API check once, then the shared counter before each search.
+A search whose recording already exists is skipped, so a run that stopped half way can be
+repeated without spending quota twice. Raw answers stay outside the repo; only scrubbed copies
+go into `fixtures/`. Manual only: fixtures are recorded on purpose.
 """
 
 import asyncio
@@ -16,26 +17,27 @@ from typing import Any
 
 from scripts.scrub_fixtures import find_contact_data, scrub_json_values
 from src.config.settings import get_settings
-from src.core import clock
 from src.core.http import make_http_client
 from src.core.usage import reserve
 from src.db.session import make_engine, make_session_factory
 from src.sources.base import FIXTURES_DIR
+from src.sources.google_jobs import COUNTER, SERPAPI_URL, build_request, check_quota
 
-SERPAPI_URL = "https://serpapi.com/search"
-SERPAPI_TIMEOUT_SECONDS = 60.0
+SERPAPI_TIMEOUT_SECONDS = 60.0  # manual and offline from any host: it may wait longer
 _CURSOR_FIELD = re.compile(r'("next_page_token":\s*)"[^"]*"')
 _CURSOR_PARAM = re.compile(r"next_page_token=[^&\"\s]+")
 RECORDINGS = FIXTURES_DIR / "google_jobs"
 RAW_DIR = Path.home() / ".cache" / "laburo-match" / "raw"  # outside the repository
 
-# Only a role and a place leave the machine: nothing else from the profile is sent.
-SEARCHES: list[dict[str, str]] = [
-    {"q": "Front-End Developer", "location": "Argentina", "gl": "ar", "hl": "es"},
-    {"q": ".NET Developer", "location": "Argentina", "gl": "ar", "hl": "es"},
-    {"q": "AI Engineer", "location": "Argentina", "gl": "ar", "hl": "en"},
-    {"q": "remote Full-stack Developer", "location": "Argentina", "gl": "ar", "hl": "en"},
-    {"q": "DevOps Engineer", "location": "Buenos Aires, Argentina", "gl": "ar", "hl": "es"},
+# (role, country), asked exactly as the server asks them. Only a role and a country leave the
+# machine. Files already recorded are skipped; each one keeps the parameters it was recorded with
+# in its `search_parameters` (search-3 and -4 used `hl=en` and search-5 a city, before the rule).
+SEARCHES: list[tuple[str, str]] = [
+    ("Front-End Developer", "AR"),
+    (".NET Developer", "AR"),
+    ("AI Engineer", "AR"),
+    ("Full-stack Developer", "AR"),
+    ("DevOps Engineer", "AR"),
 ]
 
 
@@ -58,23 +60,32 @@ async def main() -> None:
     RECORDINGS.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
 
+    pending = [
+        (number, role, country)
+        for number, (role, country) in enumerate(SEARCHES, start=1)
+        if not (RECORDINGS / f"search-{number}.json").exists()
+    ]
+    if not pending:
+        print("Every search is already recorded: nothing spent.")
+        return
+
     engine = make_engine(settings.database_url)
     sessions = make_session_factory(engine)
     recorded = 0
     try:
         async with make_http_client() as client:
-            for number, search in enumerate(SEARCHES, start=1):
-                if (RECORDINGS / f"search-{number}.json").exists():
-                    print(f"Search {number}: already recorded, skipped.")
-                    continue
-                if not await reserve(
-                    sessions, "serpapi", settings.serpapi_monthly_cap, clock.now()
-                ):
-                    print("SerpApi monthly cap reached: stopping.")
+            allowance, warning = await check_quota(
+                client, api_key, settings.serpapi_min_searches_left
+            )
+            if allowance is None:
+                raise SystemExit(f"SerpApi {warning}")
+            for number, role, country in pending:
+                if not await reserve(sessions, COUNTER, allowance.cap, allowance.period):
+                    print("SerpApi search limit for this period reached: stopping.")
                     break
                 response = await client.get(
                     SERPAPI_URL,
-                    params={**search, "engine": "google_jobs", "api_key": api_key},
+                    params={**build_request(role, country), "api_key": api_key},
                     timeout=SERPAPI_TIMEOUT_SECONDS,  # a Google Jobs search can take a while
                 )
                 if response.status_code != 200:  # never print the URL: it carries the key
@@ -88,7 +99,7 @@ async def main() -> None:
                 (RECORDINGS / f"search-{number}.json").write_text(text, encoding="utf-8")
                 jobs = len(payload.get("jobs_results", []))
                 left = len(find_contact_data(text))
-                print(f"Search {number} ({search['q']!r}): {jobs} jobs, contact items left: {left}")
+                print(f"Search {number} ({role!r}): {jobs} jobs, contact items left: {left}")
                 recorded += 1
     finally:
         await engine.dispose()

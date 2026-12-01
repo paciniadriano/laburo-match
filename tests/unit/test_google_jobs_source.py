@@ -11,6 +11,8 @@ import respx
 
 from src.sources.base import FIXTURES_DIR, SourceQuery
 from src.sources.google_jobs import (
+    ACCOUNT_URL,
+    COUNTER,
     MARKETS,
     MAX_ROLES,
     SERPAPI_URL,
@@ -28,10 +30,48 @@ def _query(*roles: str, country: str = "AR") -> SourceQuery:
     return SourceQuery(max_jobs=500, target_roles=roles, country=country)
 
 
+# The fields SerpApi's Account API returned on 2026-12-01 (free plan; personal fields left out).
+ACCOUNT = {
+    "plan_id": "free",
+    "plan_renewal_date": "2026-12-18",
+    "searches_per_month": 250,
+    "plan_searches_left": 235,
+    "extra_credits": 0,
+    "total_searches_left": 235,
+    "this_month_usage": 15,
+}
+MIN_LEFT = 50
+
+
+class Quota:
+    """Stands in for the database counter: records each reservation, refuses once `room` is used."""
+
+    def __init__(self, room: int = 100) -> None:
+        self.room = room
+        self.calls: list[tuple[str, int, str]] = []
+
+    async def __call__(self, name: str, cap: int, period: str) -> bool:
+        self.calls.append((name, cap, period))
+        if self.room <= 0:
+            return False
+        self.room -= 1
+        return True
+
+
 @pytest.fixture
 async def client():
     async with httpx.AsyncClient() as http:
         yield http
+
+
+@pytest.fixture(autouse=True)
+def account(respx_mock: respx.MockRouter) -> respx.Route:
+    """A healthy account unless a test says otherwise; the check costs no search."""
+    return respx_mock.get(ACCOUNT_URL).respond(json=ACCOUNT)
+
+
+def _source(client: httpx.AsyncClient, key: str = "KEY", quota: Quota | None = None):
+    return GoogleJobsSource(client, key, quota or Quota(), MIN_LEFT)
 
 
 def test_argentina_is_asked_in_spanish_with_its_country():
@@ -60,7 +100,7 @@ async def test_the_request_carries_the_key_and_the_postings_are_read(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
     route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
-    result = await GoogleJobsSource(client, "KEY").fetch(_query("Front-End Developer"))
+    result = await _source(client).fetch(_query("Front-End Developer"))
     assert result.warnings == []
     assert len(result.jobs) == 10
     params = route.calls.last.request.url.params
@@ -71,7 +111,7 @@ async def test_one_search_per_distinct_role_and_a_shared_posting_is_kept_once(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
     route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
-    result = await GoogleJobsSource(client, "KEY").fetch(
+    result = await _source(client).fetch(
         _query("Front-End Developer", "front-end developer", "React Developer")
     )
     assert sorted(call.request.url.params["q"] for call in route.calls) == [
@@ -85,7 +125,7 @@ async def test_no_results_is_zero_jobs_not_a_failure(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
     respx_mock.get(SERPAPI_URL).respond(json=EMPTY)
-    result = await GoogleJobsSource(client, "KEY").fetch(_query("AI Engineer"))
+    result = await _source(client).fetch(_query("AI Engineer"))
     assert (result.jobs, result.warnings) == ([], [])
 
 
@@ -98,7 +138,7 @@ async def test_a_refused_search_is_a_warning_and_the_other_roles_still_count(
         return httpx.Response(200, json=FRONTEND)
 
     respx_mock.get(SERPAPI_URL).mock(side_effect=answer)
-    result = await GoogleJobsSource(client, "KEY").fetch(_query("Front-End Developer", "Broken"))
+    result = await _source(client).fetch(_query("Front-End Developer", "Broken"))
     assert len(result.jobs) == 10
     assert result.warnings == ["'Broken': refused the search: Invalid location parameter."]
 
@@ -114,7 +154,7 @@ async def test_a_bad_answer_is_a_warning_that_never_shows_the_key(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient, response: httpx.Response, expected: str
 ):
     respx_mock.get(SERPAPI_URL).mock(return_value=response)
-    result = await GoogleJobsSource(client, "SECRET").fetch(_query("Dev"))
+    result = await _source(client, "SECRET").fetch(_query("Dev"))
     assert result.warnings == [f"'Dev': {expected}"]
     assert "SECRET" not in result.warnings[0]
 
@@ -123,14 +163,14 @@ async def test_a_429_is_not_retried_because_it_means_the_quota_is_spent(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
     route = respx_mock.get(SERPAPI_URL).respond(429)
-    result = await GoogleJobsSource(client, "KEY").fetch(_query("Dev"))
+    result = await _source(client).fetch(_query("Dev"))
     assert route.call_count == 1
     assert result.jobs == [] and len(result.warnings) == 1
 
 
 async def test_a_timeout_is_a_warning(respx_mock: respx.MockRouter, client: httpx.AsyncClient):
     respx_mock.get(SERPAPI_URL).mock(side_effect=httpx.ReadTimeout("slow"))
-    result = await GoogleJobsSource(client, "KEY").fetch(_query("Dev"))
+    result = await _source(client).fetch(_query("Dev"))
     assert result.warnings == ["'Dev': did not answer in time."]
 
 
@@ -143,9 +183,94 @@ async def test_a_timeout_is_a_warning(respx_mock: respx.MockRouter, client: http
     ],
 )
 async def test_nothing_is_spent_when_google_cannot_be_asked_well(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient, query: SourceQuery, expected: str
+    respx_mock: respx.MockRouter,
+    client: httpx.AsyncClient,
+    account: respx.Route,
+    query: SourceQuery,
+    expected: str,
 ):
     route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
-    result = await GoogleJobsSource(client, "KEY").fetch(query)
-    assert route.call_count == 0
+    result = await _source(client).fetch(query)
+    assert route.call_count == 0 and account.call_count == 0
     assert (result.jobs, result.warnings) == ([], [expected])
+
+
+# --- the quota: the account says how much is left, the counter guards concurrent searches ----
+
+
+async def test_each_search_reserves_against_the_plan_period_with_the_reserve_kept(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient, account: respx.Route
+):
+    respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    quota = Quota()
+    await _source(client, quota=quota).fetch(_query("Front-End Developer", "React Developer"))
+    assert account.call_count == 1  # once per search, not per request
+    assert account.calls.last.request.url.params["api_key"] == "KEY"
+    # cap = 250 a month minus the 50 kept in reserve; the period is named by the renewal date
+    assert quota.calls == [(COUNTER, 200, "2026-12-18")] * 2
+
+
+async def test_below_the_reserve_google_is_skipped_and_nothing_is_spent(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient, account: respx.Route
+):
+    account.respond(json={**ACCOUNT, "plan_searches_left": 49})
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    quota = Quota()
+    result = await _source(client, quota=quota).fetch(_query("Dev"))
+    assert route.call_count == 0 and quota.calls == []
+    assert result.warnings == [
+        "only 49 searches left until 2026-12-18 (50 kept in reserve); skipped."
+    ]
+
+
+async def test_paid_extra_credits_are_never_counted_as_room(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient, account: respx.Route
+):
+    account.respond(json={**ACCOUNT, "plan_searches_left": 0, "extra_credits": 500})
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    result = await _source(client).fetch(_query("Dev"))
+    assert route.call_count == 0 and len(result.warnings) == 1
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(401),
+        httpx.Response(200, json={"plan_searches_left": "lots"}),
+        httpx.Response(200, json={**ACCOUNT, "plan_renewal_date": ""}),
+    ],
+)
+async def test_an_account_that_cannot_be_read_skips_google_instead_of_spending_blind(
+    respx_mock: respx.MockRouter,
+    client: httpx.AsyncClient,
+    account: respx.Route,
+    response: httpx.Response,
+):
+    account.mock(return_value=response)
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    result = await _source(client).fetch(_query("Dev"))
+    assert route.call_count == 0 and result.jobs == []
+    assert len(result.warnings) == 1 and result.warnings[0].startswith("could not check")
+
+
+async def test_an_account_check_that_times_out_skips_google(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient, account: respx.Route
+):
+    account.mock(side_effect=httpx.ReadTimeout("slow"))
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    result = await _source(client, "SECRET").fetch(_query("Dev"))
+    assert route.call_count == 0
+    assert result.warnings == [
+        "could not check the search quota (did not answer in time.); skipped."
+    ]
+
+
+async def test_a_full_counter_stops_that_search_and_keeps_what_others_found(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
+    result = await _source(client, quota=Quota(room=1)).fetch(_query("Front-End Dev", "React Dev"))
+    assert route.call_count == 1
+    assert len(result.jobs) == 10
+    assert len(result.warnings) == 1
+    assert result.warnings[0].endswith(": search limit for this period reached; skipped.")

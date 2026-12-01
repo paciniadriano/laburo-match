@@ -127,7 +127,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `LLM_JUDGE_MODEL` | Eval judge | empty → base model (a larger model such as Sol is a candidate, decided by experiment) |
 | `OPENAI_API_KEY` | OpenAI key | — |
 | `SERPAPI_API_KEY` | Google Jobs via SerpApi (optional; source skipped if empty) | empty |
-| `SERPAPI_MONTHLY_CAP` | Hard stop for SerpApi searches per calendar month (searches, replans and fixture recording) | 200 |
+| `SERPAPI_MIN_SEARCHES_LEFT` | Plan searches the server never spends. Each search first reads SerpApi's Account API (free); below this, or if it does not answer, Google Jobs is skipped with a warning. Then each request reserves on the local counter (period = the plan's renewal date, cap = the plan's monthly searches minus this). Paid `extra_credits` never count as room | 50 |
 | `OPIK_API_KEY`, `OPIK_PROJECT`, `OPIK_WORKSPACE` | Observability (optional) | empty |
 | `OBS_CAPTURE_PII` | Capture profile/draft content in traces | `false` |
 | `LIVE_SOURCES` | Comma-separated names of the sources that call their real API (`getonbrd`, `google_jobs`); the others replay their recorded fixtures. A source with a key is live only when listed **and** its key is set; an unknown name stops startup | empty (everything replays; no money is spent) |
@@ -220,7 +220,7 @@ UUID primary keys exposed to the LLM; every private table has `user_id NOT NULL`
 | `atom_links` | user_id, atom_key, evidence_set_hash, version_hash, links JSONB (`evidence_id`, `relation`, `evidence_content_hash`), level, created_at | Linking cache (§11.4, §14) |
 | `decisions` | user_id, job_id (canonical), status (`saved`/`discarded`/`applied`/`interviewing`/`rejected`/`offer`), reason, reason_tags, eligibility_wrong, updated_at | One row per (user, job); idempotent upsert |
 | `drafts` | id, user_id, job_id (canonical), version, status (`running`/`done`/`failed`), lease_until, attempt, content JSONB, reviews JSONB, created_at, updated_at | One row per (user, job): the row is the lease. Each generation increments `version` and runs on `thread_id = {draft_id}:{version}`; when it ends, the result is stored in `content` and the LangGraph thread is deleted |
-| `usage_counters` | name, period (`YYYY-MM`, UTC), used; primary key (name, period) | Hard monthly caps (SerpApi): one atomic "increment if below cap" statement per reservation, no row until the month's first use |
+| `usage_counters` | name, period (named by the caller: `YYYY-MM` for a calendar month, the renewal date `YYYY-MM-DD` for SerpApi), used; primary key (name, period) | Caps per period: one atomic "increment if below cap" statement per reservation, no row until the period's first use. Sources reserve through a function handed to them in `SourceContext`, never with a session of their own |
 | `usage_events` | user_id, kind (`tool_call`/`llm`/`serpapi`), task, units, cost_usd, cached_tokens, created_at | Quotas, SerpApi monthly cap, ceilings, cost display |
 
 Runtime:
@@ -236,7 +236,7 @@ Runtime:
 
 | Source | Access | Parameters | Notes |
 |---|---|---|---|
-| Google Jobs (SerpApi) | API key, 250 searches/month and 50/hour on the free plan **[verify]**; hard cap in code (`SERPAPI_MONTHLY_CAP`) | queries (from the plan); location and language (from the profile); recency | Aggregates Bumeran, Computrabajo, LinkedIn, etc.; full descriptions; prefer the original portal link |
+| Google Jobs (SerpApi) | API key, 250 searches/month and 250/hour on the free plan (Account API, 2026-12-01); quota checked against the account before each search, `SERPAPI_MIN_SEARCHES_LEFT` kept unspent | queries (from the plan); location and language (from the profile); recency | Aggregates Bumeran, Computrabajo, LinkedIn, etc.; full descriptions; prefer the original portal link |
 
 **Google Jobs via SerpApi, read in the docs on 2026-11-27 (no searches spent; confirm with real samples at the start of phase 4):** up to 10 results per request and every successful request is one search, so the monthly cap buys at most ~2,000 results for all users together: SerpApi complements Get on Board, it can never cover "every job". Pagination is `next_page_token` (`start` is discontinued). `ltype` (work from home) and `chips` are deprecated. Results carry `location` as text ("Austin, TX"), `detected_extensions` (`posted_at` as relative text, `salary`, `schedule_type`), `description`, `job_highlights`, `apply_options`, `via` and `job_id`, but **no remote/hybrid/on-site field**. Consequences: the `office_abroad` prefilter cannot act on these jobs (their modality is `unknown`), so the office-country rule of §11.3 must also run at screening, from the extracted `work_modality` and `office_locations` plus the `location` text; the query itself should target the user's country (`location`/`gl`) so on-site results are mostly local; the same job arrives from several boards, so cross-portal dedupe is required. Cached searches (1 h) are free.
 | Get on Board | Public API v0, no key: `GET /api/v0/categories/{category}/jobs?per_page=120&page=N&expand=["company"]` (and `/api/v0/search/jobs?query=` for keywords, phase 4) | categories (from the plan) in phase 2; keywords from phase 4; remote/seniority filtered on our side | Main LATAM tech source. `per_page` is capped at 120 (a category is ~290 jobs: 3 requests). Structured location fields `countries` and `remote_modality` (`fully_remote` / `remote_local` / `hybrid` / `no_remote`) are what hybrid/on-site needs in phase 4. See the terms below |
@@ -260,7 +260,7 @@ All adapters share one protocol, normalize to the same `Job` model (including th
 
 ### 11.1 `search_jobs`
 1. Require a complete profile (`PROFILE_REQUIRED` otherwise).
-2. **Plan**: `search_plan` task (fallback: deterministic plan from roles × modalities). Code validates: allowed sources, max queries per source (SerpApi budget and `SERPAPI_MONTHLY_CAP`), no duplicates. The plan is stored in the run, not cached.
+2. **Plan**: `search_plan` task (fallback: deterministic plan from roles × modalities). Code validates: allowed sources, max queries per source (SerpApi per-search budget; the quota itself is checked inside the adapter), no duplicates. The plan is stored in the run, not cached.
 3. **Fetch** in parallel from enabled sources (hybrid/on-site queries use the user's home location).
 4. **Normalize** to `Job`; upsert; compute `content_hash` and cross-portal `fingerprint` (normalized company + title + location).
 5. **Deduplicate** within the run and against existing canonical jobs (shared jobs only); duplicates resolve to their canonical.
@@ -487,7 +487,7 @@ Prioritized checklist (P0 before any deploy):
 
 ## 17. Cost control
 
-- One usage module with a price table per model: per-user quotas (remote), global daily ceiling ("service paused" when exceeded), SerpApi monthly cap (`SERPAPI_MONTHLY_CAP`), eval budget ($0.50 per run by default, `--budget` overrides), cost per search shown in `system://status`.
+- One usage module with a price table per model: per-user quotas (remote), global daily ceiling ("service paused" when exceeded), SerpApi quota counter (period and cap from the Account API), eval budget ($0.50 per run by default, `--budget` overrides), cost per search shown in `system://status`.
 - Defaults (remote): searches/day, drafts/day, `ask_posting`/day per user — set in constants.
 - Provider-side spend limits and alerts on OpenAI, SerpApi and Azure.
 

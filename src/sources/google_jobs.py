@@ -10,6 +10,7 @@ import base64
 import binascii
 import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ import httpx
 from src.core import clock
 from src.sources.base import (
     FIXTURES_DIR,
+    Reserve,
     SourceJob,
     SourceModality,
     SourceQuery,
@@ -245,14 +247,75 @@ def build_request(role: str, country: str) -> dict[str, str]:
     }
 
 
+# --- the quota ------------------------------------------------------------------------------
+
+ACCOUNT_URL = "https://serpapi.com/account.json"  # free: reading it spends no search
+ACCOUNT_TIMEOUT_SECONDS = 10.0
+COUNTER = "serpapi"  # the `usage_counters` row this source reserves from
+
+
+@dataclass(frozen=True)
+class Allowance:
+    """How far the local counter may go in the plan's current period."""
+
+    cap: int
+    period: str  # the plan's renewal date: SerpApi renews on the sign-up day, not the 1st
+
+
+def read_allowance(account: dict[str, Any], min_left: int) -> tuple[Allowance | None, str]:
+    """What the Account API says this server may still spend, or why it may spend nothing.
+
+    Only the plan's own searches count: `extra_credits` are bought with money, so the server
+    never treats them as room. `min_left` stays unspent, which also absorbs searches running at
+    the same time and any delay before the account shows a search.
+    """
+    left, per_month = account.get("plan_searches_left"), account.get("searches_per_month")
+    renewal = _text(account.get("plan_renewal_date"))
+    if not (type(left) is int and type(per_month) is int and renewal):
+        return None, "could not check the search quota (unexpected answer); skipped."
+    if left < min_left:
+        return (
+            None,
+            f"only {left} searches left until {renewal} ({min_left} kept in reserve); skipped.",
+        )
+    return Allowance(cap=per_month - min_left, period=renewal), ""
+
+
+async def check_quota(
+    client: httpx.AsyncClient, api_key: str, min_left: int
+) -> tuple[Allowance | None, str]:
+    """Read the account once; `(None, warning)` when Google Jobs must not be asked now.
+
+    An account that cannot be read skips Google rather than spending without knowing what is
+    left: Get on Board still answers, so the search goes on.
+    """
+    account, warning = await get_json(
+        client, ACCOUNT_URL, {"api_key": api_key}, timeout_seconds=ACCOUNT_TIMEOUT_SECONDS
+    )
+    if account is None:
+        return None, f"could not check the search quota ({warning}); skipped."
+    return read_allowance(account, min_left)
+
+
+# --- the live source ------------------------------------------------------------------------
+
+
 class GoogleJobsSource:
-    """Live: one SerpApi search per distinct target role, page 1 only, all in parallel."""
+    """Live: one SerpApi search per distinct target role, page 1 only, all in parallel.
+
+    Before asking, it reads the account once (free) and reserves each search on the local
+    counter, so concurrent searches can never pass the plan together.
+    """
 
     name = NAME
 
-    def __init__(self, client: httpx.AsyncClient, api_key: str) -> None:
+    def __init__(
+        self, client: httpx.AsyncClient, api_key: str, reserve: Reserve, min_left: int
+    ) -> None:
         self._client = client
         self._api_key = api_key
+        self._reserve = reserve
+        self._min_left = min_left
 
     async def fetch(self, query: SourceQuery) -> SourceResult:
         if query.country not in MARKETS:
@@ -260,12 +323,21 @@ class GoogleJobsSource:
         roles = distinct_roles(query.target_roles)
         if not roles:
             return SourceResult([], ["needs a target role to search for."])
-        answers = await asyncio.gather(*(self._search(role, query.country) for role in roles))
+        allowance, warning = await check_quota(self._client, self._api_key, self._min_left)
+        if allowance is None:
+            return SourceResult([], [warning])
+        answers = await asyncio.gather(
+            *(self._search(role, query.country, allowance) for role in roles)
+        )
         batches = [jobs for jobs, _ in answers]
         warnings = [warning for _, warning in answers if warning]
         return SourceResult(_unique(batches, query.max_jobs), warnings)
 
-    async def _search(self, role: str, country: str) -> tuple[list[SourceJob], str | None]:
+    async def _search(
+        self, role: str, country: str, allowance: Allowance
+    ) -> tuple[list[SourceJob], str | None]:
+        if not await self._reserve(COUNTER, allowance.cap, allowance.period):
+            return [], f"{role!r}: search limit for this period reached; skipped."
         payload, warning = await get_json(
             self._client,
             SERPAPI_URL,
@@ -309,8 +381,11 @@ class GoogleJobsReplay:
 SPEC = SourceSpec(
     name=NAME,
     label="Google Jobs",
-    live=lambda client, settings: GoogleJobsSource(
-        client, settings.serpapi_api_key.get_secret_value()
+    live=lambda context: GoogleJobsSource(
+        context.client,
+        context.settings.serpapi_api_key.get_secret_value(),
+        context.reserve,
+        context.settings.serpapi_min_searches_left,
     ),
     replay=lambda: GoogleJobsReplay(recorded_searches()),
     key_setting="serpapi_api_key",

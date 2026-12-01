@@ -1,6 +1,6 @@
 """What every job source has to provide, and the normalized job it returns."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -67,6 +67,22 @@ class JobSource(Protocol):
     async def fetch(self, query: SourceQuery) -> SourceResult: ...
 
 
+# Takes one unit of a capped resource: (counter name, cap, period) -> was there room? The server
+# binds it to the database; a source only calls it, so it never holds a session or writes SQL.
+Reserve = Callable[[str, int, str], Awaitable[bool]]
+
+
+@dataclass(frozen=True)
+class SourceContext:
+    """Everything a live source may use, handed in when the server starts: the shared HTTP
+    client, the settings (where its own key lives) and a way to reserve paid quota before each
+    request. Passing it in keeps sources free of the database and easy to test with fakes."""
+
+    client: httpx.AsyncClient
+    settings: Settings
+    reserve: Reserve
+
+
 @dataclass(frozen=True)
 class SourceSpec:
     """Everything the rest of the server knows about one source. Each adapter declares its own
@@ -74,8 +90,7 @@ class SourceSpec:
 
     name: str  # the value stored in `jobs.source`
     label: str  # how people see it; some sources' terms require showing it as the origin
-    # Talks to the real API. It receives the settings so it can read its own key.
-    live: Callable[[httpx.AsyncClient, Settings], JobSource]
+    live: Callable[[SourceContext], JobSource]  # talks to the real API
     replay: Callable[[], JobSource]  # serves recorded fixtures: free, offline, deterministic
     # Name of the `Settings` field holding this source's API key, "" when it needs none. A
     # source with a key is live only when that key is set: it is the one that may cost money.
