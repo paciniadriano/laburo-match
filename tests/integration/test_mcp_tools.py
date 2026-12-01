@@ -14,7 +14,7 @@ from src.config.settings import Settings
 from src.llm import use_backend
 from src.server import create_mcp_server
 from src.sources import registry
-from src.sources.registry import SourceSpec
+from src.sources.base import SourceSpec
 from tests.conftest import SAMPLE_CV, SAMPLE_EVIDENCE
 from tests.factories import make_diff, make_source_job
 from tests.fakes.fake_llm import FakeLLM

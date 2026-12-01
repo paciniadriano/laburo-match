@@ -1,9 +1,12 @@
 """What every job source has to provide, and the normalized job it returns."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Literal, Protocol
+
+import httpx
 
 # Each source keeps its recorded answers in its own folder here, in its own layout.
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
@@ -52,6 +55,7 @@ class SourceQuery:
 class SourceResult:
     jobs: list[SourceJob]
     # A failing source never fails the search: it explains itself here and returns what it got.
+    # Messages say what happened, not which source: the search adds the source's label.
     warnings: list[str] = field(default_factory=list)
 
 
@@ -59,3 +63,17 @@ class JobSource(Protocol):
     name: str
 
     async def fetch(self, query: SourceQuery) -> SourceResult: ...
+
+
+@dataclass(frozen=True)
+class SourceSpec:
+    """Everything the rest of the server knows about one source. Each adapter declares its own
+    `SPEC` next to its code, so a source is defined in one file."""
+
+    name: str  # the value stored in `jobs.source`
+    label: str  # how people see it; some sources' terms require showing it as the origin
+    live: Callable[[httpx.AsyncClient], JobSource]  # talks to the real API
+    replay: Callable[[], JobSource]  # serves recorded fixtures: free, offline, deterministic
+    # Name of the `Settings` field holding this source's API key, "" when it needs none. A
+    # source with a key is live only when that key is set: it is the one that may cost money.
+    key_setting: str = ""

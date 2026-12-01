@@ -152,7 +152,7 @@ async def test_a_timeout_on_a_later_page_keeps_what_was_already_fetched(
     result = await GetOnBoardSource(client).fetch(QUERY)
 
     assert [job.external_id for job in result.jobs] == ["a"]
-    assert result.warnings == ["Get on Board did not answer in time."]
+    assert result.warnings == ["did not answer in time."]
 
 
 @pytest.mark.parametrize(
@@ -195,7 +195,7 @@ async def test_a_malformed_job_is_skipped_and_counted_without_losing_the_others(
     result = await GetOnBoardSource(client).fetch(QUERY)
 
     assert [job.external_id for job in result.jobs] == ["ok"]
-    assert result.warnings == ["Get on Board: 2 malformed job(s) skipped."]
+    assert result.warnings == ["2 malformed job(s) skipped."]
 
 
 @pytest.mark.parametrize("category", ["../../admin", "programming/../x", "a b", "", "A" * 41])

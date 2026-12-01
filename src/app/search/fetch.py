@@ -5,6 +5,7 @@ import logging
 from dataclasses import dataclass
 
 from src.sources.base import JobSource, SourceJob, SourceQuery, SourceResult
+from src.sources.registry import source_label
 
 logger = logging.getLogger(__name__)
 
@@ -22,14 +23,19 @@ async def _fetch(source: JobSource, query: SourceQuery) -> SourceResult:
         return await source.fetch(query)
     except Exception:
         logger.exception("source failed unexpectedly", extra={"source": source.name})
-        return SourceResult([], [f"{source.name}: unexpected error, skipped."])
+        return SourceResult([], ["unexpected error, skipped."])
 
 
 async def fetch_all(sources: list[JobSource], query: SourceQuery) -> Fetched:
     results = await asyncio.gather(*(_fetch(source, query) for source in sources))
     return Fetched(
         jobs=[job for result in results for job in result.jobs],
-        warnings=[warning for result in results for warning in result.warnings],
+        # Sources say what happened; one place says who, with the name people know.
+        warnings=[
+            f"{source_label(source.name)}: {warning}"
+            for source, result in zip(sources, results, strict=True)
+            for warning in result.warnings
+        ],
         by_source={
             source.name: len(result.jobs) for source, result in zip(sources, results, strict=True)
         },

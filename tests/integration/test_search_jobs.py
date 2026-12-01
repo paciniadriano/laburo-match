@@ -177,15 +177,15 @@ async def test_the_same_job_twice_in_one_batch_is_stored_once(session: AsyncSess
 async def test_a_source_warning_reaches_the_summary_and_a_crashing_source_does_not_stop_the_search(
     session: AsyncSession, user_id: UUID
 ):
-    good = FakeSource([make_source_job("a")], warnings=["Get on Board did not answer in time."])
+    good = FakeSource([make_source_job("a")], warnings=["did not answer in time."])
 
     with clock.freeze(NOW):
         summary = await search_jobs_tool(session, [good, ExplodingSource()], SETTINGS, user_id)
 
     assert summary.to_screen == 1
     assert summary.warnings == [
-        "Get on Board did not answer in time.",
-        "explosive: unexpected error, skipped.",
+        "Get on Board: did not answer in time.",  # the source's label, added by the search
+        "explosive: unexpected error, skipped.",  # unregistered: its own name
     ]
 
 

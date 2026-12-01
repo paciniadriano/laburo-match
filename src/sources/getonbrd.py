@@ -19,9 +19,17 @@ from typing import Any
 import httpx
 
 from src.core import clock
-from src.sources.base import FIXTURES_DIR, SourceJob, SourceModality, SourceQuery, SourceResult
+from src.sources.base import (
+    FIXTURES_DIR,
+    SourceJob,
+    SourceModality,
+    SourceQuery,
+    SourceResult,
+    SourceSpec,
+)
 from src.sources.html_text import html_to_text
 
+NAME = "getonbrd"
 BASE_URL = "https://www.getonbrd.com/api/v0"
 PER_PAGE = 120  # the API silently caps larger values at 120
 # v1 targets tech roles, and one Get on Board category covers them all.
@@ -110,7 +118,7 @@ def parse_job(item: Any) -> SourceJob | None:
     countries = attributes.get("countries")
     published = attributes.get("published_at")
     return SourceJob(
-        source="getonbrd",
+        source=NAME,
         external_id=external_id,
         title=title,
         company=str(_dig(attributes, "company", "data", "attributes", "name") or ""),
@@ -126,7 +134,7 @@ def parse_job(item: Any) -> SourceJob | None:
 
 
 class GetOnBoardSource:
-    name = "getonbrd"
+    name = NAME
 
     def __init__(
         self,
@@ -145,7 +153,7 @@ class GetOnBoardSource:
             if len(jobs) >= query.max_jobs:
                 break
             if not _CATEGORY.match(category):
-                warnings.append(f"Get on Board: invalid category {category!r}, skipped.")
+                warnings.append(f"invalid category {category!r}, skipped.")
                 continue
             await self._fetch_category(category, query.max_jobs, jobs, warnings)
         return SourceResult(list(jobs.values())[: query.max_jobs], warnings)
@@ -171,7 +179,7 @@ class GetOnBoardSource:
             if page >= total_pages:
                 break
         if skipped:
-            warnings.append(f"Get on Board: {skipped} malformed job(s) skipped.")
+            warnings.append(f"{skipped} malformed job(s) skipped.")
 
     async def _get_page(
         self, category: str, page: int, warnings: list[str]
@@ -182,26 +190,26 @@ class GetOnBoardSource:
             try:
                 response = await self._client.get(url, params=params)
             except httpx.TimeoutException:
-                warnings.append("Get on Board did not answer in time.")
+                warnings.append("did not answer in time.")
                 return None
             except httpx.HTTPError as error:
-                warnings.append(f"Get on Board request failed ({type(error).__name__}).")
+                warnings.append(f"request failed ({type(error).__name__}).")
                 return None
             if response.status_code == 429:
                 if attempt < MAX_RETRIES_ON_429:
                     await self._sleep(_backoff_seconds(response))
                     continue
-                warnings.append("Get on Board is limiting requests; try again in a few minutes.")
+                warnings.append("it is limiting requests; try again in a few minutes.")
                 return None
             if response.status_code != 200:
-                warnings.append(f"Get on Board answered HTTP {response.status_code}.")
+                warnings.append(f"answered HTTP {response.status_code}.")
                 return None
             try:
                 payload = response.json()
             except ValueError:
                 payload = None
             if not isinstance(payload, dict):
-                warnings.append("Get on Board returned an unreadable answer.")
+                warnings.append("returned an unreadable answer.")
                 return None
             return payload
         return None  # unreachable: the loop always returns; keeps the type checker satisfied
@@ -228,7 +236,7 @@ class GetOnBoardReplay:
     recording holds one category.
     """
 
-    name = "getonbrd"
+    name = NAME
 
     def __init__(self, recorded_pages: list[Path]) -> None:
         self._items: list[Any] = []
@@ -251,3 +259,11 @@ class GetOnBoardReplay:
                 for job in jobs
             ]
         return SourceResult(jobs[: query.max_jobs])
+
+
+SPEC = SourceSpec(
+    name=NAME,
+    label="Get on Board",  # its terms require crediting it by this name
+    live=GetOnBoardSource,
+    replay=lambda: GetOnBoardReplay(recorded_pages()),
+)

@@ -1,46 +1,21 @@
 """The one place that knows which sources exist.
 
-Adding a source means one adapter file, one `SourceSpec` here and its fixtures: search,
-screening, listing and the database never name a source. Each spec says how to build the
-source for real, how to build its replay of recorded fixtures, and how it is shown to people.
+Adding a source means one adapter file that declares its `SPEC`, one line here and its
+fixtures: search, screening, listing and the database never name a source.
 """
 
 import logging
-from collections.abc import Callable
-from dataclasses import dataclass
 
 import httpx
 
 from src.config.constants import PASTED_SOURCE, PASTED_SOURCE_LABEL
 from src.config.settings import Settings
-from src.sources.base import JobSource
-from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource, recorded_pages
+from src.sources import getonbrd
+from src.sources.base import JobSource, SourceSpec
 
 logger = logging.getLogger(__name__)
 
-
-@dataclass(frozen=True)
-class SourceSpec:
-    name: str  # the value stored in `jobs.source`
-    label: str  # how people see it; some sources' terms require showing it as the origin
-    live: Callable[[httpx.AsyncClient], JobSource]  # talks to the real API
-    replay: Callable[[], JobSource]  # serves recorded fixtures: free, offline, deterministic
-    # Name of the `Settings` field holding this source's API key, "" when it needs none. A
-    # source with a key is live only when that key is set: it is the one that may cost money.
-    key_setting: str = ""
-
-
-SOURCES: dict[str, SourceSpec] = {
-    spec.name: spec
-    for spec in [
-        SourceSpec(
-            name="getonbrd",
-            label="Get on Board",
-            live=GetOnBoardSource,
-            replay=lambda: GetOnBoardReplay(recorded_pages()),
-        ),
-    ]
-}
+SOURCES: dict[str, SourceSpec] = {spec.name: spec for spec in (getonbrd.SPEC,)}
 
 
 def source_label(name: str) -> str:

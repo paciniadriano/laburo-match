@@ -6,9 +6,9 @@ from pydantic import SecretStr
 
 from src.config.settings import Settings
 from src.sources import registry
-from src.sources.base import JobSource
+from src.sources.base import JobSource, SourceSpec
 from src.sources.getonbrd import GetOnBoardReplay, GetOnBoardSource
-from src.sources.registry import SOURCES, SourceSpec, build_sources, source_label
+from src.sources.registry import SOURCES, build_sources, source_label
 from tests.fakes.fake_source import FakeSource
 
 
