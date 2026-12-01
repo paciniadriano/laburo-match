@@ -115,6 +115,42 @@ def test_an_office_abroad_is_the_reason_given_before_the_modality():
     assert prefilter_reason(job, NOW, 30, "AR", ("remote",)) == "office_abroad"
 
 
+@pytest.mark.parametrize(
+    ("company", "excluded", "expected"),
+    [
+        ("acme", ("Acme",), "excluded_company"),
+        ("acme corp", ("ACME",), "excluded_company"),  # the name as a whole word in the employer's
+        ("acmetrics", ("Acme",), None),  # a longer name that merely starts the same way
+        ("globant", ("Acme",), None),
+        ("", ("Acme",), None),  # no employer named: nothing to compare
+    ],
+)
+def test_an_employer_the_user_excluded_is_discarded(
+    company: str, excluded: tuple[str, ...], expected: str | None
+):
+    job = replace(candidate("Frontend Engineer"), company=company)
+
+    assert prefilter_reason(job, NOW, 30, excluded_companies=excluded) == expected
+
+
+@pytest.mark.parametrize(
+    ("title", "body", "expected"),
+    [
+        ("Frontend Engineer – Crypto exchange", "", "excluded_keyword"),
+        ("Frontend Engineer", "We build a casino platform.", "excluded_keyword"),
+        ("Frontend Engineer", "Plataforma de CASINO online", "excluded_keyword"),
+        ("Frontend Engineer", "Cryptography experience is a plus.", None),  # whole words only
+        ("Frontend Engineer", "A fintech for small shops.", None),
+    ],
+)
+def test_a_word_the_user_excluded_in_the_title_or_text_is_discarded(
+    title: str, body: str, expected: str | None
+):
+    job = replace(candidate(title), raw_text=body)
+
+    assert prefilter_reason(job, NOW, 30, excluded_keywords=("crypto", "Casino")) == expected
+
+
 def test_a_closed_job_is_reported_as_closed_even_when_it_is_also_old():
     assert prefilter_reason(candidate("X", days_old=90, closed=True), NOW, 30) == "closed"
 

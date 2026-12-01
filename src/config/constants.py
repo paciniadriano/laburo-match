@@ -38,6 +38,8 @@ PREFILTER_REASON_TEXT = {
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
     "residence_abroad": "Remote, but only for people who live in other countries.",
     "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
+    "excluded_company": "An employer you excluded in your profile.",
+    "excluded_keyword": "Mentions a word you excluded in your profile.",
     "duplicate": "Another posting of the same opening was kept.",
 }
 

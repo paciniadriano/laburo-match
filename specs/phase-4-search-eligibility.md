@@ -44,7 +44,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 - [x] Measured instead of built: 0 of 53 Google Jobs postings matched any of 289 Get on Board ones by employer + title (no shared employer at all); none lists Get on Board among its apply links; Google groups one posting across boards itself (`apply_options`) and our searches collapse it by `htidocid`; `split_duplicates` already merges repeats inside a search, whatever the source. Recordings come from different dates and queries, so check again in the live demo with both sources; if repeats show up, compare employer + title across sources inside one search (a few lines in `split_duplicates`), without canonicals.
 
 ## 4.6 Profile-aware prefilters, reconsidered on change
-- [ ] Exclusions (companies, keywords) and the role-family blocklist (`config/data/role_families.py`, only when the title shares no keyword with target roles/stack) in `app/search/prefilter.py`.
+- [x] Exclusions (companies, keywords) in `app/search/prefilter.py` (`excluded_company`, `excluded_keyword`). The role-family blocklist is deferred with data (CLAUDE.md): the 50 zero-relevance demo titles are all tech roles, and the cap is not reached.
 - [ ] Reconsider first with the "profile assumed stable while searching" decision (CLAUDE.md, 2026-12-01): it may not be worth it. Each discard stores the hash of the profile inputs it used (`prefilter_hash` on `run_jobs`); `job_ids_already_seen` treats a discard with a different hash as not seen. Migration + tests: changing country/roles/max age brings discarded jobs back; unchanged profile does not.
 
 ## 4.7 Planner, replan and freshness

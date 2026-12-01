@@ -404,3 +404,24 @@ async def test_a_declared_modality_the_profile_does_not_accept_is_discarded_befo
 
     assert summary.discarded == {"modality": 1}
     assert summary.to_screen == 2  # the undeclared one is left to screening, which reads the text
+
+
+async def test_employers_and_words_the_user_excluded_are_discarded_before_screening(
+    session: AsyncSession, user_id: UUID
+):
+    profile = await session.get_one(Profile, user_id)
+    profile.exclusions = {**profile.exclusions, "companies": ["Acme"], "keywords": ["casino"]}
+    await session.flush()
+    source = FakeSource(
+        [
+            make_source_job("a", company="Acme Corp"),
+            make_source_job("b", body="[description]\nA casino platform"),
+            make_source_job("c"),
+        ]
+    )
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert summary.discarded == {"excluded_company": 1, "excluded_keyword": 1}
+    assert summary.to_screen == 1
