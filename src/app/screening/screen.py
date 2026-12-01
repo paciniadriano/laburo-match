@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.screening.extract_batch import extract_one
 from src.app.screening.results import record_failure, save_verdict
-from src.app.screening.screening_hash import screening_hash
 from src.models.profile import Constraints
 
 
@@ -33,6 +32,7 @@ async def screen_one(
     run_id: UUID,
     job_id: UUID,
     constraints: Constraints,
+    judged_hash: str,
     now: datetime,
 ) -> ScreenStats:
     """Each verdict is saved as soon as it exists, in its own session: a round cut short by its
@@ -45,7 +45,7 @@ async def screen_one(
             await session.commit()
             return ScreenStats(errors=1)
         verdict = evaluate_eligibility(extracted.facts, constraints, outcome.declared)
-        await save_verdict(session, run_id, job_id, verdict, screening_hash(constraints), now)
+        await save_verdict(session, run_id, job_id, verdict, judged_hash, now)
         await session.commit()
     if extracted.from_cache:
         return ScreenStats(screened=1, cache_hits=1)

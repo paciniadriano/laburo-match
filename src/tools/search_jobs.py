@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.store import upsert_shared_jobs
+from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import complete_from_index, fetch_all
 from src.app.search.hint import search_next_step
 from src.app.search.plan import build_plan
@@ -45,6 +46,8 @@ async def search_jobs_tool(
     exclusions = Exclusions.model_validate(profile.exclusions)
     constraints = Constraints.model_validate(profile.constraints)
     now = clock.now()
+    # Every row of this run records the profile it was judged with.
+    judged_hash = screening_hash(constraints, tuple(preferences.target_roles or ()), exclusions)
 
     # 2. Plan, ask the sources for what is due (the query index answers the rest), store what
     #    they returned, and add what the index already knew.
@@ -64,7 +67,7 @@ async def search_jobs_tool(
     #    then filter, rank and cap it.
     job_ids = [job.job_id for job in stored]
     stale_before = now - timedelta(seconds=settings.claim_stale_seconds)
-    seen = await job_ids_already_seen(session, user_id, job_ids, stale_before)
+    seen = await job_ids_already_seen(session, user_id, job_ids, stale_before, judged_hash)
     fresh = [job for job in stored if job.job_id not in seen]
     unfinished = await job_ids_left_unfinished(session, user_id, job_ids, stale_before)
     selection = select_for_screening(
@@ -91,7 +94,7 @@ async def search_jobs_tool(
         "to_screen": len(selection.to_screen),
         "over_cap": len(selection.left_for_later),
     }
-    run = await create_run(session, user_id, plan, selection, funnel, now)
+    run = await create_run(session, user_id, plan, selection, funnel, now, judged_hash)
     await take_over_unfinished(
         session, user_id, run.id, list(unfinished & in_run_ids), stale_before
     )

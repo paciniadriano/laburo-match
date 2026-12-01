@@ -19,7 +19,6 @@ class ListedJob(BaseModel):
     posted_at: datetime | None
     days_since_update: int  # days since it was judged
     closed: bool
-    stale: bool  # judged with an older profile; it is re-checked before it is used again
 
 
 class ListJobsResult(BaseModel):

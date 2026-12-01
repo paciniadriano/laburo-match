@@ -12,7 +12,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.app.screening import screen as screen_module
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.app.screening.screening_hash import screening_hash
 from src.db.models import Job, Profile, RunJob
 from src.llm import use_backend
 from src.models.profile import Constraints
@@ -21,6 +20,7 @@ from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
 from tests.fakes.probe_llm import ProbeLLM
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
+JUDGED = "profile-fingerprint"  # what screen_batch computes from the profile and hands down
 
 Sessions = async_sessionmaker[AsyncSession]
 
@@ -44,7 +44,7 @@ async def _round(
         profile = await session.get_one(Profile, user_id)
     constraints = Constraints.model_validate(profile.constraints)
     limits = RoundLimits(seconds, workers, max_jobs, stale_after_seconds=300)
-    return await screen_round(sessions, run_id, user_id, constraints, limits, NOW)
+    return await screen_round(sessions, run_id, user_id, constraints, JUDGED, limits, NOW)
 
 
 async def _rows(sessions: Sessions, run_id: UUID) -> dict[str, RunJob]:
@@ -67,12 +67,9 @@ async def test_screened_jobs_are_done_with_their_verdict_and_the_profile_fingerp
 
     assert (stats.screened, stats.errors, stats.llm_calls) == (3, 0, 3)
     assert (stats.input_tokens, stats.output_tokens) == (30, 6)
-    async with committed_sessions() as session:
-        profile = await session.get_one(Profile, user_id)
-    expected_hash = screening_hash(Constraints.model_validate(profile.constraints))
     for row in (await _rows(committed_sessions, run_id)).values():
         assert (row.status, row.eligibility) == ("done", "eligible")
-        assert row.screening_hash == expected_hash
+        assert row.screening_hash == JUDGED  # the profile fingerprint the round was given
         assert row.screened_at == NOW and row.claimed_at is None
         assert row.eligibility_quotes == ["Remote within Latin America"]
 

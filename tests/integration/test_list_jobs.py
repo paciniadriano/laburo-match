@@ -71,7 +71,9 @@ async def test_what_the_prefilter_left_out_is_listed_apart_with_its_reason(
     ]
 
 
-async def test_a_verdict_from_an_older_profile_is_marked_stale(committed_sessions: Sessions):
+async def test_verdicts_from_an_older_profile_are_hidden_until_a_search_judges_them_again(
+    committed_sessions: Sessions,
+):
     user_id, _ = await _screened_run(committed_sessions, 2)
     async with committed_sessions() as session:
         profile = await session.get_one(Profile, user_id)
@@ -80,7 +82,9 @@ async def test_a_verdict_from_an_older_profile_is_marked_stale(committed_session
 
     listed = await _list(committed_sessions, user_id)
 
-    assert listed.items and all(item.stale for item in listed.items)
+    assert (listed.total, listed.items) == (0, [])
+    assert "2 jobs were judged with your previous profile" in listed.next_step_hint
+    assert "search_jobs" in listed.next_step_hint
 
 
 async def test_a_page_never_exceeds_the_limit_the_host_can_take(committed_sessions: Sessions):

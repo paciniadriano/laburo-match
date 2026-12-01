@@ -425,3 +425,22 @@ async def test_employers_and_words_the_user_excluded_are_discarded_before_screen
 
     assert summary.discarded == {"excluded_company": 1, "excluded_keyword": 1}
     assert summary.to_screen == 1
+
+
+async def test_after_a_profile_change_the_next_search_judges_again_what_it_brings(
+    session: AsyncSession, user_id: UUID
+):
+    source = FakeSource([make_source_job("office", modality="hybrid", location_text="Argentina")])
+    with clock.freeze(NOW):
+        first = await search_jobs_tool(session, [source], SETTINGS, user_id)
+        unchanged = await search_jobs_tool(session, [source], SETTINGS, user_id)
+    assert first.discarded == {"modality": 1}  # the sample profile accepts remote only
+    assert unchanged.already_seen == 1  # same profile: nothing to judge again
+
+    profile = await session.get_one(Profile, user_id)
+    profile.constraints = {**profile.constraints, "accepted_modalities": ["remote", "hybrid"]}
+    await session.flush()
+    with clock.freeze(NOW):
+        changed = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert (changed.already_seen, changed.to_screen) == (0, 1)

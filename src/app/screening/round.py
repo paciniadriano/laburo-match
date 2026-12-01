@@ -52,6 +52,7 @@ async def screen_round(
     run_id: UUID,
     user_id: UUID,
     constraints: Constraints,
+    judged_hash: str,
     limits: RoundLimits,
     now: datetime,
 ) -> ScreenStats:
@@ -83,7 +84,11 @@ async def screen_round(
             try:
                 with anyio.move_on_after(deadline - anyio.current_time()):
                     try:
-                        results.append(await screen_one(sessions, run_id, job_id, constraints, now))
+                        results.append(
+                            await screen_one(
+                                sessions, run_id, job_id, constraints, judged_hash, now
+                            )
+                        )
                     except Exception as error:
                         # A crash outside extraction (rules, saving) is this job's failed
                         # attempt, never the call's: one poison job must not block the run.

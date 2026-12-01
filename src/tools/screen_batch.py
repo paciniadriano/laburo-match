@@ -10,10 +10,11 @@ from uuid import UUID
 import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.profile.store import load_constraints
+from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
+from src.app.screening.screening_hash import screening_hash
 from src.app.search.runs import add_screening_counters, load_run, mark_run_done
 from src.config.settings import Settings
 from src.core import clock
@@ -25,10 +26,12 @@ async def screen_batch_tool(
 ) -> ScreenBatchResult:
     now = clock.now()
 
-    # 1. The run must be the user's and still usable; screening needs the user's constraints.
+    # 1. The run must be the user's and still usable; screening needs the user's profile, and
+    #    each verdict records which profile it was made with.
     async with sessions() as session:
         run = await load_run(session, user_id, run_id, now)
-        constraints = await load_constraints(session, user_id)
+        judging = await load_judging_profile(session, user_id)
+    judged_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
 
     # 2. One round: workers take the next jobs, most relevant first, for about
     #    SCREEN_ROUND_SECONDS. Jobs left unfinished when the time is up, or when the host
@@ -40,7 +43,9 @@ async def screen_batch_tool(
         stale_after_seconds=settings.claim_stale_seconds,
     )
     started = anyio.current_time()
-    stats = await screen_round(sessions, run.id, user_id, constraints, limits, now)
+    stats = await screen_round(
+        sessions, run.id, user_id, judging.constraints, judged_hash, limits, now
+    )
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
     # 3. Record what this call did and report the best jobs judged so far.

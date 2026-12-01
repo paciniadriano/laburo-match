@@ -45,7 +45,7 @@ Today source-specific knowledge leaks outside `sources/`: `SourceQuery` only car
 
 ## 4.6 Profile-aware prefilters, reconsidered on change
 - [x] Exclusions (companies, keywords) in `app/search/prefilter.py` (`excluded_company`, `excluded_keyword`). The role-family blocklist is deferred with data (CLAUDE.md): the 50 zero-relevance demo titles are all tech roles, and the cap is not reached.
-- [ ] Reconsider first with the "profile assumed stable while searching" decision (CLAUDE.md, 2026-12-01): it may not be worth it. Each discard stores the hash of the profile inputs it used (`prefilter_hash` on `run_jobs`); `job_ids_already_seen` treats a discard with a different hash as not seen. Migration + tests: changing country/roles/max age brings discarded jobs back; unchanged profile does not.
+- [x] A changed profile (user decision 2026-12-01, simplest form): the existing `screening_hash` now covers constraints, target roles and exclusions and is stored on every `run_jobs` row, discards included; "already seen" means seen with the current profile, so the next search judges again what it brings; `list_jobs` leaves out verdicts made with another profile and counts them in its hint. No separate `prefilter_hash`, no migration.
 
 ## 4.7 Planner, replan and freshness
 - [ ] `search_plan` LLM task (prompt in `llm/prompts/`, registered in `LLM_TASKS`): source-neutral distinct target roles (in English) and keywords, which each adapter translates (Get on Board → categories + `/search/jobs?query=`; Google Jobs → one `q` per role); code validates (no duplicates, at most 3 roles); deterministic fallback = today's `build_plan`. Replan once if the pool after prefilter is below a constant. Stored in `search_runs.plan`.

@@ -61,7 +61,6 @@ def test_a_listing_prints_one_line_per_job_with_its_link_and_says_when_more_exis
         job_id="1", title="Frontend Engineer", company="Acme", source="Get on Board",
         verdict="doubtful", reason="The posting says nothing about where you can work from.",
         apply_url="https://example.com/1", posted_at=None, days_since_update=0, closed=False,
-        stale=False,
     )  # fmt: skip
     result = ListJobsResult(
         status="all", items=[item], total=12, offset=10, has_more=True, next_step_hint="",
