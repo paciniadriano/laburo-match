@@ -372,34 +372,16 @@ def _state_fetched(days_ago: int) -> dict:
     }
 
 
-async def test_after_a_long_gap_the_key_asks_last_week_and_last_month_and_reserves_both(
+async def test_after_a_long_gap_the_key_asks_last_month_with_one_search(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
-    route = respx_mock.get(SERPAPI_URL).respond(json=WEEK_ANSWER)
+    route = respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
     quota = Quota()
     with clock.freeze(NOW):
         result = await _source(client, quota=quota).fetch(
             _query("Front-End Developer"), {"front-end developer|AR|es": _state_fetched(21)}
         )
-    tokens = date_tokens(FRONTEND, "es")
-    assert [call.request.url.params["uds"] for call in route.calls] == [
-        tokens["week"]["uds"],
-        tokens["month"]["uds"],
-    ]
-    assert len(quota.calls) == 2
+    month = date_tokens(FRONTEND, "es")["month"]
+    assert [call.request.url.params["uds"] for call in route.calls] == [month["uds"]]
+    assert len(quota.calls) == 1
     assert "front-end developer|AR|es" in result.answered
-
-
-async def test_if_the_month_request_fails_the_week_jobs_count_but_the_key_stays_due(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient
-):
-    respx_mock.get(SERPAPI_URL).mock(
-        side_effect=[httpx.Response(200, json=WEEK_ANSWER), httpx.ReadTimeout("slow")]
-    )
-    with clock.freeze(NOW):
-        result = await _source(client).fetch(
-            _query("Front-End Developer"), {"front-end developer|AR|es": _state_fetched(21)}
-        )
-    assert len(result.jobs) == 6
-    assert result.answered == {}  # asked again next search, so the gap still gets covered
-    assert result.warnings == ["'Front-End Developer': did not answer in time."]

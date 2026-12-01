@@ -1,6 +1,6 @@
 """How Google Jobs keeps a query fresh: a full fetch first, then "last week" with the tokens the
-previous answer gave (plus "last month" after a gap of over two weeks), and a full fetch again
-when the tokens may have gone stale."""
+previous answer gave ("last month" instead after a gap of over two weeks), and a full fetch
+again when the tokens may have gone stale."""
 
 import json
 from datetime import UTC, datetime, timedelta
@@ -80,31 +80,28 @@ def test_without_known_labels_or_without_filters_there_are_no_tokens(name: str, 
 
 
 def test_a_request_never_asked_is_a_full_fetch():
-    assert plan_request("Front-End Developer", "AR", None, NOW) == [(FULL, False)]
+    assert plan_request("Front-End Developer", "AR", None, NOW) == (FULL, False)
 
 
 def test_a_recent_request_asks_only_for_last_week_with_its_tokens():
-    assert plan_request("Front-End Developer", "AR", _state(), NOW) == [({**FULL, **WEEK}, True)]
+    assert plan_request("Front-End Developer", "AR", _state(), NOW) == ({**FULL, **WEEK}, True)
 
 
 @pytest.mark.parametrize("gap_days", [7, 10, 14])
 def test_up_to_two_weeks_without_a_search_last_week_is_enough(gap_days: int):
     state = _state(fetched_at=(NOW - timedelta(days=gap_days)).isoformat())
-    assert plan_request("Front-End Developer", "AR", state, NOW) == [({**FULL, **WEEK}, True)]
+    assert plan_request("Front-End Developer", "AR", state, NOW) == ({**FULL, **WEEK}, True)
 
 
 @pytest.mark.parametrize("gap_days", [15, 21, 25, 30])
-def test_after_over_two_weeks_last_month_is_asked_too_to_cover_the_gap(gap_days: int):
+def test_after_over_two_weeks_last_month_is_asked_instead_to_cover_the_gap(gap_days: int):
     state = _state(fetched_at=(NOW - timedelta(days=gap_days)).isoformat())
-    assert plan_request("Front-End Developer", "AR", state, NOW) == [
-        ({**FULL, **WEEK}, True),
-        ({**FULL, **MONTH}, True),
-    ]
+    assert plan_request("Front-End Developer", "AR", state, NOW) == ({**FULL, **MONTH}, True)
 
 
-def test_without_month_tokens_a_long_gap_asks_last_week_only():
+def test_without_month_tokens_a_long_gap_still_asks_last_week():
     state = _state(month=None, fetched_at=(NOW - timedelta(days=21)).isoformat())
-    assert plan_request("Front-End Developer", "AR", state, NOW) == [({**FULL, **WEEK}, True)]
+    assert plan_request("Front-End Developer", "AR", state, NOW) == ({**FULL, **WEEK}, True)
 
 
 @pytest.mark.parametrize(
@@ -117,11 +114,11 @@ def test_without_month_tokens_a_long_gap_asks_last_week_only():
     ],
 )
 def test_a_full_fetch_comes_back_when_the_week_filter_may_not_be_enough(state: dict):
-    assert plan_request("Front-End Developer", "AR", state, NOW) == [(FULL, False)]
+    assert plan_request("Front-End Developer", "AR", state, NOW) == (FULL, False)
 
 
 def test_after_a_full_fetch_the_state_holds_fresh_tokens_and_the_full_date():
-    state = next_state(None, [_answer("search-1")], "es", incremental=False, found=10, now=NOW)
+    state = next_state(None, _answer("search-1"), "es", incremental=False, found=10, now=NOW)
     tokens = date_tokens(_answer("search-1"), "es")
     assert (state["week"], state["month"]) == (tokens["week"], tokens["month"])
     assert state["fetched_at"] == state["last_full_at"] == NOW.isoformat()
@@ -130,7 +127,7 @@ def test_after_a_full_fetch_the_state_holds_fresh_tokens_and_the_full_date():
 
 def test_an_empty_week_keeps_the_previous_tokens_and_counts_the_empty_answer():
     previous = _state(empty_incrementals=1)
-    state = next_state(previous, [_answer("search-3")], "es", incremental=True, found=0, now=NOW)
+    state = next_state(previous, _answer("search-3"), "es", incremental=True, found=0, now=NOW)
     assert (state["week"], state["month"]) == (WEEK, MONTH)  # an empty answer has no filters
     assert state["last_full_at"] == previous["last_full_at"]
     assert state["fetched_at"] == NOW.isoformat()
@@ -139,12 +136,6 @@ def test_an_empty_week_keeps_the_previous_tokens_and_counts_the_empty_answer():
 
 def test_a_week_with_jobs_resets_the_empty_count():
     previous = _state(empty_incrementals=1)
-    state = next_state(previous, [_answer("search-8")], "es", incremental=True, found=6, now=NOW)
+    state = next_state(previous, _answer("search-8"), "es", incremental=True, found=6, now=NOW)
     assert state["empty_incrementals"] == 0
-    assert state["week"] == date_tokens(_answer("search-8"), "es")["week"]
-
-
-def test_with_two_answers_the_tokens_come_from_whichever_has_them():
-    answers = [_answer("search-3"), _answer("search-8")]  # an empty week, then a month answer
-    state = next_state(_state(), answers, "es", incremental=True, found=6, now=NOW)
     assert state["week"] == date_tokens(_answer("search-8"), "es")["week"]
