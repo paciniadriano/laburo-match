@@ -49,6 +49,6 @@ def build_sources(settings: Settings, client: httpx.AsyncClient) -> list[JobSour
             f"Known: {', '.join(sorted(SOURCES))}."
         )
     return [
-        spec.live(client) if _is_live(spec, settings) else spec.replay()
+        spec.live(client, settings) if _is_live(spec, settings) else spec.replay()
         for spec in SOURCES.values()
     ]

@@ -8,6 +8,8 @@ from typing import Literal, Protocol
 
 import httpx
 
+from src.config.settings import Settings
+
 # Each source keeps its recorded answers in its own folder here, in its own layout.
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
 
@@ -72,7 +74,8 @@ class SourceSpec:
 
     name: str  # the value stored in `jobs.source`
     label: str  # how people see it; some sources' terms require showing it as the origin
-    live: Callable[[httpx.AsyncClient], JobSource]  # talks to the real API
+    # Talks to the real API. It receives the settings so it can read its own key.
+    live: Callable[[httpx.AsyncClient, Settings], JobSource]
     replay: Callable[[], JobSource]  # serves recorded fixtures: free, offline, deterministic
     # Name of the `Settings` field holding this source's API key, "" when it needs none. A
     # source with a key is live only when that key is set: it is the one that may cost money.

@@ -80,7 +80,7 @@ async def test_a_source_added_only_to_the_registry_flows_through_the_whole_pipel
         SourceSpec(
             name="third_portal",
             label="Third Portal",
-            live=lambda client: FakeSource([], name="third_portal"),
+            live=lambda client, settings: FakeSource([], name="third_portal"),
             replay=lambda: FakeSource([], name="third_portal"),
         ),
     )

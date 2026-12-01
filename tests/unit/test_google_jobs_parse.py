@@ -171,3 +171,34 @@ def test_every_recorded_posting_parses_and_the_same_one_has_the_same_id_across_s
             ids.setdefault(job.external_id, set()).add(item["job_id"])
     assert total >= 30
     assert any(len(raw) > 1 for raw in ids.values())  # shared postings collapse to one id
+
+
+# --- replay of the recordings ---------------------------------------------------------------
+
+from src.sources.base import SourceQuery  # noqa: E402
+from src.sources.google_jobs import SPEC, GoogleJobsReplay, recorded_searches  # noqa: E402
+
+
+async def test_replay_serves_every_recorded_posting_once_whatever_the_query():
+    result = await GoogleJobsReplay(recorded_searches()).fetch(SourceQuery(max_jobs=500))
+    assert result.warnings == []
+    assert len(result.jobs) == 53  # unique across the recordings, empty answers add none
+    assert len({job.external_id for job in result.jobs}) == 53
+    assert {job.language for job in result.jobs} == {""}  # hl is not the posting language
+    other = await GoogleJobsReplay(recorded_searches()).fetch(
+        SourceQuery(max_jobs=500, target_roles=("Gardener",), country="NZ")
+    )
+    assert [j.external_id for j in other.jobs] == [j.external_id for j in result.jobs]
+
+
+async def test_replay_respects_max_jobs():
+    result = await GoogleJobsReplay(recorded_searches()).fetch(SourceQuery(max_jobs=5))
+    assert len(result.jobs) == 5
+
+
+def test_the_source_is_registered_by_its_spec_and_needs_a_key():
+    assert (SPEC.name, SPEC.label, SPEC.key_setting) == (
+        "google_jobs",
+        "Google Jobs",
+        "serpapi_api_key",
+    )

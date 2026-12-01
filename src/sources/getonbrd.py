@@ -235,6 +235,6 @@ class GetOnBoardReplay:
 SPEC = SourceSpec(
     name=NAME,
     label="Get on Board",  # its terms require crediting it by this name
-    live=GetOnBoardSource,
+    live=lambda client, settings: GetOnBoardSource(client),
     replay=lambda: GetOnBoardReplay(recorded_pages()),
 )

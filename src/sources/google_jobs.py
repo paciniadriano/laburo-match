@@ -1,19 +1,34 @@
 """Google Jobs through SerpApi (paid per search, needs a key).
 
-This file is built in steps; so far it holds the two readers of what Google says about a posting.
+Reading what Google says about a posting, asking it for one market, and replaying recorded
+answers. Everything Google-specific (`hl`, its location names, its "no results" answer) stays
+in this file.
 """
 
+import asyncio
 import base64
 import binascii
 import json
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
+import httpx
+
 from src.core import clock
-from src.sources.base import SourceJob, SourceModality
+from src.sources.base import (
+    FIXTURES_DIR,
+    SourceJob,
+    SourceModality,
+    SourceQuery,
+    SourceResult,
+    SourceSpec,
+)
+from src.sources.http import get_json
 
 NAME = "google_jobs"
+RECORDINGS = FIXTURES_DIR / NAME
 
 # "hace 27 días", "5 days ago", "17 hours ago": Google writes the age in the language of `hl`.
 # A month is counted as 30 days: the text only says "2 months", so the day is a guess anyway.
@@ -102,9 +117,13 @@ def best_apply_url(item: dict[str, Any]) -> str:
     return ""
 
 
-def parse_job(item: Any, language: str = "") -> SourceJob | None:
+def parse_job(item: Any) -> SourceJob | None:
     """Turn one `jobs_results` entry into a `SourceJob`; None if it lacks what we cannot do
-    without (a title, an id, or any link to send the applicant to)."""
+    without (a title, an id, or any link to send the applicant to).
+
+    The posting's language stays unknown (""): Google does not state it, and `hl` is only the
+    language of Google's own labels (a search with `hl=es` returned mostly English postings).
+    """
     if not isinstance(item, dict):
         return None
     title, job_id = _text(item.get("title")), _text(item.get("job_id"))
@@ -126,7 +145,173 @@ def parse_job(item: Any, language: str = "") -> SourceJob | None:
         apply_url=apply_url or url,
         location_text=_text(item.get("location")),
         body=build_body(item),
-        language=language,
+        language="",
         posted_at=parse_posted_at(_text(extensions.get("posted_at"))),
         modality=modality,
     )
+
+
+# --- reading an answer ----------------------------------------------------------------------
+
+# SerpApi answers a search Google found nothing for with status "Success" and this `error`.
+_NO_RESULTS = "hasn't returned any results"
+_MAX_ERROR_CHARS = 120
+
+
+def read_answer(payload: dict[str, Any]) -> tuple[list[SourceJob], str | None]:
+    """The postings of one answer, and a warning when SerpApi refused the search.
+
+    "No results" is an answer, not a failure: it is charged like a full one and means there is
+    nothing new to show.
+    """
+    error = _text(payload.get("error"))
+    if error and _NO_RESULTS not in error:
+        return [], f"refused the search: {error[:_MAX_ERROR_CHARS]}"
+    results = payload.get("jobs_results")
+    jobs = [parse_job(item) for item in (results if isinstance(results, list) else [])]
+    return [job for job in jobs if job is not None], None
+
+
+def _unique(batches: list[list[SourceJob]], max_jobs: int) -> list[SourceJob]:
+    """First appearance wins, so a posting several searches found is kept once."""
+    unique: dict[str, SourceJob] = {}
+    for batch in batches:
+        for job in batch:
+            unique.setdefault(job.external_id, job)
+    return list(unique.values())[:max_jobs]
+
+
+# --- asking Google --------------------------------------------------------------------------
+
+SERPAPI_URL = "https://serpapi.com/search"
+# Google Jobs answers in a few seconds, sometimes far more; one tool call has about 30 s, and
+# roles are asked in parallel, so a slow search costs at most this long.
+TIMEOUT_SECONDS = 20.0
+MAX_ROLES = 3
+
+# Where Google Jobs can be asked, by the person's country: Google's own location name and the
+# `hl` that market needs. `hl` must be the market's language: in Argentina the same query gave
+# 10 jobs with `hl=es` and 0 with `hl=en`, and an empty answer costs a credit like a full one.
+# Only markets asked in a measured language are listed; a country missing here skips Google
+# Jobs (with a warning) instead of paying for guesses. Adding one is a row here plus a probe.
+_SPANISH = {
+    "AR": "Argentina",  # measured
+    "BO": "Bolivia",
+    "CL": "Chile",
+    "CO": "Colombia",
+    "CR": "Costa Rica",
+    "DO": "Dominican Republic",
+    "EC": "Ecuador",
+    "SV": "El Salvador",
+    "GT": "Guatemala",
+    "HN": "Honduras",
+    "MX": "Mexico",
+    "NI": "Nicaragua",
+    "PA": "Panama",
+    "PY": "Paraguay",
+    "PE": "Peru",
+    "UY": "Uruguay",
+    "VE": "Venezuela",
+    "ES": "Spain",
+}
+MARKETS: dict[str, tuple[str, str]] = {
+    **{code: (name, "es") for code, name in _SPANISH.items()},
+    "US": ("United States", "en"),  # measured
+    "BR": ("Brazil", "pt"),  # NOT measured yet: user decision to include it; probe before relying
+}
+
+
+def distinct_roles(roles: tuple[str, ...]) -> list[str]:
+    """One query per distinct role (ignoring case and spacing), at most `MAX_ROLES`: Google
+    already matches spellings and synonyms, so more queries would only spend credits."""
+    seen: dict[str, str] = {}
+    for role in roles:
+        cleaned = " ".join(role.split())
+        if cleaned:
+            seen.setdefault(cleaned.casefold(), cleaned)
+    return list(seen.values())[:MAX_ROLES]
+
+
+def build_request(role: str, country: str) -> dict[str, str]:
+    """SerpApi parameters for one role in one market, without the key. The recording script
+    uses this too, so one place knows how Google is asked."""
+    location, hl = MARKETS[country]
+    return {
+        "engine": "google_jobs",
+        "q": role,
+        "location": location,
+        "gl": country.lower(),
+        "hl": hl,
+    }
+
+
+class GoogleJobsSource:
+    """Live: one SerpApi search per distinct target role, page 1 only, all in parallel."""
+
+    name = NAME
+
+    def __init__(self, client: httpx.AsyncClient, api_key: str) -> None:
+        self._client = client
+        self._api_key = api_key
+
+    async def fetch(self, query: SourceQuery) -> SourceResult:
+        if query.country not in MARKETS:
+            return SourceResult([], ["is not available for your country yet."])
+        roles = distinct_roles(query.target_roles)
+        if not roles:
+            return SourceResult([], ["needs a target role to search for."])
+        answers = await asyncio.gather(*(self._search(role, query.country) for role in roles))
+        batches = [jobs for jobs, _ in answers]
+        warnings = [warning for _, warning in answers if warning]
+        return SourceResult(_unique(batches, query.max_jobs), warnings)
+
+    async def _search(self, role: str, country: str) -> tuple[list[SourceJob], str | None]:
+        payload, warning = await get_json(
+            self._client,
+            SERPAPI_URL,
+            {**build_request(role, country), "api_key": self._api_key},
+            timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
+        )
+        if payload is None:
+            return [], f"{role!r}: {warning}"
+        jobs, warning = read_answer(payload)
+        return jobs, f"{role!r}: {warning}" if warning else None
+
+
+# --- replaying the recordings ---------------------------------------------------------------
+
+
+def recorded_searches(directory: Path = RECORDINGS) -> list[Path]:
+    """Every recorded answer, in a stable order (page 2 of a search follows its page 1)."""
+    return sorted(directory.glob("search-*.json"))
+
+
+class GoogleJobsReplay:
+    """Demo mode: serves the recorded searches instead of calling SerpApi.
+
+    It ignores the query, as the Get on Board replay does: the recordings are a few searches,
+    not an index. A posting found by several searches is kept once. Ages are read from the
+    recorded text relative to today, so no date is shifted here. An empty answer (Google found
+    nothing) simply adds no jobs.
+    """
+
+    name = NAME
+
+    def __init__(self, recorded: list[Path]) -> None:
+        self._batches = [
+            read_answer(json.loads(path.read_text(encoding="utf-8")))[0] for path in recorded
+        ]
+
+    async def fetch(self, query: SourceQuery) -> SourceResult:
+        return SourceResult(_unique(self._batches, query.max_jobs))
+
+
+SPEC = SourceSpec(
+    name=NAME,
+    label="Google Jobs",
+    live=lambda client, settings: GoogleJobsSource(
+        client, settings.serpapi_api_key.get_secret_value()
+    ),
+    replay=lambda: GoogleJobsReplay(recorded_searches()),
+    key_setting="serpapi_api_key",
+)

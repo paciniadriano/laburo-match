@@ -33,7 +33,7 @@ def test_a_source_added_only_to_the_registry_is_labelled_everywhere(
     spec = SourceSpec(
         name="third",
         label="Third Portal",
-        live=lambda client: FakeSource([]),
+        live=lambda client, settings: FakeSource([]),
         replay=lambda: FakeSource([]),
     )
     monkeypatch.setitem(registry.SOURCES, "third", spec)
@@ -64,7 +64,7 @@ def _keyed_spec() -> SourceSpec:
     return SourceSpec(
         name="paid",
         label="Paid Portal",
-        live=lambda client: FakeSource([], name="live"),
+        live=lambda client, settings: FakeSource([], name="live"),
         replay=lambda: FakeSource([], name="replay"),
         key_setting="serpapi_api_key",
     )
