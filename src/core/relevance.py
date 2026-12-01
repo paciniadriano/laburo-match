@@ -11,7 +11,8 @@ import unicodedata
 # Words that name the kind of work in different ways but mean the same thing here.
 _DEV = {
     "developer", "developers", "engineer", "engineers", "dev",
-    "desarrollador", "desarrolladora", "ingeniero", "ingeniera", "programador", "programadora",
+    "desarrollador", "desarrolladora", "desarrolladores", "ingeniero", "ingeniera", "ingenieros",
+    "programador", "programadora", "programadores",
 }  # fmt: skip
 # Seniority and filler say nothing about which role it is.
 _IGNORED = {
@@ -21,8 +22,11 @@ _IGNORED = {
 
 
 def _words(text: str) -> set[str]:
+    """Each hyphenated word counts both joined and split, so "Front-end" meets "Frontend" and
+    "Full-Stack" meets both "Fullstack" and "Full Stack"."""
     plain = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
-    found = re.findall(r"[a-z0-9+#]+", plain)
+    joined = [word.replace("-", "") for word in re.findall(r"[a-z0-9+#]+(?:-[a-z0-9+#]+)+", plain)]
+    found = re.findall(r"[a-z0-9+#]+", plain) + joined
     return {"dev" if word in _DEV else word for word in found if word not in _IGNORED}
 
 

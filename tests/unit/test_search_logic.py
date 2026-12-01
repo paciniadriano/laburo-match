@@ -39,6 +39,21 @@ def test_title_relevance_counts_shared_role_words(title: str, expected: int):
     assert title_relevance(title, ROLES) == expected
 
 
+@pytest.mark.parametrize(
+    ("title", "role"),
+    [
+        ("Front-end Web Angular Senior", "Frontend Engineer"),  # was 0: "front" + "end"
+        ("Frontend Developer", "Front-End Developer"),
+        ("Fullstack Developer", "Full-Stack Developer"),
+        ("Full Stack Developer", "Full-Stack Developer"),
+        ("Desarrolladores React", "React Developer"),  # Spanish plural
+    ],
+)
+def test_spellings_with_and_without_a_hyphen_or_a_plural_still_match(title: str, role: str):
+    plain = title_relevance(role, (role,))
+    assert 0 < title_relevance(title, (role,)) <= plain
+
+
 def test_without_target_roles_every_title_is_equally_relevant():
     assert title_relevance("Frontend Engineer", ()) == 0
 
