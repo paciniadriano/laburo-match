@@ -10,7 +10,6 @@ make the server call another address.
 import asyncio
 import json
 import re
-from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -28,6 +27,7 @@ from src.sources.base import (
     SourceSpec,
 )
 from src.sources.html_text import html_to_text
+from src.sources.http import Sleep, get_json
 
 NAME = "getonbrd"
 BASE_URL = "https://www.getonbrd.com/api/v0"
@@ -35,10 +35,8 @@ PER_PAGE = 120  # the API silently caps larger values at 120
 # v1 targets tech roles, and one Get on Board category covers them all.
 TECH_CATEGORIES = ("programming",)
 MAX_PAGES_PER_CATEGORY = 5  # ~288 jobs today in the largest category: 3 pages
-MAX_RETRIES_ON_429 = 2
+MAX_RETRIES_ON_429 = 2  # its rate limit clears in seconds
 RECORDINGS = FIXTURES_DIR / "getonbrd"
-DEFAULT_BACKOFF_SECONDS = 5.0
-MAX_BACKOFF_SECONDS = 30.0
 _CATEGORY = re.compile(r"^[a-z0-9-]{1,40}$")
 # Same sections and order as the fixtures the eligibility labels were written on.
 _SECTIONS = (
@@ -49,8 +47,6 @@ _SECTIONS = (
     "desirable",
     "benefits",
 )
-
-Sleep = Callable[[float], Awaitable[None]]
 
 
 def page_params(page: int, per_page: int = PER_PAGE) -> dict[str, str | int]:
@@ -185,41 +181,16 @@ class GetOnBoardSource:
         self, category: str, page: int, warnings: list[str]
     ) -> dict[str, Any] | None:
         url = f"{BASE_URL}/categories/{category}/jobs"
-        params = page_params(page)
-        for attempt in range(MAX_RETRIES_ON_429 + 1):
-            try:
-                response = await self._client.get(url, params=params)
-            except httpx.TimeoutException:
-                warnings.append("did not answer in time.")
-                return None
-            except httpx.HTTPError as error:
-                warnings.append(f"request failed ({type(error).__name__}).")
-                return None
-            if response.status_code == 429:
-                if attempt < MAX_RETRIES_ON_429:
-                    await self._sleep(_backoff_seconds(response))
-                    continue
-                warnings.append("it is limiting requests; try again in a few minutes.")
-                return None
-            if response.status_code != 200:
-                warnings.append(f"answered HTTP {response.status_code}.")
-                return None
-            try:
-                payload = response.json()
-            except ValueError:
-                payload = None
-            if not isinstance(payload, dict):
-                warnings.append("returned an unreadable answer.")
-                return None
-            return payload
-        return None  # unreachable: the loop always returns; keeps the type checker satisfied
-
-
-def _backoff_seconds(response: httpx.Response) -> float:
-    try:
-        return min(float(response.headers["Retry-After"]), MAX_BACKOFF_SECONDS)
-    except KeyError, ValueError:
-        return DEFAULT_BACKOFF_SECONDS
+        payload, warning = await get_json(
+            self._client,
+            url,
+            page_params(page),
+            retries_on_429=MAX_RETRIES_ON_429,
+            sleep=self._sleep,
+        )
+        if warning:
+            warnings.append(warning)
+        return payload
 
 
 def recorded_pages(directory: Path = RECORDINGS) -> list[Path]:
