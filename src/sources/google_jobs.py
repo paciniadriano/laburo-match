@@ -302,26 +302,30 @@ async def check_quota(
     return read_allowance(account, min_left)
 
 
-# --- the live source ------------------------------------------------------------------------
-
-
 # --- keeping a query fresh -------------------------------------------------------------------
 
 # A query is asked again after 6 days, so with regular searches the gap stays within the week
 # that Google's "last week" filter covers (a 7-day refresh would land past it almost always).
 REFRESH_DAYS = 6
-WEEK_DAYS = 7
-FULL_EVERY_DAYS = 30  # only a full fetch sees undated jobs (7 of 30 in the recordings)
+# Past two weeks without a search, "last week" alone misses what was published in between: by
+# the measured rate (about 6 new Front-End jobs a week in Argentina) 7 jobs at 15 days, 15 at
+# 25. Page 1 of "last month" recovers 3 to 6 of them for one more search, about what the week
+# search itself brings; below two weeks it would recover fewer than 2.
+LONG_GAP_DAYS = 14
+FULL_EVERY_DAYS = 30  # only a full fetch sees undated jobs (5 of 10 on a full page 1)
 MAX_EMPTY_WEEKS = 2  # a stale token would look like "no new jobs": two in a row, ask in full
 
-# Google's date filter in the language of `hl`: (filter name, "last week" option). The option is
-# looked up inside the filter by name, because a week answer also lists the applied filter
+# Google's date filter in the language of `hl`: its name and the options used. Options are
+# looked up inside that filter by name, because a week answer also lists the applied filter
 # under the name "Última semana", whose option of that name removes it. A language not here
 # gets no tokens, so it always fetches in full: slower to find new jobs, never wrong.
-_WEEK_FILTER = {
-    "es": ("Fecha de publicación", "Última semana"),
-    "en": ("Date posted", "Last week"),
+_DATE_FILTER = {
+    "es": ("Fecha de publicación", {"week": "Última semana", "month": "Último mes"}),
+    "en": ("Date posted", {"week": "Last week", "month": "Last month"}),
 }
+
+# One request to make: its parameters (without the key) and whether it is date-filtered.
+Request = tuple[dict[str, str], bool]
 
 
 def request_key(role: str, country: str) -> str:
@@ -331,23 +335,26 @@ def request_key(role: str, country: str) -> str:
     return f"{' '.join(role.split()).casefold()}|{country}|{hl}"
 
 
-def week_filter(answer: dict[str, Any], hl: str) -> SourceState | None:
-    """The `q` and `uds` of the "last week" option of the answer's date filter, if any."""
-    names = _WEEK_FILTER.get(hl)
-    filters = answer.get("filters")
-    if names is None or not isinstance(filters, list):
-        return None
-    for group in filters:
-        if not isinstance(group, dict) or group.get("name") != names[0]:
+def date_tokens(answer: dict[str, Any], hl: str) -> dict[str, SourceState]:
+    """The `q` and `uds` of the "last week" and "last month" options of the answer's date
+    filter, under "week" and "month"; empty when the answer or the language has none."""
+    if hl not in _DATE_FILTER or not isinstance(answer.get("filters"), list):
+        return {}
+    filter_name, option_names = _DATE_FILTER[hl]
+    tokens: dict[str, SourceState] = {}
+    for group in answer["filters"]:
+        if not isinstance(group, dict) or group.get("name") != filter_name:
             continue
         options = group.get("options")
         for option in options if isinstance(options, list) else []:
             parameters = option.get("parameters") if isinstance(option, dict) else None
-            if option.get("name") == names[1] and isinstance(parameters, dict):
-                q, uds = _text(parameters.get("q")), _text(parameters.get("uds"))
-                if q and uds:
-                    return {"q": q, "uds": uds}
-    return None
+            if not isinstance(parameters, dict):
+                continue
+            q, uds = _text(parameters.get("q")), _text(parameters.get("uds"))
+            for kind, name in option_names.items():
+                if option.get("name") == name and q and uds:
+                    tokens.setdefault(kind, {"q": q, "uds": uds})
+    return tokens
 
 
 def _days_since(iso: Any, now: datetime) -> float:
@@ -360,41 +367,49 @@ def _days_since(iso: Any, now: datetime) -> float:
 
 def plan_request(
     role: str, country: str, state: SourceState | None, now: datetime
-) -> tuple[dict[str, str], bool]:
-    """The parameters to ask (without the key), and whether it is a "last week" request.
-
-    "Last week" whenever its tokens are trustworthy; in full the first time, every 30 days,
-    after a gap of over 30 days, or after two empty weeks in a row. "Last month" is never used:
-    after a long gap it would spend half the page on jobs already known.
-    """
+) -> list[Request]:
+    """What to ask for one key: "last week" when its tokens are trustworthy, plus "last month"
+    after a gap of over two weeks; in full the first time, every 30 days, after a gap of over
+    30 days, or after two empty weeks in a row."""
     full = build_request(role, country)
     week = (state or {}).get("week")
+    gap = _days_since((state or {}).get("fetched_at"), now)
     if (
         state is None
         or not isinstance(week, dict)
         or _days_since(state.get("last_full_at"), now) > FULL_EVERY_DAYS
-        or _days_since(state.get("fetched_at"), now) > FULL_EVERY_DAYS
+        or gap > FULL_EVERY_DAYS
         or int(state.get("empty_incrementals", 0)) >= MAX_EMPTY_WEEKS
     ):
-        return full, False
-    return {**full, "q": str(week["q"]), "uds": str(week["uds"])}, True
+        return [(full, False)]
+    requests: list[Request] = [({**full, "q": str(week["q"]), "uds": str(week["uds"])}, True)]
+    month = state.get("month")
+    if gap > LONG_GAP_DAYS and isinstance(month, dict):
+        requests.append(({**full, "q": str(month["q"]), "uds": str(month["uds"])}, True))
+    return requests
 
 
 def next_state(
     previous: SourceState | None,
-    answer: dict[str, Any],
+    answers: list[dict[str, Any]],
     hl: str,
     *,
     incremental: bool,
     found: int,
     now: datetime,
 ) -> SourceState:
-    """What to remember after an answer. An empty answer carries no filters, so the previous
-    tokens stay; empty weeks are counted so a token that stopped working gets replaced."""
+    """What to remember after a key's answers. Tokens come from whichever answer has them (an
+    empty answer carries no filters, so the previous ones stay); empty weeks are counted so a
+    token that stopped working gets replaced by a full fetch."""
     previous = previous or {}
+    tokens: dict[str, SourceState] = {}
+    for answer in answers:
+        for kind, value in date_tokens(answer, hl).items():
+            tokens.setdefault(kind, value)
     empty_weeks = int(previous.get("empty_incrementals", 0)) + 1 if incremental and not found else 0
     return {
-        "week": week_filter(answer, hl) or previous.get("week"),
+        "week": tokens.get("week") or previous.get("week"),
+        "month": tokens.get("month") or previous.get("month"),
         "fetched_at": now.isoformat(),
         "last_full_at": previous.get("last_full_at") if incremental else now.isoformat(),
         "empty_incrementals": empty_weeks,
@@ -405,7 +420,8 @@ def next_state(
 
 
 class GoogleJobsSource:
-    """Live: one SerpApi search per distinct target role that is due, all in parallel.
+    """Live: one SerpApi search per distinct target role that is due (two after a long gap),
+    the roles in parallel.
 
     Behind the query index: each role in a market is a request key, asked at most every
     `REFRESH_DAYS`; its state keeps Google's "last week" tokens. Before asking, it reads the
@@ -460,26 +476,33 @@ class GoogleJobsSource:
     async def _search(
         self, role: str, country: str, state: SourceState | None, allowance: Allowance
     ) -> tuple[list[SourceJob], str | None, RequestAnswer | None]:
-        """One request; its `RequestAnswer` only when Google really answered, so a failure
-        leaves the key due for the next search."""
-        if not await self._reserve(COUNTER, allowance.cap, allowance.period):
-            return [], f"{role!r}: search limit for this period reached; skipped.", None
+        """One key: one request, or two after a long gap. Its `RequestAnswer` only when every
+        request was answered, so a failure leaves the key due (and the gap uncovered) for the
+        next search; jobs that did arrive still count in this one."""
         now = clock.now()
-        params, incremental = plan_request(role, country, state, now)
-        payload, warning = await get_json(
-            self._client,
-            SERPAPI_URL,
-            {**params, "api_key": self._api_key},
-            timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
-        )
-        if payload is None:
-            return [], f"{role!r}: {warning}", None
-        jobs, warning = read_answer(payload)
-        if warning:
-            return [], f"{role!r}: {warning}", None
+        requests = plan_request(role, country, state, now)
+        jobs: list[SourceJob] = []
+        answers: list[dict[str, Any]] = []
+        for params, _ in requests:
+            if not await self._reserve(COUNTER, allowance.cap, allowance.period):
+                return jobs, f"{role!r}: search limit for this period reached; skipped.", None
+            payload, warning = await get_json(
+                self._client,
+                SERPAPI_URL,
+                {**params, "api_key": self._api_key},
+                timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
+            )
+            if payload is None:
+                return jobs, f"{role!r}: {warning}", None
+            found, warning = read_answer(payload)
+            if warning:
+                return jobs, f"{role!r}: {warning}", None
+            jobs.extend(found)
+            answers.append(payload)
         _, hl = MARKETS[country]
+        incremental = requests[0][1]
         new_state = next_state(
-            state, payload, hl, incremental=incremental, found=len(jobs), now=now
+            state, answers, hl, incremental=incremental, found=len(jobs), now=now
         )
         return jobs, None, RequestAnswer(tuple(job.external_id for job in jobs), new_state)
 

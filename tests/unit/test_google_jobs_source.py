@@ -20,8 +20,8 @@ from src.sources.google_jobs import (
     SERPAPI_URL,
     GoogleJobsSource,
     build_request,
+    date_tokens,
     distinct_roles,
-    week_filter,
 )
 
 RECORDINGS = FIXTURES_DIR / "google_jobs"
@@ -315,7 +315,7 @@ async def test_a_first_answer_comes_back_with_its_jobs_and_a_state_holding_the_w
         result = await _ask_all(_source(client), _query("Front-End Developer"))
     answer = result.answered["front-end developer|AR|es"]
     assert len(answer.external_ids) == 10
-    assert answer.state["week"] == week_filter(FRONTEND, "es")
+    assert answer.state["week"] == date_tokens(FRONTEND, "es")["week"]
     assert answer.state["last_full_at"] == NOW.isoformat()
 
 
@@ -323,8 +323,7 @@ async def test_a_due_key_with_tokens_asks_only_for_last_week(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
     route = respx_mock.get(SERPAPI_URL).respond(json=WEEK_ANSWER)
-    week = week_filter(FRONTEND, "es")
-    assert week is not None
+    week = date_tokens(FRONTEND, "es")["week"]
     state = {
         "week": week,
         "fetched_at": (NOW - timedelta(days=6)).isoformat(),
@@ -361,3 +360,46 @@ async def test_no_results_is_an_answer_so_the_key_is_fresh_until_next_week(
     respx_mock.get(SERPAPI_URL).respond(json=EMPTY)
     result = await _ask_all(_source(client), _query("AI Engineer"))
     assert result.answered["ai engineer|AR|es"].external_ids == ()
+
+
+def _state_fetched(days_ago: int) -> dict:
+    tokens = date_tokens(FRONTEND, "es")
+    return {
+        **tokens,
+        "fetched_at": (NOW - timedelta(days=days_ago)).isoformat(),
+        "last_full_at": (NOW - timedelta(days=days_ago)).isoformat(),
+        "empty_incrementals": 0,
+    }
+
+
+async def test_after_a_long_gap_the_key_asks_last_week_and_last_month_and_reserves_both(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    route = respx_mock.get(SERPAPI_URL).respond(json=WEEK_ANSWER)
+    quota = Quota()
+    with clock.freeze(NOW):
+        result = await _source(client, quota=quota).fetch(
+            _query("Front-End Developer"), {"front-end developer|AR|es": _state_fetched(21)}
+        )
+    tokens = date_tokens(FRONTEND, "es")
+    assert [call.request.url.params["uds"] for call in route.calls] == [
+        tokens["week"]["uds"],
+        tokens["month"]["uds"],
+    ]
+    assert len(quota.calls) == 2
+    assert "front-end developer|AR|es" in result.answered
+
+
+async def test_if_the_month_request_fails_the_week_jobs_count_but_the_key_stays_due(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    respx_mock.get(SERPAPI_URL).mock(
+        side_effect=[httpx.Response(200, json=WEEK_ANSWER), httpx.ReadTimeout("slow")]
+    )
+    with clock.freeze(NOW):
+        result = await _source(client).fetch(
+            _query("Front-End Developer"), {"front-end developer|AR|es": _state_fetched(21)}
+        )
+    assert len(result.jobs) == 6
+    assert result.answered == {}  # asked again next search, so the gap still gets covered
+    assert result.warnings == ["'Front-End Developer': did not answer in time."]
