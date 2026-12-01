@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.config.settings import Settings
 from src.core import clock
 from src.db.models import Profile, RunJob, SourceRequest, SourceRequestJob, User
+from src.sources.base import EMPTY_DUE, SourceQuery, SourceResult
 from src.tools.search_jobs import search_jobs_tool
 from tests.factories import make_source_job
 from tests.fakes.fake_source import FakeSource, IndexedFakeSource
@@ -119,3 +120,41 @@ async def test_a_source_without_refresh_days_never_touches_the_index(
 
     assert len(source.queries) == 2  # asked every time, as always
     assert await session.scalar(select(func.count()).select_from(SourceRequest)) == 0
+
+
+async def test_a_due_key_that_fails_still_shows_the_jobs_it_found_before(
+    session: AsyncSession, user_id: UUID
+):
+    source = IndexedFakeSource({"frontend|ar": _jobs("a", "b")})
+    await _search(session, user_id, source)
+    await session.execute(update(RunJob).values(status="done"))
+    source.failing = frozenset({"frontend|ar"})
+
+    summary = await _search(session, user_id, source, NOW + timedelta(days=7))
+
+    assert source.calls[1] == {"frontend|ar": {"fetches": 1}}
+    assert summary.fetched == 2  # a timeout does not lose what the index knew
+    request = await session.scalar(select(SourceRequest))
+    assert request is not None and request.last_fetched_at == NOW  # still due next time
+
+
+class _NoMarketSource(IndexedFakeSource):
+    """An indexed source with no request for this query (no market for the person's country)."""
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return []
+
+    async def fetch(self, query: SourceQuery, due=EMPTY_DUE) -> SourceResult:  # noqa: ANN001
+        self.calls.append(dict(due))
+        return SourceResult([], ["is not available for your country yet."])
+
+
+async def test_an_indexed_source_with_no_requests_is_still_asked_so_it_can_say_why(
+    session: AsyncSession, user_id: UUID
+):
+    source = _NoMarketSource({})
+
+    summary = await _search(session, user_id, source)
+
+    assert source.calls == [{}]
+    assert summary.warnings == ["Get on Board: is not available for your country yet."]

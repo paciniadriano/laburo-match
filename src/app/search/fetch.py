@@ -30,8 +30,12 @@ class Fetched:
 
 async def _fetch(source: JobSource, query: SourceQuery, plan: RequestPlan) -> SourceResult:
     """A source is supposed to report problems as warnings; this catches the ones it did not.
-    A source with nothing due is not called at all: that is what makes the index save money."""
-    if not plan.due:
+
+    A source whose requests are all fresh is not called at all: that is what makes the index
+    save money. One with no requests at all is still called, so it can say why (no market for
+    the person's country, no role to search for).
+    """
+    if plan.fresh and not plan.due:
         return SourceResult([])
     try:
         return await source.fetch(query, plan.due)

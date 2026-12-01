@@ -23,6 +23,7 @@ from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
     FIXTURES_DIR,
+    RequestAnswer,
     Reserve,
     SourceJob,
     SourceModality,
@@ -304,14 +305,116 @@ async def check_quota(
 # --- the live source ------------------------------------------------------------------------
 
 
-class GoogleJobsSource:
-    """Live: one SerpApi search per distinct target role, page 1 only, all in parallel.
+# --- keeping a query fresh -------------------------------------------------------------------
 
-    Before asking, it reads the account once (free) and reserves each search on the local
-    counter, so concurrent searches can never pass the plan together.
+# A query is asked again after 6 days, so with regular searches the gap stays within the week
+# that Google's "last week" filter covers (a 7-day refresh would land past it almost always).
+REFRESH_DAYS = 6
+WEEK_DAYS = 7
+FULL_EVERY_DAYS = 30  # only a full fetch sees undated jobs (7 of 30 in the recordings)
+MAX_EMPTY_WEEKS = 2  # a stale token would look like "no new jobs": two in a row, ask in full
+
+# Google's date filter in the language of `hl`: (filter name, "last week" option). The option is
+# looked up inside the filter by name, because a week answer also lists the applied filter
+# under the name "Última semana", whose option of that name removes it. A language not here
+# gets no tokens, so it always fetches in full: slower to find new jobs, never wrong.
+_WEEK_FILTER = {
+    "es": ("Fecha de publicación", "Última semana"),
+    "en": ("Date posted", "Last week"),
+}
+
+
+def request_key(role: str, country: str) -> str:
+    """One key per query Google is asked, shared by every user who searches the same role in
+    the same market: "front-end developer|AR|es"."""
+    _, hl = MARKETS[country]
+    return f"{' '.join(role.split()).casefold()}|{country}|{hl}"
+
+
+def week_filter(answer: dict[str, Any], hl: str) -> SourceState | None:
+    """The `q` and `uds` of the "last week" option of the answer's date filter, if any."""
+    names = _WEEK_FILTER.get(hl)
+    filters = answer.get("filters")
+    if names is None or not isinstance(filters, list):
+        return None
+    for group in filters:
+        if not isinstance(group, dict) or group.get("name") != names[0]:
+            continue
+        options = group.get("options")
+        for option in options if isinstance(options, list) else []:
+            parameters = option.get("parameters") if isinstance(option, dict) else None
+            if option.get("name") == names[1] and isinstance(parameters, dict):
+                q, uds = _text(parameters.get("q")), _text(parameters.get("uds"))
+                if q and uds:
+                    return {"q": q, "uds": uds}
+    return None
+
+
+def _days_since(iso: Any, now: datetime) -> float:
+    """Days since a stored timestamp; a missing or unreadable one counts as very old."""
+    try:
+        return (now - datetime.fromisoformat(iso)) / timedelta(days=1)
+    except TypeError, ValueError:
+        return float("inf")
+
+
+def plan_request(
+    role: str, country: str, state: SourceState | None, now: datetime
+) -> tuple[dict[str, str], bool]:
+    """The parameters to ask (without the key), and whether it is a "last week" request.
+
+    "Last week" whenever its tokens are trustworthy; in full the first time, every 30 days,
+    after a gap of over 30 days, or after two empty weeks in a row. "Last month" is never used:
+    after a long gap it would spend half the page on jobs already known.
+    """
+    full = build_request(role, country)
+    week = (state or {}).get("week")
+    if (
+        state is None
+        or not isinstance(week, dict)
+        or _days_since(state.get("last_full_at"), now) > FULL_EVERY_DAYS
+        or _days_since(state.get("fetched_at"), now) > FULL_EVERY_DAYS
+        or int(state.get("empty_incrementals", 0)) >= MAX_EMPTY_WEEKS
+    ):
+        return full, False
+    return {**full, "q": str(week["q"]), "uds": str(week["uds"])}, True
+
+
+def next_state(
+    previous: SourceState | None,
+    answer: dict[str, Any],
+    hl: str,
+    *,
+    incremental: bool,
+    found: int,
+    now: datetime,
+) -> SourceState:
+    """What to remember after an answer. An empty answer carries no filters, so the previous
+    tokens stay; empty weeks are counted so a token that stopped working gets replaced."""
+    previous = previous or {}
+    empty_weeks = int(previous.get("empty_incrementals", 0)) + 1 if incremental and not found else 0
+    return {
+        "week": week_filter(answer, hl) or previous.get("week"),
+        "fetched_at": now.isoformat(),
+        "last_full_at": previous.get("last_full_at") if incremental else now.isoformat(),
+        "empty_incrementals": empty_weeks,
+    }
+
+
+# --- the live source ------------------------------------------------------------------------
+
+
+class GoogleJobsSource:
+    """Live: one SerpApi search per distinct target role that is due, all in parallel.
+
+    Behind the query index: each role in a market is a request key, asked at most every
+    `REFRESH_DAYS`; its state keeps Google's "last week" tokens. Before asking, it reads the
+    account once (free) and reserves each search on the local counter, so concurrent searches
+    can never pass the plan together.
     """
 
     name = NAME
+    refresh_days = REFRESH_DAYS
 
     def __init__(
         self, client: httpx.AsyncClient, api_key: str, reserve: Reserve, min_left: int
@@ -321,44 +424,64 @@ class GoogleJobsSource:
         self._reserve = reserve
         self._min_left = min_left
 
-    refresh_days = 0  # asked on every search, never indexed
-
     def request_keys(self, query: SourceQuery) -> list[str]:
-        return [ALL_KEY]
+        if query.country not in MARKETS:
+            return []
+        return [request_key(role, query.country) for role in distinct_roles(query.target_roles)]
 
     async def fetch(
         self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
     ) -> SourceResult:
         if query.country not in MARKETS:
             return SourceResult([], ["is not available for your country yet."])
-        roles = distinct_roles(query.target_roles)
+        roles = {
+            request_key(role, query.country): role for role in distinct_roles(query.target_roles)
+        }
         if not roles:
             return SourceResult([], ["needs a target role to search for."])
+        asked = [(key, roles[key], state) for key, state in due.items() if key in roles]
+        if not asked:
+            return SourceResult([])
         allowance, warning = await check_quota(self._client, self._api_key, self._min_left)
         if allowance is None:
             return SourceResult([], [warning])
         answers = await asyncio.gather(
-            *(self._search(role, query.country, allowance) for role in roles)
+            *(self._search(role, query.country, state, allowance) for _, role, state in asked)
         )
-        batches = [jobs for jobs, _ in answers]
-        warnings = [warning for _, warning in answers if warning]
-        return SourceResult(_unique(batches, query.max_jobs), warnings)
+        warnings = [warning for _, warning, _ in answers if warning]
+        answered = {
+            key: answer
+            for (key, _, _), (_, _, answer) in zip(asked, answers, strict=True)
+            if answer is not None
+        }
+        batches = [jobs for jobs, _, _ in answers]
+        return SourceResult(_unique(batches, query.max_jobs), warnings, answered)
 
     async def _search(
-        self, role: str, country: str, allowance: Allowance
-    ) -> tuple[list[SourceJob], str | None]:
+        self, role: str, country: str, state: SourceState | None, allowance: Allowance
+    ) -> tuple[list[SourceJob], str | None, RequestAnswer | None]:
+        """One request; its `RequestAnswer` only when Google really answered, so a failure
+        leaves the key due for the next search."""
         if not await self._reserve(COUNTER, allowance.cap, allowance.period):
-            return [], f"{role!r}: search limit for this period reached; skipped."
+            return [], f"{role!r}: search limit for this period reached; skipped.", None
+        now = clock.now()
+        params, incremental = plan_request(role, country, state, now)
         payload, warning = await get_json(
             self._client,
             SERPAPI_URL,
-            {**build_request(role, country), "api_key": self._api_key},
+            {**params, "api_key": self._api_key},
             timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
         )
         if payload is None:
-            return [], f"{role!r}: {warning}"
+            return [], f"{role!r}: {warning}", None
         jobs, warning = read_answer(payload)
-        return jobs, f"{role!r}: {warning}" if warning else None
+        if warning:
+            return [], f"{role!r}: {warning}", None
+        _, hl = MARKETS[country]
+        new_state = next_state(
+            state, payload, hl, incremental=incremental, found=len(jobs), now=now
+        )
+        return jobs, None, RequestAnswer(tuple(job.external_id for job in jobs), new_state)
 
 
 # --- replaying the recordings ---------------------------------------------------------------
