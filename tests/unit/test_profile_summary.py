@@ -208,3 +208,10 @@ def test_no_studies_question_when_every_outcome_is_known():
     rows = [_row("E1", "education", "Systems Engineering", education_status="in_progress")]
 
     assert not [q for q in _questions(rows, []) if "studies" in q]
+
+
+def test_missing_office_areas_are_asked_with_the_cv_location():
+    [question] = _questions([], missing=["office_areas"], cv_language="")
+
+    assert question.startswith("Where can you go to an office for hybrid or on-site work?")
+    assert question.endswith("The CV says: Example City, Argentina.")

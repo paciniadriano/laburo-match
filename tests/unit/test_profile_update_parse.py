@@ -6,7 +6,8 @@ from src.app.profile.update_parse import build_parse_input, parse_change
 from src.db.models import Evidence
 from src.llm.prompts.profile_update_parse import EXAMPLE_OUTPUT
 from src.models.cv_profile import CvInferredFields
-from src.models.profile import Constraints, Exclusions, Preferences, WritingStyle
+from src.models.place import Place
+from src.models.profile import Constraints, Exclusions, OfficeArea, Preferences, WritingStyle
 from src.models.profile_update import ProfileDiff
 from tests.factories import make_diff
 from tests.fakes.fake_llm import FakeLLM
@@ -86,8 +87,51 @@ def test_the_cv_suggestions_are_there_so_an_ok_can_accept_them():
     text = build_parse_input("ok", BLOCKS, EVIDENCE, SUGGESTIONS)
 
     assert "target roles: Frontend Engineer, React Developer" in text
-    assert "location: Rosario, Santa Fe, Argentina" in text
     assert "citizenships: none" in text
+    assert "location: none" in text  # the country is set and no office work is accepted
+
+
+def test_the_cv_location_stays_open_while_office_areas_are_missing():
+    hybrid = ProfileBlocks(
+        constraints=Constraints(country="AR", accepted_modalities=["remote", "hybrid"]),
+        preferences=Preferences(),
+        exclusions=Exclusions(),
+        writing_style=WritingStyle(),
+    )
+
+    text = build_parse_input("ok", hybrid, EVIDENCE, SUGGESTIONS)
+
+    assert "location: Rosario, Santa Fe, Argentina" in text
+
+
+def test_office_areas_reach_the_parser_as_label_and_radius_only():
+    palermo = Place(
+        geonameid=11524936,
+        name="Palermo",
+        feature_code="ADM3",
+        country_code="AR",
+        admin1="07",
+        admin2="02014",
+        admin3="11524936",
+        lat=-34.57,
+        lon=-58.42,
+        population=0,
+    )
+    label = "Palermo, Ciudad Autónoma de Buenos Aires, AR"
+    blocks = ProfileBlocks(
+        constraints=Constraints(
+            country="AR", office_areas=[OfficeArea(label=label, place=palermo, radius_km=0)]
+        ),
+        preferences=Preferences(),
+        exclusions=Exclusions(),
+        writing_style=WritingStyle(),
+    )
+
+    text = build_parse_input("add Belgrano", blocks, EVIDENCE, None)
+
+    # "Add Belgrano" must see the current area to keep it; coordinates are code's business.
+    assert f'"office_areas":[{{"place":"{label}","radius_km":0}}]' in text
+    assert "11524936" not in text and "-34.57" not in text
 
 
 def test_without_a_cv_there_are_no_suggestions():
@@ -122,7 +166,7 @@ async def test_parse_change_makes_one_call_with_the_request_last(fake_llm: FakeL
 def test_a_suggestion_for_a_field_the_user_already_settled_is_not_shown_to_the_parser():
     """Otherwise an "ok" could copy the CV's roles over the ones the user chose."""
     settled = ProfileBlocks(
-        constraints=Constraints(country="AR", home_location="Example City, Buenos Aires"),
+        constraints=Constraints(country="AR"),
         preferences=Preferences(target_roles=["Full-stack Developer", "AI Engineer"]),
         exclusions=Exclusions(),
         writing_style=WritingStyle(),
@@ -138,7 +182,7 @@ def test_a_suggestion_for_a_field_the_user_already_settled_is_not_shown_to_the_p
 
 def test_the_parser_sees_no_suggestions_section_when_nothing_is_left():
     settled = ProfileBlocks(
-        constraints=Constraints(citizenships=["AR"], home_location="Rosario"),
+        constraints=Constraints(country="AR", citizenships=["AR"]),
         preferences=Preferences(target_roles=["QA"], seniority="senior"),
         exclusions=Exclusions(),
         writing_style=WritingStyle(),

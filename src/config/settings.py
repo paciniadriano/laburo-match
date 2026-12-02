@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     extraction_batch_size: int = Field(default=1, gt=0)
     linking_chunk_size: int = Field(default=15, gt=0)
     job_max_age_days: int = Field(default=60, gt=0)  # some sources keep postings open for months
+    # The radius around where someone lives when they name no distance ("I live in Quilmes").
     default_max_commute_km: int = Field(default=30, gt=0)
 
     # --- Cost control (remote) ---

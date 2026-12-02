@@ -23,7 +23,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import UploadNotConfiguredError
 from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
-from src.models.build_profile import BuildProfileResult, SavedProfile
+from src.models.build_profile import BuildProfileResult, SavedConstraints, SavedProfile
 
 UPLOAD_HINT = (
     "Give the user this link to upload their CV as a PDF; it works for {minutes} minutes and "
@@ -82,7 +82,7 @@ async def build_profile_tool(
         languages=languages,
         vague_mentions=vague,
         saved=SavedProfile(
-            constraints=blocks.constraints,
+            constraints=SavedConstraints.of(blocks.constraints),
             preferences=blocks.preferences,
             exclusions=blocks.exclusions,
         ),

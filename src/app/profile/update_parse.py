@@ -70,9 +70,20 @@ def build_parse_input(
 
 
 def _profile_json(blocks: ProfileBlocks) -> str:
-    sections = ("constraints", "preferences", "exclusions", "writing_style")
-    parts = [f'"{name}": {getattr(blocks, name).model_dump_json()}' for name in sections]
-    return "{" + ", ".join(parts) + "}"
+    """The profile as the model may change it. Office areas go as the model writes them (the
+    confirmed label and the radius): coordinates and codes are code's business, and a label
+    resolves back to the same place."""
+    data = {
+        name: getattr(blocks, name).model_dump(mode="json")
+        for name in ("constraints", "preferences", "exclusions", "writing_style")
+    }
+    areas = blocks.constraints.office_areas
+    data["constraints"]["office_areas"] = (
+        None
+        if areas is None
+        else [{"place": area.label, "radius_km": area.radius_km} for area in areas]
+    )
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
 def _pending_json(pending: ProfileDiff) -> str:

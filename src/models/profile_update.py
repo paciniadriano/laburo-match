@@ -34,6 +34,13 @@ def _country_code(value: str) -> str:
     return code
 
 
+class AreaRequest(BaseModel):
+    """An office area as the user says it; code resolves `place` against GeoNames."""
+
+    place: str  # "Palermo, Buenos Aires", "Partido de Lanús"
+    radius_km: int | None  # 0 = only that place; null = where they live, no distance said
+
+
 class ConstraintsChange(BaseModel):
     country: str | None
     citizenships: list[str] | None
@@ -41,8 +48,7 @@ class ConstraintsChange(BaseModel):
     security_clearance: bool | None
     visa_sponsorship_needed: bool | None
     accepted_modalities: list[Modality] | None
-    home_location: str | None
-    max_commute_km: int | None
+    office_areas: list[AreaRequest] | None
 
     @field_validator("country")
     @classmethod

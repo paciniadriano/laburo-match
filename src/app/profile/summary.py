@@ -226,6 +226,12 @@ def _missing_field_question(field: str, inferred: CvInferredFields) -> str:
         return f"In which countries or regions may you legally work?{hint}"
     if field == "accepted_modalities":
         return "Which work modalities do you accept: remote, hybrid, on-site?"
+    if field == "office_areas":
+        hint = f" The CV says: {inferred.stated_location}." if inferred.stated_location else ""
+        return (
+            "Where can you go to an office for hybrid or on-site work? Tell me where you live and "
+            f"how many km you would travel, or the neighbourhoods or zones you accept.{hint}"
+        )
     if field == "target_roles":
         roles = ", ".join(inferred.suggested_target_roles)
         hint = f" The CV suggests: {roles}." if roles else ""

@@ -49,7 +49,17 @@ def test_a_confirmed_empty_citizenship_list_is_an_answer_but_never_asked_is_not(
 
 
 def test_nothing_is_left_when_every_field_is_settled():
-    constraints = Constraints(citizenships=["AR"], home_location="Example City, Buenos Aires")
+    constraints = Constraints(country="AR", citizenships=["AR"])
     preferences = Preferences(target_roles=["QA Engineer"], seniority="senior")
 
     assert open_suggestions(INFERRED, constraints, preferences) is None
+
+
+def test_the_location_reopens_for_office_areas_when_hybrid_is_accepted():
+    remote = Constraints(country="AR", citizenships=["AR"], accepted_modalities=["remote"])
+    hybrid = remote.model_copy(update={"accepted_modalities": ["remote", "hybrid"]})
+    preferences = Preferences(target_roles=["QA Engineer"], seniority="senior")
+
+    assert open_suggestions(INFERRED, remote, preferences) is None
+    still_open = open_suggestions(INFERRED, hybrid, preferences)
+    assert still_open is not None and still_open.location == INFERRED.stated_location
