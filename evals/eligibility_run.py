@@ -1,8 +1,9 @@
-"""Run the eligibility eval: the same path as `search_jobs` + `screen_batch`, minus the database.
+"""Run the eligibility eval: the same path as `search_jobs` + `screen_batch`.
 
 Source fields -> prefilter (code; a discard ends there, with no LLM call) -> posting text ->
-`job_extraction` (LLM) -> quote verification -> eligibility verdict (code). The facts are
-cached in the LLM layer (see `llm/eval_cache.py`), not in Postgres.
+`job_extraction` (LLM) -> quote verification -> where the job is (GeoNames, in the dev
+database: run `make migrate` first) -> eligibility verdict (code). The facts are cached in the
+LLM layer (see `llm/eval_cache.py`), not in Postgres; nothing is written to the database.
 
 Each item is judged for one or more profiles (`verdicts`: {"AR": ..., "BR": ...}), from one
 extraction, as in production: the facts belong to the job, the comparison to the user. An item
@@ -19,9 +20,12 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from evals.metrics.eligibility import Outcome
 from src import llm
 from src.app.eligibility.declared import Declared
+from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.jobs.candidate import Candidate
 from src.app.jobs.verify import verify_facts
@@ -83,6 +87,7 @@ class FixturePosting:
     location_text: str  # the source's countries, as the adapter would store them
     residence: str  # who may apply to a remote job, as the adapter would store it
     source: str = "Get on Board"  # the label the evidence names
+    office_text: str = ""  # the office cities the source declares, as the adapter stores them
 
 
 def parse_fixture(fixture: str) -> FixturePosting | None:
@@ -168,7 +173,9 @@ def load_posting(item: dict[str, Any]) -> EvalPosting:
     return EvalPosting(posting_text_as_served(fixture)[:JOB_TEXT_MAX_CHARS], parse_fixture(fixture))
 
 
-async def classify(item: dict[str, Any]) -> tuple[list[Outcome], Usage]:
+async def classify(
+    item: dict[str, Any], sessions: async_sessionmaker[AsyncSession] | None
+) -> tuple[list[Outcome], Usage]:
     """Every profile of one item. The prefilter depends on the profile, so it runs for each;
     the extraction runs once, only if some profile still needs it."""
     posting = load_posting(item)
@@ -187,20 +194,36 @@ async def classify(item: dict[str, Any]) -> tuple[list[Outcome], Usage]:
     result = await llm.run(JOB_EXTRACTION.name, posting.text)
     assert isinstance(result.output, JobFacts)
     facts = verify_facts(result.output, posting.text).facts  # made-up quotes are dropped
+    fields = posting.fields
+    located = None
+    if sessions is not None:  # tests of the runner itself have no database
+        async with sessions() as session:
+            located = await locate_job(
+                session,
+                facts,
+                posting.text,
+                fields.office_text if fields else "",
+                fields.location_text if fields else "",
+            )
     for name, expected, constraints in pending:
-        verdict = evaluate_eligibility(facts, constraints, _declared(posting.fields))
+        verdict = evaluate_eligibility(facts, constraints, _declared(fields), located)
         outcomes.append(Outcome(name, expected, verdict.verdict, verdict.reason))
     return outcomes, result.usage
 
 
-async def run_items(items: list[dict[str, Any]], concurrency: int = 4) -> RunReport:
+async def run_items(
+    items: list[dict[str, Any]],
+    concurrency: int = 4,
+    sessions: async_sessionmaker[AsyncSession] | None = None,
+) -> RunReport:
+    """`sessions` reach the database where GeoNames is loaded; None skips locating jobs."""
     report = RunReport()
     gate = asyncio.Semaphore(concurrency)
 
     async def one(item: dict[str, Any]) -> None:
         async with gate:
             try:
-                outcomes, usage = await classify(item)
+                outcomes, usage = await classify(item, sessions)
             except BudgetExceededError:
                 report.skipped_for_budget.append(item["job"])
             except LLMOutputError as error:

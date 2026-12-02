@@ -2,9 +2,13 @@
 
 from typing import Any
 
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
 from evals.eligibility_run import RunReport, run_items
 from evals.metrics.eligibility import CLASSES, Scores, score
 from evals.result import SuiteResult
+from src.config.settings import get_settings
+from src.db.session import make_engine
 from src.llm.tasks import JOB_EXTRACTION
 
 
@@ -42,7 +46,14 @@ def format_report(scores: Scores, run: RunReport) -> str:
 
 
 async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
-    report = await run_items(dataset["items"], concurrency=concurrency)
+    """Jobs are located with GeoNames in the dev database (`make migrate` loads it); the eval
+    only reads it."""
+    engine = make_engine(get_settings().database_url)
+    try:
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        report = await run_items(dataset["items"], concurrency=concurrency, sessions=sessions)
+    finally:
+        await engine.dispose()
     scores = score(report.outcomes)
     return SuiteResult(
         report=format_report(scores, report),

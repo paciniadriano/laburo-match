@@ -3,16 +3,21 @@
 import pytest
 
 from src.app.eligibility.declared import Declared
+from src.app.eligibility.job_places import JobOffice, JobPlaces, Precision
 from src.app.eligibility.result import DISCLAIMER
 from src.app.eligibility.rules import evaluate_eligibility
-from src.models.profile import Constraints
-from tests.factories import make_facts, make_restriction
+from src.models.profile import Constraints, OfficeArea
+from tests.factories import make_facts, make_place, make_restriction
 
 AR = Constraints(country="AR", citizenships=["AR"], work_authorizations=["AR"])
 LATAM = make_restriction(quotes=["Remote within Latin America"], places=["Latin America"])
 US_ONLY = make_restriction(
     quotes=["You must live in any US state"], places=["any US state"], place_scope="countries"
 )
+
+
+QUILMES = make_place("Quilmes", "PPLA2", "AR", "01/06658", -34.72031, -58.25435)
+AREA_QUILMES_30 = OfficeArea(label="Quilmes, Buenos Aires, AR", place=QUILMES, radius_km=30)
 
 
 def verdict(restrictions, constraints: Constraints = AR, **facts):
@@ -167,11 +172,11 @@ def test_an_unknown_profile_country_asks_the_user_instead_of_guessing():
 
 
 @pytest.mark.parametrize("modality", ["hybrid", "onsite"])
-def test_office_jobs_stay_doubtful_until_distances_are_checked(modality: str):
+def test_an_office_job_asks_for_office_areas_when_the_profile_has_none(modality: str):
     result = verdict([LATAM], work_modality=modality)
 
     assert result.verdict == "doubtful"
-    assert "not checked yet" in result.reason
+    assert result.profile_questions[0].startswith("Where can you go to an office?")
 
 
 def test_an_explicit_location_that_excludes_the_country_wins_over_the_office_doubt():
@@ -378,11 +383,11 @@ def test_an_office_in_another_country_is_not_eligible(modality: str):
     assert "Ecuador" in result.reason
 
 
-def test_an_office_in_the_users_country_waits_for_the_distance_check():
+def test_an_office_in_the_users_country_needs_the_office_areas_to_judge_the_distance():
     result = judged([], declared("hybrid", offices="Argentina"))
 
     assert result.verdict == "doubtful"
-    assert "distance" in result.reason
+    assert "office areas are not set" in result.reason
 
 
 def test_a_source_that_declares_nothing_changes_nothing():
@@ -476,12 +481,15 @@ def test_a_hybrid_job_stated_in_the_posting_is_not_eligible_for_someone_who_only
     assert "hybrid" in result.reason and "remote" in result.reason
 
 
-def test_a_modality_the_user_accepts_keeps_the_office_doubt_until_distances_are_checked():
-    both = AR.model_copy(update={"accepted_modalities": ["remote", "hybrid"]})
+def test_an_office_job_whose_office_is_not_said_asks_the_recruiter_where():
+    both = AR.model_copy(
+        update={"accepted_modalities": ["remote", "hybrid"], "office_areas": [AREA_QUILMES_30]}
+    )
     result = verdict([LATAM, HYBRID], both, work_modality="hybrid")
 
     assert result.verdict == "doubtful"
-    assert "not checked yet" in result.reason
+    assert "does not say where the office is" in result.reason
+    assert result.recruiter_questions == ["Where exactly is the office?"]
 
 
 def test_a_modality_only_inferred_by_the_model_never_rules_a_job_out():
@@ -689,3 +697,102 @@ def test_unknown_citizenships_never_rule_out_the_right_to_work_somewhere():
 
     assert result.verdict == "doubtful"
     assert result.profile_questions == ["Which citizenships do you hold?"]
+
+
+# --- offices and the person's office areas ---------------------------------------------------
+BUENOS_AIRES = make_place("Buenos Aires", "PPLC", "AR", "07", -34.61315, -58.37723)
+PALERMO = make_place("Palermo", "PPLX", "AR", "07/02014", -34.58856, -58.43053)
+LA_PLATA = make_place("La Plata", "PPLA", "AR", "01/06441", -34.92145, -57.95453)
+ROSARIO = make_place("Rosario", "PPLA2", "AR", "21/82084", -32.94682, -60.63932)
+SANTIAGO = make_place("Santiago", "PPLC", "CL", "12/131/13101", -33.45694, -70.64827)
+HYBRID_AR = AR.model_copy(
+    update={"accepted_modalities": ["remote", "hybrid"], "office_areas": [AREA_QUILMES_30]}
+)
+AREA_PALERMO_ONLY = OfficeArea(label="Palermo, CABA, AR", place=PALERMO, radius_km=0)
+
+
+def _at(*offices: JobOffice, cities: dict[str, str] | None = None) -> JobPlaces:
+    return JobPlaces(offices=list(offices), residence_countries=cities or {})
+
+
+def _office(place, precision: Precision = "city", declared=True, verified=True) -> JobOffice:
+    return JobOffice(place.name, place, precision, place.country_code, declared, verified)
+
+
+def located(restrictions, constraints, places: JobPlaces, source=None, **facts):
+    return evaluate_eligibility(
+        make_facts(restrictions=restrictions, **facts), constraints, source, places
+    )
+
+
+def test_an_office_within_the_areas_is_a_compatible_location_and_shows_the_distance():
+    result = located([], HYBRID_AR, _at(_office(PALERMO, "precise")), declared("hybrid"))
+
+    assert result.verdict == "eligible"
+    assert "within your office areas" in result.reason
+    assert result.warnings == ["Office: 22 km from Quilmes, Buenos Aires, AR"]
+
+
+def test_a_stated_office_job_out_of_reach_is_ruled_out_with_the_distance():
+    hybrid = located([], HYBRID_AR, _at(_office(SANTIAGO)), declared("hybrid", offices="Chile"))
+    far = located([HYBRID], HYBRID_AR, _at(_office(ROSARIO)), work_modality="hybrid")
+
+    # Another country: the source's office country already rules it out, as before.
+    assert hybrid.verdict == "not_eligible"
+    assert far.verdict == "not_eligible"
+    assert "Rosario" in far.reason and "outside your office areas" in far.reason
+    assert far.quotes == [HYBRID_QUOTE]
+
+
+def test_an_office_out_of_reach_never_rules_out_a_job_only_the_model_calls_hybrid():
+    result = located([LATAM], HYBRID_AR, _at(_office(ROSARIO)), work_modality="hybrid")
+
+    assert result.verdict == "doubtful"
+    assert result.recruiter_questions == ["Is the job remote, or must I go to the office?"]
+
+
+def test_a_city_office_just_beyond_the_radius_is_a_question_not_a_no():
+    # La Plata's centre is 35 km from Quilmes: with 30 km accepted, its office may be closer.
+    result = located([HYBRID], HYBRID_AR, _at(_office(LA_PLATA)), work_modality="hybrid")
+
+    assert result.verdict == "doubtful" and "about 35 km away" in result.reason
+
+
+def test_a_city_office_around_a_place_accepted_whole_asks_which_part():
+    only_palermo = HYBRID_AR.model_copy(update={"office_areas": [AREA_PALERMO_ONLY]})
+
+    result = located([HYBRID], only_palermo, _at(_office(BUENOS_AIRES)), work_modality="hybrid")
+
+    assert result.verdict == "doubtful"
+    assert "not which part" in result.reason
+    assert result.recruiter_questions == ["Where exactly is the office?"]
+
+
+def test_a_remote_job_ignores_offices():
+    result = located([LATAM], HYBRID_AR, _at(_office(LA_PLATA)), work_modality="remote")
+
+    assert result.verdict == "eligible" and result.warnings == []
+
+
+# --- cities the country table cannot read -----------------------------------------------------
+LIVE_IN_SANTIAGO = make_restriction(
+    quotes=["Debes vivir en Santiago"], places=["Santiago"], place_scope="countries"
+)
+CL = Constraints(country="CL", citizenships=["CL"], work_authorizations=["CL"])
+
+
+def test_a_city_in_another_country_rules_out_once_geonames_places_it():
+    placed = located([LIVE_IN_SANTIAGO], AR, _at(cities={"Santiago": "CL"}))
+    unplaced = located([LIVE_IN_SANTIAGO], AR, _at())
+
+    assert placed.verdict == "not_eligible" and "Santiago" in placed.reason
+    assert unplaced.verdict == "doubtful"  # as before: a place the code cannot read
+
+
+def test_a_city_in_the_users_own_country_asks_whether_anywhere_in_it_is_fine():
+    result = located([LIVE_IN_SANTIAGO], CL, _at(cities={"Santiago": "CL"}))
+
+    assert result.verdict == "doubtful"
+    assert result.recruiter_questions == [
+        "Is living in Santiago required, or is anywhere in Chile fine?"
+    ]

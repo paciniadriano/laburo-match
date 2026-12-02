@@ -1,4 +1,4 @@
-"""Screen one claimed job: extract its facts, judge eligibility, save the result at once."""
+"""Screen one claimed job: extract its facts, locate it, judge eligibility, save the result."""
 
 from dataclasses import dataclass, fields
 from datetime import datetime
@@ -6,9 +6,12 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
+from src.app.jobs.extraction import posting_text
 from src.app.screening.extract_batch import extract_one
 from src.app.screening.results import record_failure, save_verdict
+from src.db.models import Job
 from src.models.profile import Constraints
 
 
@@ -36,7 +39,8 @@ async def screen_one(
     now: datetime,
 ) -> ScreenStats:
     """Each verdict is saved as soon as it exists, in its own session: a round cut short by its
-    time budget keeps every job it finished. Eligibility is plain code, so it costs nothing."""
+    time budget keeps every job it finished. Locating the job is a few lookups in the GeoNames
+    table and eligibility is plain code, so neither costs an LLM call."""
     outcome = await extract_one(sessions, job_id)
     extracted = outcome.extracted
     async with sessions() as session:
@@ -44,7 +48,11 @@ async def screen_one(
             await record_failure(session, run_id, job_id, outcome.error)
             await session.commit()
             return ScreenStats(errors=1)
-        verdict = evaluate_eligibility(extracted.facts, constraints, outcome.declared)
+        job = await session.get_one(Job, job_id)
+        located = await locate_job(
+            session, extracted.facts, posting_text(job), job.office_text, job.location_text
+        )
+        verdict = evaluate_eligibility(extracted.facts, constraints, outcome.declared, located)
         await save_verdict(session, run_id, job_id, verdict, judged_hash, now)
         await session.commit()
     if extracted.from_cache:
