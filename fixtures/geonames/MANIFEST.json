@@ -2,7 +2,7 @@
   "source_url": "https://download.geonames.org/export/dump/allCountries.zip",
   "downloaded_on": "2026-12-02",
   "source_sha256": "17a2f5ffbb46976a505ed0b050d84a8bfbc007da41822abb1a96213b8f72447b",
-  "places_sha256": "1a2e2a4cf615878820d8c8f3e3053aaa03176982c67926e23cccb640f9201f98",
-  "places": 120,
+  "places_sha256": "ad11bfc39a18261261bedaa95507b7e8f4b87bd71478cdcf4318a5d51b478571",
+  "places": 139,
   "license": "CC BY 4.0, GeoNames (https://www.geonames.org)"
 }

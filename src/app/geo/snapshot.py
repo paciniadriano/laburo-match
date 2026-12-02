@@ -5,8 +5,10 @@ same dump always gives the same file. It keeps what a job posting or a person na
 cities and towns (500+ people, or a seat of government), neighbourhoods ("Palermo", "Las
 Condes", "Polanco": GeoNames often gives them population 0, which is why `cities500` alone
 missed most of them), and administrative areas down to the third level (provinces, partidos,
-comunas). The areas carry codes that nest like a path (`AR/01/06658` is Partido de Quilmes, and
-Bernal, inside it, has the same codes), which is how containment is decided without polygons.
+comunas), plus one row per country with its names in many languages ("Japan", "Japón",
+"Japão"), which only ever answer "which country is this?". The areas carry codes that nest
+like a path (`AR/01/06658` is Partido de Quilmes, and Bernal, inside it, has the same codes),
+which is how containment is decided without polygons.
 
 Only Latin-script alternate names are kept: postings and users write in English, Spanish and
 Portuguese, and the other scripts were a third of the size.
@@ -30,6 +32,8 @@ MIN_POPULATION = 500
 SEATS = frozenset({"PPLC", "PPLA", "PPLA2", "PPLA3", "PPLA4"})  # capitals and seats
 NEIGHBOURHOODS = frozenset({"PPLX"})
 AREAS = frozenset({"ADM1", "ADM2", "ADM3"})
+# Countries and dependent territories: read for their names, never returned as places.
+COUNTRIES = frozenset({"PCLI", "PCLD", "PCLF", "PCLS", "PCLIX", "PCL"})
 
 # Columns of GeoNames' dump (tab-separated, documented in its readme).
 _ID, _NAME, _ASCII, _ALTERNATES, _LAT, _LON, _CLASS, _CODE, _COUNTRY = range(9)
@@ -57,7 +61,7 @@ class PlaceRow:
 def keeps(feature_class: str, feature_code: str, population: int) -> bool:
     """The snapshot's rule: what a posting or a person may name as where they work or live."""
     if feature_class == "A":
-        return feature_code in AREAS
+        return feature_code in AREAS or feature_code in COUNTRIES
     if feature_class != "P":
         return False
     return population >= MIN_POPULATION or feature_code in SEATS or feature_code in NEIGHBOURHOODS

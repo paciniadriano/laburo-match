@@ -2,8 +2,8 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.geo.places import describe_place, places_within
-from src.app.geo.resolve import resolve_place
+from src.app.geo.places import describe_place, find_country, find_places, places_within
+from src.app.geo.resolve import country_of, resolve_place
 
 
 async def _resolved(session: AsyncSession, text: str, country: str = "", as_area: bool = False):
@@ -143,3 +143,37 @@ async def test_a_place_and_its_area_of_the_same_name_are_listed_once(places: Asy
     covered = [place.name for place in await places_within(places, palermo, 15)]
 
     assert covered.count("Partido de Avellaneda") + covered.count("Avellaneda") == 1
+
+
+async def test_a_country_the_hand_made_table_lacks_is_read_from_geonames_in_any_language(
+    places: AsyncSession,
+):
+    # "Japan" is not in config/data/locations.py; GeoNames also has two villages called Japan in
+    # Indonesia, which a country read as a place hint used to search around.
+    for text in ("Tokyo, Japan", "Tokyo, Japón"):
+        tokyo = await _resolved(places, text)
+        assert (tokyo.name, tokyo.country_code) == ("Tokyo", "JP")
+    assert await country_of(places, "Japão") == "JP"
+
+
+async def test_a_country_is_never_a_place(places: AsyncSession):
+    japan = await resolve_place(places, "Japan")
+
+    assert (japan.place, japan.choices) == (None, [])  # not the villages in Indonesia
+    assert all(place.feature_code != "PCLI" for place in await find_places(places, "Japan"))
+
+
+async def test_a_country_name_that_is_also_a_province_elsewhere_names_no_country(
+    places: AsyncSession,
+):
+    # Georgia is a country and a US state: a guess could place a job in the wrong country.
+    assert await find_country(places, "Georgia") == ""
+    assert await find_country(places, "Japan") == "JP"
+
+
+async def test_countries_are_never_listed_as_places_a_radius_covers(places: AsyncSession):
+    tokyo = await _resolved(places, "Tokyo", "JP")
+
+    covered = {place.name for place in await places_within(places, tokyo, 300)}
+
+    assert "Japan" not in covered

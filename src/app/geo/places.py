@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.geo.load import without_area_word
+from src.app.geo.snapshot import COUNTRIES
 from src.core.text import fold
 from src.db.models import GeoPlace
 from src.models.place import Place
@@ -25,12 +26,42 @@ async def find_places(session: AsyncSession, name: str, country_code: str = "") 
     folded = fold(name)
     if not folded:
         return []
-    query = select(GeoPlace).where(GeoPlace.names.contains([folded]))
+    query = select(GeoPlace).where(
+        GeoPlace.names.contains([folded]), GeoPlace.feature_code.not_in(COUNTRIES)
+    )
     if country_code:
         query = query.where(GeoPlace.country_code == country_code.upper())
     query = query.order_by(GeoPlace.population.desc(), GeoPlace.geonameid).limit(MAX_CANDIDATES)
     rows = (await session.scalars(query)).all()
     return [_place(row) for row in rows]
+
+
+async def find_country(session: AsyncSession, name: str) -> str:
+    """The ISO code of the country whose name, in any language GeoNames knows, is exactly
+    `name` ("Japan", "Japón", "Japão"); "" when none is, or when it is not one country.
+
+    A name that is also a province or state of another country ("Georgia": a country, and a US
+    state) says nothing for sure, so it gives "": a guess here could place a job in the wrong
+    country. The hand-made table in `config/data/locations.py` is asked first by the callers;
+    this covers the countries it does not list.
+    """
+    folded = fold(name)
+    if not folded:
+        return ""
+    rows = (
+        await session.execute(
+            select(GeoPlace.country_code, GeoPlace.feature_code).where(
+                GeoPlace.names.contains([folded]),
+                GeoPlace.feature_code.in_((*COUNTRIES, "ADM1")),
+            )
+        )
+    ).all()
+    countries = {code for code, feature in rows if feature in COUNTRIES}
+    if len(countries) != 1:
+        return ""
+    country = next(iter(countries))
+    provinces_elsewhere = {code for code, feature in rows if feature == "ADM1"} - {country}
+    return "" if provinces_elsewhere else country
 
 
 async def describe_place(session: AsyncSession, place: Place) -> str:
@@ -72,7 +103,7 @@ async def places_within(session: AsyncSession, centre: Place, radius_km: float) 
                 GeoPlace.feature_code.in_(("ADM2", "ADM3", "PPLX")),
                 GeoPlace.population >= NOTABLE_TOWN,
             ),
-            GeoPlace.feature_code != "ADM1",
+            GeoPlace.feature_code.not_in((*COUNTRIES, "ADM1")),
         )
         .order_by(GeoPlace.population.desc(), GeoPlace.geonameid)
     )

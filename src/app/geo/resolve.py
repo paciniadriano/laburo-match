@@ -5,11 +5,13 @@ Used where a person names the areas they accept, and confirms the result: a wron
 would decide every hybrid job they see, so anything unclear becomes a question. The rules, in
 order:
 
-1. Text after a comma is a hint: a country ("Argentina") narrows the search, anything else keeps
-   only candidates inside or near a place of that name ("Palermo, Buenos Aires" is not the
-   Palermo in Corrientes). A hint the snapshot does not know is ignored. A name the snapshot
-   lacks falls back to its hint, marked approximate ("Florida, Vicente López": GeoNames records
-   no population for Florida, so the snapshot does not keep it).
+1. A name that is a country ("Japan", "Mexico") is not a place: there is no point to measure
+   from, and GeoNames has villages called Japan in Indonesia. Text after a comma is a hint: a
+   country ("Argentina", "Japón") narrows the search, anything else keeps only candidates
+   inside or near a place of that name ("Palermo, Buenos Aires" is not the Palermo in
+   Corrientes). A hint the snapshot does not know is ignored. A name the snapshot lacks falls
+   back to its hint, marked approximate ("Florida, Vicente López": GeoNames records no
+   population for Florida, so the snapshot does not keep it).
 2. Candidates within `TWIN_KM` of each other are one place: GeoNames lists many places twice
    (Núñez as a neighbourhood point and as a CABA barrio area; Quilmes and Partido de Quilmes).
 3. The centre of a radius is a town or neighbourhood whenever one matches, an area only when
@@ -34,7 +36,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.geo.places import contains, distance_km, find_places
+from src.app.geo.places import contains, distance_km, find_country, find_places
 from src.config.data.countries import ISO_COUNTRY_CODES
 from src.config.data.locations import AREA_WORDS
 from src.core.places import resolve_places
@@ -65,7 +67,9 @@ async def resolve_place(
     """Resolve what a person wrote. `as_area`: the place is accepted whole ("only Palermo"),
     not as the centre of a radius."""
     name, hints = _split(text)
-    country, hints = _country_hint(hints, country_code)
+    country, hints = await _country_hint(session, hints, country_code)
+    if await country_of(session, name):
+        return Resolution(place=None, choices=[])  # a country is not a place to measure from
     candidates = await find_places(session, name, country)
     if not candidates and hints:
         fallback = await resolve_place(session, ", ".join(hints), country, as_area)
@@ -86,12 +90,15 @@ def _split(text: str) -> tuple[str, list[str]]:
     return (parts[0], parts[1:]) if parts else ("", [])
 
 
-def _country_hint(hints: list[str], country_code: str) -> tuple[str, list[str]]:
-    """A hint that is a country ("Argentina", "AR") sets the country; the profile's otherwise."""
+async def _country_hint(
+    session: AsyncSession, hints: list[str], country_code: str
+) -> tuple[str, list[str]]:
+    """A hint that is a country ("Argentina", "AR", "Japón") sets the country; the profile's
+    otherwise."""
     country = country_code.upper()
     rest: list[str] = []
     for hint in hints:
-        found = _country_of(hint)
+        found = await country_of(session, hint)
         if found:
             country = found
         else:
@@ -99,13 +106,18 @@ def _country_hint(hints: list[str], country_code: str) -> tuple[str, list[str]]:
     return country, rest
 
 
-def _country_of(hint: str) -> str:
-    if hint.strip().upper() in ISO_COUNTRY_CODES:
-        return hint.strip().upper()
-    resolved = resolve_places([hint])
-    if len(resolved.countries) == 1 and not resolved.unknown:
-        return next(iter(resolved.countries))
-    return ""
+async def country_of(session: AsyncSession, text: str) -> str:
+    """The country `text` names, whole: an ISO code, a country of the hand-made table (which
+    also knows regions and traps such as "New Mexico"), else a country GeoNames names that way
+    in any language ("Japan", "Japón"). "" when it is not exactly one country."""
+    if text.strip().upper() in ISO_COUNTRY_CODES:
+        return text.strip().upper()
+    resolved = resolve_places([text])
+    if resolved.countries or not resolved.unknown:
+        if len(resolved.countries) == 1 and not resolved.unknown:
+            return next(iter(resolved.countries))
+        return ""
+    return await find_country(session, text)
 
 
 async def _near_hint(
