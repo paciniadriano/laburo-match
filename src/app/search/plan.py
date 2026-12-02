@@ -1,4 +1,8 @@
-"""The search plan. Built by rule for now; an LLM planner replaces it later in phase 4."""
+"""The search plan: the target roles the user confirmed, by rule.
+
+No LLM plans the search: the roles were already proposed from the CV and confirmed by the
+user, and each source translates them to its own requests.
+"""
 
 from dataclasses import dataclass
 from typing import Any
