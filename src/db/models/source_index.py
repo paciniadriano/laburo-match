@@ -24,7 +24,7 @@ class SourceRequest(Base):
 
     id: Mapped[UuidPk]
     source: Mapped[str]
-    request_key: Mapped[str]  # built by the adapter: "front-end developer|ar|es"
+    request_key: Mapped[str]  # built by the adapter: "frontend developer|AR|es"
     last_fetched_at: Mapped[datetime]
     # Opaque to everything but the adapter (Google Jobs keeps its date-filter tokens here).
     state: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")

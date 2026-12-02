@@ -293,8 +293,8 @@ async def test_a_full_counter_stops_that_search_and_keeps_what_others_found(
 
 def test_one_request_key_per_distinct_role_and_none_without_a_market():
     source = GoogleJobsSource(httpx.AsyncClient(), "KEY", Quota(), MIN_LEFT)
-    assert source.request_keys(_query("Front-End Developer", "front-end  developer", "QA")) == [
-        "front-end developer|AR|es",
+    assert source.request_keys(_query("Front-End Developer", "frontend  developer", "QA")) == [
+        "frontend developer|AR|es",
         "qa|AR|es",
     ]
     assert source.request_keys(_query("Dev", country="JP")) == []
@@ -313,7 +313,7 @@ async def test_a_first_answer_comes_back_with_its_jobs_and_a_state_holding_the_w
     respx_mock.get(SERPAPI_URL).respond(json=FRONTEND)
     with clock.freeze(NOW):
         result = await _ask_all(_source(client), _query("Front-End Developer"))
-    answer = result.answered["front-end developer|AR|es"]
+    answer = result.answered["frontend developer|AR|es"]
     assert len(answer.external_ids) == 10
     assert answer.state["week"] == date_tokens(FRONTEND, "es")["week"]
     assert answer.state["last_full_at"] == NOW.isoformat()
@@ -332,11 +332,11 @@ async def test_a_due_key_with_tokens_asks_only_for_last_week(
     }
     with clock.freeze(NOW):
         result = await _source(client).fetch(
-            _query("Front-End Developer"), {"front-end developer|AR|es": state}
+            _query("Front-End Developer"), {"frontend developer|AR|es": state}
         )
     params = route.calls.last.request.url.params
     assert (params["q"], params["uds"]) == (week["q"], week["uds"])
-    answer = result.answered["front-end developer|AR|es"]
+    answer = result.answered["frontend developer|AR|es"]
     assert answer.state["last_full_at"] == state["last_full_at"]  # still the old full fetch
     assert len(answer.external_ids) == 6
 
@@ -351,7 +351,7 @@ async def test_a_key_that_failed_is_left_out_of_the_answers_so_it_stays_due(
 
     respx_mock.get(SERPAPI_URL).mock(side_effect=answer)
     result = await _ask_all(_source(client), _query("Front-End Developer", "Broken"))
-    assert list(result.answered) == ["front-end developer|AR|es"]
+    assert list(result.answered) == ["frontend developer|AR|es"]
 
 
 async def test_no_results_is_an_answer_so_the_key_is_fresh_until_next_week(
@@ -379,9 +379,9 @@ async def test_after_a_long_gap_the_key_asks_last_month_with_one_search(
     quota = Quota()
     with clock.freeze(NOW):
         result = await _source(client, quota=quota).fetch(
-            _query("Front-End Developer"), {"front-end developer|AR|es": _state_fetched(21)}
+            _query("Front-End Developer"), {"frontend developer|AR|es": _state_fetched(21)}
         )
     month = date_tokens(FRONTEND, "es")["month"]
     assert [call.request.url.params["uds"] for call in route.calls] == [month["uds"]]
     assert len(quota.calls) == 1
-    assert "front-end developer|AR|es" in result.answered
+    assert "frontend developer|AR|es" in result.answered

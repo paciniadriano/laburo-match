@@ -47,8 +47,9 @@ def _state(**changes: object) -> dict:
 
 
 def test_the_key_is_the_role_as_google_matches_it_plus_the_market():
-    assert request_key("Front-End  Developer", "AR") == "front-end developer|AR|es"
+    assert request_key("Front-End  Developer", "AR") == "frontend developer|AR|es"
     assert request_key("front-end developer", "AR") == request_key("Front-End Developer", "AR")
+    assert request_key("Frontend Developer", "AR") == request_key("Front-End Developer", "AR")
 
 
 def test_the_week_and_month_tokens_come_from_the_date_filter_of_a_full_answer():

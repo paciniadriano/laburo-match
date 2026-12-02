@@ -228,14 +228,20 @@ MARKETS: dict[str, tuple[str, str]] = {
 }
 
 
+def _same_query(role: str) -> str:
+    """Spellings Google treats as one query (case, spacing, hyphens) become one: "Front-End
+    Developer" and "frontend developer" share a request, and its answer, across users."""
+    return " ".join(role.split()).casefold().replace("-", "")
+
+
 def distinct_roles(roles: tuple[str, ...]) -> list[str]:
-    """One query per distinct role (ignoring case and spacing), at most `MAX_ROLES`: Google
-    already matches spellings and synonyms, so more queries would only spend credits."""
+    """One query per distinct role, at most `MAX_ROLES`, each in the spelling the user wrote
+    first: Google already matches spellings and synonyms, so more would only spend credits."""
     seen: dict[str, str] = {}
     for role in roles:
         cleaned = " ".join(role.split())
         if cleaned:
-            seen.setdefault(cleaned.casefold(), cleaned)
+            seen.setdefault(_same_query(cleaned), cleaned)
     return list(seen.values())[:MAX_ROLES]
 
 
@@ -328,9 +334,9 @@ _DATE_FILTER = {
 
 def request_key(role: str, country: str) -> str:
     """One key per query Google is asked, shared by every user who searches the same role in
-    the same market: "front-end developer|AR|es"."""
+    the same market: "frontend developer|AR|es"."""
     _, hl = MARKETS[country]
-    return f"{' '.join(role.split()).casefold()}|{country}|{hl}"
+    return f"{_same_query(role)}|{country}|{hl}"
 
 
 def date_tokens(answer: dict[str, Any], hl: str) -> dict[str, SourceState]:

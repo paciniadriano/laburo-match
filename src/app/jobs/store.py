@@ -41,7 +41,10 @@ async def upsert_shared_jobs(
 ) -> list[Candidate]:
     """Insert new jobs and refresh known ones, in one statement; returns what is now stored."""
     # Two rows with the same key in one statement make Postgres refuse it, so keep the last.
-    unique = {(job.source, job.external_id): job for job in jobs}
+    # Sorted, so every upsert locks shared rows in the same order: two users refreshing the
+    # same jobs at once then wait for each other instead of deadlocking.
+    by_key = {(job.source, job.external_id): job for job in jobs}
+    unique = {key: by_key[key] for key in sorted(by_key)}
     if not unique:
         return []
     unknown = {job.source for job in unique.values()} - set(SOURCES)
