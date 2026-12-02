@@ -69,7 +69,8 @@ async def screen_round(
             claimed = await claim_jobs(session, run_id, user_id, 1, now, limits.stale_after_seconds)
             await session.commit()  # visible to other calls before the slow work begins
         if not claimed:
-            room[0] = 0  # the queue is empty: every worker can stop
+            # Only this worker stops. A job still in flight in another worker can fail and go
+            # back to the queue for its retry; stopping every worker here would strand it.
             return None
         return claimed[0]
 

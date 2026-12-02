@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
+import anyio
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -116,6 +117,29 @@ async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
     crashes = [r for r in caplog.records if r.getMessage() == "screening crashed"]
     assert len(crashes) == 2 and crashes[0].exc_info  # one per attempt, with the traceback
+
+
+async def test_a_job_that_fails_after_the_others_finish_is_still_retried(
+    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+):
+    """The other worker finds the queue empty while the failing job is still in flight; the job
+    goes back to the queue afterwards and must still get its retry in this round."""
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    poison = (await _rows(committed_sessions, run_id))["Role 1"].job_id
+    real_save = screen_module.save_verdict
+
+    async def slow_crash(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
+        if job_id == poison:
+            await anyio.sleep(0.3)  # long enough for the other worker to run dry
+            raise RuntimeError("boom")
+        await real_save(session, run_id, job_id, *args)
+
+    monkeypatch.setattr(screen_module, "save_verdict", slow_crash)
+
+    await _round(committed_sessions, user_id, run_id)
+    rows = await _rows(committed_sessions, run_id)
+
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
 
 
 async def test_a_finished_job_is_never_screened_again(committed_sessions: Sessions):
