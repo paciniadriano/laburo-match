@@ -84,6 +84,10 @@ class JobSource(Protocol):
     # How many days an answer stays good. 0 = asked on every search and never indexed (a free
     # source, and every replay: a demo must neither read nor write the shared index).
     refresh_days: int
+    # How long one of its jobs may be shown without the source confirming it again. 0 = no
+    # limit (it leaves by age). Get on Board's terms set 24: before showing its jobs, a tool
+    # refreshes the requests that are due, and a job still unconfirmed after that is not shown.
+    max_unseen_hours: int
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         """The requests this query becomes, each named by a key the source builds itself (the

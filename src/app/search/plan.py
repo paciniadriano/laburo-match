@@ -7,7 +7,9 @@ user, and each source translates them to its own requests.
 from dataclasses import dataclass
 from typing import Any
 
-from src.models.profile import Preferences
+from src.config.constants import SEARCH_FETCH_LIMIT
+from src.models.profile import Constraints, Preferences
+from src.sources.base import SourceQuery
 
 
 @dataclass(frozen=True)
@@ -28,3 +30,14 @@ class SearchPlan:
 
 def build_plan(preferences: Preferences) -> SearchPlan:
     return SearchPlan(target_roles=tuple(preferences.target_roles or ()))
+
+
+def source_query(target_roles: tuple[str, ...], constraints: Constraints) -> SourceQuery:
+    """What the sources are asked for this profile. A search and a refresh before showing jobs
+    ask the same, so they share the same request keys in the index."""
+    return SourceQuery(
+        max_jobs=SEARCH_FETCH_LIMIT,
+        target_roles=target_roles,
+        country=constraints.country or "",
+        accepted_modalities=tuple(constraints.accepted_modalities or ()),
+    )

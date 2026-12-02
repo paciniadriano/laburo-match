@@ -13,7 +13,7 @@ from src.app.jobs.store import upsert_shared_jobs
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import complete_from_index, fetch_all
 from src.app.search.hint import search_next_step
-from src.app.search.plan import build_plan
+from src.app.search.plan import build_plan, source_query
 from src.app.search.runs import (
     create_run,
     job_ids_already_seen,
@@ -21,14 +21,13 @@ from src.app.search.runs import (
     take_over_unfinished,
 )
 from src.app.search.selection import select_for_screening
-from src.config.constants import SEARCH_FETCH_LIMIT
 from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ProfileRequiredError
 from src.db.models import Profile
 from src.models.profile import Constraints, Exclusions, Preferences
 from src.models.search import SearchSummary
-from src.sources.base import JobSource, SourceQuery
+from src.sources.base import JobSource
 
 
 async def search_jobs_tool(
@@ -52,13 +51,7 @@ async def search_jobs_tool(
     # 2. Plan, ask the sources for what is due (the query index answers the rest), store what
     #    they returned, and add what the index already knew.
     plan = build_plan(preferences)
-    query = SourceQuery(
-        max_jobs=SEARCH_FETCH_LIMIT,
-        target_roles=plan.target_roles,
-        country=constraints.country or "",
-        accepted_modalities=tuple(constraints.accepted_modalities or ()),
-    )
-    fetched = await fetch_all(session, sources, query, now)
+    fetched = await fetch_all(session, sources, source_query(plan.target_roles, constraints), now)
     stored = await upsert_shared_jobs(session, fetched.jobs, now)
     gathered = await complete_from_index(session, fetched, stored, now)
     stored = gathered.candidates

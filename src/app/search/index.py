@@ -85,14 +85,21 @@ async def record_answers(
         )
 
 
-async def indexed_job_ids(session: AsyncSession, source: str, keys: list[str]) -> set[UUID]:
-    """Every job the given requests have found so far."""
+async def indexed_job_ids(
+    session: AsyncSession, source: str, keys: list[str], seen_after: datetime | None = None
+) -> set[UUID]:
+    """Every job the given requests have found so far; with `seen_after`, only those the source
+    returned since then (a source whose jobs must be confirmed to be shown)."""
     if not keys:
         return set()
-    rows = await session.scalars(
+    query = (
         select(SourceRequestJob.job_id)
         .join(SourceRequest, SourceRequest.id == SourceRequestJob.request_id)
         .where(SourceRequest.source == source, SourceRequest.request_key.in_(keys))
         .distinct()
     )
-    return set(rows)
+    if seen_after is not None:
+        query = query.join(Job, Job.id == SourceRequestJob.job_id).where(
+            Job.last_seen_at >= seen_after
+        )
+    return set(await session.scalars(query))

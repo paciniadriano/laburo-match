@@ -10,27 +10,39 @@ from uuid import UUID
 import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.jobs.freshness import unseen_cutoffs
 from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
+from src.app.search.fetch import refresh_before_showing
+from src.app.search.plan import source_query
 from src.app.search.runs import add_screening_counters, load_run, mark_run_done
 from src.config.settings import Settings
 from src.core import clock
 from src.models.screening import ScreenBatchResult
+from src.sources.base import JobSource
 
 
 async def screen_batch_tool(
-    sessions: async_sessionmaker[AsyncSession], settings: Settings, user_id: UUID, run_id: str
+    sessions: async_sessionmaker[AsyncSession],
+    sources: list[JobSource],
+    settings: Settings,
+    user_id: UUID,
+    run_id: str,
 ) -> ScreenBatchResult:
     now = clock.now()
 
     # 1. The run must be the user's and still usable; screening needs the user's profile, and
-    #    each verdict records which profile it was made with.
+    #    each verdict records which profile it was made with. The jobs that must be confirmed
+    #    to be shown are confirmed now (nothing is asked if a search did it recently).
     async with sessions() as session:
         run = await load_run(session, user_id, run_id, now)
         judging = await load_judging_profile(session, user_id)
+        query = source_query(judging.target_roles, judging.constraints)
+        warnings = await refresh_before_showing(session, sources, query, now)
+        await session.commit()
     judged_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
 
     # 2. One round: workers take the next jobs, most relevant first, for about
@@ -52,7 +64,8 @@ async def screen_batch_tool(
     async with sessions() as session:
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         target_roles = tuple(run.plan.get("target_roles") or ())  # what this search looked for
-        result = await build_screen_result(session, run.id, target_roles)
+        cutoffs = unseen_cutoffs(sources, now)
+        result = await build_screen_result(session, run.id, target_roles, cutoffs, warnings)
         if result.status == "done":
             await mark_run_done(session, run.id)
         await session.commit()

@@ -3,9 +3,11 @@
 Each job is shown with the user's most recent finished row across all their runs, so a job
 seen in several searches appears once, with its latest judgement. A latest verdict made with
 another profile is left out and only counted: the next search judges again whatever it still
-brings, and what it no longer brings (a role the user dropped) should stop showing.
+brings, and what it no longer brings (a role the user dropped) should stop showing. So is a job
+its source no longer lists (see `freshness`).
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
@@ -13,11 +15,20 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.jobs.freshness import Cutoffs, still_listed
 from src.config.constants import PREFILTER_REASON_TEXT
 from src.core.relevance import title_relevance
 from src.db.models import Job, RunJob
 from src.models.listing import ListedJob, ListStatus
 from src.sources.registry import source_label
+
+
+@dataclass(frozen=True)
+class JudgedPage:
+    items: list[ListedJob]
+    total: int  # in this status, all pages
+    older_profile: int  # left out: judged with another profile
+    no_longer_listed: int  # left out: their source has not confirmed them recently enough
 
 
 async def list_judged_jobs(
@@ -29,9 +40,9 @@ async def list_judged_jobs(
     current_hash: str,
     now: datetime,
     target_roles: tuple[str, ...] = (),
-) -> tuple[list[ListedJob], int, int]:
-    """One page of jobs in `status`, the total, and how many were left out because they were
-    judged with another profile.
+    cutoffs: Cutoffs | None = None,
+) -> JudgedPage:
+    """One page of jobs in `status`, with what was left out and why.
 
     `all`: eligible first, then the title closest to `target_roles`, then the newest posting.
     `filtered`: the newest first.
@@ -65,13 +76,15 @@ async def list_judged_jobs(
     )
     # Ordered in Python: title relevance is not something SQL can compute. A user has at most a
     # few hundred judged jobs, so reading them all to sort one page is cheap.
-    ordered = sorted(rows.all(), key=lambda r: _order(r[0], r[2], status, target_roles))
+    judged = rows.all()
+    listed = [r for r in judged if still_listed(r[0].source, r[0].last_seen_at, cutoffs or {})]
+    ordered = sorted(listed, key=lambda r: _order(r[0], r[2], status, target_roles))
     page = ordered[offset : offset + limit]
     items = [
         _listed(job, prefilter, verdict, reason, screened_at, now)
         for job, prefilter, verdict, reason, screened_at in page
     ]
-    return items, len(ordered), older_profile or 0
+    return JudgedPage(items, len(ordered), older_profile or 0, len(judged) - len(listed))
 
 
 def _order(

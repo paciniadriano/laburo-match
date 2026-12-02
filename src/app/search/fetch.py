@@ -9,7 +9,8 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.candidate import Candidate
-from src.app.jobs.store import load_candidates
+from src.app.jobs.freshness import Cutoffs, unseen_cutoffs
+from src.app.jobs.store import load_candidates, upsert_shared_jobs
 from src.app.search.index import RequestPlan, indexed_job_ids, plan_requests, record_answers
 from src.sources.base import JobSource, RequestAnswer, SourceJob, SourceQuery, SourceResult
 from src.sources.registry import source_label
@@ -26,6 +27,8 @@ class Fetched:
     # this search (asked or not), whose jobs found so far still count.
     answered: dict[str, dict[str, RequestAnswer]] = field(default_factory=dict)
     keys: dict[str, list[str]] = field(default_factory=dict)
+    # Sources whose jobs are shown only while recently confirmed: what the index may add.
+    cutoffs: Cutoffs = field(default_factory=dict)
 
 
 async def _fetch(source: JobSource, query: SourceQuery, plan: RequestPlan) -> SourceResult:
@@ -71,6 +74,7 @@ async def fetch_all(
         },
         answered={source.name: result.answered for source, _, result in indexed},
         keys={source.name: [*plan.fresh, *plan.due] for source, plan, _ in indexed},
+        cutoffs=unseen_cutoffs(sources, now),
     )
 
 
@@ -93,7 +97,29 @@ async def complete_from_index(
     by_source = dict(fetched.by_source)
     known: set[UUID] = set()
     for source, keys in fetched.keys.items():
-        only_indexed = await indexed_job_ids(session, source, keys) - stored_ids - known
+        seen_after = fetched.cutoffs.get(source)
+        found = await indexed_job_ids(session, source, keys, seen_after)
+        only_indexed = found - stored_ids - known
         by_source[source] = by_source.get(source, 0) + len(only_indexed)
         known |= only_indexed
     return Gathered(stored + await load_candidates(session, known), by_source)
+
+
+async def refresh_before_showing(
+    session: AsyncSession, sources: list[JobSource], query: SourceQuery, now: datetime
+) -> list[str]:
+    """Ask the sources whose jobs must be confirmed to be shown for their due requests, and
+    store what they say; returns their warnings.
+
+    Run by every tool before it shows jobs. Nothing is asked when another search or user
+    refreshed those requests recently: the index knows. A job the source no longer returns
+    keeps its old `last_seen_at`, which is what keeps it from being shown.
+    """
+    confirming = [source for source in sources if source.max_unseen_hours > 0]
+    if not confirming:
+        return []
+    fetched = await fetch_all(session, confirming, query, now)
+    await upsert_shared_jobs(session, fetched.jobs, now)
+    for source, answered in fetched.answered.items():
+        await record_answers(session, source, answered, now)
+    return fetched.warnings

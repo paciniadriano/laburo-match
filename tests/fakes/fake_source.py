@@ -22,6 +22,7 @@ class FakeSource:
         self.queries: list[SourceQuery] = []
 
     refresh_days = 0
+    max_unseen_hours = 0
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         return ["all"]
@@ -38,6 +39,7 @@ class ExplodingSource:
 
     name = "explosive"
     refresh_days = 0
+    max_unseen_hours = 0
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         return ["all"]
@@ -61,9 +63,11 @@ class IndexedFakeSource:
         refresh_days: int = 7,
         name: str = "getonbrd",
         failing: frozenset[str] = frozenset(),
+        max_unseen_hours: int = 0,
     ) -> None:
         self.name = name
         self.refresh_days = refresh_days
+        self.max_unseen_hours = max_unseen_hours
         self.jobs_by_key = jobs_by_key
         self.failing = failing
         self.calls: list[dict[str, SourceState | None]] = []

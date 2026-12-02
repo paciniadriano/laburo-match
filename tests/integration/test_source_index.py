@@ -111,6 +111,25 @@ async def test_the_index_is_shared_so_another_user_gets_the_jobs_without_a_new_r
     assert (summary.fetched, summary.to_screen) == (2, 2)
 
 
+async def test_a_job_its_source_stopped_returning_never_comes_back_from_the_index(
+    session: AsyncSession, user_id: UUID
+):
+    # Get on Board's shape: asked daily, and its jobs are shown only while confirmed (24 h).
+    source = IndexedFakeSource(
+        {"programming": _jobs("a", "b")}, refresh_days=1, max_unseen_hours=24
+    )
+    await _search(session, user_id, source)
+    source.jobs_by_key["programming"] = _jobs("a")  # "b" was taken down
+    asked = await _search(session, user_id, source, NOW + timedelta(hours=30))
+
+    friend = await _another_user(session)
+    from_index = await _search(session, friend, source, NOW + timedelta(hours=31))
+
+    assert len(source.calls) == 2  # the friend's search was answered by the index...
+    assert asked.fetched == 1
+    assert from_index.fetched == 1  # ...which still links "b", but it was not confirmed
+
+
 async def test_a_source_without_refresh_days_never_touches_the_index(
     session: AsyncSession, user_id: UUID
 ):

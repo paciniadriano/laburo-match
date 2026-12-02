@@ -23,6 +23,7 @@ from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
     FIXTURES_DIR,
+    RequestAnswer,
     SourceJob,
     SourceModality,
     SourceQuery,
@@ -168,50 +169,72 @@ def parse_job(item: Any) -> SourceJob | None:
 
 
 class GetOnBoardSource:
+    """The live API, behind the query index: one request key per category.
+
+    A category is asked at most once a day, whoever searches, and only one read in full (every
+    page, none failed) counts as answered. That is what lets the server tell a job the API no
+    longer returns (its category was read in full without it) from one it never asked about.
+    """
+
     name = NAME
+    refresh_days = 1  # its terms: what is shown is refreshed at least every 24 hours...
+    max_unseen_hours = 24  # ...and a job the API stops returning is gone within 24 hours
 
     def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep) -> None:
         self._client = client
         self._sleep = sleep
 
-    refresh_days = 0  # asked on every search, never indexed
-
     def request_keys(self, query: SourceQuery) -> list[str]:
-        return [ALL_KEY]
+        return list(categories_for(query.target_roles))
 
     async def fetch(
         self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
     ) -> SourceResult:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
-        for category in categories_for(query.target_roles):
+        answered: dict[str, RequestAnswer] = {}
+        for category in due:
             if len(jobs) >= query.max_jobs:
                 break
-            await self._fetch_category(category, query.max_jobs, jobs, warnings)
-        return SourceResult(list(jobs.values())[: query.max_jobs], warnings)
+            found, whole = await self._fetch_category(category, query.max_jobs, jobs, warnings)
+            if whole:
+                answered[category] = RequestAnswer(found, {})
+        return SourceResult(list(jobs.values())[: query.max_jobs], warnings, answered)
 
     async def _fetch_category(
         self, category: str, max_jobs: int, jobs: dict[str, SourceJob], warnings: list[str]
-    ) -> None:
+    ) -> tuple[tuple[str, ...], bool]:
+        """The ids this category returned, and whether every one of its pages was read."""
+        if category not in (ALWAYS, *CATEGORY_WORDS):  # a key from anywhere else: never asked
+            warnings.append(f"unknown category {category!r}, skipped.")
+            return (), False
+        found: list[str] = []
         skipped = 0
+        whole = False
         for page in range(1, MAX_PAGES_PER_CATEGORY + 1):
             payload = await self._get_page(category, page, warnings)
             if payload is None:
                 break
             items = payload.get("data")
-            for item in items if isinstance(items, list) else []:
+            if not isinstance(items, list):  # an answer we cannot read proves nothing is gone
+                warnings.append("unreadable answer, skipped.")
+                break
+            for item in items:
                 job = parse_job(item)
                 if job is None:
                     skipped += 1
                 else:
                     jobs.setdefault(job.external_id, job)
+                    found.append(job.external_id)
             total_pages = _dig(payload, "meta", "total_pages")
-            if not items or len(jobs) >= max_jobs or not isinstance(total_pages, int):
+            if not items or (isinstance(total_pages, int) and page >= total_pages):
+                whole = True
                 break
-            if page >= total_pages:
+            if len(jobs) >= max_jobs or not isinstance(total_pages, int):
                 break
         if skipped:
             warnings.append(f"{skipped} malformed job(s) skipped.")
+        return tuple(found), whole
 
     async def _get_page(
         self, category: str, page: int, warnings: list[str]
@@ -255,6 +278,7 @@ class GetOnBoardReplay:
         return items
 
     refresh_days = 0  # asked on every search, never indexed
+    max_unseen_hours = 0  # recorded data: nothing to confirm
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         return [ALL_KEY]

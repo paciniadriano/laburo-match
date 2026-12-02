@@ -432,6 +432,7 @@ class GoogleJobsSource:
 
     name = NAME
     refresh_days = REFRESH_DAYS
+    max_unseen_hours = 0  # its jobs leave by the profile's max age
 
     def __init__(
         self, client: httpx.AsyncClient, api_key: str, reserve: Reserve, min_left: int
@@ -526,6 +527,7 @@ class GoogleJobsReplay:
         ]
 
     refresh_days = 0  # asked on every search, never indexed
+    max_unseen_hours = 0  # recorded data: nothing to confirm
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         return [ALL_KEY]
