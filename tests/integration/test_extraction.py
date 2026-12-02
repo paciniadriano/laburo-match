@@ -119,3 +119,15 @@ async def test_a_changed_size_cap_re_extracts_only_the_postings_it_cut(
 
     assert (await extract_job_facts(session, short)).from_cache  # it fitted either way
     assert not (await extract_job_facts(session, long)).from_cache  # it can now be read whole
+
+
+async def test_a_declared_office_is_stored_refreshed_and_read_back_by_the_search_steps(
+    session: AsyncSession,
+):
+    office = {"modality": "hybrid", "office_text": "Santiago, Chile"}
+    (first,) = await upsert_shared_jobs(session, [make_source_job("a", **office)], NOW)
+    moved = {"modality": "hybrid", "office_text": "Valparaíso, Chile"}
+    (second,) = await upsert_shared_jobs(session, [make_source_job("a", **moved)], NOW)
+
+    assert first.office_text == "Santiago, Chile"
+    assert (second.job_id, second.office_text) == (first.job_id, "Valparaíso, Chile")

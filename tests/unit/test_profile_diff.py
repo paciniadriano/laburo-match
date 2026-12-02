@@ -118,17 +118,14 @@ def test_the_llm_schema_has_every_field_required_as_strict_output_demands(
 
 def test_a_value_the_profile_rejects_is_dropped_and_the_rest_stays():
     diff = make_diff(
-        constraints={"country": "UY", "max_commute_km": -5},
+        constraints={"country": "UY"},
         writing_style={"notes": "x" * 501, "tone": "casual"},
     )
 
     kept, dropped = drop_invalid_fields(CURRENT, diff)
 
-    assert dropped == [
-        "constraints.max_commute_km: not a valid value",
-        "writing_style.notes: not a valid value",
-    ]
+    assert dropped == ["writing_style.notes: not a valid value"]
     after = apply_field_changes(CURRENT, kept)  # no longer raises
     assert after.constraints.country == "UY"
-    assert after.constraints.max_commute_km is None
+    assert after.writing_style.notes is None
     assert after.writing_style.tone == "casual"

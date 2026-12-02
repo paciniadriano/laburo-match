@@ -123,6 +123,18 @@ class CvUnreadableError(CvRejectedError):
         )
 
 
+class UploadNotConfiguredError(DomainError):
+    """The server has no secret to sign upload links with: a setup problem, not the user's."""
+
+    error_code = "UPLOAD_NOT_CONFIGURED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The server cannot create upload links because UPLOAD_SIGNING_SECRET is empty. "
+            "Set it in the server's environment, restart, and try again."
+        )
+
+
 class UploadLinkInvalidError(DomainError):
     """The token was not signed by this server, was altered, or is for another purpose."""
 

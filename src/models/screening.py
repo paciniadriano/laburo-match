@@ -10,7 +10,7 @@ class JobCard(BaseModel):
     job_id: str  # the canonical id: what every other tool takes
     title: str
     company: str
-    source: str  # shown to the user: Get on Board requires naming it
+    source: str  # shown to the user: some sources' terms require naming them
     eligibility: Literal["eligible", "doubtful"]
     reason: str
     quotes: list[str]  # verbatim from the posting

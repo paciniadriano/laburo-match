@@ -3,7 +3,9 @@
 import json
 from typing import Any
 
+import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -59,6 +61,19 @@ async def test_a_new_user_gets_an_upload_link_only_they_can_use(
     token = result["upload_url"].split("#t=", 1)[1]
     assert verify_upload_token(token, SECRET, clock.now()) == user_id
     assert "call build_profile again" in result["next_step_hint"]
+
+
+async def test_without_a_signing_secret_the_host_is_told_what_to_configure(
+    engine: AsyncEngine,
+):
+    unconfigured = SETTINGS.model_copy(update={"upload_signing_secret": SecretStr("")})
+
+    async with Client(create_mcp_server(unconfigured, engine=engine, sources=[])) as client:
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("build_profile", {})
+
+    assert "[UPLOAD_NOT_CONFIGURED]" in str(caught.value)
+    assert "UPLOAD_SIGNING_SECRET" in str(caught.value)
 
 
 async def test_a_cv_read_at_upload_is_reviewed_without_calling_the_model(

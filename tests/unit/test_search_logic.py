@@ -1,25 +1,25 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 
 from src.app.jobs.candidate import Candidate
-from src.app.search.plan import build_plan
+from src.app.search.plan import build_plan, source_query
 from src.app.search.prefilter import office_abroad, prefilter_reason, residence_abroad
 from src.app.search.relevance import rank
 from src.core.relevance import title_relevance
-from src.models.profile import Preferences
+from src.models.profile import Constraints, Preferences
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 ROLES = ("Frontend Engineer", "Full-Stack Developer")
 
 
-def candidate(title: str, days_old: int | None = 1, closed: bool = False) -> Candidate:
+def candidate(title: str, days_old: int | None = 1) -> Candidate:
     return Candidate(
         job_id=uuid4(),
         title=title,
         posted_at=None if days_old is None else NOW - timedelta(days=days_old),
-        closed_at=NOW if closed else None,
     )
 
 
@@ -36,6 +36,21 @@ def candidate(title: str, days_old: int | None = 1, closed: bool = False) -> Can
 )
 def test_title_relevance_counts_shared_role_words(title: str, expected: int):
     assert title_relevance(title, ROLES) == expected
+
+
+@pytest.mark.parametrize(
+    ("title", "role"),
+    [
+        ("Front-end Web Angular Senior", "Frontend Engineer"),  # was 0: "front" + "end"
+        ("Frontend Developer", "Front-End Developer"),
+        ("Fullstack Developer", "Full-Stack Developer"),
+        ("Full Stack Developer", "Full-Stack Developer"),
+        ("Desarrolladores React", "React Developer"),  # Spanish plural
+    ],
+)
+def test_spellings_with_and_without_a_hyphen_or_a_plural_still_match(title: str, role: str):
+    plain = title_relevance(role, (role,))
+    assert 0 < title_relevance(title, (role,)) <= plain
 
 
 def test_without_target_roles_every_title_is_equally_relevant():
@@ -61,31 +76,99 @@ def test_rank_without_roles_is_just_newest_first():
 
 
 @pytest.mark.parametrize(
-    ("days_old", "closed", "expected"),
+    ("days_old", "expected"),
     [
-        (1, False, None),
-        (30, False, None),  # exactly at the limit is still fresh
-        (31, False, "too_old"),
-        (None, False, None),  # no date: never a reason to discard
-        (1, True, "closed"),
+        (1, None),
+        (30, None),  # exactly at the limit is still fresh
+        (31, "too_old"),
+        (None, None),  # no date: never a reason to discard
     ],
 )
-def test_prefilter_reasons(days_old: int | None, closed: bool, expected: str | None):
-    job = candidate("Frontend Engineer", days_old=days_old, closed=closed)
+def test_prefilter_reasons(days_old: int | None, expected: str | None):
+    job = candidate("Frontend Engineer", days_old=days_old)
 
     assert prefilter_reason(job, NOW, max_age_days=30) == expected
 
 
-def test_a_closed_job_is_reported_as_closed_even_when_it_is_also_old():
-    assert prefilter_reason(candidate("X", days_old=90, closed=True), NOW, 30) == "closed"
+@pytest.mark.parametrize(("seen_days_ago", "expected"), [(2, None), (30, None), (31, "too_old")])
+def test_an_undated_job_is_at_least_as_old_as_the_first_time_we_saw_it(
+    seen_days_ago: int, expected: str | None
+):
+    # Not a guess: a job first seen 31 days ago was published at least 31 days ago.
+    job = replace(
+        candidate("Frontend Engineer", days_old=None),
+        first_seen_at=NOW - timedelta(days=seen_days_ago),
+    )
+
+    assert prefilter_reason(job, NOW, max_age_days=30) == expected
+
+
+@pytest.mark.parametrize(
+    ("modality", "accepted", "expected"),
+    [
+        ("hybrid", ("remote",), "modality"),
+        ("onsite", ("remote", "hybrid"), "modality"),
+        ("hybrid", ("remote", "hybrid"), None),
+        ("remote", ("remote",), None),
+        ("unknown", ("remote",), None),  # the source does not say: screening decides
+        ("hybrid", (), None),  # the profile does not say: never a reason to discard
+    ],
+)
+def test_a_modality_the_source_declares_and_the_user_does_not_accept_is_discarded(
+    modality: str, accepted: tuple[str, ...], expected: str | None
+):
+    job = replace(candidate("Frontend Engineer"), modality=modality, location_text="Argentina")
+
+    assert prefilter_reason(job, NOW, 30, "AR", accepted) == expected
+
+
+def test_an_office_abroad_is_the_reason_given_before_the_modality():
+    job = replace(candidate("Frontend Engineer"), modality="hybrid", location_text="Chile")
+
+    assert prefilter_reason(job, NOW, 30, "AR", ("remote",)) == "office_abroad"
+
+
+@pytest.mark.parametrize(
+    ("company", "excluded", "expected"),
+    [
+        ("acme", ("Acme",), "excluded_company"),
+        ("acme corp", ("ACME",), "excluded_company"),  # the name as a whole word in the employer's
+        ("acmetrics", ("Acme",), None),  # a longer name that merely starts the same way
+        ("globant", ("Acme",), None),
+        ("", ("Acme",), None),  # no employer named: nothing to compare
+    ],
+)
+def test_an_employer_the_user_excluded_is_discarded(
+    company: str, excluded: tuple[str, ...], expected: str | None
+):
+    job = replace(candidate("Frontend Engineer"), company=company)
+
+    assert prefilter_reason(job, NOW, 30, excluded_companies=excluded) == expected
+
+
+@pytest.mark.parametrize(
+    ("title", "body", "expected"),
+    [
+        ("Frontend Engineer – Crypto exchange", "", "excluded_keyword"),
+        ("Frontend Engineer", "We build a casino platform.", "excluded_keyword"),
+        ("Frontend Engineer", "Plataforma de CASINO online", "excluded_keyword"),
+        ("Frontend Engineer", "Cryptography experience is a plus.", None),  # whole words only
+        ("Frontend Engineer", "A fintech for small shops.", None),
+    ],
+)
+def test_a_word_the_user_excluded_in_the_title_or_text_is_discarded(
+    title: str, body: str, expected: str | None
+):
+    job = replace(candidate(title), raw_text=body)
+
+    assert prefilter_reason(job, NOW, 30, excluded_keywords=("crypto", "Casino")) == expected
 
 
 def test_the_plan_names_its_roles_and_serializes_for_audit():
     plan = build_plan(Preferences(target_roles=["Frontend Engineer"]))
 
-    assert plan.categories == ("programming",)
     assert "Frontend Engineer" in plan.summary()
-    assert plan.to_json()["sources"] == {"getonbrd": {"categories": ["programming"]}}
+    assert plan.to_json() == {"kind": "deterministic", "target_roles": ["Frontend Engineer"]}
 
 
 def test_a_plan_without_roles_still_searches():
@@ -95,9 +178,27 @@ def test_a_plan_without_roles_still_searches():
     assert "any role" in plan.summary()
 
 
+def test_a_search_asks_for_the_first_five_roles_and_names_the_others():
+    # Each role is a paid Google Jobs search (up to 3 pages): five at most, and never silently.
+    roles = ["Frontend", "Backend", "Full-Stack", "Mobile", "QA", "AI Engineer", "Data"]
+
+    plan = build_plan(Preferences(target_roles=roles))
+
+    assert plan.target_roles == ("Frontend", "Backend", "Full-Stack", "Mobile", "QA")
+    assert plan.left_out == ("AI Engineer", "Data")
+    assert "AI Engineer, Data" in plan.warning()
+    assert source_query(tuple(roles), Constraints(country="AR")).target_roles == plan.target_roles
+
+
+def test_five_roles_or_fewer_leave_nothing_out():
+    plan = build_plan(Preferences(target_roles=["Frontend", "Backend"]))
+
+    assert (plan.left_out, plan.warning()) == ((), "")
+
+
 # --- office abroad -------------------------------------------------------------------------
 def at_office(modality: str, location: str, body: str = "3 dias en oficina") -> Candidate:
-    return Candidate(uuid4(), "Backend Developer", NOW, None, modality, location, body)
+    return Candidate(uuid4(), "Backend Developer", NOW, modality, location, body)
 
 
 @pytest.mark.parametrize("modality", ["hybrid", "onsite"])
@@ -127,9 +228,7 @@ def test_without_the_users_country_nothing_is_discarded_for_its_office():
 
 # --- remote, but only for other countries ----------------------------------------------------
 def remote_for(residence: str, body: str = "Trabajo 100% remoto") -> Candidate:
-    return Candidate(
-        uuid4(), "Backend Developer", NOW, None, "remote", "Remote", body, "", residence
-    )
+    return Candidate(uuid4(), "Backend Developer", NOW, "remote", "Remote", body, "", residence)
 
 
 def test_a_remote_job_only_for_people_in_other_countries_is_discarded():
@@ -160,3 +259,20 @@ def test_a_remote_job_stays_when_there_is_any_doubt(job: Candidate, why_it_stays
 def test_the_employers_policy_wins_over_what_the_prose_says(job: Candidate):
     """User decision: a declared office or residence elsewhere is enough, whatever the text."""
     assert prefilter_reason(job, NOW, 30, "AR") in {"office_abroad", "residence_abroad"}
+
+
+def test_a_source_query_carries_what_the_person_looks_for_not_a_sources_vocabulary():
+    from src.sources.base import SourceQuery
+
+    query = SourceQuery(
+        max_jobs=10,
+        target_roles=("Frontend Engineer",),
+        country="AR",
+        accepted_modalities=("remote",),
+    )
+
+    assert (query.target_roles, query.country, query.accepted_modalities) == (
+        ("Frontend Engineer",),
+        "AR",
+        ("remote",),
+    )

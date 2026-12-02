@@ -1,6 +1,7 @@
 """Read the user's profile, and keep its derived `is_complete` flag true to the data."""
 
 import re
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import exists, select, update
@@ -11,7 +12,7 @@ from src.app.profile.completeness import missing_required_fields
 from src.core.errors import ProfileRequiredError
 from src.db.models import CvFile, Evidence, Profile, User
 from src.models.cv_profile import CvInferredFields
-from src.models.profile import Constraints, Preferences
+from src.models.profile import Constraints, Exclusions, Preferences
 
 _LABEL = re.compile(r"E(\d+)")
 
@@ -22,6 +23,28 @@ async def load_constraints(session: AsyncSession, user_id: UUID) -> Constraints:
     if profile is None or not profile.is_complete:
         raise ProfileRequiredError()
     return Constraints.model_validate(profile.constraints)
+
+
+@dataclass(frozen=True)
+class JudgingProfile:
+    """The parts of a complete profile that decide which jobs a search keeps and how they are
+    judged."""
+
+    constraints: Constraints
+    target_roles: tuple[str, ...]
+    exclusions: Exclusions
+
+
+async def load_judging_profile(session: AsyncSession, user_id: UUID) -> JudgingProfile:
+    """What screening and listing judge with; meaningless without a complete profile."""
+    profile = await session.get(Profile, user_id)
+    if profile is None or not profile.is_complete:
+        raise ProfileRequiredError()
+    return JudgingProfile(
+        Constraints.model_validate(profile.constraints),
+        tuple(Preferences.model_validate(profile.preferences).target_roles or ()),
+        Exclusions.model_validate(profile.exclusions),
+    )
 
 
 async def load_target_roles(session: AsyncSession, user_id: UUID) -> tuple[str, ...]:

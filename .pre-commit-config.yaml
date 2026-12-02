@@ -26,6 +26,8 @@ repos:
         args: [--fix=lf]
       - id: check-added-large-files
         args: [--maxkb=1024]
+        # The pinned GeoNames snapshot (~21 MB) is the one large file on purpose.
+        exclude: ^data/geonames/
       - id: check-merge-conflict
       - id: check-yaml
       - id: check-toml

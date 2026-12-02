@@ -2,15 +2,17 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
+import anyio
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.screening import screen as screen_module
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.app.screening.screening_hash import screening_hash
 from src.db.models import Job, Profile, RunJob
 from src.llm import use_backend
 from src.models.profile import Constraints
@@ -19,6 +21,7 @@ from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
 from tests.fakes.probe_llm import ProbeLLM
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
+JUDGED = "profile-fingerprint"  # what screen_batch computes from the profile and hands down
 
 Sessions = async_sessionmaker[AsyncSession]
 
@@ -42,7 +45,7 @@ async def _round(
         profile = await session.get_one(Profile, user_id)
     constraints = Constraints.model_validate(profile.constraints)
     limits = RoundLimits(seconds, workers, max_jobs, stale_after_seconds=300)
-    return await screen_round(sessions, run_id, user_id, constraints, limits, NOW)
+    return await screen_round(sessions, run_id, user_id, constraints, JUDGED, limits, NOW)
 
 
 async def _rows(sessions: Sessions, run_id: UUID) -> dict[str, RunJob]:
@@ -65,12 +68,9 @@ async def test_screened_jobs_are_done_with_their_verdict_and_the_profile_fingerp
 
     assert (stats.screened, stats.errors, stats.llm_calls) == (3, 0, 3)
     assert (stats.input_tokens, stats.output_tokens) == (30, 6)
-    async with committed_sessions() as session:
-        profile = await session.get_one(Profile, user_id)
-    expected_hash = screening_hash(Constraints.model_validate(profile.constraints))
     for row in (await _rows(committed_sessions, run_id)).values():
         assert (row.status, row.eligibility) == ("done", "eligible")
-        assert row.screening_hash == expected_hash
+        assert row.screening_hash == JUDGED  # the profile fingerprint the round was given
         assert row.screened_at == NOW and row.claimed_at is None
         assert row.eligibility_quotes == ["Remote within Latin America"]
 
@@ -88,6 +88,58 @@ async def test_a_failing_job_gets_one_more_try_and_then_ends_failed(
     assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
     assert rows["Role 1"].last_error == "TimeoutError"
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
+
+
+async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes_on(
+    committed_sessions: Sessions,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+):
+    """A crash outside extraction (rules, saving) must count as that job's failed attempt, not
+    abort the call: otherwise one poison job would block the whole run for ever."""
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    poison = (await _rows(committed_sessions, run_id))["Role 1"].job_id
+    real_save = screen_module.save_verdict
+
+    async def save_or_crash(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
+        if job_id == poison:
+            raise RuntimeError("boom")
+        await real_save(session, run_id, job_id, *args)
+
+    monkeypatch.setattr(screen_module, "save_verdict", save_or_crash)
+
+    stats = await _round(committed_sessions, user_id, run_id)
+    rows = await _rows(committed_sessions, run_id)
+
+    assert stats.screened == 2  # the round finished instead of raising
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
+    assert rows["Role 1"].last_error == "RuntimeError"
+    assert rows["Role 0"].status == rows["Role 2"].status == "done"
+    crashes = [r for r in caplog.records if r.getMessage() == "screening crashed"]
+    assert len(crashes) == 2 and crashes[0].exc_info  # one per attempt, with the traceback
+
+
+async def test_a_job_that_fails_after_the_others_finish_is_still_retried(
+    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+):
+    """The other worker finds the queue empty while the failing job is still in flight; the job
+    goes back to the queue afterwards and must still get its retry in this round."""
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    poison = (await _rows(committed_sessions, run_id))["Role 1"].job_id
+    real_save = screen_module.save_verdict
+
+    async def slow_crash(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
+        if job_id == poison:
+            await anyio.sleep(0.3)  # long enough for the other worker to run dry
+            raise RuntimeError("boom")
+        await real_save(session, run_id, job_id, *args)
+
+    monkeypatch.setattr(screen_module, "save_verdict", slow_crash)
+
+    await _round(committed_sessions, user_id, run_id)
+    rows = await _rows(committed_sessions, run_id)
+
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
 
 
 async def test_a_finished_job_is_never_screened_again(committed_sessions: Sessions):

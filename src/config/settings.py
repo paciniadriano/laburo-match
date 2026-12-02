@@ -42,8 +42,12 @@ class Settings(BaseSettings):
 
     # --- Sources ---
     serpapi_api_key: SecretStr = SecretStr("")
-    serpapi_monthly_cap: int = Field(default=200, ge=0)
-    demo_mode: bool = False
+    # Searches of the plan never spent by the server: room for the playground, for searches
+    # running at the same time and for any delay before the account shows a search.
+    serpapi_min_searches_left: int = Field(default=50, ge=0)
+    # Names of the sources that call their real API, comma-separated. Empty = every source
+    # replays its recorded fixtures, so a fresh checkout never spends a paid quota by accident.
+    live_sources: str = ""
 
     # --- Observability ---
     opik_api_key: SecretStr = SecretStr("")
@@ -67,7 +71,8 @@ class Settings(BaseSettings):
     llm_concurrency: int = Field(default=4, gt=0)
     extraction_batch_size: int = Field(default=1, gt=0)
     linking_chunk_size: int = Field(default=15, gt=0)
-    job_max_age_days: int = Field(default=60, gt=0)  # Get on Board lists open postings for months
+    job_max_age_days: int = Field(default=60, gt=0)  # some sources keep postings open for months
+    # The radius around where someone lives when they name no distance ("I live in Quilmes").
     default_max_commute_km: int = Field(default=30, gt=0)
 
     # --- Cost control (remote) ---
@@ -78,6 +83,11 @@ class Settings(BaseSettings):
         """Build the settings from one env file (`None` = environment variables only)."""
         # pyright does not see pydantic-settings' `_env_file` argument in the synthesized __init__.
         return cls(_env_file=env_file)  # pyright: ignore[reportCallIssue]
+
+    @property
+    def live_source_names(self) -> set[str]:
+        """`LIVE_SOURCES` as a set of lowercase names, tolerating spaces and repeats."""
+        return {name.strip().lower() for name in self.live_sources.split(",") if name.strip()}
 
     @model_validator(mode="after")
     def _production_needs_secrets(self) -> Self:

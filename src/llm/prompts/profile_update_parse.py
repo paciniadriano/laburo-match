@@ -14,9 +14,9 @@ Output the NEW value of every field the user mentions and null for every field t
 - A list is the whole new list: to add an item, return the current items plus the new one; to remove one, return the rest. [] means the user confirms there is none ("no other citizenship", "no exclusions"); never use [] for "not mentioned".
 - When the user accepts the CV suggestions ("ok", "yes to the roles", "that's right"), copy the suggested values into the fields they accept. "ok" with nothing else accepts every suggestion shown; a correction overrides only the part it names ("ok, but I live in Córdoba").
 - When the input has a pending preview (changes already shown to the user, not yet saved), the request answers it. Output the pending changes together with what the request adds or corrects, as one diff: "ok", "the rest is fine" and saying nothing about a pending change all keep it; a pending change the user takes back is left out, and one they replace is replaced. Never drop a pending change the user did not ask to drop, and never add a change that is neither pending nor in the request.
-- Never infer one field from another: living in a country says nothing about citizenship or work authorization; a citizenship says nothing about where they live. The only link: a home location they state or accept also sets country to the country it is in.
+- Never infer one field from another: living in a country says nothing about citizenship or work authorization; a citizenship says nothing about where they live. The only link: a place where they say they live, or the CV's location they accept, also sets country to the country it is in.
 
-constraints.country: ISO 3166-1 alpha-2 code of the country where the user lives ("AR"). citizenships: codes of their nationalities. work_authorizations: codes of the countries where they may work besides their citizenships, or "EU". accepted_modalities: any of remote, hybrid, onsite. home_location: city, region and country as the user says it, never a street or number. max_commute_km: whole kilometres.
+constraints.country: ISO 3166-1 alpha-2 code of the country where the user lives ("AR"). citizenships: codes of their nationalities. work_authorizations: codes of the countries where they may work besides their citizenships, or "EU". accepted_modalities: any of remote, hybrid, onsite. office_areas: where they can go to an office for hybrid or on-site work, as a whole new list. Each item: place = a neighbourhood, town, partido or comuna as they name it, followed by its city or province after a comma when they say it ("Palermo, Buenos Aires"), never a street or number; radius_km = whole kilometres they would travel from it, 0 when they accept only that place ("only Belgrano and Palermo", "solo CABA"), null when they say where they live without a distance. A named zone ("zona sur", "zona norte", "the North Shore") becomes the administrative areas it is made of, each written with its type ("Partido de Lanús") and radius 0. The CV's location becomes an office area (radius null) only when they accept it and hybrid or on-site work is accepted.
 preferences.target_roles: job titles as the user says them. seniority: intern, junior, mid, senior, staff or lead. preferred_stack / avoided_stack: technologies they want or do not want to work with. min_salary: amount, ISO 4217 currency and period (year, month, hour); only when they give all three or the period is obvious ("USD 4000 a month").
 exclusions: companies and keywords whose jobs they never want to see; max_job_age_days for "nothing older than N days/weeks".
 writing_style: tone (formal, neutral, casual), length (short, standard), phrases to avoid, signature and short notes for application drafts, only when they talk about how drafts should read.
@@ -31,7 +31,7 @@ Background items are named only by the labels listed in the input; never invent 
 not_understood: every part of the request that fits no field, in the user's words, so they can rephrase it. Never drop a part silently and never squeeze it into a field it does not belong to."""
 
 EXAMPLE_INPUT = """Current profile:
-{"constraints": {"country": null, "citizenships": null, "work_authorizations": null, "security_clearance": null, "visa_sponsorship_needed": null, "accepted_modalities": null, "home_location": null, "max_commute_km": null}, "preferences": {"target_roles": null, "seniority": null, "preferred_stack": ["Python"], "avoided_stack": null, "min_salary": null}, "exclusions": {"companies": null, "keywords": null, "max_job_age_days": null}, "writing_style": {"tone": null, "length": null, "phrases_to_avoid": null, "signature": null, "notes": null}}
+{"constraints": {"country": null, "citizenships": null, "work_authorizations": null, "security_clearance": null, "visa_sponsorship_needed": null, "accepted_modalities": null, "office_areas": null}, "preferences": {"target_roles": null, "seniority": null, "preferred_stack": ["Python"], "avoided_stack": null, "min_salary": null}, "exclusions": {"companies": null, "keywords": null, "max_job_age_days": null}, "writing_style": {"tone": null, "length": null, "phrases_to_avoid": null, "signature": null, "notes": null}}
 
 Background items:
 E1 experience: Data Engineer, Orbital Freight (ongoing, to confirm)
@@ -47,7 +47,7 @@ location: Montevideo, Uruguay
 citizenships: UY
 
 <request>
-ok to everything, but add Platform Engineer to the roles. English B2, I still work at Orbital, and I graduated in Systems Engineering. I built our whole pipeline scheduling in Airflow there. Also I'd love a dog-friendly office.
+ok to everything, but add Platform Engineer to the roles. Remote, and hybrid too if the office is in Pocitos or Ciudad Vieja. English B2, I still work at Orbital, and I graduated in Systems Engineering. I built our whole pipeline scheduling in Airflow there. Also I'd love a dog-friendly office.
 </request>"""
 
 EXAMPLE_OUTPUT = json.dumps(
@@ -58,9 +58,11 @@ EXAMPLE_OUTPUT = json.dumps(
             "work_authorizations": None,
             "security_clearance": None,
             "visa_sponsorship_needed": None,
-            "accepted_modalities": None,
-            "home_location": "Montevideo, Uruguay",
-            "max_commute_km": None,
+            "accepted_modalities": ["remote", "hybrid"],
+            "office_areas": [
+                {"place": "Pocitos, Montevideo", "radius_km": 0},
+                {"place": "Ciudad Vieja, Montevideo", "radius_km": 0},
+            ],
         },
         "preferences": {
             "target_roles": ["Data Engineer", "Analytics Engineer", "Platform Engineer"],

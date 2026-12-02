@@ -3,6 +3,7 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import partial
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.config.settings import Settings
 from src.core.http import make_http_client
+from src.core.usage import reserve
 from src.db.session import make_engine, make_session_factory
 from src.prompts.workflow import server_instructions
 from src.routers.context import AppState
@@ -19,7 +21,7 @@ from src.routers.health import register_health_routes
 from src.routers.prompts import register_mcp_prompts
 from src.routers.tools import register_mcp_tools
 from src.routers.ui import register_ui_routes
-from src.sources.base import JobSource
+from src.sources.base import JobSource, SourceContext
 from src.sources.registry import build_sources
 
 logger = logging.getLogger(__name__)
@@ -53,12 +55,14 @@ def create_mcp_server(
     @asynccontextmanager
     async def lifespan(server: FastMCP) -> AsyncIterator[dict[str, AppState]]:
         own_engine = engine or make_engine(settings.database_url)
+        sessions = make_session_factory(own_engine)
         if sources is None:
             http_client = make_http_client()
-            active_sources = build_sources(settings, http_client)
+            context = SourceContext(http_client, settings, partial(reserve, sessions))
+            active_sources = build_sources(context)
         else:
             http_client, active_sources = None, sources
-        state = AppState(make_session_factory(own_engine), settings, active_sources)
+        state = AppState(sessions, settings, active_sources)
         running.append(state)
         try:
             yield {"app": state}

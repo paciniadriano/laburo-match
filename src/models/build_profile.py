@@ -64,11 +64,26 @@ class SuggestedFields(BaseModel):
     citizenships: list[str]  # ISO 3166-1 alpha-2
 
 
+class SavedConstraints(Constraints):
+    """The constraints as saved, with each office area as the line a person reads ("Palermo,
+    Ciudad Autónoma de Buenos Aires, AR (only there)"): coordinates and codes would only fill the
+    host's context."""
+
+    office_areas: list[str] | None = None
+
+    @classmethod
+    def of(cls, constraints: Constraints) -> SavedConstraints:
+        areas = constraints.office_areas
+        data = constraints.model_dump(exclude={"office_areas"})
+        lines = None if areas is None else [area.describe() for area in areas]
+        return cls.model_validate({**data, "office_areas": lines})
+
+
 class SavedProfile(BaseModel):
     """What the profile holds now, as the user confirmed it. `None` is a field never asked and
     `[]` one confirmed empty, so a host can tell "missing" from "none"."""
 
-    constraints: Constraints
+    constraints: SavedConstraints
     preferences: Preferences
     exclusions: Exclusions
 

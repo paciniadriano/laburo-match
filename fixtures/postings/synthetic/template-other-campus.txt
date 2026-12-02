@@ -1,0 +1,21 @@
+JOB s-template-other-campus | synthetic, modelled on a recorded template (see the dev item)
+title: Docente de Desarrollo Web Valparaíso Diurno
+aggregator fields: remote_modality=no_remote countries=['Chile'] cities=['Valparaíso, Chile'] lang=es
+
+[description_headline]
+Requerimientos del cargo
+
+[description]
+- Formación: Ingeniero(a) en Informática o carrera afín
+- Experiencia: Mínimo 3 años desarrollando aplicaciones web con JavaScript y React
+- Disponibilidad: Jornada diurna, martes y jueves de 08:30 a 12:40
+- Deseable experiencia docente en educación superior
+
+[projects]
+Instituto Técnico Cordillera es una institución de educación superior técnico profesional con más de 30 años de historia, presente en 9 sedes a lo largo de Chile.
+
+[functions]
+Instituto Técnico Cordillera Sede Valparaíso, Escuela de Informática, requiere contratar docente para la asignatura de Desarrollo Web, responsable de liderar el proceso de enseñanza y aprendizaje de acuerdo con el modelo educativo de la institución.
+
+[benefits]
+La institución ofrece un entorno educativo con trayectoria y desarrollo profesional. Jornada diurna en la sede Las Condes, posibilidad de integrarse a equipos multidisciplinarios y apoyo para el desarrollo docente.

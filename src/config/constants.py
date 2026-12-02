@@ -23,23 +23,26 @@ RUN_TTL_HOURS = 24
 PROFILE_CHANGE_TTL_MINUTES = 60
 # Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
 SEARCH_FETCH_LIMIT = 500
+# A search asks the sources for the first this many target roles (user decision, 2026-12-02):
+# each role is its own Google Jobs search of up to 3 paid pages, and the quota is shared by
+# every user. The others are named in the search's warnings and in the profile preview.
+MAX_SEARCHED_ROLES = 5
 
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2
 
-# How each source is named to the user. Get on Board's terms require showing it as the source.
-SOURCE_LABELS = {
-    "getonbrd": "Get on Board",
-    "google_jobs": "Google Jobs",
-    "pasted": "Pasted by you",
-}
+# Jobs the user pasted are not from a source: `source_label` names the others from the registry.
+PASTED_SOURCE = "pasted"
+PASTED_SOURCE_LABEL = "Pasted by you"
 
 # Why the search prefilter left a job out, in words for the host to pass on.
 PREFILTER_REASON_TEXT = {
-    "closed": "The posting is closed.",
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
     "residence_abroad": "Remote, but only for people who live in other countries.",
+    "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
+    "excluded_company": "An employer you excluded in your profile.",
+    "excluded_keyword": "Mentions a word you excluded in your profile.",
     "duplicate": "Another posting of the same opening was kept.",
 }
 

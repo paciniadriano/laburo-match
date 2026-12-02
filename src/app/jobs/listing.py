@@ -1,19 +1,35 @@
 """Read the jobs a user already has a verdict for, one page at a time.
 
 Each job is shown with the user's most recent finished row across all their runs, so a job
-seen in several searches appears once, with its latest judgement.
+seen in several searches appears once, with its latest judgement. A latest verdict made with
+another profile is left out and only counted: the next search judges again whatever it still
+brings, and what it no longer brings (a role the user dropped) should stop showing. So is a job
+its source no longer lists (see `freshness`), and one past the profile's maximum age.
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.config.constants import PREFILTER_REASON_TEXT, SOURCE_LABELS
+from src.app.jobs.freshness import Cutoffs, still_listed
+from src.config.constants import PREFILTER_REASON_TEXT
+from src.core.job_age import too_old
 from src.core.relevance import title_relevance
 from src.db.models import Job, RunJob
 from src.models.listing import ListedJob, ListStatus
+from src.sources.registry import source_label
+
+
+@dataclass(frozen=True)
+class JudgedPage:
+    items: list[ListedJob]
+    total: int  # in this status, all pages
+    older_profile: int  # left out: judged with another profile
+    no_longer_listed: int  # left out: their source has not confirmed them recently enough
 
 
 async def list_judged_jobs(
@@ -25,17 +41,19 @@ async def list_judged_jobs(
     current_hash: str,
     now: datetime,
     target_roles: tuple[str, ...] = (),
-) -> tuple[list[ListedJob], int]:
-    """One page of jobs in `status` and the total.
+    cutoffs: Cutoffs | None = None,
+    max_age_days: int | None = None,
+) -> JudgedPage:
+    """One page of jobs in `status`, with what was left out and why.
 
     `all`: eligible first, then the title closest to `target_roles`, then the newest posting.
     `filtered`: the newest first.
     """
     latest = (
         select(RunJob)
+        .ext(distinct_on(RunJob.job_id))
         .where(RunJob.user_id == user_id, RunJob.status == "done")
         .order_by(RunJob.job_id, RunJob.screened_at.desc().nulls_last())
-        .distinct(RunJob.job_id)
         .subquery()
     )
     row = latest.c
@@ -48,21 +66,32 @@ async def list_judged_jobs(
             row.prefilter_reason,
             row.eligibility,
             row.eligibility_reason,
-            row.screening_hash,
             row.screened_at,
         )  # fmt: skip
         .join(Job, Job.id == row.job_id)
-        .where(in_status)
+        .where(in_status, row.screening_hash == current_hash)
+    )
+    older_profile = await session.scalar(
+        select(func.count())
+        .select_from(latest)
+        .where(in_status, row.screening_hash != current_hash)
     )
     # Ordered in Python: title relevance is not something SQL can compute. A user has at most a
     # few hundred judged jobs, so reading them all to sort one page is cheap.
-    ordered = sorted(rows.all(), key=lambda r: _order(r[0], r[2], status, target_roles))
+    judged = [
+        r
+        for r in rows.all()
+        if max_age_days is None
+        or not too_old(r[0].posted_at, r[0].first_seen_at, now, max_age_days)
+    ]
+    listed = [r for r in judged if still_listed(r[0].source, r[0].last_seen_at, cutoffs or {})]
+    ordered = sorted(listed, key=lambda r: _order(r[0], r[2], status, target_roles))
     page = ordered[offset : offset + limit]
     items = [
-        _listed(job, prefilter, verdict, reason, judged_hash, screened_at, now, current_hash)
-        for job, prefilter, verdict, reason, judged_hash, screened_at in page
+        _listed(job, prefilter, verdict, reason, screened_at, now)
+        for job, prefilter, verdict, reason, screened_at in page
     ]
-    return items, len(ordered)
+    return JudgedPage(items, len(ordered), older_profile or 0, len(judged) - len(listed))
 
 
 def _order(
@@ -80,17 +109,15 @@ def _listed(
     prefilter_reason: str,
     eligibility: str,
     eligibility_reason: str,
-    judged_hash: str,
     screened_at: datetime | None,
     now: datetime,
-    current_hash: str,
 ) -> ListedJob:
     prefiltered = bool(prefilter_reason)
     return ListedJob(
         job_id=str(job.id),
         title=job.title,
         company=job.company,
-        source=SOURCE_LABELS.get(job.source, job.source),
+        source=source_label(job.source),
         verdict="filtered" if prefiltered else eligibility,  # pyright: ignore[reportArgumentType]
         reason=PREFILTER_REASON_TEXT.get(prefilter_reason, prefilter_reason)
         if prefiltered
@@ -99,6 +126,4 @@ def _listed(
         posted_at=job.posted_at,
         days_since_update=(now - screened_at).days if screened_at else 0,
         closed=job.closed_at is not None,
-        # A prefilter discard was never screened, so it has no profile fingerprint to compare.
-        stale=not prefiltered and judged_hash != current_hash,
     )

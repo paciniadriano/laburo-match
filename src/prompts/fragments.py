@@ -6,8 +6,8 @@ Hints, never security: every guard is enforced in server code.
 """
 
 PURPOSE = (
-    "laburo-match finds remote jobs and estimates whether the user can apply from where they "
-    "live, with the evidence from their own CV."
+    "laburo-match finds remote, hybrid and on-site jobs and estimates whether the user can "
+    "apply from where they live, with the evidence from their own CV."
 )
 
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.

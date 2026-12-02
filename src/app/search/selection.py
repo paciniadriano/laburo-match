@@ -59,12 +59,23 @@ def select_for_screening(
     max_age_days: int,
     limit: int,
     country: str | None = None,
+    accepted_modalities: tuple[str, ...] = (),
+    excluded_companies: tuple[str, ...] = (),
+    excluded_keywords: tuple[str, ...] = (),
 ) -> Selection:
     """Filter first, cap after: a discarded job never takes a place under the cap."""
     kept: list[Candidate] = []
     discarded: list[tuple[Candidate, str]] = []
     for candidate in fresh:
-        reason = prefilter_reason(candidate, now, max_age_days, country)
+        reason = prefilter_reason(
+            candidate,
+            now,
+            max_age_days,
+            country,
+            accepted_modalities,
+            excluded_companies,
+            excluded_keywords,
+        )
         if reason:
             discarded.append((candidate, reason))
         else:

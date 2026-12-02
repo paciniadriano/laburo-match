@@ -74,7 +74,7 @@ async def test_the_plan_and_funnel_are_stored_in_the_run_for_audit(
 
     run = await session.get_one(SearchRun, UUID(summary.run_id))
     assert run.kind == "search" and run.status == "running"
-    assert run.plan["sources"] == {"getonbrd": {"categories": ["programming"]}}
+    assert run.plan["kind"] == "deterministic"
     assert run.funnel["fetched"] == 1
     assert run.expires_at == NOW + timedelta(hours=24)
 
@@ -177,15 +177,15 @@ async def test_the_same_job_twice_in_one_batch_is_stored_once(session: AsyncSess
 async def test_a_source_warning_reaches_the_summary_and_a_crashing_source_does_not_stop_the_search(
     session: AsyncSession, user_id: UUID
 ):
-    good = FakeSource([make_source_job("a")], warnings=["Get on Board did not answer in time."])
+    good = FakeSource([make_source_job("a")], warnings=["did not answer in time."])
 
     with clock.freeze(NOW):
         summary = await search_jobs_tool(session, [good, ExplodingSource()], SETTINGS, user_id)
 
     assert summary.to_screen == 1
     assert summary.warnings == [
-        "Get on Board did not answer in time.",
-        "explosive: unexpected error, skipped.",
+        "Get on Board: did not answer in time.",  # the source's label, added by the search
+        "explosive: unexpected error, skipped.",  # unregistered: its own name
     ]
 
 
@@ -276,7 +276,11 @@ async def test_a_job_whose_call_died_is_carried_over(session: AsyncSession, user
     assert (second.already_seen, second.carried_over, second.to_screen) == (0, 1, 1)
 
 
-async def test_a_job_that_failed_screening_is_not_taken_again(session: AsyncSession, user_id: UUID):
+async def test_a_job_that_failed_screening_is_tried_again_by_the_next_search(
+    session: AsyncSession, user_id: UUID
+):
+    # Two failures in a round usually mean the provider was down: a daily user must not lose
+    # the job for good. It moves to the new run, so it still waits in one run only.
     source = FakeSource([make_source_job("a")])
 
     with clock.freeze(NOW):
@@ -285,7 +289,9 @@ async def test_a_job_that_failed_screening_is_not_taken_again(session: AsyncSess
         await session.flush()
         second = await search_jobs_tool(session, [source], SETTINGS, user_id)
 
-    assert (second.already_seen, second.carried_over, second.to_screen) == (1, 0, 0)
+    assert (second.already_seen, second.carried_over, second.to_screen) == (0, 1, 1)
+    assert await _rows(session, first.run_id) == []
+    assert await _row_states(session, second.run_id) == ["pending"]
 
 
 async def test_unfinished_jobs_over_the_cap_stay_where_they_are(
@@ -385,3 +391,62 @@ async def test_a_profile_completed_through_update_profile_searches_with_its_role
     rows = await _rows(session, summary.run_id)
     titles = [(await session.get_one(Job, row.job_id)).title for row in rows]
     assert titles == ["Backend Engineer", "Frontend Engineer"]
+
+
+async def test_a_declared_modality_the_profile_does_not_accept_is_discarded_before_screening(
+    session: AsyncSession, user_id: UUID
+):
+    # The sample profile accepts remote work only.
+    source = FakeSource(
+        [
+            make_source_job("remote", modality="remote", location_text="Argentina"),
+            make_source_job("office", modality="hybrid", location_text="Argentina"),
+            make_source_job("unsaid", modality="unknown", location_text="Argentina"),
+        ]
+    )
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert summary.discarded == {"modality": 1}
+    assert summary.to_screen == 2  # the undeclared one is left to screening, which reads the text
+
+
+async def test_employers_and_words_the_user_excluded_are_discarded_before_screening(
+    session: AsyncSession, user_id: UUID
+):
+    profile = await session.get_one(Profile, user_id)
+    profile.exclusions = {**profile.exclusions, "companies": ["Acme"], "keywords": ["casino"]}
+    await session.flush()
+    source = FakeSource(
+        [
+            make_source_job("a", company="Acme Corp"),
+            make_source_job("b", body="[description]\nA casino platform"),
+            make_source_job("c"),
+        ]
+    )
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert summary.discarded == {"excluded_company": 1, "excluded_keyword": 1}
+    assert summary.to_screen == 1
+
+
+async def test_after_a_profile_change_the_next_search_judges_again_what_it_brings(
+    session: AsyncSession, user_id: UUID
+):
+    source = FakeSource([make_source_job("office", modality="hybrid", location_text="Argentina")])
+    with clock.freeze(NOW):
+        first = await search_jobs_tool(session, [source], SETTINGS, user_id)
+        unchanged = await search_jobs_tool(session, [source], SETTINGS, user_id)
+    assert first.discarded == {"modality": 1}  # the sample profile accepts remote only
+    assert unchanged.already_seen == 1  # same profile: nothing to judge again
+
+    profile = await session.get_one(Profile, user_id)
+    profile.constraints = {**profile.constraints, "accepted_modalities": ["remote", "hybrid"]}
+    await session.flush()
+    with clock.freeze(NOW):
+        changed = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert (changed.already_seen, changed.to_screen) == (0, 1)

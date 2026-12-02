@@ -2,12 +2,14 @@
   "dataset": "eligibility",
   "split": "test",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "Argentine citizen, resident in Argentina, no US work authorization",
+  "reference_profile": "AR (and BR where labelled): see PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km.",
   "items": [
     {
       "job": "03",
       "fixture": "fixtures/postings/getonbrd/03.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -23,7 +25,9 @@
     {
       "job": "06",
       "fixture": "fixtures/postings/getonbrd/06.txt",
-      "verdict": "doubtful",
+      "verdicts": {
+        "AR": "doubtful"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -40,7 +44,9 @@
     {
       "job": "09",
       "fixture": "fixtures/postings/getonbrd/09.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -64,14 +70,19 @@
     {
       "job": "12",
       "fixture": "fixtures/postings/getonbrd/12.txt",
-      "verdict": "doubtful",
+      "verdicts": {
+        "AR": "eligible"
+      },
       "hidden_by_aggregator": false,
-      "doubt": "remote_only"
+      "doubt": "remote_only",
+      "relabelled": "2026-12-02: Get on Board's policy says candidates can reside anywhere in the world; the 2026-11-28 user decision relabelled dev 11, an identical case, and this test item was left behind (found by the first test-split run)"
     },
     {
       "job": "15",
       "fixture": "fixtures/postings/getonbrd/15.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -83,6 +94,58 @@
           "compatible": false
         }
       ]
+    },
+    {
+      "job": "g-github",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "MeIViOehEsEScam4AAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "In this role you can work from Remote, United States"
+    },
+    {
+      "job": "g-bionic",
+      "fixture": "fixtures/sources/google_jobs/search-9.json",
+      "external_id": "PiPQacMpoStWYezCAAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Location: Remote - a list of Latin American countries including Argentina and Brazil"
+    },
+    {
+      "job": "gob-42labs-3-cities",
+      "fixture": "fixtures/sources/getonbrd/programming/page-1.json",
+      "external_id": "technical-lead-python-aws-api-42labs-santiago-vina-del-mar-rancagua",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Santiago, Viña del Mar and Rancagua"
+    },
+    {
+      "job": "gob-duoc-concepcion",
+      "fixture": "fixtures/sources/getonbrd/machine-learning-ai/page-1.json",
+      "external_id": "computer-vision-con-deep-learning-concepcion-diurno-duoc-uc-concepcion",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared on-site in Concepción, ~430 km away"
+    },
+    {
+      "job": "g-nunez-2",
+      "fixture": "fixtures/sources/google_jobs/search-8.json",
+      "external_id": "oH3PN_tHZV6hpb-KAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "zona de trabajo: Núñez, Ciudad Autónoma de Buenos Aires"
     }
   ]
 }

@@ -8,6 +8,7 @@ the moment it exists. When the time is up, the jobs still in flight go back to t
 extraction, if it finished, is cached, so the next round does not pay for it again.
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -16,8 +17,11 @@ import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.screening.claims import claim_jobs, release_after_cancel
+from src.app.screening.results import record_failure
 from src.app.screening.screen import ScreenStats, screen_one
 from src.models.profile import Constraints
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -28,11 +32,27 @@ class RoundLimits:
     stale_after_seconds: int  # claims older than this belong to a call that died
 
 
+async def _record_crash(
+    sessions: async_sessionmaker[AsyncSession], run_id: UUID, job_id: UUID, error: Exception
+) -> None:
+    # The traceback stays in the server log: the row keeps only the class name, so a bug in the
+    # rules or in saving is visible to whoever runs the server, never silently "a failed job".
+    logger.error(
+        "screening crashed",
+        extra={"job_id": str(job_id)},
+        exc_info=(type(error), error, error.__traceback__),
+    )
+    async with sessions() as session:
+        await record_failure(session, run_id, job_id, type(error).__name__)
+        await session.commit()
+
+
 async def screen_round(
     sessions: async_sessionmaker[AsyncSession],
     run_id: UUID,
     user_id: UUID,
     constraints: Constraints,
+    judged_hash: str,
     limits: RoundLimits,
     now: datetime,
 ) -> ScreenStats:
@@ -49,7 +69,8 @@ async def screen_round(
             claimed = await claim_jobs(session, run_id, user_id, 1, now, limits.stale_after_seconds)
             await session.commit()  # visible to other calls before the slow work begins
         if not claimed:
-            room[0] = 0  # the queue is empty: every worker can stop
+            # Only this worker stops. A job still in flight in another worker can fail and go
+            # back to the queue for its retry; stopping every worker here would strand it.
             return None
         return claimed[0]
 
@@ -63,7 +84,17 @@ async def screen_round(
             finished = False
             try:
                 with anyio.move_on_after(deadline - anyio.current_time()):
-                    results.append(await screen_one(sessions, run_id, job_id, constraints, now))
+                    try:
+                        results.append(
+                            await screen_one(
+                                sessions, run_id, job_id, constraints, judged_hash, now
+                            )
+                        )
+                    except Exception as error:
+                        # A crash outside extraction (rules, saving) is this job's failed
+                        # attempt, never the call's: one poison job must not block the run.
+                        await _record_crash(sessions, run_id, job_id, error)
+                        results.append(ScreenStats(errors=1))
                     finished = True
             finally:
                 if not finished:  # time ran out, or the host cancelled the call

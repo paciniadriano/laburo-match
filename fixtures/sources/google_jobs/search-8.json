@@ -1,0 +1,462 @@
+{
+ "search_parameters": {
+  "q": "Front-End Developer en la última semana",
+  "engine": "google_jobs",
+  "location_requested": "Argentina",
+  "location_used": "Argentina",
+  "google_domain": "google.com",
+  "hl": "es",
+  "gl": "ar",
+  "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxlE_NuWfLp-03cbFoTwS_Ew1p53q3_NJ9ta__B3KOt3xGPzeuTCbgvW06GHoR0pH-MLDufPmastR-1dGNmps51OZnyOg"
+ },
+ "filters": [
+  {
+   "name": "Última semana",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA",
+      "q": "Front-End Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw",
+      "q": "Front-End Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc",
+      "q": "Front-End Developer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&udm=8&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer&hl=es&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A",
+      "q": "Front-End Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAG",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A"
+    }
+   ]
+  },
+  {
+   "name": "Última semana",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA",
+      "q": "Front-End Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_UlOdfREVbnZY8aLM8LMSS7_YQRcOzhGyPU3gAZ31_ofqkEDZ2KnRI7ahui6_ArayvYY4QaqiwT1-H47u6M-T6Xm90_ODn0YhMR3wrfDLwA76P44Zo9RQJ0CgilmRgnHzgnTUeOOhJRfwjQk0wt0rSSN89Tcp2-Dr3c1IOAOV0wZzRodsauObPUNzp1WFijKpoPXvRgy9D-lXgGUZGTfXAQIubXU9U8FZrilIbHn_WtT_3NCXxm5Vdq-5CnKKUJ5YhEz-Z0N5dbiozzcHcde9vaSbQNmqrFRgKP6jZ6DrL2S5WdpvFVOg5FGqLS2PsEg223gQQfIQvJ0l692MKZkfAslSjDmG-TAqqzIAD8kMMSSJSPU8D-Ups3ggGBGjdFobXurOA"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw",
+      "q": "Front-End Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX_zMkypvt6Y17AdvUHJtcp6MNH5uTI_KeB9XUI0TLCuPPqo4Y2sggvMg1uWxknq1e4AqD0N17QMqX5jcjUiNjNBOQDswGd_Vm4VGgVQ_hZRaYIlBlfcRoel0Asqy_DYWZvUdksT2H7dGmtvjLBWyx0z1xXk5UvdHFhliEuFa1rW1gtaQlZbVdDCxJfHNoFQ-eI6-6wTYAg90GWhcQq63fXFns3BsuDQg5zJlzZcoDXVlDIBXX86sZLSErc_k6hGA2IICETaL-dOG9W2Yp-TMmLnBnMHrgGv0WyK5VHk7Bv4fCmLlQgymb6IsGw5XbYeSQS5eHIShE_wfqe7Rrxly0jdoLOlHZClB957txXn_ouRPKquvDaxBt0gTZBsv9xZUyohH2aw"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc",
+      "q": "Front-End Developer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&udm=8&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer&hl=es&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTCd_gnaKvItvklVXo5fAOQlH-9zqyaLiRG1royGEpfHQwJgdJg7zvY0WaGxGyghJp-HF75z06FysQkSuzh1DWT3Xkbc"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A",
+      "q": "Front-End Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIHRAG",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXclkvQewI4PVx7hDY7jkvFvG-av2F17AENcKisOSc7hHXjcXGRvaRfOhIH5ZR_Nf5vQQZXw6SAGwEgUG_DFjDDlKLtrcqhZaArwQfs8m1GyI8G1FwWNBK449ofpM-PT0kvulHaaKR5JacVQFFu1M3vU3z6QDKBW71yZY7_CxM9iKjzUF_WFgRiKWqXM8QifOcYLNoeOx7KkAV9liY1W79vImYeRroJ4ahuZESFAPnJ5VMqf9G-cJBtR-iUZUs7SuQDkxLHO7TwiG26DIT3i1OkaSpHMp1lfOeseBYEPFpk6UPx046-_BgqJvvwT-eqf59LFnaiduNEyVd4XOsnNmYRHZCbDTgNsIeFU_L5zJRlQXgdxstQXSZvsouSl8w-WnoMcy20A"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw",
+      "q": "Front-End Developer en la última semana tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+completo&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+completo&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8",
+      "q": "Front-End Developer en la última semana tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+parcial&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+parcial&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0",
+      "q": "Front-End Developer en la última semana con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+con+contrato&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+con+contrato&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA",
+      "q": "Front-End Developer en la última semana prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+pr%C3%A1cticas&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+pr%C3%A1cticas&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw",
+      "q": "Front-End Developer en la última semana tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+completo&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+completo&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiFvOvP5eTFXFx647jB0Jt9Ee8gAGDd0u5DyqHhWkx1tZEaWPjG6_Dv1uciZFz0tZNskuSnxYnlKrCDXFuVRWxFvu9dF2OCai-BwyPx_HWAvcfR3N9yRBCntADBscnG2t4m__sSnAt_eB58gljv28yVZ7yAfSh3wOz5cYf0cvt7KxMJbXaArnIOA5eDa8-4xmWGJOFyRuoV2uWQNoZLW-jwfvrRebbVgQvGpWlCO7o3OpP31kRwvFTljlGCQUSQ_RTEa2BobtPigvtQrh_7walowamWw_QcpADvcpaffGArO2klx8oAkFAbmxF3iTv8Y3soWWJ3EaTvuebeL0VHHR01YJpcT3fW_oODhE3oOMJpXKcq5RhUlt5E3kN2PkB2s5GLM-SxCQc9PypfrvEHjGMbvmFHfVfhcK6NgvVkOhfB5KgmMyWyqfNI_lTV1mMcLWeH1gGzJRwfH3baYP74mKAL53SKK2hKgWW_SGHOvHkYYpWDioQQns__LfSlwyuK3o_A1jZJn9A9XP2TpWh3N8oGRBExeH2OW0vX_PM5DdllhR7adwwKog8a50enTpxM3b5M2VvS9UOpcKprIzVvK3bl6VfyOw"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8",
+      "q": "Front-End Developer en la última semana tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+parcial&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+tiempo+parcial&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr8GHct91iLglS4uXlPZCH1LR3Ot3T3j7ks3atNjVxeFdtkXN4zFd5Y4gNF8neFeZMw74Em4XZF6EKZ-GbozqwMo65Y7pZrv4AmRc_iLHx9fAvbAPwk7PGpsepIeVSPu_1xPucqvLf6UKRTWfqbbs1gO3jjjofZz9mW-55YayIM04MVvcuHLjGdqWzNT6sRWOwbvnbx_fp0O-fmmBuFUP4kGegLMl6e9X-4-4q4zH8FRSx31cZb5cxj8rRY806U4WfRZcOfhW38Jvk9juwGBEGWvFfm6gQknJEreaHqBYNP9iOSW1v8i0hzNFwW0czZfFCIB-v7aHlpxPWgnguxt_hR_MRawDO0C63IKJ9KbLACwFAMrte0Po0gMGbaXedP4l4TSZ6tr_7HpB7_v7LJj0FqCisGkK-f1t8Y8RfLYzg-eF7sUBeplon-_tkScfGut0pP3ddhSRXt6fncmxeJ-wsUPF0fxBfllQ4nIsI7jCUVPqrXUMpQlUI-rRigc4o8VPawfX2XdV8rhrkNOyeQVxj7uqxGLbjA44yjy2BmMxDQuNHKVgnmz99aacLDxE2Zlta9JOPOte-1YxBPb0flvhQWttZQhp8"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0",
+      "q": "Front-End Developer en la última semana con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+con+contrato&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+con+contrato&uds=AE2AFgaFkXZDaVvCz189s7lfmhBiIYTLlrEGgZQf2NdTo6VawH-RnE3jj-7niedKymMLQkMHKGvfyg2409xbFd5lccXm-FuCFCvpMdEcPwkBqVRL7Hmbc6UlMokAOiWPZPcVPUfk78EmVXpPwGD1N54u8wz9myqE5yip7E_oQ-95SeTWHpu_YdseYrxCexFJJhWgLigKq-Z00f9uDOsHTOHbGmFx4-vfUM6uuW4r4Ymcu4nt9jY_HTR_wWhjhcgBs2OMsTQ5fGnTdrVzXKpd12a9RL01Xqa1MqPX6rmILogxZ3ldcMpmYEg_6fUWth3-y5eeJyuy6D_ZqTGgj_ZrITLFBnKwMzeZKrIwYSDsn2v97aAjW-y2KZcp9YqnCddC6GBe8s6GYREGGdFFp1jro1j8qYszMuhaOi2gR9w3s0MmQ0KL-kW6Nzvk1RxR2KZA-aHhLtzqABnhlHJJEqMi7Nj4J_gbuyRVk2DuXXB7xRfuvGUN1QjXDzlus9WvJ2mpA7ZWcbwtUSWpvCwQep67GXQCOQkLX0_dnQdFZrbBsyXsiMviWD07sBrG-uCiFtXaF5PEMqLuGzbJfLxbhycXVkNLnG1EGntEGVXuDmg2Pdy8EYvhPJFUFq0"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA",
+      "q": "Front-End Developer en la última semana prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana+pr%C3%A1cticas&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana+pr%C3%A1cticas&uds=AE2AFgZzAkHr-hqpNmj6Ld9eJdr882hmX1VWo6PDcFaNswNuPLxphPYikUhft0GZWgeUDMDMS1Nkp-5j-xa2xFaZRnxPtkiPJ5ZcU-BzcPgpkQk8BA-OvO1VjPz4oV6Vsa3WfSVHgyzr1slPYLJOm6EbW9ntsi68LyE4wOhLGLI1W2peerP3DXPRze_STy4OUMuoHqPbgP3wO9-JVsjwdfZunHmMDJXeQ3EeW2FD7Yl4Z4fvW7mKxDlQC2DLzN2XQ-AECHgsqw96rzvuXNgiZWkds8EJUZRNW6WbeHuQFmKWZ-yA5ojK6adgWtitwrIRa-2-TK2LU7Il49k836NU7fUrPun_ayRxM6gqzs7E0m5oV0l-4oxUgW7fcFNOnBR-NEEFvAF6bG4Ms4HqaQdQFn7Z85e6bzhRpDeqYNDQz5fTPaV-wsla3njb17XPn4AQFcJ4Otx2_XRHpcYP3rPqCZ6OujtP9IBvBlzM_oTks5VhmSKSJz-p2feNH6eXm_ihMxoMtz_lHygc1wYcqxT-OAnFzOvaeYwBxmH_Y1_AoZRya62dxXQih1UuQN-m9imt496htvciH6RSZ4Rg1ug8DQOk8ZtO9TbnAl-wzH4KuxFY27EgYxh6blA"
+    }
+   ]
+  },
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f",
+      "q": "Front-End Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV",
+      "q": "Front-End Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM",
+      "q": "Front-End Developer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet",
+      "q": "Front-End Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet"
+    }
+   ]
+  },
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f",
+      "q": "Front-End Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zz2QJMu_lmuMvQ6Csm16Krwf_MhwBcuxGJrYHOjKjsJiki0cDPdLPGaNfSlb-4Z0FvueBYYytzIJ32kfoT3IX0tIp7gY8aAMDsgisI71_eH8tZpIylXIInDBkf2shvLsmjODV8f"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV",
+      "q": "Front-End Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zwu0NNnyH1WYmX0pXazZcU5e0BHxRzCju8KeSaZBG6gg-NTGmC8EM1BYl-bJ_tILK0sS_8ItjQYeyb65kzXoUML20pXaYMhk5fGZrrQSDdfo--1hy2hHm5k6J1VtOQluMHCHhZV"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM",
+      "q": "Front-End Developer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxUqtsqxvZaZw1aUK0lo1eKaYaYnjlGCcKbVr4tmoKxMtVB_dnQEkgIhkSNpAqJpwvqA9E95uxXHJk-TCWv8Nf58MfCQu2cWGkVqDq6L9rUpofDNSM"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet",
+      "q": "Front-End Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=b385ad63739656f9&hl=es&gl=ar&sxsrf=AKL5yDik1DbXPHiMJ9t3DWLodGZHXlx5_g:[phone removed]&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet&udm=8&sa=X&ved=2ahUKEwj63N3ypLCYAxU5RTABHQpAImsQkbEKegQIGxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=Front-End+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8Zy3JJHfYV2fFOIaRJstdf6sDiYoEEMLpCOnp4yaevTFYflg6_K_JVWBeO2OiOYEFt9XJxVmly9iORGBwCTgYH0iVanlKuGCbq5VbBHpjhnVpeGSZs9ukrqJQJRaeUy4w7Hdkiet"
+    }
+   ]
+  }
+ ],
+ "jobs_results": [
+  {
+   "title": "Ssr Frontend Developer (React)",
+   "company_name": "Stefanini LATAM",
+   "location": "Argentina",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=OLzjm4J8gnJsLSoLAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMsQrCMBAAUFz7CeJwozo0IrhUHAqiiy7WvaTtmUbSu5g7pd_ip7j6Y-Lyxpe9J9mukgSHxKRIHezxhYEjJphf0La6KKD5fuTxxM5Ch4BDDMiABEdmF3C67VWjFMaIhNyJWvVt3vJgmLDh0dy5kT-19DZhDFaxXm9WYx7JLWeV4s2SJw-n8lqe_2-ZHJJ6sj9nqxV0nQAAAA&shmds=v1_Ac3VAoz--XTS-7IF4kByNZAzLQ0KgFaQmcmQG8zuvjMg48mx2g&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=OLzjm4J8gnJsLSoLAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dbbaf6ee47a020ced101f/images/Hl3AURx2-XGLvnu_9iWKtto0BDzkITMaDHPl2TajrNY.jpg",
+   "extensions": [
+    "hace 5 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 5 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/ssr-frontend-developer-react-at-stefanini-latam-[phone removed]",
+   "job_title": "Ssr Frontend Developer (React)",
+   "description": "🚀 ¡Sé parte de Stefanini!\n\nEn Stefanini somos más de 30.000 genios, conectados desde 41 países, haciendo lo que les apasiona y co-creando un futuro mejor. 🌎✨\n\n\n\n\nDesde Stefanini LATAM estamos en búsqueda de un/a Frontend Developer Ssr. 🚀\n\n\n\n\n📍 Buenos Aires, Argentina\n\n 🏢 Modalidad híbrida | 2 días presenciales + 3 días remotos\n\n\n\n\n🧠 Descripción del rol\n\nNos encontramos en la búsqueda de un/a Frontend Developer Ssr. para sumarse a un equipo de desarrollo enfocado en la construcción y evolución de aplicaciones web modernas.\n\nBuscamos una persona con ganas de aprender, aportar ideas y seguir desarrollando sus habilidades técnicas trabajando con tecnologías actuales, participando activamente en el desarrollo de interfaces intuitivas, escalables y orientadas a una excelente experiencia de usuario.\n\n\n\n\n🚀 Responsabilidades\n\nDesarrollar y mantener aplicaciones web responsivas utilizando React, JavaScript, HTML y CSS.Implementar nuevas funcionalidades siguiendo buenas prácticas de desarrollo frontend.Colaborar con diseñadores para transformar wireframes, maquetas y requerimientos en interfaces funcionales.Optimizar aplicaciones para garantizar rendimiento, velocidad y escalabilidad.Asegurar la compatibilidad entre distintos navegadores y dispositivos.Implementar y mantener componentes, librerías y frameworks frontend.Participar en revisiones de código y aportar mejoras continuas al producto.Identificar, analizar y resolver incidencias de frontend.Colaborar con desarrolladores backend en la integración de APIs y servicios.Mantenerse actualizado/a sobre nuevas tendencias, herramientas y tecnologías del ecosistema frontend.\n\n\n🛠️ Requisitos\n\nExperiencia previa como Frontend Developer o en posiciones similares.Conocimientos sólidos de:ReactJavaScriptHTML5CSS3Node.jsExperiencia trabajando con Git y control de versiones.Conocimiento de diseño responsivo y desarrollo mobile-first.Comprensión de buenas prácticas de desarrollo web.Conocimientos básicos de SEO.Capacidad para resolver problemas y trabajar de forma colaborativa.Buenas habilidades de comunicación y trabajo en equipo.Atención al detalle y orientación a la calidad.\n\n\n⭐ Deseables\n\nExperiencia con librerías de diseño como Material UI o Tailwind CSS.Conocimientos de UX/UI.Experiencia consumiendo APIs REST.Conocimientos de Angular o Vue.js.Familiaridad con metodologías ágiles (Scrum/Kanban).\n\n\n🤝 Perfil buscado\n\nProactividad y ganas de aprender constantemente.Pasión por la tecnología y el desarrollo frontend.Orientación a resultados y calidad de código.Capacidad de adaptación a entornos dinámicos.Buenas relaciones interpersonales y trabajo colaborativo.Interés por construir experiencias digitales simples, eficientes y centradas en el usuario.\n\n\n💙 ¿Te interesa formar parte de una compañía global, participar en proyectos innovadores y desarrollar tu carrera profesional junto a grandes talentos? ¡Queremos conocerte!",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/ssr-frontend-developer-react-at-stefanini-latam-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/ssr-frontend-developer-react-stefanini-latam-buenos-aires-y-alrededores--techmap_ar_4494942766?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTc3IgRnJvbnRlbmQgRGV2ZWxvcGVyIChSZWFjdCkiLCJjb21wYW55X25hbWUiOiJTdGVmYW5pbmkgTEFUQU0iLCJodGlkb2NpZCI6Ik9MemptNEo4Z25Kc0xTb0xBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxZWGhrVDBkdWFXWkliV05TTFhOTGFuWm1Uek4yVDB4amNsQk5VbVUzUlRReFdITlNTVzFaYm1GQ09WVjJSSFowZDJ0bk56aFBZMFU0VWtOblJqQlBlSEJsYVhCdGRrSmhVM015V0c5WGRGcHRlRGxHZFRSTFRuaEVjMEU0YUhOcE1YaFBaakUwTFRoWU9GOVljVTF4VWpabk1VWkdiREpZT0ZWMU9VaHJRVmx6TVdWaVIxUVNGM2hNYzA1aFgzSnhSRGR0UzNkaWExQnBiME5LTWxGWkdpSkJTRTR3UlRkSWVWUmtNbGxTTWxWaFZuaDBaRXRxTTE5aExXVjJlRjlDUW5SbiIsImZjdiI6IjMiLCJmY19pZCI6Ik9MemptNEo4Z25Kc0xTb0xBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "HE4 - Front-end Developer React / React Router / Typescript",
+   "company_name": "Rockcruit",
+   "location": "Argentina",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=IIJ53HyUXupXMV6kAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_y2MuwrCQBAAsc0HWFhtLSQnok2sBF91sLIJl8uSnF5uz9uNxM-ytfXHNGAzA1NM8pokl9N-BSkcInlJ0dewwwc6ChihQG0E1N8F9fKLCs7PgGyiDZJD9XnzvcdaQ42AXXBIgB6ORI3D2aYVCZwrxeyyhkWLNZmhTpHHigZ1pYpHlNzqiMFpwXK5XgxZ8M18WpC5mdhbGY_b2KAX6_UX4udBcrQAAAA&shmds=v1_Ac3VAox5dGCWiOF7nx8ecgii7s4QKYioBCXWh-6EgiLx0XpFHQ&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=IIJ53HyUXupXMV6kAAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "De $92,7 M a $139 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "salary": "De $92,7 M a $139 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/he4-front-end-developer-react-react-router-typescript--argentina--ee1bb9825d47335d7786b3671cf1884c3",
+   "job_title": "HE4 - Front-end Developer React / React Router / Typescript",
+   "description": "Rockcruit is seeking an experienced Frontend Developer to build a headless ecommerce storefront on Cloudflare Workers, using React, TypeScript, and a typed JSON API. The role is 80% frontend (product pages, search, cart, checkout, accounts) with 20% backend tweaks in Python/Django as needed.\n\nYou’ll join an established codebase, collaborate with cross-functional teams, and drive performance, accessibility, and SEO improvements while integrating analytics and tests.\n\nFormación\n\n3+ years of professional experience with React, TypeScript, JavaScript, HTML, and CSS.Hands-on experience with React Router 7 / Remix or a similar server-rendering React framework.Experience building or maintaining ecommerce storefronts (product pages, faceted search, cart, checkout).Experience consuming REST/JSON APIs and integrating third-party services.Working knowledge of a backend language and framework, preferably Python/Django, enough to read the code and make small changes.Experience writing automated tests for frontend code.Strong debugging and troubleshooting skills, including browser dev tools and network inspection.Proficiency with Git and pull-request-based workflows.Ability to work within and improve an existing codebase.Responsabilidades\n\nBuild and improve a server-rendered React storefront using React Router (framework mode) and TypeScript.Build responsive, accessible interfaces with HTML, CSS, and Tailwind CSS.Consume our REST/JSON API for products, variants, collections, search, cart, checkout, orders, and accounts.Build and maintain the checkout experience with Stripe Elements.Build pages and content components with the Storyblok headless CMS.Translate business requirements and mockups into intuitive ecommerce experiences.Evaluate feature feasibility and propose alternatives when API or platform limits exist.Troubleshoot storefront, API, browser behavior, and third-party integrations.Make light backend changes in Python/Django for frontend needs.Implement and troubleshoot analytics and marketing integrations (GA4, Klaviyo).Support ecommerce SEO requirements including redirects, canonical tags, structured data, breadcrumbs, metadata, and indexability.Improve frontend performance, usability, and maintainability.Write unit tests (Vitest, Testing Library) and end-to-end tests (Playwright).Communicate constraints and tradeoffs clearly to stakeholders.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/he4-front-end-developer-react-react-router-typescript--argentina--ee1bb9825d47335d7786b3671cf1884c3?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/he4-front-end-developer-react-react-router-typescript-rockcruit--ss-ar-18t9dt7?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/he4-front-end-developer-react-react-router-typescript-argentina-rockcruit-641833731015641138/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "WhatJobs",
+     "link": "https://ar.whatjobs.com/jobs/he4----front--end-developer-react/chaco?id=36330448&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJIRTQgLSBGcm9udC1lbmQgRGV2ZWxvcGVyIFJlYWN0IC8gUmVhY3QgUm91dGVyIC8gVHlwZXNjcmlwdCIsImNvbXBhbnlfbmFtZSI6IlJvY2tjcnVpdCIsImh0aWRvY2lkIjoiSUlKNTNIeVVYdXBYTVY2a0FBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSUpRWEpuWlc1MGFXNWgiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdsRTFabUpFYmxBNWRuSjFaVVpuZVdKME5raDVORkJxTlVaUE0wMXFXREF0Y0VVeU9YWkVabXd6TURWSVUxSnBkRU5QY0ZKcVpWbFZWa1phWDI5MVFuUXpXRlp4Y0Rka1ZHaG1lWGg1WW1reFkxSlVVMkZaTVhNMVJIRXpURlpTWjFNek5WOWtaMjl2UTAxNGEzUllTa3d6ZW5sbU1XOW5hM2R6WVRkRlQzaGtOalo1YzBZU0YzaE1jMDVoWDNKeFJEZHRTM2RpYTFCcGIwTktNbEZaR2lKQlNFNHdSVGRIUmtsWGNsUmpOMUI1VTNObWVqVjBOemMyVkZJd2VTMXFORlZCIiwiZmN2IjoiMyIsImZjX2lkIjoiSUlKNTNIeVVYdXBYTVY2a0FBQUFBQT09In0="
+  },
+  {
+   "title": "Senior Front End Developer – Java, Web & Mobile",
+   "company_name": "Consalida",
+   "location": "Argentina",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=oH3PN_tHZV6hpb-KAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMOwrCQBAAUGxzAAurqSxEEhFsYiX-QBAEC8swmwyblc3MuruGlN7BQ3gHW2_iSYzNK1_yGiSnM7ERDzsvHGHLFWyoJSuOPHwfTzhgi1O4kIIxHEUZSzmozzvc7lQhVATUOEsCxLAX0ZZGyzpGF_IsC8GmOkSMpkxLaTJhUtJlV1HhTxFq9OQsRirmi1mXOtaT4Vo4oDX93Y8rr4mjYfwBeSnVSKoAAAA&shmds=v1_Ac3VAoySkr_yp8chsrL8OLs7HWKtAuXIPhDdbZDeogIC_fEtoA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=oH3PN_tHZV6hpb-KAAAAAA%3D%3D",
+   "extensions": [
+    "hace 7 días",
+    "De $2,79 M a $5,02 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 7 días",
+    "salary": "De $2,79 M a $5,02 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-front-end-developer-java-web-mobile--argentina--e1319a5f2cda792c3172b5bf5a7ab408f",
+   "job_title": "Senior Front End Developer – Java, Web & Mobile",
+   "description": "Consalida busca un Desarrollador Front End Senior con experiencia en Java para desarrollar aplicaciones web y móviles en una multinacional de servicios. Se valoran conocimientos en MVC, HTML5, JavaScript y HTML/CSS, así como desarrollos en Android e iOS. Se requiere manejo fluido del inglés y experiencia en entornos empresariales.\n\nOfrecen contratación en relación de dependencia, horario flexible y beneficios. Zona de trabajo: Nuñez, Ciudad Autónoma de Buenos Aires.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-front-end-developer-java-web-mobile--argentina--e1319a5f2cda792c3172b5bf5a7ab408f?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/senior-front-end-developer-java-web-mobile-argentina-consalida-148-6723548/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRnJvbnQgRW5kIERldmVsb3BlciDigJMgSmF2YSwgV2ViIFx1MDAyNiBNb2JpbGUiLCJjb21wYW55X25hbWUiOiJDb25zYWxpZGEiLCJodGlkb2NpZCI6Im9IM1BOX3RIWlY2aHBiLUtBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXVlZNYmtaR2MzSlNUbTFPWjBneWJrZ3hSMkY1TUdaTmIyaEpOVlJyVEdWT05WZHJWRlpDWkZwMFgydFJiM2d3TUdOQ1N6ZDRRMFUzTjNSb1ptaDNjblJGUjNkVVdIcEVTV2xhVVcxT2NYRjJjR05CZFVSMWJuSkhZVzh4UlMxUk9FNW9lRGg0YTJOUU9WOW5RM0JvU1hkU1JtNXVjR2w2WTNCWmREVnVNR0YzT0ZwNlgwMFNGM2hNYzA1aFgzSnhSRGR0UzNkaWExQnBiME5LTWxGWkdpSkJTRTR3UlRkSVprVnpkMHB5U1RKbU5HUmtibEpwY0MxaFdtMWtMVWQ1VW14MyIsImZjdiI6IjMiLCJmY19pZCI6Im9IM1BOX3RIWlY2aHBiLUtBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Junior / Mid-level Front-end Developer (Remote) Date Posted: July 22, 2026",
+   "company_name": "Gilson Housing Partners",
+   "location": "Argentina",
+   "via": "Sercanto",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=6g3i4LzRvyCUitX1AAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWNsUoDQRRFsc0nWL3CQiXZCQNarFUgGAkIwR8Is5nLZGT2vXHeW4m_ZmvvN-k2B05zzuL3apH3E2dp5Og1x1XBJwo9N2FbgSNtZ5eKRrdvGMVwR9tgoIOoIfa0n8oXeb8kv_aPPQ0_3_oxIQaKIIy1QAhMO5FUcP10NqvaO6dauqQWLJ-6k4xOGINc3LsMOuOo59BQy__o6B_Wl65yur_Z5aLC9CKTZk50CM0YTef-piWwZQ5_-ESNRNEAAAA&shmds=v1_Ac3VAoy4iXpqnZhCYGXnmvxy-mWMIUMFNQWynqoJgOQN0D6izA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=6g3i4LzRvyCUitX1AAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dbbaf6ee47a020ced101f/images/gZe3H64uW8VFus0IRb10oT3cV6X5pdeVGdltgSyBzCk.png",
+   "extensions": [
+    "hace 5 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 5 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.sercanto.com.ar/detail/a/junior-mid-level-front-end-developer-remote-date-posted-july-22-2026_argentina_17243646",
+   "job_title": "Junior / Mid-level Front-end Developer (Remote) Date Posted: July 22, 2026",
+   "description": "Gilson Housing Partners is a U.S.based company that develops software solutions and operational platforms for Public Housing Authorities across the United States. About the Role Responsibilities : Build clean, reusable, and maintainable front-end components. Collaborate closely with the Python/Django development team. Participate in code reviews and Agile development processes. Work with GitHub and Jira. Requirements : Professional experience with Flutter is required. : Strong knowledge of Flutter and Dart. Experience integrating REST APIs. Basic understanding of Python and Django architecture. Familiarity with Git and GitHub. Strong analytical and problem-solving skills. Advanced English (written and spoken). Ability to work independently in a fully remote environment. Preferred Qualifications Experience working with Python and Django. Experience with SQL databases. Experience working in Agile development environments. Compensation $10-$12 USD per hour , depending on experience and technical skills. What We Offer Fully remote position. Flexible schedule. Collaborative international development team. Professional growth opportunities. Long-term career development. How to Apply Please submit your resume in English. If available, include your GitHub profile, portfolio, or links to relevant projects, especially those developed with Flutter.. Application Question(s): How many years of Front-End development experience do you have? Do you have experience working with Python and Django? Please share your GitHub profile or portfolio. Are you comfortable with a compensation range of $10-$12 USD per hour, depending on experience? How many years of professional Flutter development experience do you have? Work Location: Remote",
+   "apply_options": [
+    {
+     "title": "Sercanto",
+     "link": "https://www.sercanto.com.ar/detail/a/junior-mid-level-front-end-developer-remote-date-posted-july-22-2026_argentina_17243646?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJKdW5pb3IgLyBNaWQtbGV2ZWwgRnJvbnQtZW5kIERldmVsb3BlciAoUmVtb3RlKSBEYXRlIFBvc3RlZDogSnVseSAyMiwgMjAyNiIsImNvbXBhbnlfbmFtZSI6IkdpbHNvbiBIb3VzaW5nIFBhcnRuZXJzIiwiaHRpZG9jaWQiOiI2ZzNpNEx6UnZ5Q1VpdFgxQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWWkwMU9XcFRXVUp2Y1doQmNtRkZkbFZ0WkV4TWJVbENYM1pXVWt3dGRFTTJTa1JRYzFWSE4zbDNWV050VW5WMExWaEllV3N0TVZkRGNtODJTa1k0UWtKWFltVmtNM05aUVVWbGFUZEZSbU5EZW1WRGVFODRkSGhEYzBJeFpFbEJhVXRUZVhSbFVEbDZhV05wWVU5alVUSkZNa3BHWmxkWFMyeEhOVTAwV0c4elVFbDFaMElTRjNoTWMwNWhYM0p4UkRkdFMzZGlhMUJwYjBOS01sRlpHaUpCU0U0d1JUZEhSRTA0YUVkV1kweHpjRTluVDB0cFpESlRjRTF5WVZGNFR6Rm4iLCJmY3YiOiIzIiwiZmNfaWQiOiI2ZzNpNEx6UnZ5Q1VpdFgxQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior Frontend React Developer - Remote, Onsite Lima",
+   "company_name": "Encora10",
+   "location": "La Pampa",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=l8iU9BF3YdYakubcAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMqw7CQBBG4WCrUajRBNpCgimWiyGBAL6Ztn9Kye7OsjuQvhKvgOXFoOaIT5zkPUquF7hOAu2COIVr6AyulTZ4wYhHoPlfrChmdHSxU9Chs1xQ9f3ExxMNUwOC9QZCcLQXaQ0m65uqj0WWxWjSNiprV6e12EwcKumzu1RxSBlvHOANK8rlKu9T79rpeOtqCbzIh-GB6cTW8w9XNRjUrAAAAA&shmds=v1_Ac3VAoy-j8VUD9y1gGd22JbzpCmP0WiWnXqDYjVJ12oCiEbQtw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=l8iU9BF3YdYakubcAAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "De $39,7 M a $66,1 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "salary": "De $39,7 M a $66,1 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-frontend-react-developer-remote-onsite-lima--comision-de-fomento-de-peru--e2251ab04a02a3cd21aa875aa4936ec37",
+   "job_title": "Senior Frontend React Developer - Remote, Onsite Lima",
+   "description": "Encora10 busca un Desarrollador Frontend Senior para liderar la construcción de interfaces web modernas y de alto rendimiento en Lima, con modalidad remota y asistencia presencial en Miraflores cuando el cliente lo requiera.\n\nEl candidato ideal posee al menos 4 años de experiencia en frontend, dominio de ReactJS y Angular 17+, TypeScript y API REST, y capacidad para transformar diseños UX/UI en componentes reutilizables, garantizando experiencia de usuario intuitiva y accesible.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-frontend-react-developer-remote-onsite-lima--comision-de-fomento-de-peru--e2251ab04a02a3cd21aa875aa4936ec37?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRnJvbnRlbmQgUmVhY3QgRGV2ZWxvcGVyIC0gUmVtb3RlLCBPbnNpdGUgTGltYSIsImNvbXBhbnlfbmFtZSI6IkVuY29yYTEwIiwiaHRpZG9jaWQiOiJsOGlVOUJGM1lkWWFrdWJjQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV2pSdFMwSktOa2h1Y0dOSk5UTmxWa2M1UlhwTVJFcERZamw2UVVwMGRGQTJVRTFwU25kRmJGbHhUMmhQWkZkWFNIZFBhM0ZwZVROeVJEVjVSV1l4VlhZeGMyOUlUVWd0UW5GMVduUndlSEUzVERWelptMHdiRWh6Vm0xMFJpMDVNbUpuV1dOVGIwNWhZMFpZYlRWMGMwaG5OSFozTVdWYUxXVmtTVUpKWnpWMk1HOVBkME1TRjNoTWMwNWhYM0p4UkRkdFMzZGlhMUJwYjBOS01sRlpHaUpCU0U0d1JUZEdhRmx2WkhWNmNVbENWMlEwT1VKelZsRnphMFZhYjBKbGRtSjMiLCJmY3YiOiIzIiwiZmNfaWQiOiJsOGlVOUJGM1lkWWFrdWJjQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "React Native Frontend",
+   "company_name": "iTalent Connection",
+   "location": "Argentina",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=103MHDohCOEXbEI0AAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWMMQ7CMAwAxdonsOCZoUEIljIhJNgYEHvlplYalNqhNqgP4TWsfIx2ueGku-KzKHY3Qm9wRYtvgvMgbMRtBc3vq88XtQgtAfU5kQAxXERCouWhM8taOaeayqA21b700jthamR0D2l0Rq0dDpQTGtXb_WYsM4f1Kt4xERuchJm8ReF5fRzCJCPjHxjA6IiXAAAA&shmds=v1_Ac3VAox3I7hXj7fI6j4-J4eY9eYAqWHWNxeNmCjVXNbCeyJ2Gg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer+en+la+%C3%BAltima+semana&htidocid=103MHDohCOEXbEI0AAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "De $1,2 M a $2,4 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "salary": "De $1,2 M a $2,4 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/react-native-frontend--argentina--eaaf11f9996105137f2e0e4c4dc468a3f",
+   "job_title": "React Native Frontend",
+   "description": "Collaborate with product managers, designers, and engineers to design and implement features in our React Native mobile appBuild clean, efficient, and reusable UI components with React Native (and React.js when needed)Ensure the mobile app is performant, scalable, and accessible across iOS and Android devicesWrite maintainable, testable code following best practices and coding standardsDebug and resolve issues, improving app stability and user experiencePropose and implement new tools, frameworks, or PoCs to keep the stack modern and efficientLeverage AI-powered tools to accelerate development and improve code qualityContribute to technical documentation, code reviews, and knowledge sharingStay up to date with mobile development trends and user expectation4+ years of professional experience in front-end or mobile developmentExperience working with RN-CLI (we aren’t using Expo)Deep understanding of mobile performance, the JS thread, and code optimization techniquesExperience building reusable, testable modules and componentsFamiliarity with design systems, user interface models, layout aesthetics, accessibility, and mobile-first UX principlesStrong knowledge of industry-standard best practices, development lifecycles, and Agile/SCRUMBachelor’s degree in Computer Science, Engineering, or related field (or equivalent experience)Experience with iOS or Android native development is a plusRemote-First Culture: Work from anywhere with flexible hoursProfessional Growth: Continuous learning and development opportunitiesCompetitive Compensation: Market-leading salaries and benefitsGlobal Team: Collaborate with talented professionals worldwideWe are a premier software outsourcing company, partnering with some of the world's most successful businesses to build and manage dedicated, remote teams of top-tier software engineers and other technical talent.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/react-native-frontend--argentina--eaaf11f9996105137f2e0e4c4dc468a3f?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/-800995135736630004?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "DameTrabajo",
+     "link": "https://dametrabajo.com/aviso/react-native-frontend-italent-b73124ef8754c289?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/react-native-frontend-italent-connection--ss-ar-z3hd9d?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/react-native-frontend-remote-confidential-4467-551540/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJSZWFjdCBOYXRpdmUgRnJvbnRlbmQiLCJjb21wYW55X25hbWUiOiJpVGFsZW50IENvbm5lY3Rpb24iLCJodGlkb2NpZCI6IjEwM01IRG9oQ09FWGJFSTBBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXblpqUVhVd1VqVllWVkkyV201RVRrVmhNVTFvVWxsclExUXlSVU5tYTBsRVpqRlVNVVJ2UXpRMGNGcDFOVlEwZDAxdlRHSmtlRGMwYkUxU01XOXlkR2RaV1RSR1IzRk1aREpaUXpseFdsYzBTVEZ3TmpoT2JGRkxja0ZzUWxWTVdIVlRTREpPTkZwc2FGbGlXRUZoVW5ReGJHY3RMVGwyUmpaeVdWbEVjMTlQYlVwQ2JHWVNGM2hNYzA1aFgzSnhSRGR0UzNkaWExQnBiME5LTWxGWkdpSkJTRTR3UlRkSFRXbERhMFpZUTFsa1UxOXpNbk5QYXkxT2VWQklORTVFVGpoQiIsImZjdiI6IjMiLCJmY19pZCI6IjEwM01IRG9oQ09FWGJFSTBBQUFBQUE9PSJ9"
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "NEXT_PAGE_TOKEN",
+  "next": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&next_page_token=NEXT_PAGE_TOKEN&q=Front-End+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXUVQZfi3Vnl3v2JJ2_wcZqcHJrWI7g8CpdsqO2PpYSEm9G3CawRJaChQD3RGfK52Ley4Pa0xe6QEFwgWOwNVmBRMcDiMqgly0eDslnvl-DJzmJWhvuXVSUbhOGsCtcJdOmEJSnuOmz_8LOtv3iF8kQ-hVs0In3VByWoR0jPfKhVAMY6uH2eXoP8e4rCTjM2MfrBT2DFdtKEZWnqzpnWRsn3pxh_kjsY-LsLf8LxT_k-H8ei0rY5TDCoRD8AHfMkDcl5aIdm6t3KmRJIP5qmCbvJcuZN5noiPojl1utf_C8ZxlE_NuWfLp-03cbFoTwS_Ew1p53q3_NJ9ta__B3KOt3xGPzeuTCbgvW06GHoR0pH-MLDufPmastR-1dGNmps51OZnyOg"
+ }
+}

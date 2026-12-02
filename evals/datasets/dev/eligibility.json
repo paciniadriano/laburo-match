@@ -2,12 +2,15 @@
   "dataset": "eligibility",
   "split": "dev",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "Argentine citizen, resident in Argentina, no US work authorization",
+  "reference_profile": "AR: Argentine citizen, resident in Argentina, no US work authorization, remote only. BR: the same person in Brazil (Brazilian citizen and resident). See PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km.",
   "items": [
     {
       "job": "01",
       "fixture": "fixtures/postings/getonbrd/01.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -23,7 +26,10 @@
     {
       "job": "02",
       "fixture": "fixtures/postings/getonbrd/02.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -39,7 +45,10 @@
     {
       "job": "04",
       "fixture": "fixtures/postings/getonbrd/04.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -64,7 +73,10 @@
     {
       "job": "05",
       "fixture": "fixtures/postings/getonbrd/05.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -89,7 +101,10 @@
     {
       "job": "07",
       "fixture": "fixtures/postings/getonbrd/07.txt",
-      "verdict": "doubtful",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
       "hidden_by_aggregator": true,
       "doubt": "visa",
       "restrictions": [
@@ -114,7 +129,10 @@
     {
       "job": "08",
       "fixture": "fixtures/postings/getonbrd/08.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "doubt": "1099",
       "restrictions": [
@@ -140,7 +158,10 @@
     {
       "job": "10",
       "fixture": "fixtures/postings/getonbrd/10.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -164,7 +185,10 @@
     {
       "job": "11",
       "fixture": "fixtures/postings/getonbrd/11.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "doubt": "remote_only",
       "relabelled": "2026-11-28: Get on Board's policy says candidates can reside anywhere in the world (user decision)"
@@ -172,7 +196,10 @@
     {
       "job": "13",
       "fixture": "fixtures/postings/getonbrd/13.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -197,7 +224,10 @@
     {
       "job": "14",
       "fixture": "fixtures/postings/getonbrd/14.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -209,6 +239,265 @@
           "compatible": "unknown"
         }
       ]
+    },
+    {
+      "job": "g-stefanini",
+      "fixture": "fixtures/sources/google_jobs/search-1-page-2.json",
+      "external_id": "JbpwTfS8fuEdCb_QAAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Trabajo remoto desde cualquier ubicación dentro de Latinoamérica; contractor is a badge"
+    },
+    {
+      "job": "g-cocos",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "prydSms_nL0WUrZbAAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Se trata de una posición híbrida (Vicente López): stated hybrid, the profile accepts remote only"
+    },
+    {
+      "job": "g-talentconnect",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "doMyKQkuzO_Q4qScAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "hybrid in Buenos Aires and Córdoba, 100% remote elsewhere in the country: depends on the home city"
+    },
+    {
+      "job": "g-epam",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "QvdSVMV_nZLMakbyAAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Location: Remote - Argentina, Brazil, Chile, Colombia, Mexico"
+    },
+    {
+      "job": "g-talentsam",
+      "fixture": "fixtures/sources/google_jobs/search-9.json",
+      "external_id": "yq9viAC51HWI2jF_AAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Full Remote, available from: Argentina"
+    },
+    {
+      "job": "g-fullstack",
+      "fixture": "fixtures/sources/google_jobs/search-5.json",
+      "external_id": "BL_h89NJ3YZxvLaUAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "authorized to work in the country of this job posting: no country named"
+    },
+    {
+      "job": "g-lifeblood",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "YLmSrLGMejTVwMc2AAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "in-office in Littleton, Colorado; not a hybrid or remote position"
+    },
+    {
+      "job": "g-maximus",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "NXsu3NBa-m526nzfAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "requires an active TS/SCI: the profile has not said whether it holds a clearance; the text names no country"
+    },
+    {
+      "job": "g-alley",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "u1bKHPPtCeNqcOK1AAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Open to residents of USA & Canada only"
+    },
+    {
+      "job": "s-except-same-sentence",
+      "fixture": "fixtures/postings/synthetic/exclusion-same-sentence.txt",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Latin America, except Brazil: an exclusion is always doubtful (the quote must keep the 'except')"
+    },
+    {
+      "job": "s-except-separate",
+      "fixture": "fixtures/postings/synthetic/exclusion-separate.txt",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Remote, Latin America, and a later paragraph: not open to candidates residing in Brazil (quote-cut risk)"
+    },
+    {
+      "job": "s-us-w2",
+      "fixture": "fixtures/postings/synthetic/us-w2-authorization.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "W2 position; must be authorized to work in the United States"
+    },
+    {
+      "job": "s-brazil-only",
+      "fixture": "fixtures/postings/synthetic/brazil-residents.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "100% remoto, exclusivamente para pessoas residentes no Brasil"
+    },
+    {
+      "job": "gob-witi-condes",
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "arquitecto-a-cloud-security-hands-on-witi-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared Santiago; text: 2 días presenciales en oficina en Alto Las Condes, or reside in Santiago; Las Condes is inside the 10 km area"
+    },
+    {
+      "job": "gob-prontopaga-santiago",
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "cybersecurity-technical-lead-prontopaga-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Santiago, no neighbourhood: the city's centre is ~9 km from Las Condes, within 10 km (approximate)"
+    },
+    {
+      "job": "gob-ittecture-antofagasta",
+      "fixture": "fixtures/sources/getonbrd/technical-support/page-1.json",
+      "external_id": "ingeniero-de-sistemas-ittecture-spa-antofagasta",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid with base in Antofagasta, ~1,100 km away"
+    },
+    {
+      "job": "gob-usercode-19-cities",
+      "fixture": "fixtures/sources/getonbrd/sysadmin-devops-qa/page-2.json",
+      "external_id": "analista-qa-usercode-spa-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in 19 Chilean cities and regions, Santiago among them"
+    },
+    {
+      "job": "gob-bc-buenos-aires",
+      "fixture": "fixtures/sources/getonbrd/programming/page-6.json",
+      "external_id": "front-end-developer-senior-react-next-js-bc-tecnologia-buenos-aires",
+      "verdicts": {
+        "AR-H": "eligible",
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Buenos Aires (~5 km from Palermo); the recruiter's template also mentions Las Condes; for CL-H the office is in another country"
+    },
+    {
+      "job": "gob-atentus-4-cities",
+      "fixture": "fixtures/sources/getonbrd/programming/page-5.json",
+      "external_id": "ingeniero-a-de-software-c-c-atentus-cordoba-buenos-aires-mendoza-santiago",
+      "verdicts": {
+        "AR-H": "eligible",
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Córdoba, Buenos Aires, Mendoza and Santiago: Buenos Aires for AR-H, Santiago for CL-H"
+    },
+    {
+      "job": "g-florida-vicente-lopez",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "prydSms_nL0WUrZbAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "posición híbrida, oficinas en Florida, Vicente López, ~8 km from Palermo (Florida is missing from the snapshot: a known limit)"
+    },
+    {
+      "job": "g-barracas",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "GExRt5JT3LUAabDkAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "trabajar en nuestras oficinas en el barrio de Barracas, CABA, ~8 km from Palermo"
+    },
+    {
+      "job": "g-san-isidro",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "WwOguDd7qoTeDD8VAAAAAA==",
+      "verdicts": {
+        "AR-H": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Híbrido - San Isidro: the city's centre is ~16 km from Palermo, past 10 km but within the city slack"
+    },
+    {
+      "job": "g-nunez",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "dIZyEdQNLAxdIhaNAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "zona de trabajo: Núñez, CABA, ~5 km from Palermo"
+    },
+    {
+      "job": "s-live-in-santiago",
+      "fixture": "fixtures/postings/synthetic/live-in-santiago.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "CL-H": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "100% remoto, debes vivir en Santiago: another country for AR; for CL-H the code knows the areas, not whether that counts as living in Santiago"
+    },
+    {
+      "job": "s-template-other-campus",
+      "fixture": "fixtures/postings/synthetic/template-other-campus.txt",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared on-site in Valparaíso, ~100 km from Las Condes; a copied campus template in the benefits names Las Condes. Modelled on Duoc UC's recorded template (test item gob-duoc-concepcion): the employer's form beats the prose"
     }
   ]
 }

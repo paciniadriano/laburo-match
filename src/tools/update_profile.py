@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile import preview
 from src.app.profile.apply import apply_evidence_edits, claim_pending_change, write_profile
+from src.app.profile.areas import AreaCheck, coverage_lines, resolve_office_areas
 from src.app.profile.changes import (
     lock_profile,
     pending_diff,
@@ -21,22 +22,31 @@ from src.app.profile.changes import (
     read_profile,
     store_preview,
 )
-from src.app.profile.diff import apply_field_changes, drop_invalid_fields, field_changes
+from src.app.profile.diff import (
+    ProfileBlocks,
+    apply_field_changes,
+    drop_invalid_fields,
+    field_changes,
+)
 from src.app.profile.labels import check_labels
 from src.app.profile.store import active_evidence, refresh_completeness, stored_suggestions
 from src.app.profile.update_parse import parse_change
+from src.app.search.plan import roles_left_out_note, searched_roles
 from src.app.search.runs import has_search_runs
 from src.config.constants import PROFILE_CHANGE_TTL_MINUTES
+from src.config.settings import get_settings
 from src.core import clock
 from src.core.errors import ProfileChangedError
+from src.models.profile import OfficeArea
 from src.models.profile_update import ProfileDiff
 from src.models.update_profile import UpdateProfileResult
 
 PREVIEW_HINT = (
-    "Show these changes to the user in plain words, including anything not applied or not "
-    "understood, and ask them to confirm. Only after they say yes, call update_profile with "
-    "apply=true and this change_id. If they correct something, call update_profile again with "
-    "their whole answer, corrected: the new preview replaces this one."
+    "Show these changes to the user in plain words, with what each office area covers, the "
+    "notes, and anything not applied or not understood, and ask them to confirm. Only after "
+    "they say yes, call update_profile with apply=true and this change_id. If they correct "
+    "something, call update_profile again with their whole answer, corrected: the new preview "
+    "replaces this one."
 )
 APPLIED_HINT = (
     "Saved. Tell the user in one line. If earlier_results_stale is true, say that earlier job "
@@ -77,11 +87,15 @@ async def preview_profile_change_tool(
     parsed = await parse_change(change, current, evidence, suggestions, pending)
     assert isinstance(parsed.output, ProfileDiff)
 
-    # 4. Keep only what code can accept, and say what was taken out.
+    # 4. Keep only what code can accept, and say what was taken out; office areas named as
+    #    text become confirmed places or questions.
     labels = check_labels(parsed.output, evidence)
-    diff, invalid = drop_invalid_fields(current, labels.diff)
-    fields = field_changes(current, apply_field_changes(current, diff))
-    not_applied = labels.not_applied + invalid
+    areas = await _resolve_areas(session, labels.diff, current)
+    diff, invalid = drop_invalid_fields(current, _with_area_labels(labels.diff, areas))
+    new_areas = _new_areas(diff, areas)
+    updated = apply_field_changes(current, diff, new_areas)
+    fields = field_changes(current, updated)
+    not_applied = labels.not_applied + (areas.not_applied if areas else []) + invalid
     if not preview.has_changes(fields, diff):
         return UpdateProfileResult(
             status="no_changes",
@@ -103,8 +117,10 @@ async def preview_profile_change_tool(
         expires_in_minutes=PROFILE_CHANGE_TTL_MINUTES,
         changes=preview.field_lines(fields),
         evidence_changes=preview.evidence_lines(diff, {row.label: row for row in evidence}),
+        office_areas=await _area_lines(session, areas, new_areas),
         not_applied=not_applied,
         not_understood=diff.not_understood,
+        notes=_notes(updated),
         next_step_hint=PREVIEW_HINT,
     )
 
@@ -118,8 +134,13 @@ async def apply_profile_change_tool(
     diff = ProfileDiff.model_validate(change.diff)
 
     # 2. The fields, only if the profile is still at the version the preview was read against.
+    #    Office areas were stored by label: resolving them again gives the places shown.
     profile = await read_profile(session, user_id)
-    blocks = apply_field_changes(profile_blocks(profile), diff)
+    current = profile_blocks(profile)
+    areas = await _resolve_areas(session, diff, current)
+    if areas is not None and areas.not_applied:
+        raise ProfileChangedError()  # the map changed under the preview: show a fresh one
+    blocks = apply_field_changes(current, diff, _new_areas(diff, areas))
     await write_profile(session, user_id, blocks, change.base_profile_version)
 
     # 3. The evidence edits; the version check above is what keeps their labels valid.
@@ -135,3 +156,51 @@ async def apply_profile_change_tool(
         earlier_results_stale=await has_search_runs(session, user_id),
         next_step_hint=APPLIED_HINT,
     )
+
+
+async def _resolve_areas(
+    session: AsyncSession, diff: ProfileDiff, current: ProfileBlocks
+) -> AreaCheck | None:
+    """The diff's office areas resolved in the country the change leaves; None if unmentioned."""
+    requests = diff.constraints.office_areas
+    if requests is None:
+        return None
+    country = diff.constraints.country or current.constraints.country or ""
+    return await resolve_office_areas(
+        session, requests, country, get_settings().default_max_commute_km
+    )
+
+
+def _with_area_labels(diff: ProfileDiff, areas: AreaCheck | None) -> ProfileDiff:
+    """The diff with its office areas as confirmed labels, which is what a preview stores. When
+    none of the named areas resolved, the field is left unmentioned, so a list the person meant
+    to change is never emptied by a typo; an explicit empty list ("no office work after all")
+    stays empty."""
+    if areas is None:
+        return diff
+    requested = diff.constraints.office_areas
+    keep = areas.requests if (areas.requests or not requested) else None
+    constraints = diff.constraints.model_copy(update={"office_areas": keep})
+    return diff.model_copy(update={"constraints": constraints})
+
+
+def _new_areas(diff: ProfileDiff, areas: AreaCheck | None) -> list[OfficeArea] | None:
+    """The office areas the change sets ([] clears them); None leaves the current ones."""
+    if areas is None or diff.constraints.office_areas is None:
+        return None
+    return areas.areas
+
+
+def _notes(updated: ProfileBlocks) -> list[str]:
+    """What the user should know about the profile they are about to save."""
+    roles = tuple(updated.preferences.target_roles or ())
+    note = roles_left_out_note(roles[len(searched_roles(roles)) :])
+    return [note] if note else []
+
+
+async def _area_lines(
+    session: AsyncSession, areas: AreaCheck | None, new_areas: list[OfficeArea] | None
+) -> list[str]:
+    if areas is None or not new_areas:
+        return []
+    return areas.notes + await coverage_lines(session, new_areas)

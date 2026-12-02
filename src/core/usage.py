@@ -1,8 +1,13 @@
-"""What model calls cost, and a budget that stops spending when it runs out."""
+"""What model calls cost, a budget that stops spending when it runs out, and capped resources."""
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.core.errors import BudgetExceededError, UnknownModelPriceError
+from src.db.models import UsageCounter
 from src.llm.backend import Usage
 
 _MILLION = 1_000_000
@@ -57,3 +62,37 @@ class BudgetGuard:
         cost = cost_usd(model, usage)
         self.spent_usd += cost
         return cost
+
+
+def calendar_month(now: datetime) -> str:
+    """The period name for caps that renew on the first of each month (UTC): "2026-12"."""
+    return now.astimezone(UTC).strftime("%Y-%m")
+
+
+async def reserve(
+    sessions: async_sessionmaker[AsyncSession], name: str, cap: int, period: str
+) -> bool:
+    """Take one unit of `cap` for `name` in `period`, or say there is no room left.
+
+    The caller names the period because providers renew on their own dates (SerpApi on the
+    account's sign-up day, so its period is the renewal date); `calendar_month` serves the
+    rest. A new period name simply starts a new row from zero.
+
+    One statement does the comparison and the increment, so callers running at the same time
+    can never pass the cap (reading the count and then adding to it would let two of them
+    both see room for the last unit). It commits in its own session on purpose: the unit is
+    spent as soon as the request goes out, even if the caller's transaction rolls back later.
+    A unit is never given back, so a failed call still counts: the cap errs on the safe side.
+    """
+    if cap <= 0:
+        return False
+    statement = insert(UsageCounter).values(name=name, period=period, used=1)
+    statement = statement.on_conflict_do_update(
+        index_elements=["name", "period"],
+        set_={"used": UsageCounter.used + 1},
+        where=UsageCounter.used < cap,
+    ).returning(UsageCounter.used)
+    async with sessions() as session:
+        reserved = (await session.execute(statement)).first() is not None
+        await session.commit()
+    return reserved

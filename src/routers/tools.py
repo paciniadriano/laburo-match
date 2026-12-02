@@ -124,7 +124,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
-        return await screen_batch_tool(state.sessions, state.settings, user_id, run_id)
+        return await screen_batch_tool(
+            state.sessions, state.sources, state.settings, user_id, run_id
+        )
 
     @tool(
         name="list_jobs",
@@ -132,7 +134,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             readOnlyHint=True,  # reads verdicts, never changes them
             destructiveHint=False,
             idempotentHint=True,
-            openWorldHint=False,
+            openWorldHint=True,  # may confirm with Get on Board that its jobs are still listed
         ),
     )
     async def list_jobs(
@@ -146,4 +148,6 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
-            return await list_jobs_tool(session, user_id, status, limit, offset)
+            return await list_jobs_tool(
+                session, state.sources, state.settings, user_id, status, limit, offset
+            )

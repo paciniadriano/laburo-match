@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from src.models.place import Place
+
 Modality = Literal["remote", "hybrid", "onsite"]
 Seniority = Literal["intern", "junior", "mid", "senior", "staff", "lead"]
 
@@ -22,6 +24,22 @@ class Contact(BaseModel):
     portfolio: str | None = None
 
 
+class OfficeArea(BaseModel):
+    """Where the person can go to an office: within `radius_km` of a place, or, with 0, only
+    that place (an administrative area such as CABA or Partido de Lanús contains every place
+    inside it). Resolved against GeoNames and confirmed by the person, never guessed."""
+
+    label: str  # as confirmed: "Palermo, Ciudad Autónoma de Buenos Aires, AR"
+    place: Place
+    radius_km: int = Field(ge=0)
+
+    def describe(self) -> str:
+        """One line a person reads: "Palermo, … AR (only there)", "Quilmes, … AR + 30 km"."""
+        if self.radius_km == 0:
+            return f"{self.label} (only there)"
+        return f"{self.label} + {self.radius_km} km"
+
+
 class Constraints(BaseModel):
     """Hard constraints: eligibility filters on them."""
 
@@ -31,9 +49,8 @@ class Constraints(BaseModel):
     security_clearance: bool | None = None
     visa_sponsorship_needed: bool | None = None
     accepted_modalities: list[Modality] | None = None
-    # Stored as the user wrote it; resolving it against GeoNames arrives in phase 4.
-    home_location: str | None = None
-    max_commute_km: int | None = Field(default=None, ge=0)
+    # Needed only when hybrid or on-site work is accepted.
+    office_areas: list[OfficeArea] | None = None
 
 
 class Salary(BaseModel):

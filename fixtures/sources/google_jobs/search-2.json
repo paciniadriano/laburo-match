@@ -1,0 +1,481 @@
+{
+ "search_parameters": {
+  "q": ".NET Developer",
+  "engine": "google_jobs",
+  "location_requested": "Argentina",
+  "location_used": "Argentina",
+  "google_domain": "google.com",
+  "hl": "es",
+  "gl": "ar"
+ },
+ "filters": [
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ",
+      "q": ".net Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ",
+      "q": ".net Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA",
+      "q": ".net Developer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg",
+      "q": ".net Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg"
+    }
+   ]
+  },
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ",
+      "q": ".net Developer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX6AzdWjdF7Py61O2wJp-Gzg5tvYjLqxx1goMa8hIi4dCH63-JkmPJwGXSMHUscjzRrY3Msp3LHuPLpJxYpJTN8XifUo__YQa4CA2h5Vb8axMTSI7QeJN_D-95bTADeOhaEVTTn8_BV5mpnwGg45GLlMpeQE5of-HN7MDqwtdrfQFIMwJqbx-tV144pGaVwTawzpN62Gpq3kOgkP1p5AeiMmRPQzamH4ptIF-kd2Hiq6Cq3bJmaemJSifPkdEDfB1xT458prx7iTBeatMyo5K7QzNlJLASXgONagxmJBcaxX7ACaX6HBKABtreeF0KuG9ljEgV2amhE1aexKopAiTiZ64Bijn4o184gX3yUr4FTITm-JCJ"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ",
+      "q": ".net Developer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXjNRTY-cmVM2ahXNBJvPrNZfwYZ4B3nWH9RI8v0zMkH9uKq7zGOIL2ppBCacQgNm1_2Ye2LhqUeTK07WygHiR-oq0U2AGNMF39e0rl5XJ9_31h13QjdZXsIr-eHMXWtuz8EjyWWKX0EnUkPaDu71ba4-v9DRfNf0HqwPl3tWPf4sNNlLhadVbuEPBk-OB0T3YQuci6vGCsFJcDNoJQNgE9OVFweGR09iu_7Vld823_xbHfTF_5Y5yjyh7TfsgarlLXaXIaCnJV3beiTbpNLvjw8LiugTZ8ORXkbo6eLeM4W-076dVtlsqpT3RbUmFMu97rswJUUg09Rv4P54kcE2RAhTXMaDR475Ll41bF6tFkV5G3eBhEXo5uC7twd-Ey4IjYToseQ"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA",
+      "q": ".net Developer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRBXD_Jhy8Xin0S_piqkL5VOohZ7mrhf1DFX0EvCG2imBC4AzbdM4rtkKjQKv6XBPHgRNBU5dMs8mZSN3AYXboqYrgwSt6ih_qKtjEN6y6SkAB-_4e7vgw0zK5A18zn61F84kqD4e4XOIVf5nD2p-L25FYda_pRztETCSsFeKPfECVTGgZAK4HkNkmETncZ6jghI9npR3ItajTCztQhpiMQiw6AEJuUOGzcaknKxgg8Rfl0csgc63WIgjCxb8pUaINS0rezDCobtKhDa2VSvedx41iByqY9VA9LM-5DQLHC6FWDYr-LTO17Y77WD2tb_HqYCG2x6pJTu9WuXCjkD3cpqOSs36X5q1op0lBlOnah3brUplpA"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg",
+      "q": ".net Developer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-8EC0vxSNbdOrvYIDHeqh86xuU8RbOCUZsqa0jHw3zIGy9P3lni-_Q84-jwePFixVrmxFQVsR3bQu5v0fqodHV-6xgmpakwYF0X64Cus9XPfbXr8bPXMNNpbaEDR8YD5Z_hDTc3v18Jlqz58Dv2eu6W0uohxfOzKE6JU_mFYBB-GHpLeueVdEI-hTT6lLLpORALMHQAgUWV3UlXxPSTtGNvjVj4eNVdnUtiwG2uc6-koqBe43SpZE4l27HnZqdZABQ_0igc-le5vCMteen2Be3a4087fjOpUbqZPoBDFLJYFpQyErpudSinE_VEiHCnQQKmZEd2Y4vHYSHDWIiPcva2uAC1r60NQwF5agfk_g_nhG7A6tg"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U",
+      "q": ".net Developer tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x",
+      "q": ".net Developer tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN",
+      "q": ".net Developer con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos",
+      "q": ".net Developer prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U",
+      "q": ".net Developer tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTPmUt7EtnlKJDJ7g3W5Wuu9Skaf9K673KE_fvvE6g2drQQTDjo5RfXdfmQAs1MBCGwKav_OTHJY-Odob5B8EzUF7bs3xKjXJdUthodN5rMl2fyVole60C29K_HwR08Ot5hJ9Gtd65q9wJ1cx_hbezLmwwzdxp_VuurmOYtm_sCukr-2hzt2SClVh4tuKUxnqDnZL6-K-EguqONKygDRLrYD5--yx6KvxC6EuF2Lu3znzafvH_fF2RnnmGT0nK91uh_TL_gBY8NnbUx7uvRFygptc433S5tudIy21p52hCWTGrIw5tR-FpnR_K1wDTzBwZwhwl-chEo9dE5_pNd6Nz8eeV8U"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x",
+      "q": ".net Developer tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXQ2xGNfhhyjfxe-pB4JKTwt_emkiwV3wDlU4VMZTWQbmY_qlR3cZ9itrl83gxcdiLz4_jn-1o6eCJbGJRDtlhdqlXbCGeMdUQWn42R0GpLtbtgv2eLoqBu3mVza1Zb--NEFCp8Km_leoTZpj2uL6GIQhVlLurmCV4nLPyW99J2GluFZPOBuNLrHJBrQJUbB2qZBzn_0Bsy2MibaRRIT0tLSW-TPk5iIMd8ryadMEiRWDQzEHCrhKy1hrmIpzD24nIzoV6VSQ8I0iONKcYHDBjq-D6RmLQDWAlBopAwDu1-1i2Pr6nZSa0HrChjLD5yhgfGwN9KFsSCOsX_WsCXCGutUEnLFs7s4rpY98QJRFoX6I_FI1x"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN",
+      "q": ".net Developer con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXrDrvMr3d6nQquWZvmlqLqiV2xCmCR6A6q5DmPSCLkKgPjIJC9ixapeUTEbwmQuWz5BP-CXxBK9BvyFwXBQPNqu2yCQfkRHEdOoyj5ZDGlhI6lZjhdZ-z-t-UZ6BbIa2QpJHxhnr1RECuQr2MBdbUjs4Q3F-vqnK_2tCmv0Ok602IT46toe8ouapIP1TV7IXn3Q6Ukm03ublnbtE0suZmFVdsUKmBeklz5J3_USMKoZR0AoLad2y8tfNMsyPbnrOqN9I2Jn_InKuYs4wm_ylytbtH8rU4_nG87bymhUyDBrrXIluiXWgujYAD3UcX-TZLuKeJz_BwL5ZNMWMSoBZDZeaapmsHhzjxHNV7kq1d4sSvMOiN"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos",
+      "q": ".net Developer prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDgm01B1wZn9JqPbmNZBIWx3Tdp7AQ:[phone removed]&q=.net+Developer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos&udm=8&sa=X&ved=2ahUKEwjSkMzBkLCYAxWllmoFHfHBCc8QkbEKegQIGhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&q=.net+Developer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXw-qcOFtk91bvmKlxgZ7q7FjidfB5_uH2IaKzDDrr8CNoHRmDaxF6oCcoFeZz3tN-tifIdqG-q5kREVBWnUP9dktPG9_sFc9HywG2AhG036g79amLj1Jf_b2QuLHtrBvPsUpaV3aeyrfARjNuA7UXvf2pE23kIe5AKDjlb95BxA2h1Hk9Qk_QXzh6JruWN9gajcDJtxGOG7WnIvQxYD9NGkDCJdp0KrlC31RFwZ-HQA-nhurB44ghry9UhvbDpSOa8NHzGrZLQWiqwlppkmdEbHIK_WgnTmIJp2u53XBmrfFB5oln33B-C9KtBSzEfvKGPlEWhCRb-zN2o5OaEMz60ceASos"
+    }
+   ]
+  }
+ ],
+ "jobs_results": [
+  {
+   "title": "Desarrollador Backend Sr .NET",
+   "company_name": "COTO",
+   "location": "Argentina",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=km6TRj7M85GITNALAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMoQ7CMBAA0GDnsKjTiJaQYAaGAcExwfxyXS_doOuVXkn2FXwQlh8jM0--4rMoDmcSTIm9R8sJKuyeFCzcE6jbpSnB_L7yepNFsAQ0Rk8MFODK7Dyt9n3OUUqtRbxykjEPnep41BzI8KQfbGSmlR4TRY-Z2u1uM6kY3Hp5qpt6zo7JUchDwD8i1LvzkQAAAA&shmds=v1_Ac3VAoylNF-TYPyDB8S5jbyvC3zRZIa_102fmQPuG99xDymDKQ&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=km6TRj7M85GITNALAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0da664b6981eb1588fdcf5/images/_B0gRHqOSa0TcUREtbHtasIkd9MnUoOrLCVNmAIIxak.jpg",
+   "extensions": [
+    "hace 3 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 3 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/desarrollador-backend-sr-net-at-coto-[phone removed]",
+   "job_title": "Desarrollador Backend Sr .NET",
+   "description": "#somoscoto: una de las principales empresas argentinas con más de 50 años de trayectoria en producción, comercialización, exportación y Real Estate.\n\n\n\n\nConformamos un equipo de más de 23.000 personas y ¡seguimos creciendo! Estamos buscando jóvenes profesionales que quieran potenciar su carrera, sueñen en grande y sean apasionados por lo que hacen. ¿Te sumás? ¡Tenemos una oportunidad para vos como Desarrollador Backend Sr .NET!\n\n\n\n\n¿Qué valoramos?\n\nGraduados o Estudiantes de Ingenieria Informática, Cs de la Computación, Lic. Sistemas y/o afines.Dominio experto de lenguaje de programación de C# y del framework .NETExperiencia en diseño e implementación de APIs RESTful escalables y seguras en proyectos de mediana / gran escala.Sólidos conocimientos en aplicación de principios SOLID y Patrones de DiseñoExperiencia en Entity Framework Core, LINQ y mapeo objeto - relacional (OMR) y paquetes NuGet.Experiencia en implementación de autenticación y autorización (JWT, OAuth2, OpenID Connet)Conocimiento de mensajería y arquitetura basada en eventosBases de Datos: Oracle y/o Postgres.\n\n\n\n\n\nQue desafíos te esperan:\n\n\n\n\nDiseño e implemetacion APIs REST y servicios en C#/.NET, aplicando principios SOLID y patrones de diseñoModelar esquemas de base de datos, implementar el acceso a datos con Entity Framework Core, gestionar el ciclo de vida de las migraciones o scripts.Conectar los servicios de backoffice con sistemas internos, APIs de terceros y mensajeria asincronica.Validar buidls y despliegues en los ambientes de desarrollo, testing y staging.Implementar endpoints y funcionalidades nuevas.Participar en revisiones de codigo, refactorizar codigo heredado, revisar logs y metricas de error en produccion, aplicar parches de seguridad y mantener actulizadas las dependencias NuGet.\n\n\n¿Qué te proponemos?\n\nFormar parte de una compañía líder en el mercado, en permanente expansión nacional e internacionalDesarrollar tu carrera profesional y potenciar tu talentoUnirte a un equipo donde podrás aplicar tus conocimientos y seguir aprendiendoServicio de comedor | modalidad hibrida | día de cumpleaños libre | tarjeta de compra con descuentos exclusivos en nuestros supermercados y ¡más!\n\n\n¡Sumate y sigamos construyendo juntos este camino!\n\n\n\n\n#somoscoto #empleos #crecemoshaciendo",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/desarrollador-backend-sr-net-at-coto-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/desarrollador-net-sr-softtek-buenos-aires-province--t7xk-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJEZXNhcnJvbGxhZG9yIEJhY2tlbmQgU3IgLk5FVCIsImNvbXBhbnlfbmFtZSI6IkNPVE8iLCJodGlkb2NpZCI6ImttNlRSajdNODVHSVROQUxBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXbXhCVEZsck5WSkhSVTFWUzJWTFYwWktZbGxDYmpObFJESnhXRXREWmtkMlRrbDZaVlUzY0hkSk0wNVdlazFuU0dWdVMydEdPRVJIZEVKVldqVjVNMUpFTVhwM1JESjZVR1J6TlhCMVJGVTNkVGxJYzFWdFNURXpZblV6V25ab1RHdFpPRTkzVjNWT1dYaHdhbWQ1Vmt0aGVtcDRSbGhIVHpSTU1uazRhMmh0VTBVMlRHWVNGMXBMV1U1aE9VeFBTSEZYZEhGMGMxQTRXVTl1TFVGM0dpSkJTRTR3UlRkSVVXZFpTMGhHTUdWWmJYZHpWMTl6U1VwTWMzaHdVR2xZZVdsUiIsImZjdiI6IjMiLCJmY19pZCI6ImttNlRSajdNODVHSVROQUxBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "1208 - .Net Developer",
+   "company_name": "GoFasti",
+   "location": "Argentina",
+   "via": "Jooble",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=swLSWXRdxMnTT9zDAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMMQ6CQBAF0NhSW1lNbeIuEk0MViZGOq9AFvhZMMvOyoyGK3glWy9maF75ss8qO-yL_EQ7MncoXfFG4ISppOb3lecLnaMOhDEFMCFSxewDNudeNUlprUgwXtTp0JqWR8sRDc_2wY0s1NK7CSk4RV0c89mk6Lfrim9OdFi-y-QRdYjuD-sf2ieMAAAA&shmds=v1_Ac3VAoxWQnhz_2UrNlfS5Z3uVbNT25xnJs-IkvpHI9Dk6KWrZg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=swLSWXRdxMnTT9zDAAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.jooble.org/jdp/-4456562550465480564",
+   "job_title": "1208 - .Net Developer",
+   "description": "We Make Remote Work Remarkable • TopTalent from LatAm \n\n Hello! We are  GoFasti,  a Talent-as-a-Service. GoFasti bridges the gap between world-class developers and designers from LatAm and first-class companies around the globe. \n\n We need an English-proficient  .Net Developer  , based in  Guadalajara, Mexico  availability to work in a  hybrid setting. \n\n We are looking for someone with exceptional communication and relationship-building skills, who embraces changes while maintaining strong attention to detail. An interested and proactive person, who’s constantly learning and improving their skills. \n\n Are you the one we are looking for?\n\n Responsibilities: \n\n Provide support for deployments and production issues for legacy products.  Develop applications with .NET, including new enhancements and support for existing functionalities.  Develop enhancements, resolve issues, and coordinate testing of software releases.  Requirements: \n\n Bachelor’s degree in Computer Science. 1–2 years of professional experience as a .NET developer.  Basic knowledge of .NET Framework (1 year).  Basic knowledge of .NET Core (1 year).  Basic knowledge of Web Forms (1 year).  Basic knowledge of Object-Oriented (OOB) Design (1 year).  Basic knowledge of Design Patterns (1 year).  Basic knowledge of Web APIs (REST/Web Services) (1 year).  Basic knowledge of SQL database design and T-SQL (1 year).  AI mentality: knowledge of AI uses for coding (1 year).  It’s a plus: \n\n Basic knowledge of web technologies such as HTML, CSS, and JavaScript (1 year).  Agile development experience.  Compensation: \n\n The salary range offered for this position varies from (USD) $2,000 - $2,300 per month, depending on seniority and skillset.  This position requires on-site attendance as part of a hybrid work arrangement.  This position is for a full time contract, through a payroll platform.  The talent will work remotely allocated at our client.  Here are the steps for this process: \n\n Application review/approval > Screening interview with GoFasti’s team > We build and send your profile to our client > Profile review/approval by client > Interview with the client > Hiring and onboarding. \n\n Once you apply for the job, our team will review your resume. If it meets the requirements, we will contact you and move forward in the process. \n\n Note for Candidates Approached Directly: \nIf you were contacted directly by a member of our team and are interested in this opportunity, please do not apply through this link. Instead, reach out to the person who contacted you to coordinate a meeting. \n\n Thank you!",
+   "apply_options": [
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/-4456562550465480564?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/su-back-end-developer-somewhere-argentina--ss-ar-c6b84b?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiIxMjA4IC0gLk5ldCBEZXZlbG9wZXIiLCJjb21wYW55X25hbWUiOiJHb0Zhc3RpIiwiaHRpZG9jaWQiOiJzd0xTV1hSZHhNblRUOXpEQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWVVJNUxWQkRSRWszZVdnM1FWSnFVRUpWTFZST1gyRnZjWHBaT1dSWk5IRnJWM0p5UVZWSlUwRjBZMGhUY0VSRlRtZExVazFXTFV4ME1qRlBWbG93Y21sUFRFOUNZMGRQZVhKRVoyOWhTekp4T1RWUmRXa3plVmxwTVRZeGNUTk1hR3BGUlVwR2VFRkRUSEpWYmtGNlZITnZRMHRpYXpGcVJFeFJhV3BxZDFaMFkzTlRjRm9TRjFwTFdVNWhPVXhQU0hGWGRIRjBjMUE0V1U5dUxVRjNHaUpCU0U0d1JUZElRMlJqTjBSNU1YUnBaR0pxVVdaaGVVczVVWEoxWjNCSmJsOW4iLCJmY3YiOiIzIiwiZmNfaWQiOiJzd0xTV1hSZHhNblRUOXpEQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior Full Stack Developer (.Net & Angular) IRC309257",
+   "company_name": "GlobalLogic Inc.",
+   "location": "Argentina",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=Faq-ZW8tajnInkxPAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMsQrCMBAAUFz9BEG4SdQhlUoRdSqKIoiDxVmS9IjRay4mqfS_3Fz9MXF54-u_e_1Lhc5ygF1LBFWS-gFbfCGxxwBjccIEIyidaUmGCRzOm_lsmReLFajvJz5brCXUCNh4QgZ0sGc2hIP1LSUfV1kWIwkTk0xWC81Nxg4Vd9mdVfxzjTcZ0JNMeM2LWSe8M9PhnlhJOrKxGg5Oi39cBoMuWSd_Ri9ld7YAAAA&shmds=v1_Ac3VAowDZYypH3BIy7tvst429dACRRvnVvvSmfx7HlEIhnQYaA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=Faq-ZW8tajnInkxPAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0da664b6981eb1588fdcf5/images/gHM5065KgbwXv0GoEk0lXBOf2fhZo6o1-lmsEYSxrp0.jpg",
+   "extensions": [
+    "hace 6 días",
+    "De $1,2 M a $1,8 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "salary": "De $1,2 M a $1,8 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-full-stack-developer-net-angular-irc309257--argentina--eed411fff7fd156cb1a2051e0f3d8beb4",
+   "job_title": "Senior Full Stack Developer (.Net & Angular) IRC309257",
+   "description": "Senior Full Stack Developer (.Net & Angular) IRC309257Function: IT, Telecom & Internet\n\nExperience: 5-10 years\n\nLocation: Argentina - Buenos Aires\n\nSkills: .net, .NET Core, AI, Angular, ASP.NET, Azure, Copilot, DB Architecture, Enterprise Architecture, GitHub, JavaScript, SQL\n\nWe are looking for a Senior Fullstack Net / Angular to join our teams!\n\nHealth care area, the Project is for a TPA and for the Architecture team, so the developer will be exposed to multiple technologies and multiple areas.\n\nRequirements5-8 years of full-stack software engineering experience designing and building enterprise applications. The position is remote, allowing for flexible working arrangements while maintaining productivity.\n\nRequired Skills:Proficient in .NET and .NET Core, with a solid understanding of application development principles.Advanced knowledge of SQL and database management, ensuring efficient data handling.Familiarity with cloud platforms, specifically Microsoft Azure, to deploy and manage applications.Willingness to learn and adapt to AI technologies and tools for application enhancement.Inderstanding of version control systems, particularly GitHub, for code management.Academic exposure to software development methodologies and agile practices.Foundational knowledge of enterprise architecture principles to support application design.Experience with Copilot or any other AI Tools and its integration into development processes.Hability to work on multiple context at the same time.Willing to learn multiple techonolgies.Experience working in switching contextsPreferred Skills:Familiarity with DevOps practices for continuous integration and deployment.Job responsibilitiesImplement and maintain full-stack applications using .NET technologies.Develop and enhance web applications and services with a focus on user experience.Analyze and troubleshoot issues in existing applications to ensure optimal performance.Collaborate with team members to design and develop new features for the product.Participate in code reviews to ensure adherence to best practices and quality standards.Support the integration of AI capabilities into existing applications.Contribute to database architecture and management to optimize data storage solutions.Learn and adapt to new technologies and methodologies as required.Assist in the documentation of application processes and technical specifications.Engage with stakeholders to gather requirements and provide updates on project progress.What we offerExciting Projects: Come take your place at the forefront of digital transformation! With clients across all industries and sectors, we offer an opportunity to work on market-defining products using the latest technologies.Collaborative Environment:Expand your skills by collaborating with a diverse team of highly talented people in an open, laidback environment — or even abroad in one of our global centers or client facilities!Work-Life Balance:GlobalLogic prioritizes work-life balance, which is why we offer flexible work schedules.We offer you the best quality of work life so that you exceed the expectations of our clients, while achieving your professional and personal ambitions.Professional Development:Our dedicated Learning & Development team regularly organizes English classes, professional certifications, and technical and soft skill trainings. We also offer the chance to travel internationallyExcellent Benefits:We provide our employees with competitive salaries, family medical insurance, extended paternity leave, annual performance bonuses, and referral bonuses.About GlobalLogicGlobalLogic, a Hitachi Group Company, is a trusted digital engineering partner to the world’s largest and most forward-thinking companies. Since 2000, we’ve been at the forefront of the digital revolution – helping create some of the most innovative and widely used digital products and experiences. Today we continue to collaborate with clients in transforming businesses and redefining industries through intelligent products, platforms, and services.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-full-stack-developer-net-angular-irc309257--argentina--eed411fff7fd156cb1a2051e0f3d8beb4?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/7516689392010315988?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/senior-full-stack-developer-net-angular-cognizant-buenos-aires-y-alrededores--techmap_ar_4479312315?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Kit Empleo",
+     "link": "https://www.kitempleo.com.ar/empleo/60815030/senior-full-stack-developer-net-angular-7-argentina?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/senior-full-stack-developer-net-angular-municipio-de-juan-jose-castelli-hitachi-ltd-148-6785580/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRnVsbCBTdGFjayBEZXZlbG9wZXIgKC5OZXQgXHUwMDI2IEFuZ3VsYXIpIElSQzMwOTI1NyIsImNvbXBhbnlfbmFtZSI6Ikdsb2JhbExvZ2ljIEluYy4iLCJodGlkb2NpZCI6IkZhcS1aVzh0YWpuSW5reFBBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXbGRRTTBSNVl6WlVaRVV0TlZSSmRHTTJhRTFVVFZJMlNGSXlOMVpvTkhWUlNqVndXa294WTBwcmIyZGpWbUpFVW5wZmNEZ3dSV3RSTmpCSGJGTlhiRGhZTVZKYVEyVm9XVVYzY1hScFFUSmZVamhtTm1ZMlp6SmZVRVZyTmxGM2NVbDZVMVJoY0ZKeU9GaFJVMGxHZFVkaVkyODRVRmRKUm1OTFJUWkhWVVE1VVd4Tk1UUVNGMXBMV1U1aE9VeFBTSEZYZEhGMGMxQTRXVTl1TFVGM0dpSkJTRTR3UlRkSFFqTnlhMEZSWjJvMk5EaFRUR1poVERWRWNYWTBWRXd0TmpabiIsImZjdiI6IjMiLCJmY19pZCI6IkZhcS1aVzh0YWpuSW5reFBBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "🚀 .NET Developer Sr",
+   "company_name": "ASAP Consulting",
+   "location": "Argentina",
+   "via": "ASAP Consulting - Teamtailor",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=1OvvRNQEYP5ITRXNAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_-OaxMhl-mH-rAYFPT_XEAWX1LLUnPyC1CKF4CIrhaTDu4oLS1NTEhVSUhVScwtyUvMVUvMU3PPz03NSpawzSkoKiq309YuLc_TSi0sSSzKT9ZLzc_Xz81KT8iv0s_KTikFEfHFGYlFqQU5iSWq8kalBhV5BXrqWjGOwY4CCc35ecWlOSWZeOshcx6L01DwgJxEAY3xWPpUAAAA&shmds=v1_Ac3VAowKwCm7MXwJbZJTrmdG5RCma5xO0EeexYhLWOgwNNkI1A&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=1OvvRNQEYP5ITRXNAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAADgAAAAfCAMAAACF8f6iAAAAY1BMVEUAAAD___8ZGRn5-fkTExPZ2dlnZ2dtbW1aWlobGxspKSng4OCenp6SkpIXFxeurq49PT0xMTHIyMiYmJhGRkZycnI4ODjOzs68vLzu7u6np6d7e3tVVVVMTExiYmIJCQmDg4NPknLiAAABg0lEQVQ4je1T2XKDMAzUYsAYkoC5AuEw__-VlUxoOoHkodPpU_YByRqvjpUh-uD_EDyfjTHPsQfSbrVhCahq9evcmwyCMj0mVlht72-dvJ-rH0SoY2KPRcwCNKbDmkUhFmNbxhk4H_FGIPNFEBGZPL-wr4Hr40aG_IjIRdCy5cTFFrtyLNwO9db_E4DIZ3QyTDZIKOQmIDJFUEpx_EidBdm4Tl94KWScClGD3hMFfXJUMOM-FBrvB3XkxRG5gFGIZayLIxq1gGVdNilSmZflclSiE-LtkEWiJUs6fU9RCaeTPFpqvyEqP1R_143fTilyDV605Q1xAAyb2_1xRFLrvD6CjuV5sUHGpGc_mm782kYrH-1VtLqhRNevWv0tAj0RzVx1cqx6whsoQkvsOmmlIFPbkPvZ15X9zSaYSQ98ceBOYzOSPPCRddZkq9nwJbMjzmNNRRwXpA3rWi9MnguKp5QST2zr04X01Ox75U7IcEInh5T_DMcEZ40PuDVM9g_F-WCPL6X8EIyaVBCwAAAAAElFTkSuQmCC.png",
+   "extensions": [
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://asapconsulting-busquedas.na.teamtailor.com/jobs/722328-net-developer-sr",
+   "job_title": "🚀 .NET Developer Sr",
+   "description": "🚀 .NET Developer Sr💻 En ASAP Consulting estamos buscando un/a Desarrollador/a .NET Senior para sumarse a un proyecto tecnológico enfocado en el desarrollo, mantenimiento y soporte de la plataforma DTVWEB.\n\nBuscamos un perfil con sólida experiencia en .NET, C#, desarrollo de aplicaciones web y soporte aplicativo, capaz de resolver desafíos técnicos complejos, proponer mejoras y garantizar la estabilidad y evolución de las aplicaciones.\n\n🎯 Principales responsabilidades💻 Diseñar, desarrollar e implementar nuevas funcionalidades y mejoras sobre aplicaciones .NET.\n\n⚙️ Realizar tareas de mantenimiento correctivo, preventivo y evolutivo de la plataforma DTVWEB.\n\n🛠️ Brindar soporte aplicativo avanzado, investigando y resolviendo incidentes de alta complejidad.\n\n🔍 Realizar debugging, troubleshooting y análisis de causa raíz de problemas técnicos.\n\n🏗️ Proponer mejoras de arquitectura, performance y calidad de código.\n\n🔗 Participar en el desarrollo y mantenimiento de integraciones y servicios web / APIs.\n\n🧪 Realizar pruebas técnicas, revisiones de código y validaciones de desarrollos.\n\n🤝 Colaborar con equipos técnicos y funcionales en el análisis de requerimientos y definición de soluciones.\n\n📚 Documentar desarrollos, soluciones implementadas y procedimientos técnicos.\n\n🚀 Acompañar técnicamente a otros desarrolladores, promoviendo buenas prácticas.\n\n✅ Requisitos técnicos💼 Experiencia sólida como Desarrollador/a .NET Senior.\n\n💻 Dominio de C# y ecosistema .NET.\n\n🌐 Experiencia en desarrollo de aplicaciones web con ASP.NET / ASP.NET Core.\n\n🗄️ Conocimientos sólidos de bases de datos relacionales, SQL y SQL Server.\n\n🔗 Experiencia en desarrollo y consumo de APIs REST y servicios web.\n\n🛠️ Experiencia en soporte aplicativo, mantenimiento evolutivo y resolución de incidentes complejos.\n\n🔍 Capacidad avanzada de análisis de código, debugging y optimización de aplicaciones.\n\n🧪 Conocimientos de testing, control de versiones con Git y buenas prácticas de desarrollo.\n\n🏗️ Capacidad para analizar soluciones técnicas y proponer mejoras de diseño y arquitectura.\n\n🤝 Autonomía para gestionar tareas, resolver problemas y colaborar con equipos multidisciplinarios.\n\n⭐ Requisitos deseables⚙️ Experiencia con Entity Framework y ORM.\n\n☁️ Conocimientos de Azure o entornos Cloud.\n\n🔄 Experiencia en CI/CD y automatización de despliegues.\n\n🏗️ Conocimientos de arquitectura de software, patrones de diseño y principios SOLID.\n\n📋 Experiencia trabajando con metodologías ágiles.\n\n🔍 Experiencia en modernización y optimización de aplicaciones existentes.\n\n💡 Perfil que buscamosUna persona con fuerte capacidad técnica, autonomía y pensamiento analítico, que pueda asumir desafíos de desarrollo y soporte de aplicaciones críticas.\n\nValoramos especialmente la proactividad, resolución de problemas complejos, comunicación efectiva y capacidad para proponer mejoras técnicas, así como la disposición para acompañar y compartir conocimientos con el equipo.\n\n📩 ¡Postulate y sumate a nuestro equipo!Si tenés experiencia en .NET, C#, desarrollo web y soporte de aplicaciones, y te entusiasma participar en proyectos de evolución tecnológica, ¡queremos conocerte! 🙌",
+   "apply_options": [
+    {
+     "title": "ASAP Consulting - Teamtailor",
+     "link": "https://asapconsulting-busquedas.na.teamtailor.com/jobs/722328-net-developer-sr?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/net-developer-sr-asap-consulting-yerevan--fj-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiLwn5qAIC5ORVQgRGV2ZWxvcGVyIFNyIiwiY29tcGFueV9uYW1lIjoiQVNBUCBDb25zdWx0aW5nIiwiaHRpZG9jaWQiOiIxT3Z2Uk5RRVlQNUlUUlhOQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV1dKVVJWaEtWMU5vTjJoR01DMUVZMmhmZUdoM2FsTkZjSHBFZWxOMU1qZGFTamh6WVhSWVVFOXFTemx4ZEdwaVNITjNiRkJ0V2poM2RqaG5XRTltZUdGSmRteFFaRk5DYldnNGJYSjZYMjl6UkZGVGVWQjVWRmRFU25SQlEwaENUVTlPT1cxeWExbFdVMUJNU0dodFRrMWZZMW93VWpoNmRWVkhWbWhCZFZwTU1VTkRVR0lTRjFwTFdVNWhPVXhQU0hGWGRIRjBjMUE0V1U5dUxVRjNHaUpCU0U0d1JUZElSVzVRYldNeU5YVkhObkJwUkdwak4wUjVkVW8wZVhoRmJtVm4iLCJmY3YiOiIzIiwiZmNfaWQiOiIxT3Z2Uk5RRVlQNUlUUlhOQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Developer Fullstack Ssr/sr (Java y Angular)",
+   "company_name": "Acciona IT",
+   "location": "Argentina",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=TDLN8lZSmMot9YHLAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMsQrCMBAAUFz7A4LTjerQiOCiU0EUu-perukRq9dczKWl_o6f4eqPqcsbX_aaZOWeBmIJFOHQM2tCe4ezRqMR5iUOCE8ovOsZ42IL9eetj54ahIaAusAkQB6OIo5ptrumFHRrjCrn7lel1uZWOiOeahnNTWr9U-kVIwXGRNV6sxrz4N1yWljbikc4Xf5lER351Hr8Aj1XRJClAAAA&shmds=v1_Ac3VAozlii5KxATEIneo3XznCeQxG-oAPNOWrk3b9bDY2W4m-g&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=TDLN8lZSmMot9YHLAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0da664b6981eb1588fdcf5/images/w2ZHNcXHShz0C0nFaMnT-MPyAnslrPpZOt38cSVbeoY.jpg",
+   "extensions": [
+    "hace 4 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 4 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/developer-fullstack-ssr-sr-java-y-angular-at-acciona-it-[phone removed]",
+   "job_title": "Developer Fullstack Ssr/sr (Java y Angular)",
+   "description": "Senior Full Stack Developer (Java + Angular)🚀\n\n\n\n\n📍 Ubicación: CABA\n\n🏢 Modalidad híbrida: 3 días presenciales + 2 días de home office (martes y viernes)\n\n🌎 Inglés: Intermedio avanzado (B2+)\n\n💼 Seniority: Senior (también se evaluarán perfiles SSr. avanzados)\n\n\n\n\n¿Te apasiona construir aplicaciones escalables y de alto impacto?\n\n\n\n\nSenior Full Stack Developer con experiencia en Java y Angular para sumarse a un equipo de excelencia técnica, participando en el diseño e implementación de soluciones modernas basadas en arquitectura de microservicios.\n\nTendrás la oportunidad de trabajar en proyectos desafiantes, colaborar con equipos multidisciplinarios y aportar liderazgo técnico en un entorno donde la calidad, la innovación y las buenas prácticas de desarrollo son protagonistas.\n\n\n\n\n¿Cuál será tu desafío?\n\n✅ Diseñar, desarrollar y mantener aplicaciones web robustas y escalables.\n\n✅ Participar en la definición e implementación de arquitecturas basadas en microservicios.\n\n✅ Desarrollar e integrar APIs RESTful de alto rendimiento.\n\n✅ Crear componentes reutilizables, mantenibles y testeables.\n\n✅ Implementar pruebas automatizadas y asegurar la calidad del software.\n\n✅ Colaborar activamente en revisiones de código, documentación técnica y mejora continua.\n\n✅ Participar en procesos de despliegue automatizado y prácticas DevOps.\n\n✅ Brindar soporte, mentoría y acompañamiento técnico a desarrolladores más junior.\n\n\n\n\nLo que buscamos\n\nExperiencia requerida\n\n✔ Más de 3 años de experiencia en desarrollo Full Stack.\n\n✔ Experiencia sólida desarrollando con Java y Angular (v12+).\n\n✔ Experiencia trabajando con arquitecturas de microservicios.\n\n✔ Desarrollo e integración de APIs REST.\n\n✔ Testing automatizado (unitario, integración y componentes).\n\n✔ Experiencia en entornos ágiles (Scrum/Kanban).\n\n✔ Capacidad para asumir liderazgo técnico y colaborar en la toma de decisiones de arquitectura.\n\n\n\n\nStack tecnológico\n\nTecnologías clave\n\nJavaAngular 12+TypeScriptHTML5CSS3BootstrapAPIs RESTfulMicroserviciosJasmineSeleniumKarmaLinuxShell Scripting\n\n\nSerá un plus si además contás con experiencia en\n\nDockerKubernetesApache KafkaApache Spark o HadoopPostgreSQLOracle DatabaseProgramación funcional o reactiva\n\n\nFormación\n\n🎓 Graduados/as de Ingeniería en Sistemas, Analista de Sistemas o carreras afines.\n\n\n\n\nBeneficios\n\n✨ Meal Allowance.\n\n🌐 Reintegro de internet.\n\n🏖️ 20 días hábiles de vacaciones.\n\n🏠 Modalidad híbrida (3 días oficina + 2 home office).\n\n📈 Oportunidades de crecimiento y desarrollo profesional.\n\n🌍 Trabajo en un entorno internacional y multicultural.\n\n\n\n\nBuscamos personas que se destaquen por\n\nProactividad y autonomía.Orientación a resultados.Trabajo colaborativo.Capacidad de adaptación.Pasión por la tecnología y el aprendizaje continuo.\n\n\nSi te interesa formar parte de una compañía global, participar en proyectos de alto impacto y trabajar con tecnologías modernas dentro de un equipo altamente calificado, nos encantaría conocerte. 🚀",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/developer-fullstack-ssr-sr-java-y-angular-at-acciona-it-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/developer-fullstack-ssr-java-y-angular-acciona-it-buenos-aires-province--t7xk-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJEZXZlbG9wZXIgRnVsbHN0YWNrIFNzci9zciAoSmF2YSB5IEFuZ3VsYXIpIiwiY29tcGFueV9uYW1lIjoiQWNjaW9uYSBJVCIsImh0aWRvY2lkIjoiVERMTjhsWlNtTW90OVlITEFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSUpRWEpuWlc1MGFXNWgiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFlYUXhOa3BuUTBScmRUZHFWR0paUVMxWmVYUm1ValUwYkd4MVYyOHpaa0pyVmxGTlRHaHdURVY2T0ZWZmJWaE5XV2R1YlZwTmJVVnVjMEpZUWtJNWMyZDZOVE14Y1RsU1ltbzRZVmh4Y0dWVVUyaFFWMlJOWW1WUlNGVndkWFpNTFdsQldUQkxTbUpOYkVWdmNIUjJjR2RIYTFCWlV6ZG9YMjVoWVVGTWJGOTZNRXAyWVVRU0YxcExXVTVoT1V4UFNIRlhkSEYwYzFBNFdVOXVMVUYzR2lKQlNFNHdSVGRHUldGVFNrZG9PVzl1YVRSeGFWbHFibTFQT1RGYVlWSXRTRGxuIiwiZmN2IjoiMyIsImZjX2lkIjoiVERMTjhsWlNtTW90OVlITEFBQUFBQT09In0="
+  },
+  {
+   "title": "Frontend Developer- Remote",
+   "company_name": "YO HR Consultancy",
+   "location": "Argentina",
+   "via": "BeBee",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=DqCMzLufaFhUFlPeAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMMQrCQBAFUGxzBAuZWjArgoWxEkXthHRWYZN8kshmZt2dSLyJZ7H1YpLmlS_5zJLdOQgruKYTXnDiEVaUoxdFRuXvG58Daks1CL13EALTRaRxmO9bVR8zY2J0aRPValellfRGGKWM5iFlnChiawO8s4pis12Pqedmubjf6JrTUTgOTi1X72k-hAasHds_ngEngpsAAAA&shmds=v1_Ac3VAoxoDAEm9p5fDJ0rCTP9WSI8GBs57VdfiVTPX6dEJk_U1w&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=DqCMzLufaFhUFlPeAAAAAA%3D%3D",
+   "extensions": [
+    "hace 2 días",
+    "Contratista"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 2 días",
+    "schedule_type": "Contratista"
+   },
+   "source_link": "https://bebee.com/ar/jobs/frontend-developer-remote-yo-hr-consultancy-argentina--techmap_ar_4494236644",
+   "job_title": "Frontend Developer- Remote",
+   "description": "Job Description: Frontend / UI Engineer\n\n\nRole Type: Contractor\nLocation: Remote\nAbout The Role\nWe are seeking experienced Frontend / UI Engineers to create and evaluate challenging coding tasks based on visual references such as screenshots, UI mockups, diagrams, and screen recordings. You will use your frontend development expertise to design tasks with clear requirements, measurable success criteria, and working reference implementations.\n\n\nKey Responsibilities\n\n\n\nDesign multi-step coding tasks based on screenshots, UI mockups, diagrams, and screen recordings of real workflows.\n\n\nDefine the code, files, and artifacts involved in each task, along with the expected functionality and behavior.\n\n\nEstablish objective success criteria to ensure tasks can be accurately verified and evaluated.\n\n\nDevelop working reference implementations demonstrating the expected results.\n\n\nReview tasks created by other contributors for technical accuracy, clarity, and verifiability.\n\n\nIdentify and flag ambiguous or ungradable tasks rather than submitting unclear requirements.\n\n\n\nRequired Qualifications\n\n\n\n\n\n\nA public GitHub profile demonstrating substantial and verifiable contributions, such as commits, merged pull requests, or maintained repositories. This is essential.\n\n\nStrong frontend development experience with React, TypeScript, or similar technologies.\n\n\nExperience building and delivering complex user interfaces and interactive applications.\n\n\nAbility to read, modify, debug, and validate real application code.\n\n\nStrong written English communication skills.\n\n\nAbility to explain expected application behavior and provide clear, reproducible verification steps.\n\n\n\nPreferred Qualifications\n\n\n\n\n\n\nExperience with UI development, graphics, SVG, or Canvas.\n\n\nProduct or UI design experience combined with hands-on frontend implementation and public code contributions.\n\n\nPrevious experience in data labeling, AI evaluation, or rubric-based technical review.",
+   "apply_options": [
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/frontend-developer-remote-yo-hr-consultancy-argentina--techmap_ar_4494236644?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Recruit.net",
+     "link": "https://www.recruit.net/job/frontend-developer-remote-jobs/BCBACA765DE458B2?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udGVuZCBEZXZlbG9wZXItIFJlbW90ZSIsImNvbXBhbnlfbmFtZSI6IllPIEhSIENvbnN1bHRhbmN5IiwiaHRpZG9jaWQiOiJEcUNNekx1ZmFGaFVGbFBlQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWVRWblpFaHBhSGR3ZFd0UFZVNXljVXRZVUdacGRtRlRZWFV6VWtWcFJqYzVVSFpsUzBSUlZqaG5hR3B2VjJKc2QxSnllbEpsYWkxSlJIZEpWbUU1T1RNdGVuZDVVRUZzTmpBeFRtaHpVVmh2YUhBeExVOWFlRmRMVDBKdlRrcGtiR1ZRWWxSZmFXWnpWSEIzZFRJM2FscHJlVGxSWmt4d1VteHFlbXN0TjFscFQzcDFOVzRTRjFwTFdVNWhPVXhQU0hGWGRIRjBjMUE0V1U5dUxVRjNHaUpCU0U0d1JUZEZXVkZyUlRaMlMwVXdSSFJFUVZaVmJUSklhVkJhYW1SVmVITkIiLCJmY3YiOiIzIiwiZmNfaWQiOiJEcUNNekx1ZmFGaFVGbFBlQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior .Net Developer - Ai & Azure",
+   "company_name": "1801 Haleon Argentina S.A.",
+   "location": "Argentina",
+   "via": "Argentina Jobs Expertini",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=YDcJ2jjvb6g_hGGbAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_z2NMQrCMBhGce0RnP5JQTBpBUHqFBB0cukBStp-tJU0f0xSKd7IK7h6Me3i8oY3vJe8FokqYHv2JK6IdMIDhh08bUn1tCL1HD1yqj7vcB_RaGpAGJwBEyydmVuD5bGL0YVcyhCMaEPUsa9FzYNki4oneeMqzChDpz2c0RHlbp9Owtl2s84OaUYX_UtaUr6Fjb3VVAgl5sXffAEyTDFirAAAAA&shmds=v1_Ac3VAozL8RjQBFPHNkBtDoYbNNxAKrTSxuGqUTnQPC7G_HThSg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=YDcJ2jjvb6g_hGGbAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0da664b6981eb1588fdcf5/images/UFUgq0guoZLH0tUR9gd8ZWNRDfWhH1ZIXUsjgXAHak4.jpg",
+   "extensions": [
+    "hace 8 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 8 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.expertini.com/job/senior-net-developer-ai-azure-tandil-1801-haleon-argentina-sa-148-6437774/",
+   "job_title": "Senior .Net Developer - Ai & Azure",
+   "description": "Our client is a remote product studio that builds MVPs and custom software for startups and companies past the idea stage. Clients hire them for a fixed-scope MVP or for a product team billed by the two-week sprint, and the whole team uses AI coding tools every day. \n\nThey've been at it since 2020 and were profitable in 2025, with a 30% net margin. After building their own AI systems, they tripled monthly revenue with the same team size. Clients rate them 4.9 out of 5 in verified reviews, and the startups they build for have raised more than $25M in venture funding. \n\nYour Role You’ll join the team building workflow software for one of the studio's clients: a live product that needs new workflow features while the existing ones keep running. The client's own engineers commit to the same repo, so every new table, permission and workflow goes in next to code someone else is changing. The weight is on the server side, from the SQL database on Azure up through the API, and you also build the React and TypeScript screens that sit on top. \n\nAI coding tools draft most of the specs, tests and migrations. You direct them, read every diff line by line, and answer for what merges. If you'd rather write most of the code by hand, this probably isn't the right seat. \n\nYou report to the studio's leadership and work day to day with the lead developer and the product manager, who sets the acceptance criteria for each sprint. Success means delivering four to five features per two-week sprint, each verified before merge, and owning one area end to end (such as the task engine or the legacy migration) without breaking a live feature. \n\nYou Bring: 4+ years building full-stack web applications and releasing them to production Experience working in a codebase you didn't write, learning its conventions before changing it Hands-on work on workflow software where different user roles see different data, with approvals, task queues or state machines and an audit log or versioned history React, TypeScript and SQL on Azure, including schema design and migrations Daily use of Cursor, Claude Code or a similar AI coding tool on production work, with tests and CI behind it Clear written and spoken English Experience delivering in fixed-scope sprints with branches, code review and feature flags  Bonus Points: Work in a regulated setting such as finance, health or insurance A migration from a legacy system, with reconciliation and duplicate review Time as an outside vendor committing to a client's repo Project rules, custom prompts or agent setups for AI coding tools that your team adopted Spanish, since the platform is bilingual  What's Offered: Fully remote contractor role from LATAM, full time at about 40 hours a week Core hours in US time zones, so your day overlaps with the lead developer and the product manager An area of the product to own end to end, with your schema designs reviewed by the lead developer and the client's engineers A team where AI-first delivery is already the daily routine, with tests, CI and feature flags as part of the normal process A start in early November  Interview Process: 1 Intro Call:  30 minutes with atomic HR on your background and goals 2 Leadership Screening:  A short call, possibly with an async part first 3 Product and Developer Conversation:  How you take features from acceptance criteria to merge 4 Take-Home Test:  One feature like the real scope, built and checked   #J-18808-Ljbffr",
+   "apply_options": [
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/senior-net-developer-ai-azure-tandil-1801-haleon-argentina-sa-148-6437774/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "WhatJobs",
+     "link": "https://ar.whatjobs.com/jobs/senior-dotnet-developer----ai/chaco?id=36333826&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgLk5ldCBEZXZlbG9wZXIgLSBBaSBcdTAwMjYgQXp1cmUiLCJjb21wYW55X25hbWUiOiIxODAxIEhhbGVvbiBBcmdlbnRpbmEgUy5BLiIsImh0aWRvY2lkIjoiWURjSjJqanZiNmdfaEdHYkFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSUpRWEpuWlc1MGFXNWgiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdtNHpialJsWm5oWE9GZGZiMUJ6YW1WWGVsZzRjUzFyYUdKaVMzWjBiekZzUVhRMWJFdDVSM295VVdwdE9XaFFUV28wV1hFek5VRndSMmhSZVRBMWFVbHdUa3d5U1haU1QwSjFTM0pUTUhodVExaFpNekZ6Wmxaa01IRTBlVXR1ZVdkR2RERmtWWGswU0VsbWQwdEZiRTlFUzJOamNXRkpTakp2VG5aaE5UVmFhRGRDZG5RU0YxcExXVTVoT1V4UFNIRlhkSEYwYzFBNFdVOXVMVUYzR2lKQlNFNHdSVGRHYUZaT2JtZERUalZxV1c1alFrbENUSFZoYlZFeWREQlZhVXAzIiwiZmN2IjoiMyIsImZjX2lkIjoiWURjSjJqanZiNmdfaEdHYkFBQUFBQT09In0="
+  },
+  {
+   "title": "Senior .NET Engineer - Azure Cloud & Vue.js",
+   "company_name": "Hitachi Digital LLC",
+   "location": "Argentina",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=nkTIfVhpjLFX1XsaAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMPQrCQBBAYWxzBKupLAR3RbCJVYhBkWCj2IZNMmw2bGbi_kDwSt7A1otpmsdXveS9SC43JMMOxLW4Q0HaEKKDDWSv6BByy7GFFTwiit6nUH8__hmxVdAi4DBaZECCE7O2uDx0IYw-ldJ7K7QPKphGNDxIJqx5kj3Xfk7lO-VwtCpgtdtvJzGSXsPZBNV0Bo5G_2WhLPP5nTmNFAypH674ZQWuAAAA&shmds=v1_Ac3VAozZQr4qFhTLdrX8-vk-h3lL2hALWkhvnG_wuUsfPP-oOA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=nkTIfVhpjLFX1XsaAAAAAA%3D%3D",
+   "extensions": [
+    "hace 10 días",
+    "De $1,8 M a $2,4 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 10 días",
+    "salary": "De $1,8 M a $2,4 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-net-engineer-azure-cloud-vue-js--argentina--ebf5d4319a771aa10acf74c85f5e6089e",
+   "job_title": "Senior .NET Engineer - Azure Cloud & Vue.js",
+   "description": "Hitachi Digital LLC in Argentina is seeking a Senior Software Developer to design, develop, and modernize enterprise applications across the full technology stack.\n\nYou will work with ASP.NET MVC, C#, Vue.js, and cloud-based Azure services to build RESTful APIs, migrate on‑premise systems, and ensure robust data management with SQL Server.\n\nCollaborate with business analysts, QA, and stakeholders in an Agile environment to deliver scalable software solutions.\n\nFormación\n\nExperience designing, developing, maintaining enterprise applications.Experience with legacy and modern stacks.Responsabilidades\n\nDesign, develop, maintain, and enhance enterprise applications on ASP.NET MVC and C#.Troubleshoot defects, performance issues, and production incidents.Refactor legacy code to improve maintainability and performance.Collaborate with business teams to implement new features.Design, develop, and maintain Microsoft SQL Server databases.Build RESTful APIs and backend services.Migrate applications to Microsoft Azure.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-net-engineer-azure-cloud-vue-js--argentina--ebf5d4319a771aa10acf74c85f5e6089e?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/senior-net-core-angular-microservices-engineer-remote-comision-de-fomento-de-peru-cognizant-technology-solutions-corporation-148-6543909/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgLk5FVCBFbmdpbmVlciAtIEF6dXJlIENsb3VkIFx1MDAyNiBWdWUuanMiLCJjb21wYW55X25hbWUiOiJIaXRhY2hpIERpZ2l0YWwgTExDIiwiaHRpZG9jaWQiOiJua1RJZlZocGpMRlgxWHNhQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJSlFYSm5aVzUwYVc1aCIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV1hsRWVsbzVkbkpzVjBWbmFGWklNbk13Um5CdFRrUkRjM1pPY21wdU9XNW1TMHQwU3pGUmVERmxNbEZ0V0dSeFFXTm9TMEl4TFVGdmEyWTNVMEZxYkhWeVFYSmtVWEV5TlZOR1RqYzJPSEpqUlVSMVYzVTNZVlpoYW5adVpVWnNSVE5XWjJSeFdFTlpUMFpZVFZFM1dIQjRNRFYzVkdWd1l6aE1WMHBoYjNKQmVYZFpSak1TRjFwTFdVNWhPVXhQU0hGWGRIRjBjMUE0V1U5dUxVRjNHaUpCU0U0d1JUZElkMU5IY2w5dlpYRktWbmhHV0hWV1dWSXlhVU53UzNOWVNrWjMiLCJmY3YiOiIzIiwiZmNfaWQiOiJua1RJZlZocGpMRlgxWHNhQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior .NET Developer",
+   "company_name": "EPAM Systems",
+   "location": "Argentina (y 78 ubicaciones más)",
+   "via": "Jobgether",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=cSETfR_n7VQky94cAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMMQ6CMBQG4LhyA53e7NAaowtOJBInjQnupMCfgil9ta8avIQHcvVihuUbv-yzyHYV_MCR1KW80REvOA6IOTW_rzye6Ax1IIzBgQmeTszWYXXoUwqSay3ilJVk0tCqlkfNHg1P-s6NzNTSm4jgTEK93W8mFbxdL8trcabqLQmjzGkRLXwavPkDR4QlwJEAAAA&shmds=v1_Ac3VAoyBKqLZxXCSFHi1VDU2KRvv7cyk1VNlvStANG477rQQXg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=cSETfR_n7VQky94cAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/images/i/_9j_4AAQSkZJRgABAQAAAQABAAD_2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys_RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N__AABEIADgAOAMBIgACEQEDEQH_xAAbAAEAAQUBAAAAAAAAAAAAAAAAAQMEBQYHAv_EACsQAAEDAwMDAgYDAAAAAAAAAAEAAgMEBRESEyExQVEGFEJhYoGhsRYiUv_EABkBAQACAwAAAAAAAAAAAAAAAAABBAIDBf_EAB8RAAIBBAMBAQAAAAAAAAAAAAABAgMEESEUMVFhEv_aAAwDAQACEQMRAD8A4miIgCIiAIiIAiIgClQs96Kfb2X1puJgDtp3tHVQzA2o42zL9Gft0zxlAYplBWSRRyx0lQ-OUlsb2xOLXkckA45xgqTbbg3cJoaoCJ4ZJmF39HHo08cE5HC7V6cdU_x-1Mo6etOu1xBkwlxEJBFU4ETQMmTOc4PhXtnir8UTq0V73-yiEwIIZFIIKTVvZGTIT0zgjDuqA4PPb62mjMlRR1MUbcZfJC5oGenJHfsrZdjvFZX1Fiq2uq3PdtFzPdSaow8XYtBdq4wAAOew8Lmfqw2t1_qjZA0UZLcbYIj14GvbB5DNWdOe2EBiEREAypCuY6QuV3HbnO-H8KxG3myMlC2XKrtlQyamfyxsjWsfktGthY7jzhxVtvVGSd6XLjqJ1nk-T81mY7S8_Aq7bO7uFmrX1jZrx3HAgvcQRggk-c_vlRoctmFmPheXWdwHQqeMvScM1kghFsElpcOyKOL9I2ZamtzeMgLJRUDBjAChFvlJl23oxk9l22kYOwVQU7cdFKKu5s7dO0pY6Gw3wvLqdp7Iij9szna0sdFGSnb_AJCIi3JvByKlGKlo_9k.jpg",
+   "extensions": [
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://jobgether.com/offer/6adfb8b122c2644c03f5b2a3-senior-.net-developer",
+   "job_title": "Senior .NET Developer",
+   "description": "This a Full Remote job, the offer is available from: South America, North America, Latin America, Colombia, Argentina, Mexico\n\n We are in search of a skilled and experienced Senior .NET Developer to join our dynamic team. In this role, you will be responsible for designing, developing, and maintaining cutting-edge software solutions while collaborating with clients and internal stakeholders to deliver high-quality applications. If you thrive in a fast-paced environment and have a strong background in .NET development, we want to hear from you. Responsibilities Collaborate with clients and internal teams to understand project requirements and translate them into detailed technical specifications Write, test, and maintain high-quality code in C# and other programming languages as needed Design and implement new features and functionalities based on project needs Conduct unit, integration, and functional testing to ensure the reliability and quality of the software Identify and resolve software bugs and performance issues Create and maintain comprehensive technical documentation for code, APIs, and systems Participate in agile ceremonies such as sprint planning, daily stand-ups, and retrospectives Ensure that software solutions are scalable, efficient, and aligned with industry best practices Requirements 5+ years of professional experience in software development (.NET) Strong proficiency in .NET technologies and C# Experience with Entity Framework for database interactions Solid understanding of algorithms, design patterns, and software architecture principles Proficiency in working with databases (SQL/NoSQL) Experience with Google Cloud Platform (GCP) or other major cloud providers (AWS, Azure) Familiarity with CI/CD pipelines and tools Hands-on experience with Docker for containerization Experience with Unit testing B2 English level Nice to have Front-end development experience with frameworks like Angular or React Familiarity with Kubernetes for container orchestrationThis offer from \"EPAM Systems\" has been enriched by Jobgether.com and got a 0% flex score.",
+   "apply_options": [
+    {
+     "title": "Jobgether",
+     "link": "https://jobgether.com/offer/6adfb8b122c2644c03f5b2a3-senior-.net-developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgLk5FVCBEZXZlbG9wZXIiLCJjb21wYW55X25hbWUiOiJFUEFNIFN5c3RlbXMiLCJodGlkb2NpZCI6ImNTRVRmUl9uN1ZRa3k5NGNBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxZVEJqU3pkUWJsaEVkRzVrWHkxMk9HNXJOMnBNTVhNMVpsSldkR0V5Vm5WbmVuRjBNV1ZJVlZGU2JVTlBWMVpyWVhWUVprSTBSemcwTTNJeU5FRnJRMk00ZVVaTWRuZzNaMW8xWVdaRWFEbHFWVVptYlhnMVNrOUZWSFZOYm01cVptcEhjMGRyTWpWQ1UwVkljbEpmVFVsTFRtTkRUVEZKUW1OSmFIcGtNbHBzWjJJeWVqRVNGMXBMV1U1aE9VeFBTSEZYZEhGMGMxQTRXVTl1TFVGM0dpSkJTRTR3UlRkRmJISkRVa0pqVGxWWVNua3pVWGhyVGs5MWNIVlFaakZXYzNoUiIsImZjdiI6IjMiLCJmY19pZCI6ImNTRVRmUl9uN1ZRa3k5NGNBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Remote Full-Stack C#/.NET Developer – Selenium & Browser Automation (English Required)",
+   "company_name": "Bot-It",
+   "location": "Argentina",
+   "via": "BeBee",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=.NET+Developer&htidocid=1eU2ELmgUobovNyGAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMMU4DMRBGYdGmpUs1EhIiSFkjpDShSiAgGoqEPvLu_vIaxh7HHpOU3IHb0FJyC05C0rziFd_o92y0XyOIgh4r83Sjtnun-wvTvKxe6QEfYEnI9Pf5RRswoq-BLmmZZV-Oe1FVglUvka5W0bEvA62xqz6jn8yp_fkuu4reUg9CSAwhRHoScYzx3aCaytyYUrhxRY9O13QSjES0cjBv0pZTtmWwGYmtYns7uzk0Kbrr86Xo9FlP3CI7RPXR_gOIJ3b1zgAAAA&shmds=v1_Ac3VAozDrfWWSEjxWD0Q2-_jkU1i5VOVP72L1DO70boQVKaAyw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=.NET+Developer&htidocid=1eU2ELmgUobovNyGAAAAAA%3D%3D",
+   "extensions": [
+    "Pasantía"
+   ],
+   "detected_extensions": {
+    "schedule_type": "Pasantía"
+   },
+   "source_link": "https://bebee.com/ar/jobs/remote-full-stack-c-net-developer-selenium-browser-automation-english-required-bot-it-desde-casa--techmap_ar_Olbv3DbBny2A5AyvjHl-2aGjU4Kbah9l9JSwsR3eLCeWPfgYlcWSLw",
+   "job_title": "Remote Full-Stack C#/.NET Developer – Selenium & Browser Automation (English Required)",
+   "description": "Full-Stack C#/.NET Developer – Selenium & Browser Automation\n\n\nRemote | Full-Time \n\n\nAbout Bot-It\n\n\nBot-It is an automation technology company that has spent the past 7 years building our platform and automation technology from the ground up.\n\n\nOur software automates real-world workflows across websites and business systems. Our technology handles everything from consumer reservation and booking automations to more complex business workflows.\n\n\nWe are entering our next stage of growth and are looking for a talented, hands-on Full-Stack C#/.NET Developer with strong Selenium and browser automation experience to join our team full-time.\n\n\nThis is not a role where you will simply receive feature tickets and write isolated code. You will work directly with the Founder/CEO and our technical support team to understand problems, troubleshoot live automations, improve our existing platform, and build new automation capabilities.\n\n\nWhat You'll Work On\nYou will work directly within Bot-It's existing C#/.NET platform and automation infrastructure.\n\n\nYour responsibilities will include\n Develop and maintain applications using C# and .NET Maintain, troubleshoot, and improve existing Selenium browser automations Diagnose failed automations and determine why they stopped working Inspect websites and identify changes to the DOM, HTML, XPath, CSS selectors, classes, IDs, forms, buttons, and other elements Build new browser automations from beginning to end Improve the reliability and stability of existing bots Debug timing issues, dynamic page elements, browser behavior, navigation flows, and other automation failures Work with APIs, databases, and backend services within our existing platform Contribute to frontend functionality when needed Investigate production issues and implement practical solutions Work closely with our technical support team to resolve customer automation issues Work directly with the Founder/CEO on development priorities and technical problems Learn an established automation platform that has been developed and continuously improved over several years Help improve our technology as Bot-It grows and scales  Required Technical Experience\nWe're looking for someone with strong practical experience in:\n\n\n C# .NET / .NET Core Selenium WebDriver Browser automation HTML and the DOM XPath CSS selectors HTML classes, IDs, attributes, and element relationships Debugging dynamic websites JavaScript fundamentals REST APIs JSON Git / source control Relational and/or NoSQL databases Debugging and troubleshooting existing production code  You should be comfortable opening a website in Chrome DevTools, inspecting its DOM, understanding why an existing Selenium selector or workflow is failing, and determining how to fix it.\nWhat We're Looking For The right person for this position is a problem solver.\n\n\nA bot may have worked successfully for months and suddenly stop because a website changed its HTML, authentication flow, navigation, timing, or user interface. You should be comfortable investigating the problem rather than needing step-by-step instructions.\n\n\nYou should be able to take a problem such as:\n\n\n\"This automation was working, but now it fails on this page.\"\n\n\n…and independently investigate the website, application logs, Selenium behavior, and existing C# code to determine what changed and how to fix it.\n\n\nWe're looking for someone who:\n\n\n Can work independently and take ownership of technical problems Is comfortable working in an existing and evolving codebase Enjoys debugging difficult problems Pays close attention to details Can prioritize production issues effectively Communicates clearly with both technical and non-technical team members Is dependable and responsive in a remote environment Wants to become deeply familiar with a product rather than constantly moving between short-term projects Is interested in automation technology and solving real-world problems  English Requirement\nFluent spoken and written English is required.\n\n\nThis is important.\n\n\nYou will regularly communicate directly with the Founder/CEO and collaborate with other members of the team. You must be comfortable discussing technical problems, explaining what you discovered, asking questions, and participating in meetings in English.\n\n\nWorking Hours\nThis is a full-time remote position.\n\n\nWe are primarily looking for candidates located in Latin America who can maintain meaningful working-hour overlap with the U.S. Pacific Time Zone.\n\n\nCandidates from Colombia, Argentina, Brazil, Peru, Ecuador, Chile, Mexico, and other Latin American countries are encouraged to apply.\n\n\nWhy Join Bot-It?\n\n\nBot-It has been building automation technology for approximately 7 years.\n\n\nYou'll be joining a real, established technology platform rather than starting with a prototype.\n\n\nYou'll have the opportunity to:\n\n\n Work directly with the company's founder Have a significant impact on the product Solve real production automation challenges Build automations that customers actually use See your work move into production quickly Help shape the technology as the company grows Become a key technical member of a small team Grow with the company as we expand our automation platform and customer base  Application Questions\nWhen applying, please answer the following:\n\n\n How many years of professional C#/.NET development experience do you have? How many years of professional Selenium WebDriver or browser automation experience do you have? Describe a Selenium/browser automation project you personally built or maintained. What did it automate? An existing Selenium bot suddenly starts failing because it can no longer find a button on a website. What are the first things you would investigate? How comfortable are you working with HTML, DOM inspection, XPath, CSS selectors, classes, IDs, and dynamic web elements? Have you maintained or debugged automation against third-party websites that your company did not control? Please briefly describe your experience. Are you comfortable debugging an unfamiliar existing C# codebase rather than building everything from scratch? What country and time zone are you currently located in? What hours are you normally available to work? Are you fluent and comfortable having technical conversations in English by video call?  Job Type: Full-time\nPay: $2,286,375.00 - $3,048,500.00 per month\n\n\nApplication Question(s)\n How many years of professional C#/.NET development experience do you have? How many years of professional Selenium WebDriver or browser automation experience do you have? Describe a Selenium/browser automation project you personally built or maintained. What did it automate? An existing Selenium bot suddenly starts failing because it can no longer find a button on a website. What are the first things you would investigate? How comfortable are you working with HTML, DOM inspection, XPath, CSS selectors, classes, IDs, and dynamic web elements? Have you maintained or debugged automation against third-party websites that your company did not control? Please briefly describe your experience. Are you comfortable debugging an unfamiliar existing C# codebase rather than building everything from scratch? Are you fluent and comfortable having technical conversations in English by video call?  Language:\n English (Preferred)  Work Location: Remote",
+   "apply_options": [
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/remote-full-stack-c-net-developer-selenium-browser-automation-english-required-bot-it-desde-casa--techmap_ar_Olbv3DbBny2A5AyvjHl-2aGjU4Kbah9l9JSwsR3eLCeWPfgYlcWSLw?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJSZW1vdGUgRnVsbC1TdGFjayBDIy8uTkVUIERldmVsb3BlciDigJMgU2VsZW5pdW0gXHUwMDI2IEJyb3dzZXIgQXV0b21hdGlvbiAoRW5nbGlzaCBSZXF1aXJlZCkiLCJjb21wYW55X25hbWUiOiJCb3QtSXQiLCJodGlkb2NpZCI6IjFlVTJFTG1nVW9ib3ZOeUdBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lKUVhKblpXNTBhVzVoIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXbWQ2T0dkd2NHdzNZM1JHVFhaS1QzTTRlWFpmTXpCeFVFeDNkVE5MUVRWblExSjRZMVkzWWxWd2RuaDRPVGxOY2xGVlJYaFpaRzEwVEVFeVkwVmhSa0ZIV21wTlNWTTVhVVJGUkdkSlNYQnZUbXBMUWpKemFXdEhhVGQyU1dKaVNrSklYME4yZEcxVU1WcEVYMEYyVkRscE1qYzBaMTlhZDFwVVNVTlZjbTlOU25kb2JFRVNGMXBMV1U1aE9VeFBTSEZYZEhGMGMxQTRXVTl1TFVGM0dpSkJTRTR3UlRkRk1uSnpVVU5EUWxNMFQzVmxZMHh4VVhoUGJGOXlkRlJEZUU5UiIsImZjdiI6IjMiLCJmY19pZCI6IjFlVTJFTG1nVW9ib3ZOeUdBQUFBQUE9PSJ9"
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "NEXT_PAGE_TOKEN",
+  "next": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Argentina&next_page_token=NEXT_PAGE_TOKEN&q=.NET+Developer"
+ }
+}

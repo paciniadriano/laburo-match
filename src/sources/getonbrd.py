@@ -1,16 +1,15 @@
 """Get on Board public API (free, no key).
 
-Its terms (https://www.getonbrd.com/help/how-can-i-use-get-on-board-public-api-to-show-jobs-on-my-site):
-credit "Get on Board" and link each job to its page, send applicants there, show job data as the
-API returns it, and stay under the rate limit (20 requests per 5 seconds per IP at the time of
-writing, not a contractual number). The host is fixed here: nothing a user or a posting says can
-make the server call another address.
+Its terms (Section 7.1 of https://www.getonbrd.com/about/tos): credit "Get on Board" and link
+each job to its page, send applicants there, show job data as the API returns it, refresh what is
+shown every 24 hours, and stay under the rate limit (20 requests per 5 seconds per IP at the time
+of writing, not a contractual number). The host and the category names are fixed here: nothing a
+user or a posting says can make the server call another address.
 """
 
 import asyncio
 import json
-import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,16 +18,65 @@ from typing import Any
 import httpx
 
 from src.core import clock
-from src.sources.base import SourceJob, SourceModality, SourceQuery, SourceResult
+from src.core.relevance import normalized_words
+from src.sources.base import (
+    ALL_KEY,
+    EMPTY_DUE,
+    FIXTURES_DIR,
+    RequestAnswer,
+    SourceJob,
+    SourceModality,
+    SourceQuery,
+    SourceResult,
+    SourceSpec,
+    SourceState,
+)
 from src.sources.html_text import html_to_text
+from src.sources.http import Sleep, get_json
 
+NAME = "getonbrd"
 BASE_URL = "https://www.getonbrd.com/api/v0"
 PER_PAGE = 120  # the API silently caps larger values at 120
-MAX_PAGES_PER_CATEGORY = 5  # ~288 jobs today in the largest category: 3 pages
-MAX_RETRIES_ON_429 = 2
-DEFAULT_BACKOFF_SECONDS = 5.0
-MAX_BACKOFF_SECONDS = 30.0
-_CATEGORY = re.compile(r"^[a-z0-9-]{1,40}$")
+MAX_PAGES_PER_CATEGORY = 5  # ~290 jobs today in the largest category: 3 pages
+MAX_RETRIES_ON_429 = 2  # its rate limit clears in seconds
+RECORDINGS = FIXTURES_DIR / "getonbrd"  # one folder per category
+
+# Get on Board files each job under one category. A target role asks for every tech category
+# whose words it contains (as `normalized_words` writes them: lower case, no accents), and
+# `programming` is always asked: developer roles of every kind are filed there. QA, for one,
+# lives in `sysadmin-devops-qa`: 289 `programming` jobs held no QA title.
+ALWAYS = "programming"
+CATEGORY_WORDS: dict[str, frozenset[str]] = {
+    "sysadmin-devops-qa": frozenset({
+        "qa", "quality", "calidad", "tester", "testing", "test", "pruebas", "sdet", "devops",
+        "sre", "sysadmin", "infrastructure", "infraestructura", "cloud", "platform",
+    }),
+    "data-science-analytics": frozenset({
+        "data", "datos", "analyst", "analista", "analytics", "analitica", "bi", "etl",
+        "scientist", "cientifico",
+    }),
+    "machine-learning-ai": frozenset({"ml", "mlops", "ai", "ia", "machine", "llm", "nlp"}),
+    "mobile-developer": frozenset({"mobile", "movil", "android", "ios", "flutter", "native"}),
+    "design-ux": frozenset({"ux", "ui", "design", "designer", "diseno", "disenador", "disenadora"}),
+    "cybersecurity": frozenset({
+        "security", "seguridad", "cybersecurity", "ciberseguridad", "pentest", "pentester",
+        "appsec", "soc",
+    }),
+    "innovation-agile": frozenset({
+        "scrum", "agile", "agilista", "product", "project", "proyecto", "proyectos", "owner",
+    }),
+    "technical-support": frozenset({"support", "soporte", "helpdesk"}),
+}  # fmt: skip
+
+
+def categories_for(target_roles: tuple[str, ...]) -> tuple[str, ...]:
+    """The categories to ask for these roles: the ones the roles name first, `programming` last,
+    so the safety limit on jobs per search trims the catch-all before the user's own field."""
+    words = set().union(*(normalized_words(role) for role in target_roles))
+    named = [category for category, names in CATEGORY_WORDS.items() if words & names]
+    return (*named, ALWAYS)
+
+
 # Same sections and order as the fixtures the eligibility labels were written on.
 _SECTIONS = (
     "description_headline",
@@ -39,13 +87,13 @@ _SECTIONS = (
     "benefits",
 )
 
-Sleep = Callable[[float], Awaitable[None]]
-
 
 def page_params(page: int, per_page: int = PER_PAGE) -> dict[str, str | int]:
-    """Query string of one jobs page. `expand` adds the company's name and, for "locally remote"
-    jobs, the names of the countries the candidate must live in (`location_tenants`)."""
-    return {"per_page": per_page, "page": page, "expand": '["company","location_tenants"]'}
+    """Query string of one jobs page. `expand` adds the company's name, for "locally remote"
+    jobs the names of the countries the candidate must live in (`location_tenants`), and for
+    hybrid and on-site jobs the cities of the office (`location_cities`)."""
+    expand = '["company","location_tenants","location_cities"]'
+    return {"per_page": per_page, "page": page, "expand": expand}
 
 
 def _dig(obj: Any, *keys: str) -> Any:
@@ -92,6 +140,27 @@ def declared_residence(attributes: dict[str, Any]) -> str:
     return ", ".join(name for name in names if isinstance(name, str) and name)
 
 
+def declared_offices(attributes: dict[str, Any]) -> str:
+    """Where the office of a hybrid or on-site job is, as the employer declared it: "Santiago,
+    Chile; Valparaíso, Chile" (any of them). "" for remote jobs, or when no city was expanded.
+
+    Measured on 2026-12-02: 215 of the 369 hybrid or on-site jobs declared in Santiago name no
+    place of Santiago in their text, so this field is the only place where their office is.
+    """
+    if attributes.get("remote_modality") not in ("hybrid", "no_remote"):
+        return ""
+    cities = _dig(attributes, "location_cities", "data")
+    if not isinstance(cities, list):
+        return ""
+    places = []
+    for city in cities:
+        name = _dig(city, "attributes", "name")
+        country = _dig(city, "attributes", "country")
+        if isinstance(name, str) and name:
+            places.append(f"{name}, {country}" if isinstance(country, str) and country else name)
+    return "; ".join(places)
+
+
 def normalize_modality(value: object) -> SourceModality:
     return _MODALITIES.get(value, "unknown") if isinstance(value, str) else "unknown"
 
@@ -107,7 +176,7 @@ def parse_job(item: Any) -> SourceJob | None:
     countries = attributes.get("countries")
     published = attributes.get("published_at")
     return SourceJob(
-        source="getonbrd",
+        source=NAME,
         external_id=external_id,
         title=title,
         company=str(_dig(attributes, "company", "data", "attributes", "name") or ""),
@@ -119,112 +188,131 @@ def parse_job(item: Any) -> SourceJob | None:
         posted_at=datetime.fromtimestamp(published, UTC) if isinstance(published, int) else None,
         modality=normalize_modality(attributes.get("remote_modality")),
         residence_text=declared_residence(attributes),
+        office_text=declared_offices(attributes),
     )
 
 
 class GetOnBoardSource:
-    name = "getonbrd"
+    """The live API, behind the query index: one request key per category.
+
+    A category is asked at most once a day, whoever searches, and only one read in full (every
+    page, none failed) counts as answered. That is what lets the server tell a job the API no
+    longer returns (its category was read in full without it) from one it never asked about.
+    """
+
+    name = NAME
+    refresh_days = 1  # its terms: what is shown is refreshed at least every 24 hours...
+    max_unseen_hours = 24  # ...and a job the API stops returning is gone within 24 hours
 
     def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep) -> None:
         self._client = client
         self._sleep = sleep
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return list(categories_for(query.target_roles))
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
-        for category in query.categories:
+        answered: dict[str, RequestAnswer] = {}
+        for category in due:
             if len(jobs) >= query.max_jobs:
                 break
-            if not _CATEGORY.match(category):
-                warnings.append(f"Get on Board: invalid category {category!r}, skipped.")
-                continue
-            await self._fetch_category(category, query.max_jobs, jobs, warnings)
-        return SourceResult(list(jobs.values())[: query.max_jobs], warnings)
+            found, whole = await self._fetch_category(category, query.max_jobs, jobs, warnings)
+            if whole:
+                answered[category] = RequestAnswer(found, {})
+        return SourceResult(list(jobs.values())[: query.max_jobs], warnings, answered)
 
     async def _fetch_category(
         self, category: str, max_jobs: int, jobs: dict[str, SourceJob], warnings: list[str]
-    ) -> None:
+    ) -> tuple[tuple[str, ...], bool]:
+        """The ids this category returned, and whether every one of its pages was read."""
+        if category not in (ALWAYS, *CATEGORY_WORDS):  # a key from anywhere else: never asked
+            warnings.append(f"unknown category {category!r}, skipped.")
+            return (), False
+        found: list[str] = []
         skipped = 0
+        whole = False
         for page in range(1, MAX_PAGES_PER_CATEGORY + 1):
             payload = await self._get_page(category, page, warnings)
             if payload is None:
                 break
             items = payload.get("data")
-            for item in items if isinstance(items, list) else []:
+            if not isinstance(items, list):  # an answer we cannot read proves nothing is gone
+                warnings.append("unreadable answer, skipped.")
+                break
+            for item in items:
                 job = parse_job(item)
                 if job is None:
                     skipped += 1
                 else:
                     jobs.setdefault(job.external_id, job)
+                    found.append(job.external_id)
             total_pages = _dig(payload, "meta", "total_pages")
-            if not items or len(jobs) >= max_jobs or not isinstance(total_pages, int):
+            if not items or (isinstance(total_pages, int) and page >= total_pages):
+                whole = True
                 break
-            if page >= total_pages:
+            if len(jobs) >= max_jobs or not isinstance(total_pages, int):
                 break
         if skipped:
-            warnings.append(f"Get on Board: {skipped} malformed job(s) skipped.")
+            warnings.append(f"{skipped} malformed job(s) skipped.")
+        return tuple(found), whole
 
     async def _get_page(
         self, category: str, page: int, warnings: list[str]
     ) -> dict[str, Any] | None:
         url = f"{BASE_URL}/categories/{category}/jobs"
-        params = page_params(page)
-        for attempt in range(MAX_RETRIES_ON_429 + 1):
-            try:
-                response = await self._client.get(url, params=params)
-            except httpx.TimeoutException:
-                warnings.append("Get on Board did not answer in time.")
-                return None
-            except httpx.HTTPError as error:
-                warnings.append(f"Get on Board request failed ({type(error).__name__}).")
-                return None
-            if response.status_code == 429:
-                if attempt < MAX_RETRIES_ON_429:
-                    await self._sleep(_backoff_seconds(response))
-                    continue
-                warnings.append("Get on Board is limiting requests; try again in a few minutes.")
-                return None
-            if response.status_code != 200:
-                warnings.append(f"Get on Board answered HTTP {response.status_code}.")
-                return None
-            try:
-                payload = response.json()
-            except ValueError:
-                payload = None
-            if not isinstance(payload, dict):
-                warnings.append("Get on Board returned an unreadable answer.")
-                return None
-            return payload
-        return None  # unreachable: the loop always returns; keeps the type checker satisfied
+        payload, warning = await get_json(
+            self._client,
+            url,
+            page_params(page),
+            retries_on_429=MAX_RETRIES_ON_429,
+            sleep=self._sleep,
+        )
+        if warning:
+            warnings.append(warning)
+        return payload
 
 
-def _backoff_seconds(response: httpx.Response) -> float:
-    try:
-        return min(float(response.headers["Retry-After"]), MAX_BACKOFF_SECONDS)
-    except KeyError, ValueError:
-        return DEFAULT_BACKOFF_SECONDS
+def recorded_pages(directory: Path = RECORDINGS) -> list[Path]:
+    """`page-1.json`, `page-2.json`... in page order (numeric, so page 10 comes after page 9)."""
+    return sorted(directory.glob("page-*.json"), key=lambda path: int(path.stem.split("-")[1]))
 
 
 class GetOnBoardReplay:
     """Demo mode: serves recorded pages instead of calling the API.
 
-    Pages are read in order and a job seen twice is kept once, as the live adapter does. Dates
-    are moved forward so the newest recorded job reads as published now. Otherwise the
-    freshness filter would, a month later, discard the whole demo. It ignores the query: the
-    recording holds one category.
+    It asks the same categories as the live source, each from its own folder (a category never
+    recorded serves nothing). Pages are read in order and a job seen twice is kept once, as the
+    live adapter does. Dates are moved forward so the newest recorded job reads as published
+    now. Otherwise the freshness filter would, a month later, discard the whole demo.
     """
 
-    name = "getonbrd"
+    name = NAME
 
-    def __init__(self, recorded_pages: list[Path]) -> None:
-        self._items: list[Any] = []
-        for page in recorded_pages:
-            payload = json.loads(page.read_text(encoding="utf-8"))
-            self._items.extend(payload.get("data", []))
+    def __init__(self, directory: Path = RECORDINGS) -> None:
+        self._directory = directory
 
-    async def fetch(self, query: SourceQuery) -> SourceResult:
+    def _items(self, category: str) -> list[Any]:
+        items: list[Any] = []
+        for page in recorded_pages(self._directory / category):
+            items.extend(json.loads(page.read_text(encoding="utf-8")).get("data", []))
+        return items
+
+    refresh_days = 0  # asked on every search, never indexed
+    max_unseen_hours = 0  # recorded data: nothing to confirm
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [ALL_KEY]
+
+    async def fetch(
+        self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
+    ) -> SourceResult:
         unique: dict[str, SourceJob] = {}
-        for item in self._items:
+        items = [item for c in categories_for(query.target_roles) for item in self._items(c)]
+        for item in items:
             job = parse_job(item)
             if job is not None:
                 unique.setdefault(job.external_id, job)
@@ -237,3 +325,11 @@ class GetOnBoardReplay:
                 for job in jobs
             ]
         return SourceResult(jobs[: query.max_jobs])
+
+
+SPEC = SourceSpec(
+    name=NAME,
+    label="Get on Board",  # its terms require crediting it by this name
+    live=lambda context: GetOnBoardSource(context.client),
+    replay=GetOnBoardReplay,
+)

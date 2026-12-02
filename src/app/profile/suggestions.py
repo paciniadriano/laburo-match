@@ -22,7 +22,7 @@ def open_suggestions(
     suggested = SuggestedFields(
         target_roles=[] if preferences.target_roles else inferred.suggested_target_roles,
         seniority=None if preferences.seniority else inferred.suggested_seniority,
-        location="" if constraints.home_location else inferred.stated_location,
+        location="" if _location_settled(constraints) else inferred.stated_location,
         citizenships=[] if constraints.citizenships is not None else inferred.stated_citizenships,
     )
     nothing_left = not (
@@ -32,3 +32,10 @@ def open_suggestions(
         or suggested.citizenships
     )
     return None if nothing_left else suggested
+
+
+def _location_settled(constraints: Constraints) -> bool:
+    """The CV's location answers two fields: the country, and, for someone who accepts hybrid or
+    on-site work, where they can go to an office. It stays open while either is unanswered."""
+    office_work = bool({"hybrid", "onsite"} & set(constraints.accepted_modalities or []))
+    return bool(constraints.country) and not (office_work and constraints.office_areas is None)

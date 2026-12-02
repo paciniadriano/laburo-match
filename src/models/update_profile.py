@@ -21,8 +21,11 @@ class UpdateProfileResult(BaseModel):
     expires_in_minutes: int = 0
     changes: list[FieldChangeLine] = []
     evidence_changes: list[str] = []  # "E3 English: level C1, confirmed by you"
+    # What each office area covers, and what was adjusted ("Florida is not in the map…").
+    office_areas: list[str] = []
     not_applied: list[str] = []  # parts taken out, with the reason
     not_understood: list[str] = []  # parts that fit no field, in the user's words
+    notes: list[str] = []  # what the user should know about the change ("only 5 roles…")
     # After applying:
     is_complete: bool = False
     missing_required_fields: list[str] = []

@@ -4,18 +4,28 @@ import httpx
 import pytest
 import respx
 
-from src.sources.base import SourceQuery
+from src.sources.base import RequestAnswer, SourceQuery, SourceResult
 from src.sources.getonbrd import (
+    ALWAYS,
     BASE_URL,
+    CATEGORY_WORDS,
     GetOnBoardSource,
+    categories_for,
+    declared_offices,
     declared_residence,
     normalize_modality,
+    page_params,
     parse_job,
 )
 from tests.factories import gob_item, gob_page
 
 JOBS_URL = f"{BASE_URL}/categories/programming/jobs"
-QUERY = SourceQuery(categories=("programming",), max_jobs=500)
+QUERY = SourceQuery(max_jobs=500)
+
+
+async def _fetch(source: GetOnBoardSource, query: SourceQuery) -> SourceResult:
+    """As a search asks it when every category of the query is due."""
+    return await source.fetch(query, dict.fromkeys(source.request_keys(query)))
 
 
 class Sleeps:
@@ -39,7 +49,7 @@ async def test_a_job_is_normalized_with_attribution_and_the_fixture_text_layout(
 ):
     respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("tech-lead-ff58")]))
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     (job,) = result.jobs
     assert result.warnings == []
@@ -69,7 +79,7 @@ async def test_sections_without_text_are_left_out(
 ):
     respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item(desirable="", benefits=None)]))
 
-    (job,) = (await GetOnBoardSource(client).fetch(QUERY)).jobs
+    (job,) = (await _fetch(GetOnBoardSource(client), QUERY)).jobs
 
     assert "[desirable]" not in job.body
     assert "[benefits]" not in job.body
@@ -85,13 +95,13 @@ async def test_pages_are_requested_one_at_a_time_until_the_last(
         ]
     )
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert [job.external_id for job in result.jobs] == ["a", "b"]
     first, second = (call.request.url.params for call in route.calls)
     assert (first["page"], second["page"]) == ("1", "2")
     assert first["per_page"] == "120"
-    assert first["expand"] == '["company","location_tenants"]'
+    assert first["expand"] == '["company","location_tenants","location_cities"]'
 
 
 async def test_it_stops_asking_for_pages_once_it_has_enough_jobs(
@@ -101,7 +111,7 @@ async def test_it_stops_asking_for_pages_once_it_has_enough_jobs(
         json=gob_page([gob_item("a"), gob_item("b"), gob_item("c")], total_pages=9)
     )
 
-    result = await GetOnBoardSource(client).fetch(SourceQuery(("programming",), max_jobs=2))
+    result = await _fetch(GetOnBoardSource(client), SourceQuery(max_jobs=2))
 
     assert [job.external_id for job in result.jobs] == ["a", "b"]
     assert route.call_count == 1
@@ -118,7 +128,7 @@ async def test_a_429_waits_for_retry_after_and_tries_again(
     )
     sleeps = Sleeps()
 
-    result = await GetOnBoardSource(client, sleep=sleeps).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client, sleep=sleeps), QUERY)
 
     assert sleeps.waits == [7.0]
     assert len(result.jobs) == 1
@@ -131,7 +141,7 @@ async def test_a_429_without_retry_after_uses_the_default_wait_and_gives_up_afte
     route = respx_mock.get(JOBS_URL).respond(429)
     sleeps = Sleeps()
 
-    result = await GetOnBoardSource(client, sleep=sleeps).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client, sleep=sleeps), QUERY)
 
     assert route.call_count == 3  # the first try plus two retries
     assert sleeps.waits == [5.0, 5.0]
@@ -149,10 +159,65 @@ async def test_a_timeout_on_a_later_page_keeps_what_was_already_fetched(
         ]
     )
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert [job.external_id for job in result.jobs] == ["a"]
-    assert result.warnings == ["Get on Board did not answer in time."]
+    assert result.warnings == ["did not answer in time."]
+    # Half a category proves nothing about the jobs it did not reach: not answered.
+    assert result.answered == {}
+
+
+async def test_a_category_read_in_full_is_answered_with_every_job_it_returned(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    respx_mock.get(JOBS_URL).mock(
+        side_effect=[
+            httpx.Response(200, json=gob_page([gob_item("a")], page=1, total_pages=2)),
+            httpx.Response(200, json=gob_page([gob_item("b")], page=2, total_pages=2)),
+        ]
+    )
+
+    result = await _fetch(GetOnBoardSource(client), QUERY)
+
+    assert result.answered == {"programming": RequestAnswer(("a", "b"), {})}
+
+
+async def test_a_category_cut_short_by_the_job_limit_is_not_answered(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    respx_mock.get(JOBS_URL).respond(
+        json=gob_page([gob_item("a"), gob_item("b")], page=1, total_pages=2)
+    )
+
+    result = await _fetch(GetOnBoardSource(client), SourceQuery(max_jobs=2))
+
+    assert result.answered == {}
+
+
+async def test_only_the_due_categories_are_asked(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    qa = respx_mock.get(f"{BASE_URL}/categories/sysadmin-devops-qa/jobs").respond(
+        json=gob_page([gob_item("qa")])
+    )
+    query = SourceQuery(max_jobs=50, target_roles=("QA Engineer",))
+    source = GetOnBoardSource(client)
+
+    result = await source.fetch(query, {"sysadmin-devops-qa": None})  # programming is fresh
+
+    assert source.request_keys(query) == ["sysadmin-devops-qa", "programming"]
+    assert qa.call_count == 1  # and no route for programming: asking it would raise
+    assert list(result.answered) == ["sysadmin-devops-qa"]
+
+
+async def test_a_key_that_is_not_one_of_its_categories_is_never_requested(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    # No routes: any request would raise, so reaching the end proves none was sent.
+    result = await GetOnBoardSource(client).fetch(QUERY, {"../../admin": None})
+
+    assert result.jobs == [] and result.answered == {}
+    assert "unknown category" in result.warnings[0]
 
 
 @pytest.mark.parametrize(
@@ -169,7 +234,7 @@ async def test_a_bad_answer_becomes_a_warning_not_an_exception(
 ):
     respx_mock.get(JOBS_URL).mock(return_value=response)
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert result.jobs == []
     assert expected in result.warnings[0]
@@ -180,7 +245,7 @@ async def test_a_network_error_becomes_a_warning(
 ):
     respx_mock.get(JOBS_URL).mock(side_effect=httpx.ConnectError("no route"))
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert result.jobs == []
     assert "ConnectError" in result.warnings[0]
@@ -192,34 +257,54 @@ async def test_a_malformed_job_is_skipped_and_counted_without_losing_the_others(
     broken = {"id": "x", "attributes": {"title": "No link"}, "links": {}}
     respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("ok"), broken, "garbage"]))
 
-    result = await GetOnBoardSource(client).fetch(QUERY)
+    result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert [job.external_id for job in result.jobs] == ["ok"]
-    assert result.warnings == ["Get on Board: 2 malformed job(s) skipped."]
+    assert result.warnings == ["2 malformed job(s) skipped."]
 
 
-@pytest.mark.parametrize("category", ["../../admin", "programming/../x", "a b", "", "A" * 41])
-async def test_a_category_that_could_alter_the_url_path_is_never_requested(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient, category: str
-):
-    # No routes are registered: any request would raise, so reaching the end proves none was sent.
-    result = await GetOnBoardSource(client).fetch(SourceQuery((category,), max_jobs=10))
+@pytest.mark.parametrize(
+    ("roles", "expected"),
+    [
+        (("Frontend Developer",), ("programming",)),
+        (("QA Automation Engineer",), ("sysadmin-devops-qa", "programming")),
+        (("Analista de Datos",), ("data-science-analytics", "programming")),
+        (("Diseñadora UX/UI",), ("design-ux", "programming")),
+        (
+            ("Machine Learning Engineer", "DevOps"),
+            (
+                "sysadmin-devops-qa",
+                "machine-learning-ai",
+                "programming",
+            ),
+        ),
+        ((), ("programming",)),
+    ],
+)
+def test_categories_follow_the_roles_and_programming_is_always_asked_last(roles, expected):
+    assert categories_for(roles) == expected
 
-    assert result.jobs == []
-    assert "invalid category" in result.warnings[0]
+
+def test_only_known_category_names_ever_reach_the_url():
+    hostile = ("../../admin qa", "programming/../x", "data?page=1")
+
+    assert set(categories_for(hostile)) <= {ALWAYS, *CATEGORY_WORDS}
 
 
-async def test_the_same_job_in_two_categories_is_returned_once(
+async def test_each_category_of_the_roles_is_fetched_and_a_job_in_two_is_returned_once(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
-    respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("same")]))
-    respx_mock.get(f"{BASE_URL}/categories/data-science/jobs").respond(
-        json=gob_page([gob_item("same")])
+    respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("same"), gob_item("dev")]))
+    respx_mock.get(f"{BASE_URL}/categories/sysadmin-devops-qa/jobs").respond(
+        json=gob_page([gob_item("qa"), gob_item("same")])
     )
 
-    result = await GetOnBoardSource(client).fetch(SourceQuery(("programming", "data-science"), 50))
+    result = await _fetch(
+        GetOnBoardSource(client), SourceQuery(max_jobs=50, target_roles=("QA Engineer",))
+    )
 
-    assert [job.external_id for job in result.jobs] == ["same"]
+    # The role's own category first, so a full search trims the catch-all, not the QA jobs.
+    assert [job.external_id for job in result.jobs] == ["qa", "same", "dev"]
 
 
 @pytest.mark.parametrize(
@@ -270,3 +355,55 @@ def test_who_may_apply_is_read_from_the_declared_policy(attributes: dict, expect
 def test_a_parsed_job_carries_who_may_apply():
     job = parse_job(gob_item(remote_modality="remote_local", location_tenants=_tenants("Chile")))
     assert job is not None and (job.modality, job.residence_text) == ("remote", "Chile")
+
+
+def _cities(*places: tuple[str, str]) -> dict[str, object]:
+    """`location_cities` as the API expands it."""
+    return {
+        "data": [
+            {"id": str(n), "type": "tenant_city", "attributes": {"name": name, "country": country}}
+            for n, (name, country) in enumerate(places, start=1)
+        ]
+    }
+
+
+def test_every_page_asks_for_the_office_cities():
+    assert "location_cities" in str(page_params(1)["expand"])
+
+
+@pytest.mark.parametrize(
+    ("attributes", "expected"),
+    [
+        (
+            {"remote_modality": "hybrid", "location_cities": _cities(("Santiago", "Chile"))},
+            "Santiago, Chile",
+        ),
+        (  # several offices: any of them
+            {
+                "remote_modality": "no_remote",
+                "location_cities": _cities(("Santiago", "Chile"), ("Valparaíso", "Chile")),
+            },
+            "Santiago, Chile; Valparaíso, Chile",
+        ),
+        (  # a remote job has no office to go to
+            {"remote_modality": "fully_remote", "location_cities": _cities(("Lima", "Peru"))},
+            "",
+        ),
+        (  # cities not expanded: not declared, never guessed
+            {"remote_modality": "hybrid", "location_cities": {"data": [{"id": 1}]}},
+            "",
+        ),
+        ({"remote_modality": "hybrid"}, ""),
+    ],
+)
+def test_the_office_of_a_hybrid_or_on_site_job_is_read_from_the_declared_cities(
+    attributes: dict, expected: str
+):
+    assert declared_offices(attributes) == expected
+
+
+def test_a_parsed_job_carries_its_declared_office():
+    job = parse_job(
+        gob_item(remote_modality="hybrid", location_cities=_cities(("Montevideo", "Uruguay")))
+    )
+    assert job is not None and job.office_text == "Montevideo, Uruguay"

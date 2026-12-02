@@ -15,26 +15,36 @@ from src.db.models import RunJob, SearchRun
 
 
 def _unfinished(stale_before: datetime) -> ColumnElement[bool]:
-    """Rows still waiting for screening: `pending`, or `processing` by a call that died."""
-    return (RunJob.status == "pending") | (
+    """Rows without a verdict that a new search takes over: `pending`, `processing` by a call
+    that died, or `failed`. A job fails after two attempts in one round, which usually means
+    the provider was down: retried by the next search, a daily user does not lose it for good,
+    and a job that always fails costs two cheap calls per search."""
+    return RunJob.status.in_(("pending", "failed")) | (
         (RunJob.status == "processing") & (RunJob.claimed_at < stale_before)
     )
 
 
 async def job_ids_already_seen(
-    session: AsyncSession, user_id: UUID, job_ids: list[UUID], stale_before: datetime
+    session: AsyncSession,
+    user_id: UUID,
+    job_ids: list[UUID],
+    stale_before: datetime,
+    judged_hash: str,
 ) -> set[UUID]:
-    """Jobs this user is done with, or that a live call is working on right now.
+    """Jobs this user is done with under the current profile, or that a live call is working
+    on right now.
 
-    A job an earlier run left unscreened (the host timed out, the user walked away) is not
-    seen: nobody judged it yet, so a new search takes it over. Jobs left over a previous cap
-    have no row at all.
+    A job judged with another profile is not seen: the user changed what they look for, so the
+    search judges it again. A job an earlier run left without a verdict (the host timed out, the
+    user walked away, it failed) is not seen either: a new search takes it over. Jobs left over
+    a previous cap have no row at all.
     """
     rows = await session.scalars(
         select(RunJob.job_id).where(
             RunJob.user_id == user_id,
             RunJob.job_id.in_(job_ids),
             ~_unfinished(stale_before),
+            RunJob.screening_hash == judged_hash,
         )
     )
     return set(rows)
@@ -84,8 +94,10 @@ async def create_run(
     selection: Selection,
     funnel: dict[str, Any],
     now: datetime,
+    judged_hash: str,
 ) -> SearchRun:
-    """Save the run with a `pending` row per job to screen and a `done` row per discard."""
+    """Save the run with a `pending` row per job to screen and a `done` row per discard, each
+    recording the profile it was selected or discarded with."""
     run = SearchRun(
         id=uuid4(),
         user_id=user_id,
@@ -101,7 +113,13 @@ async def create_run(
     for candidate in selection.to_screen:
         position += 1
         session.add(
-            RunJob(run_id=run.id, job_id=candidate.job_id, user_id=user_id, position=position)
+            RunJob(
+                run_id=run.id,
+                job_id=candidate.job_id,
+                user_id=user_id,
+                position=position,
+                screening_hash=judged_hash,
+            )
         )
     for candidate, reason in selection.discarded:
         position += 1
@@ -114,6 +132,7 @@ async def create_run(
                 status="done",
                 prefilter_reason=reason,
                 screened_at=now,
+                screening_hash=judged_hash,
             )
         )
     await session.flush()

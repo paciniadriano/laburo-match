@@ -244,3 +244,24 @@ def make_diff(**sections: Any) -> ProfileDiff:
     fields |= {name: sections.pop(name, []) for name in (*lists, "not_understood")}
     assert not sections, f"unknown diff parts: {sorted(sections)}"
     return ProfileDiff(**fields)
+
+
+def make_place(
+    name: str, code: str, country: str, admins: str, lat: float, lon: float, population: int = 0
+) -> Any:
+    """A GeoNames place; `admins` is the code path "admin1/admin2/admin3"."""
+    from src.models.place import Place
+
+    admin1, admin2, admin3 = (admins.split("/") + ["", "", ""])[:3]
+    return Place(
+        geonameid=abs(hash((name, code, lat, lon))) % 10_000_000,
+        name=name,
+        feature_code=code,
+        country_code=country,
+        admin1=admin1,
+        admin2=admin2,
+        admin3=admin3,
+        lat=lat,
+        lon=lon,
+        population=population,
+    )

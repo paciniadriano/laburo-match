@@ -58,3 +58,20 @@ def test_profile_blocks_reject_values_outside_the_contract():
         Constraints.model_validate({"accepted_modalities": ["anywhere"]})
     with pytest.raises(ValidationError):
         WritingStyle(notes="x" * 501)
+
+
+@pytest.mark.parametrize("modality", ["hybrid", "onsite"])
+def test_office_areas_are_required_only_from_someone_who_accepts_office_work(modality: str):
+    constraints, preferences = _complete()
+    remote_only = missing_required_fields(constraints, preferences, has_active_cv=True)
+    constraints.accepted_modalities = ["remote", modality]  # type: ignore[list-item]
+
+    assert remote_only == []
+    assert missing_required_fields(constraints, preferences, has_active_cv=True) == ["office_areas"]
+
+
+def test_an_old_profile_with_a_free_text_home_location_still_loads():
+    # Profiles saved before office areas existed carry `home_location`; it is ignored.
+    old = Constraints.model_validate({"country": "AR", "home_location": "Rosario"})
+
+    assert old.office_areas is None

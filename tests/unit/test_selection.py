@@ -9,7 +9,7 @@ ROLES = ("Frontend Engineer",)
 
 
 def job(title: str, days_old: int = 1) -> Candidate:
-    return Candidate(uuid4(), title, NOW - timedelta(days=days_old), None)
+    return Candidate(uuid4(), title, NOW - timedelta(days=days_old))
 
 
 def test_the_best_titles_go_first_and_the_rest_wait_for_a_later_search():
@@ -42,7 +42,7 @@ def test_nothing_new_gives_an_empty_selection():
 # --- duplicates -----------------------------------------------------------------------------
 def posting(title: str, company: str, days_old: int | None, location: str = "Remote") -> Candidate:
     posted = None if days_old is None else NOW - timedelta(days=days_old)
-    return Candidate(uuid4(), title, posted, None, "remote", location, "", company)
+    return Candidate(uuid4(), title, posted, "remote", location, "", company)
 
 
 def test_the_same_opening_posted_twice_keeps_only_the_newest():

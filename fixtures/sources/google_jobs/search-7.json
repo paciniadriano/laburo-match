@@ -1,0 +1,1029 @@
+{
+ "search_parameters": {
+  "q": "Front-End Developer",
+  "engine": "google_jobs",
+  "location_requested": "United States",
+  "location_used": "United States",
+  "google_domain": "google.com",
+  "hl": "en",
+  "gl": "us"
+ },
+ "filters": [
+  {
+   "name": "Remote",
+   "parameters": {
+    "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXTq6yINLNGoE4joHwk40byPjzuZTFUMWjh2B4RZqh9M4eXscIx8Z5ZsGHx-hvsOUhqmt7p7CFHKISFZp4MsYapETeaVSK5Q62CKjd4tZqSEpcoa9Wt5PDlbRF92_OvN_6bfnmzcYLP1OQRon0pwp2UqJ8KWQ",
+    "q": "Front-End Developer remote"
+   },
+   "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+remote&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTq6yINLNGoE4joHwk40byPjzuZTFUMWjh2B4RZqh9M4eXscIx8Z5ZsGHx-hvsOUhqmt7p7CFHKISFZp4MsYapETeaVSK5Q62CKjd4tZqSEpcoa9Wt5PDlbRF92_OvN_6bfnmzcYLP1OQRon0pwp2UqJ8KWQ&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQxKsJKAB6BAgZEAE&ictx=0",
+   "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+remote&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXTq6yINLNGoE4joHwk40byPjzuZTFUMWjh2B4RZqh9M4eXscIx8Z5ZsGHx-hvsOUhqmt7p7CFHKISFZp4MsYapETeaVSK5Q62CKjd4tZqSEpcoa9Wt5PDlbRF92_OvN_6bfnmzcYLP1OQRon0pwp2UqJ8KWQ"
+  },
+  {
+   "name": "No degree",
+   "parameters": {
+    "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXqUBTKSCINpg3bmmX3UTFrEB_q5Ak_DL0GEz1U8X2HW84k0ryFqigwdM1CdkS3oODbWIGbw57Vb6Vj_W4vOgcLGfVA5YNPaKQw2R0oISw531oMLUzgPk9bUUT467mS4Q9xfmzfdPECXdEupWV1FZDbbDyhg8",
+    "q": "Front-End Developer no degree"
+   },
+   "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+no+degree&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXqUBTKSCINpg3bmmX3UTFrEB_q5Ak_DL0GEz1U8X2HW84k0ryFqigwdM1CdkS3oODbWIGbw57Vb6Vj_W4vOgcLGfVA5YNPaKQw2R0oISw531oMLUzgPk9bUUT467mS4Q9xfmzfdPECXdEupWV1FZDbbDyhg8&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQxKsJKAF6BAgaEAE&ictx=0",
+   "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+no+degree&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXqUBTKSCINpg3bmmX3UTFrEB_q5Ak_DL0GEz1U8X2HW84k0ryFqigwdM1CdkS3oODbWIGbw57Vb6Vj_W4vOgcLGfVA5YNPaKQw2R0oISw531oMLUzgPk9bUUT467mS4Q9xfmzfdPECXdEupWV1FZDbbDyhg8"
+  },
+  {
+   "name": "Job type",
+   "options": [
+    {
+     "name": "Full time",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA",
+      "q": "Front-End Developer full time"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+full+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+full+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA"
+    },
+    {
+     "name": "Part time",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ",
+      "q": "Front-End Developer part time"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+part+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+part+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ"
+    },
+    {
+     "name": "Contract",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw",
+      "q": "Front-End Developer contract"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+contract&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+contract&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw"
+    },
+    {
+     "name": "Internship",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw",
+      "q": "Front-End Developer internship"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+internship&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+internship&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw"
+    }
+   ]
+  },
+  {
+   "name": "Job type",
+   "options": [
+    {
+     "name": "Full time",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA",
+      "q": "Front-End Developer full time"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+full+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+full+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTNXhKE-BZMIQjHxWI5xJ9dtrvOVjT74Yel8uIicPsP4s39tRYI70gEOpVRjLnJMK3NAc1135bwVI0QIu3vWwKiJ6Wmk8Qr0XmCMsFqy-ZLSydSmG-gmwwVLiotMWDyUrotSZ06tMPG1-G-oQx_7g2mNJI4xge4BU7JFr3vgCFVuX-Tlvd4Si7Qzj43wsZPRW1KaoNcRklXhTaPxBn61bFX_ASrpWjuHA-a6CtGpf2LYTlH_nA1Cexf0USI8zsWxEDvljj9NIoJFZGgnM2S4sFTrqCxCA"
+    },
+    {
+     "name": "Part time",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ",
+      "q": "Front-End Developer part time"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+part+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+part+time&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXnNvVoCwtQg4pSqptWdyTGnuOyT9BnhZgl8e6ni2KYTTn4cv30ip6tYHlsdanueqq585dmOPPGNHpGo1EW5MX2T8f5XtwPBbkvO2U-yQDFmx-gILNKgEN-4HLNfA4PQiE7QoKbJbW0zE0En--WmtMFlcCuzmPu2I4CC_Lf59NnwFenaUMdIQB-bVD5gh8aylPP_aFXHgCzI2mFTk9joz_enJD2vUILUmZ8R1Y3vorea6MG7Ly_G3SQwLrUESbP1iIlt0lK6BGkuC5ScvzLRgiuV2P5iGvQdhOOPzejZd3YYKVg1CicZACFgWKt6lIbltwBHEYFQ"
+    },
+    {
+     "name": "Contract",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw",
+      "q": "Front-End Developer contract"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+contract&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+contract&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXd0KBQxvknDXadOfjo7yADBxi17uZj6G3oGY502ku0jIwzDGRGUqEn21hhcYYk5DE-g7eYgUx6YG498ZVzGlyxIG2h5M7hsix214kK9VRzafQOfydG_rZbiWuWjl7Wxs6MSe7y5xmeQWrPorNdchdifo0BnKpWUHHgzKhliUTrxZeXqPwibscuF7LEB6gMmNMJO7b2Iz22tyhE0T4wNlpF7Cbj2N92Uh9XlmexoP6MNyenuBBSCvJXNlqHv20-ZSdz7nOc97k7vJBGmaP31Zysh2mKvFZKT1mvcCcgLtXM5zu6bwQ4QdZ1jh1W0C5hrNhl-rgCw"
+    },
+    {
+     "name": "Internship",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw",
+      "q": "Front-End Developer internship"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+internship&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIGxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+internship&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXSfISFIZYaWIYqRmgX93l38PbjwVxg0cmVNlEfqyYkiQyPb7ejfPPidKW4eLgyicUoJa6NL7t5jiX28u3t_j5i4bAimVtMYF3x3ShZTf6UDWMrg_uLfw9JJWXbFmTI3T-6lYhyh_MIaU5Qou83ExXFyCPFd0L_3HiTfjrTKUwZpODyPWRRX8RAz1QY20zkJYzZj5aT8w8Et7egmtgulEBZZKr-2Dkwq6VfVmPD8Sx_5sxFKZZPavpPjeOYefO5yO9wpzo_DApzLiK1fji-6BPCX4e6YriDPeF7AqbbYLbeo9RxmDlPu7ifXAfmMmoXtfWZT9dMw"
+    }
+   ]
+  },
+  {
+   "name": "Date posted",
+   "options": [
+    {
+     "name": "Yesterday",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c",
+      "q": "Front-End Developer since yesterday"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+since+yesterday&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+since+yesterday&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c"
+    },
+    {
+     "name": "Last 3 days",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o",
+      "q": "Front-End Developer in the last 3 days"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+3+days&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+3+days&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o"
+    },
+    {
+     "name": "Last week",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM",
+      "q": "Front-End Developer in the last week"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+week&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+week&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM"
+    },
+    {
+     "name": "Last month",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4",
+      "q": "Front-End Developer in the last month"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+month&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+month&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4"
+    }
+   ]
+  },
+  {
+   "name": "Date posted",
+   "options": [
+    {
+     "name": "Yesterday",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c",
+      "q": "Front-End Developer since yesterday"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+since+yesterday&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+since+yesterday&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXvHsaFt552SLxcXKFIM7L-4XDyEk_VS8jWqvkX5vGWMFcS5YCU0QOWCHZqgRjmuhT9m3OUFIpvTwuTrgRO_DCJ-SLPRnykDAJtqCRJthr7E-l_R5XE45-zad84SdWzOWCjs4wWNurVo84BxJiUhUw6o4Y39RvY2-MWSbzpYBumBOTKxneQoGQ4QtYh6KfsfcHdrNKmkMAU6ANQvX2540A7Ko--HvmaAv6TviSuKVfDpSappXC5scEoWQ4s-Oe9I3fRG-F5YO7q6hD-7RPoZr4SGf7e71GTgyvQnVDNEqHMBcCH9uYkeOewqKspgiA3gstOyx34BAgg_AhEftyPK90nA69U9c"
+    },
+    {
+     "name": "Last 3 days",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o",
+      "q": "Front-End Developer in the last 3 days"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+3+days&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+3+days&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX-vdR2VVh1ohkmV47uRHDEhAv25j9mbJe4tJ4WduJrto6yn1sfqviwIcaoGNC4t9GpnxmHz8aHBhpXpICNLUNmmKjx-Dv1OySGaYkud1IycYSjm46JTLi1pd6bxmkybuoqXNef6W1F8xNFqgPVoaDTS4d4h8nD-iLU2HjOCAjRjw4BcQzQ27l8lgcxSmkBs2Mh5C7G7S3PwQLXIgjtupp6KhCPgsb1ZV0Rn4ZQc_8DuCAaqMExl8WaYi653ScXY9S_oZexTnla_XJMd0dUPTE5yQ9wgFrS0SKFOtBjTYMf-w3AUylhc0NWDETwWCviQ_Z_aq5o_MCJgz6xqo1wT9c4EwLy9o"
+    },
+    {
+     "name": "Last week",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM",
+      "q": "Front-End Developer in the last week"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+week&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+week&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXbTY4KznI0M_kuOV0HOUhLfZEZ04YP2kkekfoVrUvyqD6VXLU699rVTTkF-zGqSAojqbb_L41kUdiRXD8pAuNJX5bL4GsRUAjSGez1DwIHqo5bbMjWvegleDJGCvXTchiFgGXM5bOSVSwwUQijSK0zJy-ZttvB_AO1QVbYexf9LUZglVHiyn2hftwop22DGZzEaiR0WKn8ZhZbhyMLt0EtKqsAbOeywCkhFGU3d1CS20QCI0MLlh0BLUzHKYaBUoywRR1KNMKjc3iE4WImlSWBzFp6SAEsPtLQzSIQYZHrSCTXQevG32jXAq5ID-7Q8kKwNDTM80nKCA_TSvBk1gSk1T9OdM"
+    },
+    {
+     "name": "Last month",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4",
+      "q": "Front-End Developer in the last month"
+     },
+     "link": "https://www.google.com/search?sca_esv=e8c2b9995358621a&hl=en&gl=us&sxsrf=AKL5yDgFdrEu-_ha_co7zKNQJtSzbmI6MQ:[phone removed]&q=Front-End+Developer+in+the+last+month&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4&udm=8&sa=X&ved=2ahUKEwiVt56WmLCYAxVLlYkEHc7HFGkQkbEKegQIHRAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&q=Front-End+Developer+in+the+last+month&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXeGkkGdVlnkSjI5x26yI6fynA9SjNMggaPkkAvL2FjUSsH3TprnVAuSwt3Rl_xtmQFyXutCfBv8G9C6io0bev2ziqCiRy-kKX4fFnTHy6G4bAE7jt086zbRjl0gUf4d28RbAkUJumhMJAzITj5gvh-hyomJMp6SN4qEsHvSscn7UekxppmbOjbfAzZqs59YAoq3gasHYQsbY7oCKY7fykUe5nOwJpCE7XQiL51qpXQLzT7FkxnuGzCS5rpsfgEEUT-hyGN-0lBs06BD7HUYTn-PsvxUCbstU6hPXA8zBxCp-aC_pX1cabNhgV-RnP8iGyqQuBx15B_AjnMdiylBjAXAiLzp4"
+    }
+   ]
+  }
+ ],
+ "jobs_results": [
+  {
+   "title": "Frontend Developer (React)",
+   "company_name": "Lifeblood Health Foundation",
+   "location": "Littleton, CO",
+   "via": "Indeed",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "We are seeking a motivated Frontend Developer with React experience to join our small agile team",
+      "The ideal candidate has at least 3-5 years of professional experience in developing web applications and implementing user interfaces with React",
+      "3-5 years of professional experience developing web applications with React",
+      "Proficiency in JavaScript/Typescript, HTML, and CSS",
+      "Experience using Git or source control",
+      "Solid understanding of React fundamentals",
+      "Experience integrating frontend applications with REST APIs",
+      "Ability to interpret and implement wireframes, designs, and technical specifications",
+      "Experience implementing frontend tests",
+      "Demonstrated ability to independently troubleshoot, debug, and resolve frontend issues",
+      "Familiarity with best practices for frontend and web development, with the ability to evaluate technical approaches and recommend practical solutions",
+      "Strong problem-solving and analytical skills, attention to detail, and willingness to learn",
+      "Effective communication and collaboration abilities, integrity, and accountability.",
+      "Understanding of web security fundamentals and accessibility standards"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Base Salary Range: $105,000 - 120,000 / year",
+      "Equity / Company Stock Options",
+      "Comprehensive Health, Dental, Vision, and supplemental insurance plans",
+      "Flexible scheduling and generous vacation policy",
+      "Casual dress code and a collaborative environment",
+      "Pay: $105,000.00 - $120,000.00 per year",
+      "Dental insurance",
+      "Health insurance",
+      "Paid time off",
+      "Vision insurance",
+      "The pay range for this position is $105,000 - $120,000 per year"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "You will help develop, maintain, and improve the frontend of our application suite",
+      "As a Frontend Developer, you will play an important role in building and maintaining the presentation layer of our applications that power Lifeblood's mission",
+      "You will take ownership of frontend features from implementation through delivery, collaborate closely with product, design, and backend teams, and contribute to improving the overall quality, usability, performance, and reliability of our applications",
+      "Design, develop, and maintain responsive, scalable, and user-friendly interfaces and frontend features using React",
+      "Translate product specifications, designs, and wireframes into high-quality, well-documented, and functional code",
+      "Identify, troubleshoot, and resolve UI bugs and issues",
+      "Write, execute, and maintain meaningful tests to ensure application quality and reliability",
+      "Identify opportunities to improve application usability, functionality, and performance",
+      "Take ownership of assigned frontend features and enhancements, driving implementation through testing, review, and delivery",
+      "Follow software development best practices and contribute to a clean, maintainable codebase",
+      "Collaborate with developers, product owners, and designers to refine requirements and deliver effective technical solutions"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=YLmSrLGMejTVwMc2AAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXNQQrCMBBAUdz2CK5mqVIbFdzoUqkiBcELlCSdNpE4E5JRehrPat385fvFd1Zs68QkSB2c8YOBIyZYPFBbWcIabmwgo07WARNcmIeA86MTifmgVM6hGrJo8bay_FJMaHhUTzb5nzY7nTAGLdju9puxijSsysb3aAJzB1fUQRzU_KZuMqaBJ2i8SEBhKuF0_wEaIeR_oQAAAA&shmds=v1_Ac3VAozi-uQ44RxIQ-_v8g3t4R2YvetGy5k_rxC0r-bJjJ2AFA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=YLmSrLGMejTVwMc2AAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dae6bb6981eaa1d9cdbf2/images/BWdWNLUm2dkkKMz5aeKpmS7_mwDftiUnlE7XW57JPh4.jpg",
+   "extensions": [
+    "5 days ago",
+    "105K–120K a year",
+    "Full-time",
+    "Dental insurance",
+    "Health insurance",
+    "Paid time off"
+   ],
+   "detected_extensions": {
+    "posted_at": "5 days ago",
+    "salary": "105K–120K a year",
+    "schedule_type": "Full-time",
+    "dental_coverage": true,
+    "health_insurance": true,
+    "paid_time_off": true
+   },
+   "source_link": "https://www.indeed.com/viewjob?jk=865b44a9a9d124e4",
+   "job_title": "Frontend Developer (React)",
+   "description": "Position Overview & Impact\n\n  We are seeking a motivated Frontend Developer with React experience to join our small agile team. The ideal candidate has at least 3-5 years of professional experience in developing web applications and implementing user interfaces with React. You will help develop, maintain, and improve the frontend of our application suite.\n\n\nAs a Frontend Developer, you will play an important role in building and maintaining the presentation layer of our applications that power Lifeblood's mission. You will take ownership of frontend features from implementation through delivery, collaborate closely with product, design, and backend teams, and contribute to improving the overall quality, usability, performance, and reliability of our applications.\n\n\nKey Responsibilities\n\n\n\n Design, develop, and maintain responsive, scalable, and user-friendly interfaces and frontend features using React.\n Translate product specifications, designs, and wireframes into high-quality, well-documented, and functional code.\n Identify, troubleshoot, and resolve UI bugs and issues.\n Write, execute, and maintain meaningful tests to ensure application quality and reliability.\n Identify opportunities to improve application usability, functionality, and performance.\n Take ownership of assigned frontend features and enhancements, driving implementation through testing, review, and delivery.\n Follow software development best practices and contribute to a clean, maintainable codebase.\n Collaborate with developers, product owners, and designers to refine requirements and deliver effective technical solutions.\n\nQualifications\n\n\n\n 3-5 years of professional experience developing web applications with React.\n Proficiency in JavaScript/Typescript, HTML, and CSS.\n Experience using Git or source control.\n Solid understanding of React fundamentals.\n Experience integrating frontend applications with REST APIs.\n Ability to interpret and implement wireframes, designs, and technical specifications.\n Experience implementing frontend tests.\n Demonstrated ability to independently troubleshoot, debug, and resolve frontend issues.\n Familiarity with best practices for frontend and web development, with the ability to evaluate technical approaches and recommend practical solutions.\n Strong problem-solving and analytical skills, attention to detail, and willingness to learn.\n Effective communication and collaboration abilities, integrity, and accountability. \n Bachelor's degree in Computer Science, Information Technology, or a related field preferred (or equivalent practical experience).\n\nNice to Have\n\n\n\n Understanding of web security fundamentals and accessibility standards.\n\nLocation & Compensation\n\n\n\n Work Structure: This is an in-office position located at our office in Littleton, Colorado (near C-470 & Broadway)\n Base Salary Range: $105,000 - 120,000 / year\n Equity / Company Stock Options\n Comprehensive Health, Dental, Vision, and supplemental insurance plans\n Flexible scheduling and generous vacation policy\n Casual dress code and a collaborative environment\n\nPay: $105,000.00 - $120,000.00 per year\n\n\nBenefits:\n\n\n\n Dental insurance\n Health insurance\n Paid time off\n Vision insurance\n\nApplication Question(s):\n\n\n\n Are you able to reliably commute to Littleton, CO 80120 and work onsite in our office, Monday through Friday? This is not a hybrid or remote position.\n The pay range for this position is $105,000 - $120,000 per year. Does this range align with your expectations?\n\nWork Location: In person",
+   "apply_options": [
+    {
+     "title": "Indeed",
+     "link": "https://www.indeed.com/viewjob?jk=865b44a9a9d124e4&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Glassdoor",
+     "link": "https://www.glassdoor.com/job-listing/jv?jl=[phone removed]&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/us/jobs/frontend-developer-react-lifeblood-health-foundation-littleton-co--t7xk-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udGVuZCBEZXZlbG9wZXIgKFJlYWN0KSIsImNvbXBhbnlfbmFtZSI6IkxpZmVibG9vZCBIZWFsdGggRm91bmRhdGlvbiIsImh0aWRvY2lkIjoiWUxtU3JMR01lalRWd01jMkFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSU5WVzVwZEdWa0lGTjBZWFJsY3ciLCJnbCI6InVzIiwiaGwiOiJlbiIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdVdFlVVUV3VVZWUE5Hc3dTbUV3T0hwSldsbHhObk13V1hkQk4zQjNhREJvWm1saVNEVXdTV3h5TlZSa2QxSjVjWEZEYlVOS1pETjJTekU0YVRGRldsVlNlVkV3TWxkdWRuQmhSRTlMTFVWYVJUWnJlbVJUWVRaWGNXbEthMmQzUjB0VE4wRjNhUzFwWjJKSFdtOTNMVjlIY2xkd09XaGxTbkJpVFRaSlFrNVpPRGxSYUhnU0YySmhORTVoT1ZoTlFUaDFjWEIwVVZCNmIxOVVlVUZaR2lKQlNFNHdSVGRJVEZKcFkwOXBiREkzTTBoaGIwcG1WRFk1WkdWWGJFZHFlRWQzIiwiZmN2IjoiMyIsImZjX2lkIjoiWUxtU3JMR01lalRWd01jMkFBQUFBQT09In0="
+  },
+  {
+   "title": "Frontend Developer - Mid level (4-5 years ) - 4 months - Immediate - Octopus",
+   "company_name": "robusta",
+   "location": "Anywhere",
+   "via": "JobLeads",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "4+ years of professional experience in React development",
+      "2+ years of hands-on experience with Next.js",
+      "Strong experience building responsive and accessible user interfaces",
+      "Good understanding of WCAG 2.1 AA accessibility standards",
+      "Hands-on experience with Jest and React Testing Library (RTL)",
+      "Experience with Playwright for end-to-end testing",
+      "Strong understanding of frontend architecture, component-based development, and performance optimization",
+      "Experience integrating frontend applications with REST APIs and backend services"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "The portal will be developed using Next.js, with Microsoft Dynamics 365 serving as the system of record",
+      "Integration will be handled through Azure API Management and a Node.js API hosted on Azure App Service",
+      "The ideal candidate will be responsible for developing responsive, accessible, and high-quality user interfaces while ensuring seamless integration with backend services and delivering an excellent user experience",
+      "Lead frontend development using React and Next.js, ensuring clean, scalable, and maintainable code",
+      "Build and maintain responsive, user-friendly interfaces that allow partners to manage their company profiles, cases, documents, notifications, and search functionality",
+      "Collaborate with the Development Lead to establish and implement scalable frontend architecture",
+      "Integrate frontend components with backend services through Azure API Management and Node.js APIs",
+      "Ensure seamless data integration with Microsoft Dynamics 365 as the system of record",
+      "Develop accessible interfaces in compliance with WCAG 2.1 AA standards",
+      "Implement and maintain automated tests to ensure application quality and reliability",
+      "Optimize application performance, responsiveness, and overall user experience",
+      "Collaborate with the Product Owner, Senior Project Manager, Scrum Master, and other technical team members to ensure alignment with project requirements",
+      "Follow frontend development best practices and stay up to date with the latest React and Next.js features and industry trends"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=_vKHa6OmEAuXa1ZiAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xVMuwrCMBTFtV8gTndUoY1Iu-gqioI4iHPJ49JG0tyQm0r9Nz_OdDmcd_FbFPocySf0Bk74QUcBI5RwtwbcrGFdlw18UUaGTQ5qGHK950yvw4DGyoSZP3SiMM7ujRRwruseyMOFqHO4OvYpBT4IweyqjpNMVleaBkEeFU3iTYpnaLmXEYPLp-2-2U1V8N12GUmNeQPWw8vbhAae-QH5D9upiZK_AAAA&shmds=v1_Ac3VAowrR_Ae9AjQP0WFLGsfhnhoHpNyXXjJoGIrcP9dvXCaWQ&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=_vKHa6OmEAuXa1ZiAAAAAA%3D%3D",
+   "extensions": [
+    "2 days ago",
+    "110K–160K a year",
+    "Work from home",
+    "Full-time",
+    "No degree mentioned"
+   ],
+   "detected_extensions": {
+    "posted_at": "2 days ago",
+    "salary": "110K–160K a year",
+    "work_from_home": true,
+    "schedule_type": "Full-time",
+    "qualifications": "No degree mentioned"
+   },
+   "source_link": "https://www.jobleads.com/us/job/frontend-developer-mid-level-4-5-years-4-months-immediate-octopus--united-states--e7a515282589f0ed686966f5c924c69fa",
+   "job_title": "Frontend Developer - Mid level (4-5 years ) - 4 months - Immediate - Octopus",
+   "description": "About the RoleWe are looking for an experienced Frontend Engineer (React/Next.js) to contribute to building a secure B2B portal that enables business partners to manage their company profiles, cases, documents, notifications, and search functionality. The portal will be developed using Next.js, with Microsoft Dynamics 365 serving as the system of record. Integration will be handled through Azure API Management and a Node.js API hosted on Azure App Service. The ideal candidate will be responsible for developing responsive, accessible, and high-quality user interfaces while ensuring seamless integration with backend services and delivering an excellent user experience.\n\nKey ResponsibilitiesLead frontend development using React and Next.js, ensuring clean, scalable, and maintainable code.Build and maintain responsive, user-friendly interfaces that allow partners to manage their company profiles, cases, documents, notifications, and search functionality.Collaborate with the Development Lead to establish and implement scalable frontend architecture.Integrate frontend components with backend services through Azure API Management and Node.js APIs.Ensure seamless data integration with Microsoft Dynamics 365 as the system of record.Develop accessible interfaces in compliance with WCAG 2.1 AA standards.Implement and maintain automated tests to ensure application quality and reliability.Optimize application performance, responsiveness, and overall user experience.Collaborate with the Product Owner, Senior Project Manager, Scrum Master, and other technical team members to ensure alignment with project requirements.Follow frontend development best practices and stay up to date with the latest React and Next.js features and industry trends.Required Experience and Skills4+ years of professional experience in React development.2+ years of hands-on experience with Next.js.Strong experience building responsive and accessible user interfaces.Good understanding of WCAG 2.1 AA accessibility standards.Hands-on experience with Jest and React Testing Library (RTL).Experience with Playwright for end-to-end testing.Strong understanding of frontend architecture, component-based development, and performance optimization.Experience integrating frontend applications with REST APIs and backend services.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/us/job/frontend-developer-mid-level-4-5-years-4-months-immediate-octopus--united-states--e7a515282589f0ed686966f5c924c69fa?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jobrapido",
+     "link": "https://us.jobrapido.com/jobpreview/4443762384594534400?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udGVuZCBEZXZlbG9wZXIgLSBNaWQgbGV2ZWwgKDQtNSB5ZWFycyApIC0gNCBtb250aHMgLSBJbW1lZGlhdGUgLSBPY3RvcHVzIiwiY29tcGFueV9uYW1lIjoicm9idXN0YSIsImh0aWRvY2lkIjoiX3ZLSGE2T21FQXVYYTFaaUFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSU5WVzVwZEdWa0lGTjBZWFJsY3ciLCJnbCI6InVzIiwiaGwiOiJlbiIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFlsVTFkMjE1TjJoUU5WcEpSVXhqUzNVM1YwNVZiRlkyWjBabE1GVlBkVnBWU1hKcFNXRm5VR2M1WjJ0S1MwNVFhMjR5TVV4Q2NuazVRWFJLUWtZMU1IcFNTVXhOYzNZeFJIRkRiRFEwU0c1T1VrTkpSbTVHV1ZwYVNHRnBjVzlZWTFSTlQyaGtSMmc1ZGtkU1lqWjBhVE5OUTNoemMwMDVVazFUTlhGcGNYWm9NMjlUVkU4U0YySmhORTVoT1ZoTlFUaDFjWEIwVVZCNmIxOVVlVUZaR2lKQlNFNHdSVGRGUzJJdFdXWm9UbGxDVG1KSmJFTkNXV2RMV1ZSV1RFaGZZbXhuIiwiZmN2IjoiMyIsImZjX2lkIjoiX3ZLSGE2T21FQXVYYTFaaUFBQUFBQT09In0="
+  },
+  {
+   "title": "Front-End Developer",
+   "company_name": "ClearanceJobs",
+   "location": "Denver, CO",
+   "via": "BeBee",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "Senior Front-End Software DeveloperWe are seeking an experienced Senior Front-End Software Developer who will be supporting the development of highly visible, mission-critical cloud-native applications that provide advanced Situational Awareness and Collaboration capabilities",
+      "The successful candidate will have deep expertise in JavaScript and TypeScript development, experience building sophisticated front-end applications, and a strong understanding of how front-end systems interact with microservices, streaming platforms, and cloud-native architectures",
+      "Success in this role requires a strong understanding of asynchronous programming, concurrency patterns, API integration, and modern front-end development practices",
+      "Key ResponsibilitiesDesign, develop, and maintain modern cloud-native front-end applications using JavaScript, TypeScript, and contemporary web technologies",
+      "Required QualificationsMinimum of 7 years of professional software development experience, with a strong focus on front-end engineering",
+      "Advanced proficiency in JavaScript and TypeScript",
+      "Experience developing and deploying applications within Linux-based environments",
+      "Strong experience building modern web applications and user interfaces",
+      "Experience consuming and integrating RESTful web services and APIs",
+      "Strong understanding of asynchronous programming concepts, including Promises, async/await patterns, concurrency, and parallel data processing",
+      "Experience building applications that support near real-time data delivery and dynamic user experiences",
+      "Understanding of distributed systems and how front-end applications interact with microservices architectures",
+      "Demonstrated ability to lead technical efforts and mentor junior engineers",
+      "Bachelor's degree in Computer Science, Software Engineering, or related field; or graduation from an accredited coding bootcamp with equivalent experience",
+      "Must possess or be willing to obtain a CompTIA Security+ certification",
+      "Experience developing applications utilizing WebSockets and real-time communication technologies",
+      "Familiarity with Kafka and event-driven architectures, including consuming and visualizing data originating from streaming platforms",
+      "Experience supporting highly concurrent applications with complex data-loading requirements",
+      "Experience with Kubernetes, Docker, and cloud-native deployment environments",
+      "Experience delivering mission-critical applications within government, defense, intelligence, or other secure environments",
+      "Experience designing front-end architectures for highly available and scalable systems.Security+ certification",
+      "Clearance Level: TS/SCI with CI PolygraphPosition requires eligibility to access classified information and secure government facilities in support of program requirements",
+      "Candidates selected for this position must be able to satisfy all government requirements for access to classified information associated with the program"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "This role focuses on building modern, responsive, and data-rich user interfaces that consume real-time information from distributed backend systems",
+      "You will work closely with backend engineers, architects, and mission stakeholders to build intuitive applications capable of processing and displaying large volumes of information in near real-time",
+      "Build highly intuitive user experiences that support mission-critical situational awareness and collaboration workflows",
+      "Develop efficient client-side applications capable of handling large data sets, concurrent requests, and near real-time information updates",
+      "Integrate front-end applications with RESTful APIs, WebSocket services, and distributed backend systems",
+      "Collaborate closely with backend engineers to consume services and leverage event-driven architectures, including Kafka-based data streams",
+      "Implement performant asynchronous data loading strategies utilizing promises, concurrency patterns, and modern browser capabilities",
+      "Optimize application performance, responsiveness, and scalability across multiple operating environments",
+      "Participate in architecture discussions and contribute to technical design decisions",
+      "Conduct code reviews and promote software engineering best practices",
+      "Mentor junior developers and contribute to the overall growth of the engineering team",
+      "Participate in Agile ceremonies and continuous improvement initiatives"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=s4acdBip9eZj8uSvAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXNPQ7CMAxAYbH2CLB4rmiCkFhgLD8SC0eokmAlrYIdxVbVE3BuyvLG7zXfTdPeK5N2N3rDFWfMXLBCB0_2IOhqSMAED-aYcXtJqkXO1opkE0WdjsEE_lgm9LzYib38M0hyFUt2isPxdFhModju-rx6jgKutsBI649mrHvoXz-kWU1wiQAAAA&shmds=v1_Ac3VAoyC_dipEolcuG9HJF5z6aqSoloo8pHwsrbyrZ8NzfOHcg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=s4acdBip9eZj8uSvAAAAAA%3D%3D",
+   "extensions": [
+    "17 hours ago"
+   ],
+   "detected_extensions": {
+    "posted_at": "17 hours ago"
+   },
+   "source_link": "https://bebee.com/us/jobs/front-end-developer-clearancejobs-denver--lensa-7428_98b74a7559ad5b46c83ebe964312ca8a0070fd5af7a879c8adac2f41a0aee8cf",
+   "job_title": "Front-End Developer",
+   "description": "Senior Front-End Software DeveloperWe are seeking an experienced Senior Front-End Software Developer who will be supporting the development of highly visible, mission-critical cloud-native applications that provide advanced Situational Awareness and Collaboration capabilities. This role focuses on building modern, responsive, and data-rich user interfaces that consume real-time information from distributed backend systems. The successful candidate will have deep expertise in JavaScript and TypeScript development, experience building sophisticated front-end applications, and a strong understanding of how front-end systems interact with microservices, streaming platforms, and cloud-native architectures.\n\n\nYou will work closely with backend engineers, architects, and mission stakeholders to build intuitive applications capable of processing and displaying large volumes of information in near real-time. Success in this role requires a strong understanding of asynchronous programming, concurrency patterns, API integration, and modern front-end development practices. We use Svelte as its primary front-end framework.\n\n\nPrior\nSvelte experience is highly desired but not required for candidates with strong modern JavaScript framework expertise and a willingness to learn.Key ResponsibilitiesDesign, develop, and maintain modern cloud-native front-end applications using JavaScript, TypeScript, and contemporary web technologies.Build highly intuitive user experiences that support mission-critical situational awareness and collaboration workflows.Develop efficient client-side applications capable of handling large data sets, concurrent requests, and near real-time information updates.Integrate front-end applications with RESTful APIs, WebSocket services, and distributed backend systems.Collaborate closely with backend engineers to consume services and leverage event-driven architectures, including Kafka-based data streams.Implement performant asynchronous data loading strategies utilizing promises, concurrency patterns, and modern browser capabilities.Optimize application performance, responsiveness, and scalability across multiple operating environments.Participate in architecture discussions and contribute to technical design decisions.Conduct code reviews and promote software engineering best practices.Mentor junior developers and contribute to the overall growth of the engineering team.Participate in Agile ceremonies and continuous improvement initiatives.Required QualificationsMinimum of 7 years of professional software development experience, with a strong focus on front-end engineering.Advanced proficiency in JavaScript and TypeScript.Experience developing and deploying applications within Linux-based environments.Strong experience building modern web applications and user interfaces.Experience consuming and integrating RESTful web services and APIs.Strong understanding of asynchronous programming concepts, including Promises, async/await patterns, concurrency, and parallel data processing.Experience building applications that support near real-time data delivery and dynamic user experiences.Understanding of distributed systems and how front-end applications interact with microservices architectures.Demonstrated ability to lead technical efforts and mentor junior engineers.Bachelor's degree in Computer Science, Software Engineering, or related field; or graduation from an accredited coding bootcamp with equivalent experience.Must possess or be willing to obtain a CompTIA Security+ certification.Preferred QualificationsExperience with Svelte or other modern front-end frameworks.Experience developing applications utilizing WebSockets and real-time communication technologies.Familiarity with Kafka and event-driven architectures, including consuming and visualizing data originating from streaming platforms.Experience supporting highly concurrent applications with complex data-loading requirements.Experience with Kubernetes, Docker, and cloud-native deployment environments.Experience delivering mission-critical applications within government, defense, intelligence, or other secure environments.Experience designing front-end architectures for highly available and scalable systems.Security+ certification.Clearance Level: TS/SCI with CI PolygraphPosition requires eligibility to access classified information and secure government facilities in support of program requirements. Candidates selected for this position must be able to satisfy all government requirements for access to classified information associated with the program.\n\n\nExperience working in classified environments and supporting mission-sensitive programs is highly desired. Current TS/SCI eligibility and CI Polygraph are strongly preferred.",
+   "apply_options": [
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/us/jobs/front-end-developer-clearancejobs-denver--lensa-7428_98b74a7559ad5b46c83ebe964312ca8a0070fd5af7a879c8adac2f41a0aee8cf?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Frontnova2.Uaeentryleveljob.lovestoblog.com",
+     "link": "https://frontnova2.uaeentryleveljob.lovestoblog.com/blogs/news/front-end-developer-3?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jobilize",
+     "link": "https://www.jobilize.com/job/us-co-denver-front-end-developer-clearancejobs-hiring-now-job-immediately?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udC1FbmQgRGV2ZWxvcGVyIiwiY29tcGFueV9uYW1lIjoiQ2xlYXJhbmNlSm9icyIsImh0aWRvY2lkIjoiczRhY2RCaXA5ZVpqOHVTdkFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSU5WVzVwZEdWa0lGTjBZWFJsY3ciLCJnbCI6InVzIiwiaGwiOiJlbiIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFlsZGZjRkJmZURSck1HZEpaVzlRVVhCMVJHUmpXblpSTTJWUWExRk9URnBqY0d4QmQwaHhZa3BIVm5aSk9YTXlZbXBwVm1rNVVYTlZjWEJDY0haR1JHSkplVEIyZGxwWWEzUkJiSHAzTTFjNVZIaEdOMXBqYW1SblNYUndPVVJLUW5WVFdtRnVlV2QyTUMxM1VWVk5PUzFqVkc1blMyTjFhbEZtVWxFMlYwdHZkM0V4Y3pJU0YySmhORTVoT1ZoTlFUaDFjWEIwVVZCNmIxOVVlVUZaR2lKQlNFNHdSVGRHU1hVNGVFRklUVTFqTkdOT2NVUlNSM0ZQYlVobk5YRkpaRWRSIiwiZmN2IjoiMyIsImZjX2lkIjoiczRhY2RCaXA5ZVpqOHVTdkFBQUFBQT09In0="
+  },
+  {
+   "title": "Frontend Software Developer",
+   "company_name": "Maximus",
+   "location": "Anywhere",
+   "via": "Indeed",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "This position is remote a requires an active TS/SCI with the ability to obtain a CI Poly"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Maximus compensation is based on various factors including but not limited to job location, a candidate's education, training, experience, expected quality and quantity of work, required travel (if any), external market and internal value analysis including seniority and merit systems, as well as internal pay alignment",
+      "Annual salary is just one component of Maximus's total compensation package",
+      "Other rewards may include short- and long-term incentives as well as program-specific awards",
+      "Additionally, Maximus provides a variety of benefits to employees, including health insurance coverage, life and disability insurance, a retirement savings plan, paid holidays and paid time off",
+      "Compensation ranges may differ based on contract value but will be commensurate with job duties and relevant work experience"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "The Software Developer (Frontend) provides subject matter proficiency for our USAF mission",
+      "This role is responsible for providing analytical skills to support process improvement, specialized studies, and definition of requirements",
+      "Shall perform engineering tasks for front-end design and development efforts including, but not limited to, creating technical design drawings, mockups, wireframes, and other associated documentation for PMO and stakeholder review, planning and implementing modifications to GUIs, constructing and optimizing various UI elements, optimizing system navigation practices and elements, and facilitating operator ease of use for user-facing feature development",
+      "Maximus TCS (Technology and Consulting Services) Internal Job Profile Code: TCS196, T4, Band 7",
+      "TCS196, T4, Band 7"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=NXsu3NBa-m526nzfAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXNsQrCMBCAYVz7BOJ0s2AiBRddRUFwEueSxLNJSe9C7tS-gy9tXf7x-5vvomlPlUmRHnDjp35cRTjiGzMXrLCBC3sQdDVEYIIzc59xdYiqRfbWimTTizpNwQQeLRN6nuzAXv7pJM5eyU6xa3fbyRTq18urm9L4EkgEd0qK83kWUH5VD39HjgAAAA&shmds=v1_Ac3VAoyoU43nF45ovn_rZm9vJlI_NnAjzbyNQBbX25cgfL_Quw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=NXsu3NBa-m526nzfAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dae6bb6981eaa1d9cdbf2/images/-aInyZ7VcuMS4oplNWG_29nS4XVhjvR8bTUVEcjwhVQ.jpg",
+   "extensions": [
+    "115K–145K a year",
+    "Work from home",
+    "Full-time",
+    "No degree mentioned",
+    "Health insurance",
+    "Paid time off",
+    "Dental insurance"
+   ],
+   "detected_extensions": {
+    "salary": "115K–145K a year",
+    "work_from_home": true,
+    "schedule_type": "Full-time",
+    "qualifications": "No degree mentioned",
+    "health_insurance": true,
+    "paid_time_off": true,
+    "dental_coverage": true
+   },
+   "source_link": "https://www.indeed.com/viewjob?jk=414dfdc1dc8a8785",
+   "job_title": "Frontend Software Developer",
+   "description": "Description & Requirements \n\n\n The Software Developer (Frontend) provides subject matter proficiency for our USAF mission. This role is responsible for providing analytical skills to support process improvement, specialized studies, and definition of requirements. Shall perform engineering tasks for front-end design and development efforts including, but not limited to, creating technical design drawings, mockups, wireframes, and other associated documentation for PMO and stakeholder review, planning and implementing modifications to GUIs, constructing and optimizing various UI elements, optimizing system navigation practices and elements, and facilitating operator ease of use for user-facing feature development. \n\n\n\n\n This position is remote a requires an active TS/SCI with the ability to obtain a CI Poly. \n\n\n\n\n Maximus TCS (Technology and Consulting Services) Internal Job Profile Code: TCS196, T4, Band 7 \n\n\n\n\n Minimum Requirements \n\n\n TCS196, T4, Band 7 \n\n\n\n\n EEO Statement \n\n\n Maximus is an equal opportunity employer. We evaluate qualified applicants without regard to race, color, religion, sex, age, national origin, disability, veteran status, genetic information and other legally protected characteristics. \n\n\n\n\n Pay Transparency \n\n\n Maximus compensation is based on various factors including but not limited to job location, a candidate's education, training, experience, expected quality and quantity of work, required travel (if any), external market and internal value analysis including seniority and merit systems, as well as internal pay alignment. Annual salary is just one component of Maximus's total compensation package. Other rewards may include short- and long-term incentives as well as program-specific awards. Additionally, Maximus provides a variety of benefits to employees, including health insurance coverage, life and disability insurance, a retirement savings plan, paid holidays and paid time off. Compensation ranges may differ based on contract value but will be commensurate with job duties and relevant work experience. An applicant's salary history will not be used in determining compensation. Maximus will comply with regulatory minimum wage rates and exempt salary thresholds in all instances. \n\n\n\n\n Accommodations \n\n\n Maximus provides reasonable accommodations to individuals requiring assistance during any phase of the employment process due to a disability, medical condition, or physical or mental impairment. If you require assistance at any stage of the employment process—including accessing job postings, completing assessments, or participating in interviews,—please contact People Operations at contact@example.com.",
+   "apply_options": [
+    {
+     "title": "Indeed",
+     "link": "https://www.indeed.com/viewjob?jk=414dfdc1dc8a8785&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Dice",
+     "link": "https://www.dice.com/job-detail/9190dbab-459a-4503-9f98-68bf318e4817?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/us/job/frontend-software-developer--united-states--ea6363d34b3f266d6ae0fae8f100c3c31?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Monster",
+     "link": "https://www.monster.com/job-openings/frontend-software-developer-columbus-oh--a752a331-23d4-46bf-881d-fac12812ab40?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "CareerBuilder",
+     "link": "https://www.careerbuilder.com/job-details/frontend-software-developer-las-vegas-nv--509e3e4d-575a-406e-becf-0cbcbdbe1fd1?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Teal",
+     "link": "https://www.tealhq.com/job/frontend-software-developer_7ea1a18620881824fb8a0a6e240bb4e85756d?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Haystack",
+     "link": "https://haystackapp.io/jobs/ae86ffe5-0aa8-41a2-b27b-79d6e7ad8b52?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Adzuna",
+     "link": "https://www.adzuna.com/details/5932357867?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udGVuZCBTb2Z0d2FyZSBEZXZlbG9wZXIiLCJjb21wYW55X25hbWUiOiJNYXhpbXVzIiwiaHRpZG9jaWQiOiJOWHN1M05CYS1tNTI2bnpmQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJTlZXNXBkR1ZrSUZOMFlYUmxjdyIsImdsIjoidXMiLCJobCI6ImVuIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV2pKSFpEaEtTRGhRWW5jNE4ydEpOa2R6TkVKVVFUQkNSa2xhYkVKeGJFWmhNVVJzUmpFNFFsOXdOVkI1Wms1bk5IWnZWbk4wT0c4eGFqQjJOSFpKY2tSVlNubEpWR1IyYkdzMFRrb3hhRUU0YXpkb09GbEtObVZaUzNaTU5FRlNiVk5YT0VKdlZFWTJkRE4wV2sxUk9WRnJNM2h3TFVORFlUSkJZMDFXTkRaV1JXNUpVbmtTRjJKaE5FNWhPVmhOUVRoMWNYQjBVVkI2YjE5VWVVRlpHaUpCU0U0d1JUZEZRVXBhZFhSNWJtVjNaek01UkVsWlUwRndUMVUxY1RaVE1sVm4iLCJmY3YiOiIzIiwiZmNfaWQiOiJOWHN1M05CYS1tNTI2bnpmQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Front End Software Developer",
+   "company_name": "CACI",
+   "location": "Denver, CO (+1 other)",
+   "via": "CACI Careers",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "Minimum Clearance Required to Start: TS/SCI",
+      "The ideal candidate will have a strong background in TypeScript and experience with front-end technologies",
+      "You will be responsible for developing and maintaining web applications, ensuring a seamless user experience",
+      "JavaScript/TypeScript: Frameworks like Vue 3 and Bootstrap",
+      "Automated testing tools: Vite, Mockito, JUnit, Cypress, etc",
+      "Cloud Services: AWS EC2, RDS, S3, SNS/SQS, and Lamda",
+      "5+ years of experience in front-end development",
+      "Available to work in-person at CACI facilities in Sterling, VA or Aurora, CO",
+      "Clearance: Must have TS/SCI with CI poly (or be willing to take CI poly)",
+      "Bachelor’s degree in Computer Science, Engineering, or a related field",
+      "Proficiency in JavaScript and its frameworks (e.g., React, Angular, Vue.js)",
+      "Strong understanding of HTML/CSS and responsive design principles",
+      "Experience with version control systems (e.g., Git)",
+      "Familiarity with RESTful APIs and websockets",
+      "Excellent problem-solving skills and attention to detail",
+      "Strong communication and collaboration skills",
+      "Willingness to work within true Agile Kanban processes and dynamic development environments",
+      "Demonstrated experience working with others in a team environment",
+      "Current Security+ certification (or the willingness to get it)"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Percentage of Travel Required: None",
+      "CACI values the unique contributions that every employee brings to our company and our customers - every day",
+      "You’ll have the autonomy to take the time you need through a unique flexible time off benefit and have access to robust learning resources to make your ambitions a reality",
+      "A focus on continuous growth",
+      "There are a host of factors that can influence final salary including, but not limited to, geographic location, Federal Government contract labor categories and contract wage rates, relevant prior work experience, specific skills and competencies, education, and certifications",
+      "Our employees value the flexibility at CACI that allows them to balance quality work and their personal lives",
+      "We offer competitive compensation, benefits and learning and development opportunities",
+      "Our broad and competitive mix of benefits options is designed to support and protect employees and their families",
+      "At CACI, you will receive comprehensive benefits such as; healthcare, wellness, financial, retirement, family support, continuing education, and time off benefits",
+      "$98,500-$206,800"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "CACI is seeking an experienced Front End Software Developer to join a multidisciplined team to work on delivering the next generation of mission management systems",
+      "As a developer on this exciting and dynamic program; you will bring your software development experience and perspective to work within a multi disciplined agile team in designing, developing, and maintaining next generation mission management applications",
+      "We’ll look to you to help develop, troubleshoot, and maintain cloud native microservices and a user interface (UI) for a data-rich application with complex user workflows",
+      "As a part of the development process and supporting user adoption, you will write automated tests against your code, deploy to a fully automated DevSecOps pipeline, and help troubleshoot any bugs found",
+      "Each day, you can expect to report a brief status at an agile stand-up meeting, dig into the highest priority work to accomplish that day, code with your teammates, and participate in TEMs as needed",
+      "The job is fully in person in the SCIF with NO hybrid or remote possibility",
+      "Java: Spring Boot, Spring Framework, and REST microservices",
+      "Databases: PostGres, MySQL, Redis, AWS DynamoDB, etc",
+      "SCM and issue tracking tools like Git, Jira, Confluence, etc",
+      "DevSecOps pipeline tools such as Gitlab CI/CD, SonarQube, SAST, etc"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=sI_F1KZdmApREGb2AAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXNPQ7CMAxAYbF2ZGTyjKBBIBaYUPkRLAwcoEqC2xQFO4qt0hNwbsryxu8V30mxOWcmhRM94cGNfmxGOGKPkRNmWMKNHQja7AMwwYW5jTjbB9UkO2NEYtmKWu186fltmNDxYF7s5J9awuilaBXr9XY1lIna-bQ6VFfoaNxQj3kB1f0HhMzZy4kAAAA&shmds=v1_Ac3VAozGlbnLlAxYgyW7d0zWd8BgNzmkQw9-rFTSdkez6OcTOQ&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=sI_F1KZdmApREGb2AAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dae6bb6981eaa1d9cdbf2/images/ftm6Xm9NzMiX5mWYmzCX7KmfMdVU2QNlXLI_SRSdWPw.png",
+   "extensions": [
+    "7 days ago",
+    "Full-time",
+    "Paid time off",
+    "Health insurance"
+   ],
+   "detected_extensions": {
+    "posted_at": "7 days ago",
+    "schedule_type": "Full-time",
+    "paid_time_off": true,
+    "health_insurance": true
+   },
+   "source_link": "https://searchcareers.caci.com/careers/job/1443152586627-front-end-software-developer-sterling-va-us",
+   "job_title": "Front End Software Developer",
+   "description": "Job Title: Front End Software Developer\n\nJob Category: Engineering\n\nTime Type: Full time\n\nMinimum Clearance Required to Start: TS/SCI\n\nEmployee Type: Regular\n\nPercentage of Travel Required: None\n\nType of Travel: None\n\nAnticipated Posting End: 11/24/2027\n\nCACI is seeking an experienced Front End Software Developer to join a multidisciplined team to work on delivering the next generation of mission management systems. The ideal candidate will have a strong background in TypeScript and experience with front-end technologies. You will be responsible for developing and maintaining web applications, ensuring a seamless user experience.   \n  \nThe Opportunity:\n\nAs a developer on this exciting and dynamic program; you will bring your software development experience and perspective to work within a multi disciplined agile team in designing, developing, and maintaining next generation mission management applications.\n\nWe’ll look to you to help develop, troubleshoot, and maintain cloud native microservices and a user interface (UI) for a data-rich application with complex user workflows. As a part of the development process and supporting user adoption, you will write automated tests against your code, deploy to a fully automated DevSecOps pipeline, and help troubleshoot any bugs found.\n\nEach day, you can expect to report a brief status at an agile stand-up meeting, dig into the highest priority work to accomplish that day, code with your teammates, and participate in TEMs as needed.\n\nThe job is fully in person in the SCIF with NO hybrid or remote possibility.\n\nTechnologies you will use include:\n\n  * Java: Spring Boot, Spring Framework, and REST microservices\n  * JavaScript/TypeScript: Frameworks like Vue 3 and Bootstrap\n  * Automated testing tools: Vite, Mockito, JUnit, Cypress, etc.\n  * Databases:  PostGres, MySQL, Redis, AWS DynamoDB, etc.\n  * Cloud Services: AWS EC2, RDS, S3, SNS/SQS, and Lamda.\n  * SCM and issue tracking tools like Git, Jira, Confluence, etc.\n  * DevSecOps pipeline tools such as Gitlab CI/CD, SonarQube, SAST, etc.\n\n\n\nQualifications:  \nRequired: \n\n  * 5+ years of experience in front-end development.\n  * Available to work in-person at CACI facilities in Sterling, VA or Aurora, CO\n  * Clearance: Must have TS/SCI with CI poly (or be willing to take CI poly)\n  * Bachelor’s degree in Computer Science, Engineering, or a related field.\n  * Proficiency in JavaScript and its frameworks (e.g., React, Angular, Vue.js).\n  * Strong understanding of HTML/CSS and responsive design principles.\n  * Experience with version control systems (e.g., Git).\n  * Familiarity with RESTful APIs and websockets.\n  * Excellent problem-solving skills and attention to detail.\n  * Strong communication and collaboration skills.\n  * Willingness to work within true Agile Kanban processes and dynamic development environments.\n  * Demonstrated experience working with others in a team environment.\n  * Current Security+ certification (or the willingness to get it)\n\n\n\n​\n\nDesired:\n\n  * Experience with Agile methodologies and DevOps processes and tools\n  * Experience using Amazon Web Services\n  * Experience with container management tools (e.g., Docker, Kubernetes)\n  * Experience with Git / GitLab source code management tools\n  * Experience using Test Driven Development (TDD) tools such as Cypress and Mockito.\n  * Experience with database systems such as MySQL, Redis, etc\n  * Willingness to be Fullstack.\n\n\n\n-\n\n  \n\n\nWhat You Can Expect:\n\nA culture of integrity.\n\nAt CACI, we place character and innovation at the center of everything we do. As a valued team member, you’ll be part of a high-performing group dedicated to our customer’s missions and driven by a higher purpose – to ensure the safety of our nation.\n\nAn environment of trust.\n\nCACI values the unique contributions that every employee brings to our company and our customers - every day. You’ll have the autonomy to take the time you need through a unique flexible time off benefit and have access to robust learning resources to make your ambitions a reality.\n\nA focus on continuous growth.\n\nTogether, we will advance our nation's most critical missions, build on our lengthy track record of business success, and find opportunities to break new ground — in your career and in our legacy.\n\n  \n\n\nPay Range: \n\nThere are a host of factors that can influence final salary including, but not limited to, geographic location, Federal Government contract labor categories and contract wage rates, relevant prior work experience, specific skills and competencies, education, and certifications. Our employees value the flexibility at CACI that allows them to balance quality work and their personal lives. We offer competitive compensation, benefits and learning and development opportunities. Our broad and competitive mix of benefits options is designed to support and protect employees and their families. At CACI, you will receive comprehensive benefits such as; healthcare, wellness, financial, retirement, family support, continuing education, and time off benefits.\n\nSince this position can be worked in more than one location, the range shown is the national average for the position.\n\nThe proposed salary range for this position is: \n\n$98,500-$206,800\n\nCACI is an Equal Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, pregnancy, sexual orientation, age, national origin, disability, status as a protected veteran, or any other protected characteristic.",
+   "apply_options": [
+    {
+     "title": "CACI Careers",
+     "link": "https://searchcareers.caci.com/careers/job/1443152586627-front-end-software-developer-sterling-va-us?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Handshake",
+     "link": "https://app.joinhandshake.com/public/jobs/11704945?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Dice",
+     "link": "https://www.dice.com/job-detail/26b52e23-[phone removed]-2b1992b3b388?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Military Hire",
+     "link": "https://www.militaryhire.com/jobs-for-veterans/us/virginia/sterling/job/1283847/front-end-software-developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "CareerBuilder",
+     "link": "https://www.careerbuilder.com/job-details/front-end-software-developer-sterling-va--a7f98837-ee15-4aa2-8867-5a0809a9f564?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "ClearedJobs.Net",
+     "link": "https://clearedjobs.net/job/front-end-software-developer-sterling-virginia-1930974?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Monster",
+     "link": "https://www.monster.com/job-openings/front-end-software-developer-sterling-va--a7f98837-ee15-4aa2-8867-5a0809a9f564?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "ZipRecruiter",
+     "link": "https://www.ziprecruiter.com/c/CACI/Job/Front-End-Software-Developer-with-Security-Clearance/-in-Sterling,VA?jid=a7f5c33cd686ef61&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udCBFbmQgU29mdHdhcmUgRGV2ZWxvcGVyIiwiY29tcGFueV9uYW1lIjoiQ0FDSSIsImh0aWRvY2lkIjoic0lfRjFLWmRtQXBSRUdiMkFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSU5WVzVwZEdWa0lGTjBZWFJsY3ciLCJnbCI6InVzIiwiaGwiOiJlbiIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdqWm9jV1ozTW01RFIwbExTa3BIVWpCemRFRTVOMWhRYzA1RWRrZEJUbVY2TWpCNWVrRlJTUzFHU25OcGVHazBTV3R4WVhaR1RVSklaM2RvVERrNU5qTTRWVGRZUkY5MVh6Qm1iak55TTNZMU5WbFpiMGcxU0hZMWNIcDNNSFkxYVRVd01WTkNWMlYwWVRGU1kzWTRSUzFYY2tadlFrNTZOMjVRY0ZKeU4wRXpSakppT0V3U0YySmhORTVoT1ZoTlFUaDFjWEIwVVZCNmIxOVVlVUZaR2lKQlNFNHdSVGRGZEhKcGRXVTVaVVpJTjNFd1NTMDRSVlZyTFZoSmFsa3hVRTEzIiwiZmN2IjoiMyIsImZjX2lkIjoic0lfRjFLWmRtQXBSRUdiMkFBQUFBQT09In0="
+  },
+  {
+   "title": "01 Frontend Developer Engineering Remote / Hybrid 2-4 years",
+   "company_name": "Cybernef Inc.",
+   "location": "United States",
+   "via": "JobLeads",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "2+ years of experience with React.js or Next.js",
+      "Experience with Tailwind CSS or similar utility-first CSS frameworks",
+      "Familiarity with RESTful APIs and GraphQL",
+      "Understanding of responsive design principles",
+      "Experience with version control systems (Git)",
+      "Strong problem-solving skills and attention to detail",
+      "Excellent communication skills in English",
+      "Modern tech stack and tools",
+      "Collaborative and inclusive team culture"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Competitive salary with performance bonuses",
+      "Flexible remote work options",
+      "Health insurance coverage",
+      "Paid time off and holidays"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=ELo8doHwMaX0oVqsAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXMsU7DQBBFUdH6EyiiVyPZayJoSEkCIWUQteW1H-uN7BlrZxXZn5U_JDRXp7rF7aE418_4SCqZ0mPPK0edmXCQEIVMUQLOnDQTDsfVp9hjW75gZZsMJU7qYXd3A1TwqRpGPu6GnGd7c85srILlNseu6nRyKvS6uIt6-09jQ5s4j21ms32tl2qW8LR5Xz2T8Bdf0lWIgh-JmT2-7x_aH-0KGqG0AAAA&shmds=v1_Ac3VAoxQLGWPmm_bD5eBfIwTPGXpqlsHmDjhIM3rO_HejYuAVA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=ELo8doHwMaX0oVqsAAAAAA%3D%3D",
+   "extensions": [
+    "4 days ago",
+    "80K–110K a year",
+    "Full-time",
+    "No degree mentioned",
+    "Paid time off",
+    "Health insurance"
+   ],
+   "detected_extensions": {
+    "posted_at": "4 days ago",
+    "salary": "80K–110K a year",
+    "schedule_type": "Full-time",
+    "qualifications": "No degree mentioned",
+    "paid_time_off": true,
+    "health_insurance": true
+   },
+   "source_link": "https://www.jobleads.com/us/job/01-frontend-developer-engineering-remote-hybrid-2-4-years--united-states--e7781695fa7a24429d91842f30f071bd1",
+   "job_title": "01 Frontend Developer Engineering Remote / Hybrid 2-4 years",
+   "description": "We are looking for a skilled Frontend Developer to join our team and help build beautiful, responsive, and performant user interfaces for our clients.\n\n\nRequirements\n\n2+ years of experience with React.js or Next.js\nExperience with Tailwind CSS or similar utility-first CSS frameworks\nFamiliarity with RESTful APIs and GraphQL\nUnderstanding of responsive design principles\nExperience with version control systems (Git)\nStrong problem-solving skills and attention to detail\nExcellent communication skills in English\nCompetitive salary with performance bonuses\nFlexible remote work options\nHealth insurance coverage\nPaid time off and holidays\nModern tech stack and tools\nCollaborative and inclusive team culture",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/us/job/01-frontend-developer-engineering-remote-hybrid-2-4-years--united-states--e7781695fa7a24429d91842f30f071bd1?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiIwMSBGcm9udGVuZCBEZXZlbG9wZXIgRW5naW5lZXJpbmcgUmVtb3RlIC8gSHlicmlkIDItNCB5ZWFycyIsImNvbXBhbnlfbmFtZSI6IkN5YmVybmVmIEluYy4iLCJodGlkb2NpZCI6IkVMbzhkb0h3TWFYMG9WcXNBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lOVlc1cGRHVmtJRk4wWVhSbGN3IiwiZ2wiOiJ1cyIsImhsIjoiZW4iLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxZbGg0VTNKbE0ycGtRa3R5YjFWellrWmlPRjlvTUZsSmMwZHZhbkZCU0RBNGFIRXdVSFphZWpKM2FtODJNazlMWjNaQ2JFTjZha3hMTTBRMFJHNXlSbUpDVWs1UmNIVmFiSE5PZUhZMlFsY3paakpzYkVJdGExRm5XWEZpVW1KSVdWVmpVVVEzVkdSS1ZrOTFiREptUzBFM2VHcHpaRFYzWmtwTFZGTmpjSGhIWm1SWlNsTVNGMkpoTkU1aE9WaE5RVGgxY1hCMFVWQjZiMTlVZVVGWkdpSkJTRTR3UlRkR1ptbEZVMlJNWlRaSldGRk5NR0ZyZEdsWkxWbEpiMVZzWDI1UiIsImZjdiI6IjMiLCJmY19pZCI6IkVMbzhkb0h3TWFYMG9WcXNBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Principal Software Engineer, Front End Web UI Platform",
+   "company_name": "GitHub, Inc.",
+   "location": "United States",
+   "via": "GitHub Careers",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "What Success Looks Like in the First 6 Months",
+      "You've built a deep working understanding of GitHub's frontend systems, infrastructure, and their backend dependencies, and you're using it to make informed, high-leverage decisions",
+      "You're leading at least one platform-wide initiative that measurably improves performance, availability, frontend infrastructure, or developer velocity",
+      "11+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or Python",
+      "OR Associate's Degree in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 10+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or Python",
+      "OR Bachelor's Degree in Computer Science or related field AND 9+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or Python",
+      "OR Master's Degree in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 7+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or Python",
+      "OR Doctorate in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 5+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or Python",
+      "OR equivalent experience",
+      "This position will be open for a minimum of 3 days, with applications accepted on an ongoing basis until the position is filled"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Compensation Range",
+      "The base salary range for this job is USD $160,200.00 - USD $425,000.00 /Yr",
+      "These pay ranges are intended to cover roles based across the United States",
+      "An individual's base pay depends on various factors including geographical location and review of experience, knowledge, skills, abilities of the applicant",
+      "At GitHub certain roles are eligible for benefits and additional rewards, including annual bonus and stock",
+      "These rewards are allocated based on individual impact in role",
+      "In addition, certain roles also have the opportunity to earn sales incentives based on revenue or utilization, depending on the terms of the plan and the employee's role"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "You'll work across the concerns that overlap in frontend at scale: performance, accessibility, UX consistency, and availability",
+      "Much of the work is evolving a large, actively developed codebase rather than starting from scratch, so success depends as much on migration strategy and cross-team alignment as on architecture",
+      "You'll shape paved paths that many teams adopt, not one-off solutions that rely on heroics",
+      "You'll partner closely with other Principal and Staff engineers, Engineering Managers, and Product and Design leadership to decide where the platform goes next and to drive that direction to real, shipped outcomes",
+      "Own the technical direction for GitHub's web UI platform across performance, accessibility, consistency, and availability, balancing long-term architecture with hands-on execution",
+      "Drive large cross-team initiatives and migrations, sequencing the work so the platform moves forward without disrupting active product development",
+      "Establish patterns, standards, and paved paths for frontend development that lower cognitive load and scale across many teams",
+      "Produce architecture and design proposals, evaluate tradeoffs honestly, and build alignment across engineering, product, and design",
+      "Mentor and raise the bar for engineers at every level through design review, code review, and pairing",
+      "Represent frontend platform priorities to leadership, securing the support and resourcing needed to deliver",
+      "Ship to learn",
+      "Create clarity",
+      "Generate energy"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=MeIViOehEsEScam4AAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWNwQqCQBBA6eonBMGcwzSCLnUuMwgEkY6yu47rhs4suxP5T_1kdnnwLu8l31XyqIIj47waoeZePiogXMg6QgwpXAOTLN7BEzU0JVSjkp7DBDu4s4aIKpgBmKBgtiOuz4OIj6c8j3HMbBQlzmSGp5wJNc_5i3X8o43DcvJLDdvDcT9nnux2Uzi5vXUKJZkMHEFDTrCDeslg_AH6-HvrrgAAAA&shmds=v1_Ac3VAoxG6S2ijTB83k0_3Tsg7S95iQKSUwWN4rbL8wRlf3NO5Q&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=MeIViOehEsEScam4AAAAAA%3D%3D",
+   "extensions": [
+    "Full-time",
+    "Health insurance"
+   ],
+   "detected_extensions": {
+    "schedule_type": "Full-time",
+    "health_insurance": true
+   },
+   "source_link": "https://www.github.careers/careers-home/jobs/5588?lang=en-us",
+   "job_title": "Principal Software Engineer, Front End Web UI Platform",
+   "description": "About GitHub\n\nGitHub is the world’s leading platform for agentic software development — powered by Copilot to build, scale, and deliver secure software.  Over 180 million developers, including more than 90% of the Fortune 100 companies, use GitHub to collaborate, and more than 77,000 organisations have adopted GitHub Copilot.\n \nLocations\n\nIn this role you can work from Remote,  United States\n \nOverview\n\nGitHub's Core UX organization owns the frontend platform behind GitHub.com: the architecture, tooling, and standards that let hundreds of engineers ship UI that is fast, accessible, consistent, and reliable. We're looking for a Principal Software Engineer to set technical direction across that platform and raise the ceiling on what the frontend can do for millions of developers.\n\nThis is a systems role, not a single-team role. You'll work across the concerns that overlap in frontend at scale: performance, accessibility, UX consistency, and availability. Much of the work is evolving a large, actively developed codebase rather than starting from scratch, so success depends as much on migration strategy and cross-team alignment as on architecture. You'll shape paved paths that many teams adopt, not one-off solutions that rely on heroics.\n\nYou'll partner closely with other Principal and Staff engineers, Engineering Managers, and Product and Design leadership to decide where the platform goes next and to drive that direction to real, shipped outcomes.\n\n \nResponsibilities\n\nOwn the technical direction for GitHub's web UI platform across performance, accessibility, consistency, and availability, balancing long-term architecture with hands-on execution.Drive large cross-team initiatives and migrations, sequencing the work so the platform moves forward without disrupting active product development.Establish patterns, standards, and paved paths for frontend development that lower cognitive load and scale across many teams.Produce architecture and design proposals, evaluate tradeoffs honestly, and build alignment across engineering, product, and design.Mentor and raise the bar for engineers at every level through design review, code review, and pairing.Represent frontend platform priorities to leadership, securing the support and resourcing needed to deliver.What Success Looks Like in the First 6 MonthsYou've built a deep working understanding of GitHub's frontend systems, infrastructure, and their backend dependencies, and you're using it to make informed, high-leverage decisions.You're leading at least one platform-wide initiative that measurably improves performance, availability, frontend infrastructure, or developer velocity.Teams are adopting the patterns and paved paths you've shaped, with less need for direct hand-holding. \nQualifications\n\nRequired Qualifications11+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or PythonOR Associate's Degree in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 10+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or PythonOR Bachelor's Degree in Computer Science or related field AND 9+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or PythonOR Master's Degree in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 7+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or PythonOR Doctorate in Computer Science, Electrical Engineering, Electronics Engineering, Math, Physics, Computer Engineering, Computer Science, or related field AND 5+ years experience in Software Engineering, Computer Science, or related technical discipline with proven experience maintaining and delivering production software coding in languages including, but not limited to, C, C++, C#, Java, JavaScript, Go, Ruby, Rust, or PythonOR equivalent experience.Preferred QualificationsDeep knowledge of React or Angular internals and server-side rendering, with experience modernizing frontend systems in large, multi-team codebases.Track record of improving web performance (Core Web Vitals, interaction latency, bundle size) through systematic, data-driven work.Experience leading cross-team frontend migrations and rollouts, managing sequencing, deprecation, and incremental adoption across many engineers.Strong command of web platform and accessibility fundamentals (browser APIs, a11y standards, TypeScript, JavaScript, CSS) and how they interact with framework-level abstractions.Experience building design systems, shared component libraries, or paved-path tooling that many teams adopt. \nCompensation Range\n\nThe base salary range for this job is USD $160,200.00 - USD $425,000.00 /Yr.\n\nThese pay ranges are intended to cover roles based across the United States. An individual's base pay depends on various factors including geographical location and review of experience, knowledge, skills, abilities of the applicant. At GitHub certain roles are eligible for benefits and additional rewards, including annual bonus and stock. These rewards are allocated based on individual impact in role. In addition, certain roles also have the opportunity to earn sales incentives based on revenue or utilization, depending on the terms of the plan and the employee's role.\n\nThis position will be open for a minimum of 3 days, with applications accepted on an ongoing basis until the position is filled.\n \r\nGitHub values\n\n\r\n\r\nCustomer-obsessed\r\n\r\nShip to learn\r\n\r\nGrowth mindset\r\n\r\nOwn the outcome\r\n\r\nBetter together\r\n\r\nDiverse and inclusive\r\n\r\nManager fundamentals\n\n\r\n\r\nModel\r\n\r\nCoach\r\n\r\nCare\r\n\r\nLeadership principles\n\n\r\n\r\nCreate clarity\r\n\r\nGenerate energy\r\n\r\nDeliver success\r\n \nWho We Are\n\nGitHub is the world’s leading AI-powered developer platform with 150 million developers and counting. We’re also home to the biggest open-source community on earth (and 99% of the world’s software has open-source code in its DNA). Many of the apps and programs you use every day are built on GitHub.\n\r\n \r\nOur teams are dreamers, doers, and pioneers, leading the way in AI, driving humanitarian efforts around the globe, and even sending open source to Mars (and beyond!).  \r\nAt GitHub, our goal is to create the space you need to do your best work. We’re remote-first and offer competitive pay, generous learning and growth opportunities, and excellent benefits to support you, wherever you are—because we know that people flourish when they can work on their own terms.\n\r\n \r\nJoin us, and let’s change the world, together.\n \nEEO Statement\n\nGitHub is made up of people from a wide variety of backgrounds and lifestyles. We embrace diversity and invite applications from people of all walks of life. We don't discriminate against employees or applicants based on gender identity or expression, sexual orientation, race, religion, age, national origin, citizenship, disability, pregnancy status, veteran status, or any other differences. Also, if you have a disability, please let us know if there's any way we can make the interview process better for you; we're happy to accommodate!",
+   "apply_options": [
+    {
+     "title": "GitHub Careers",
+     "link": "https://www.github.careers/careers-home/jobs/5588?lang=en-us&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Indeed",
+     "link": "https://www.indeed.com/viewjob?jk=b96ee21e22f26416&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Monster",
+     "link": "https://www.monster.com/job-openings/principal-software-engineer-front-end-web-ui-platform-beverly-hills-ca--b90dc8f8-b5fd-4bc0-91af-9e33550cea97?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Glassdoor",
+     "link": "https://www.glassdoor.com/job-listing/principal-software-engineer-front-end-web-ui-platform-github-JV_KO0,53_KE54,60.htm?jl=[phone removed]&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Experteer",
+     "link": "https://us.experteer.com/career/view-jobs/principal-software-engineer-front-end-web-ui-platform-usa-58479581?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Teal",
+     "link": "https://www.tealhq.com/job/principal-software-engineer-front-end-web-ui-platform_7ea1a24cc2f717c17c6297fd1eec0713fa69a?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Adzuna",
+     "link": "https://www.adzuna.com/details/5803980506?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Talents By Vaia",
+     "link": "https://talents.vaia.com/companies/github/san-francisco/principal-software-engineer-front-end-web-ui-platform-143806064/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJQcmluY2lwYWwgU29mdHdhcmUgRW5naW5lZXIsIEZyb250IEVuZCBXZWIgVUkgUGxhdGZvcm0iLCJjb21wYW55X25hbWUiOiJHaXRIdWIsIEluYy4iLCJodGlkb2NpZCI6Ik1lSVZpT2VoRXNFU2NhbTRBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lOVlc1cGRHVmtJRk4wWVhSbGN3IiwiZ2wiOiJ1cyIsImhsIjoiZW4iLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxZVEpCZFROQ05uWXlTakV0WWxkblkyNDNiR2h5WTJOeE9VdFdTRzlxWVhGTVpuVjZWRFp1VFRSc2RuQkpURkppY1VaU2NGRmlNV2hhV1RsRU1XeHJZVXR2VlhWeGIwcHZRMkpIWWxwU01HWnJiWHBaVFU1VVQzaEhMVWxWU25SbFUzUllVMFJJYlVGaU1sb3RUa1ZOTVU1S1pIVkdVMUZpZFdOUlJteFpOR1IxTlVoM1ZFd1NGMkpoTkU1aE9WaE5RVGgxY1hCMFVWQjZiMTlVZVVGWkdpSkJTRTR3UlRkRmRGODRVRzl6YldSVU9WYzJRM3BCTjJ4MmJFUnpaamxLZUVOUiIsImZjdiI6IjMiLCJmY19pZCI6Ik1lSVZpT2VoRXNFU2NhbTRBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Front End Developer- React Js & Typescript",
+   "company_name": "Jpm & Djm Enterprises Services",
+   "location": "Anywhere",
+   "via": "JobLeads",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "Bachelor's degree in computer science, information science, or similar",
+      "Exceptional analytical and problem-solving skills",
+      "Great organisational and time management skills",
+      "Extensive knowledge of the React ecosystem with a solid understanding of component architecture, state management and how the browser works",
+      "JavaScript (ES6+): 5+ years required",
+      "ReactJS (Hooks, Context, performance tuning): 4+ years required",
+      "Redux (Redux Thunk / middleware): 3+ years required",
+      "TypeScript: 2+ years required",
+      "HTML5, CSS3 & responsive UI (Bootstrap / React-Bootstrap): 4+ years required",
+      "REST API integration (Axios) & WebSockets: 3+ years required",
+      "WebRTC / SIP (e.g",
+      "SIP.js, JsSIP) or VoIP / real-time communication applications: 1+ years required",
+      "Frontend build tooling (Vite or Webpack, pnpm/npm): 2+ years required",
+      "Frontend testing (Vitest or Jest, React Testing Library): 2+ years required",
+      "Bitbucket or GitHub (PR-based workflow): 2+ years required"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "Software Development: You will work with the engineering lead to design, build and maintain features of a large, data-rich React web application (React 18, Redux, React Router), including complex forms, data tables, dashboards and reporting",
+      "Real-time Features: You will build and maintain real-time, event-driven UI powered by WebSockets and WebRTC, reusable embeddable web components, and a companion Chrome Extension (Manifest V3)",
+      "Modernisation: Responsible for incrementally migrating JavaScript/JSX code to TypeScript, refactoring legacy components and state management to modern React patterns (hooks), and keeping build tooling (Vite, pnpm) and dependencies up to date",
+      "Automated Tests: You will write unit and component tests (Vitest, React Testing Library) for all of your code",
+      "You will work with the QA manager to determine optimal test & code coverage",
+      "Code Reviews: You will assist in reviewing PRs raised by other team members",
+      "You will be responsible for ensuring that the code satisfies the documented requirements, includes the necessary automated tests and follows our documented coding standards and best practices",
+      "Support: Issues will be reported manually and automatically (via alerts) to a series of Slack channels",
+      "You will monitor these channels and create Jira tickets to diagnose and fix these issues, including browser compatibility and real-time media issues",
+      "You will ensure that affected users are informed regularly as to the status of the open issues",
+      "Performance & UX: You will monitor and improve bundle size, rendering performance and reliability of long-running user sessions, and collaborate with backend engineers on API contracts and with product/design on the user experience",
+      "Documentation: You (and the rest of the team) will be responsible for keeping READMEs, component documentation and integration docs for shared components and the browser extension up to date",
+      "API Documentation: You (and the rest of the team) will be responsible for keeping the API documentation up to date"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=pILD-zmetjDHcEgkAAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWOMQrCQBBFsc0RrKayEJIVwUYrISqkNFqHzWZINiQ7w84Q4rG8oWvzedV7P_tusus9UlC4hQ5KXHAixpjDE61TqAR28PowioueFXKoqAVBG90AFOBB1E-4vQyqLGdjRKaiF7XqXeFoNhSwpdWM1Mp_GhlsRJ6sYnM8HdaCQ783Fc-pUo5z-qAYOXpBgRrj4l0CH-AdvGIHdRKj_AC7PbfytAAAAA&shmds=v1_Ac3VAoyWunZUibGxkSrAIOdPFqwiUVKPidRRLywW-Iip2pqUHA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=pILD-zmetjDHcEgkAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dae6bb6981eaa1d9cdbf2/images/SkkggK7AWYVbHYhfU-zgdvyvq2h--ZTIVqDtCsA-t2k.jpg",
+   "extensions": [
+    "4 days ago",
+    "120K–180K a year",
+    "Work from home",
+    "Full-time"
+   ],
+   "detected_extensions": {
+    "posted_at": "4 days ago",
+    "salary": "120K–180K a year",
+    "work_from_home": true,
+    "schedule_type": "Full-time"
+   },
+   "source_link": "https://www.jobleads.com/us/job/front-end-developer-react-js-typescript--united-states--e54b44aaa29f3eb8ac5d64d9ecc2c9b8b",
+   "job_title": "Front End Developer- React Js & Typescript",
+   "description": "Required Experience & Skills\n\nBachelor's degree in computer science, information science, or similar\nExceptional analytical and problem-solving skills\nGreat organisational and time management skills\nExtensive knowledge of the React ecosystem with a solid understanding of component architecture, state management and how the browser works\nJavaScript (ES6+): 5+ years required\nReactJS (Hooks, Context, performance tuning): 4+ years required\nRedux (Redux Thunk / middleware): 3+ years required\nTypeScript: 2+ years required\nHTML5, CSS3 & responsive UI (Bootstrap / React-Bootstrap): 4+ years required\nREST API integration (Axios) & WebSockets: 3+ years required\nWebRTC / SIP (e.g. SIP.js, JsSIP) or VoIP / real-time communication applications: 1+ years required\nFrontend build tooling (Vite or Webpack, pnpm/npm): 2+ years required\nFrontend testing (Vitest or Jest, React Testing Library): 2+ years required\nBitbucket or GitHub (PR-based workflow): 2+ years required\n\nKey Responsibilities\n\nSoftware Development: You will work with the engineering lead to design, build and maintain features of a large, data-rich React web application (React 18, Redux, React Router), including complex forms, data tables, dashboards and reporting\nReal-time Features: You will build and maintain real-time, event-driven UI powered by WebSockets and WebRTC, reusable embeddable web components, and a companion Chrome Extension (Manifest V3)\nModernisation: Responsible for incrementally migrating JavaScript/JSX code to TypeScript, refactoring legacy components and state management to modern React patterns (hooks), and keeping build tooling (Vite, pnpm) and dependencies up to date\nAutomated Tests: You will write unit and component tests (Vitest, React Testing Library) for all of your code. You will work with the QA manager to determine optimal test & code coverage\nCode Reviews: You will assist in reviewing PRs raised by other team members. You will be responsible for ensuring that the code satisfies the documented requirements, includes the necessary automated tests and follows our documented coding standards and best practices\nSupport: Issues will be reported manually and automatically (via alerts) to a series of Slack channels. You will monitor these channels and create Jira tickets to diagnose and fix these issues, including browser compatibility and real-time media issues. You will ensure that affected users are informed regularly as to the status of the open issues\nPerformance & UX: You will monitor and improve bundle size, rendering performance and reliability of long-running user sessions, and collaborate with backend engineers on API contracts and with product/design on the user experience\nDocumentation: You (and the rest of the team) will be responsible for keeping READMEs, component documentation and integration docs for shared components and the browser extension up to date\nAPI Documentation: You (and the rest of the team) will be responsible for keeping the API documentation up to date",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/us/job/front-end-developer-react-js-typescript--united-states--e54b44aaa29f3eb8ac5d64d9ecc2c9b8b?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udCBFbmQgRGV2ZWxvcGVyLSBSZWFjdCBKcyBcdTAwMjYgVHlwZXNjcmlwdCIsImNvbXBhbnlfbmFtZSI6IkpwbSBcdTAwMjYgRGptIEVudGVycHJpc2VzIFNlcnZpY2VzIiwiaHRpZG9jaWQiOiJwSUxELXptZXRqREhjRWdrQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJTlZXNXBkR1ZrSUZOMFlYUmxjdyIsImdsIjoidXMiLCJobCI6ImVuIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWWpGcVdrcDJkMk5uZVhVdFFqZHdRMVZrTTFKMFNtMUlabFJKWVdkR2JGbHZhbDgzVlV0NVNGcDJSakpJWmpNeFNFTkthM1V4UlRSS05DMVVhVTV2UkhoT1EydzJWeTFZVWxkYU5FdHdVakpxZW5rd1prTXlZbEZVVTJGSGRXMXpZbkJ0TldZdFZYWmFWbGhIUkV4cU5qVlFjbWxLZEdOTlMwVmFhMUIzYkROa1NteFBkV1VTRjJKaE5FNWhPVmhOUVRoMWNYQjBVVkI2YjE5VWVVRlpHaUpCU0U0d1JUZElNbWRrWVMxbmJHMW9UelpYUWtaelRqRnhkR0pUUVhvdFMxVkIiLCJmY3YiOiIzIiwiZmNfaWQiOiJwSUxELXptZXRqREhjRWdrQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "User Experience (Front-end) Developer",
+   "company_name": "Alley",
+   "location": "Anywhere",
+   "via": "Indeed",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "User Experience (UX) Developers at Alley work collaboratively at the intersection of web development, design, and information architecture",
+      "UX Developers at Alley need to be well-rounded technologists, well-versed in the fast-changing landscape of front-end technologies and practices, excited about keeping our team at the cutting edge, and eager to work directly with clients to help them solve interesting and novel business problems",
+      "This is not an entry-level position",
+      "Seasoned developers will flourish with our balance of independence and support, while entry-level developers would not get the direct oversight they need to succeed",
+      "You like to think critically and theoretically about human-computer interactions",
+      "JavaScript is our language of choice for building these interactions, so we’ll ask that you are fluent and can build front-end components using native DOM APIs (such as element creation, querying, and manipulation, events and event handling, and data fetching) and have done so in a professional context",
+      "Our primary server-side development language is PHP",
+      "While not required, it would be beneficial if you are experienced in PHP and have worked with it in a professional context before",
+      "You share our passion for making the web indexable and accessible through a deep and practical understanding of semantic HTML5 and have worked with it in a professional context before",
+      "Translating designs into CSS is one of our core services to clients",
+      "It’s important you have an understanding of modern concepts such as flexbox, CSS Custom Properties, and CSS Grid",
+      "You also are familiar with CSS preprocessors, their syntax, and their usage",
+      "You are comfortable with modern ES standards and understand transpilers and module bundlers",
+      "Familiarity with Node.js and webpack are not requirements, but are a big plus",
+      "Maintainable code makes a maintainable website, part of which is separating presentation and business logic and creating clean, organized front-end templates to do it",
+      "Understanding of React components, JSX, and PHP Templating are a big plus",
+      "Alley takes site performance seriously—sites should be beautiful and usable, but also fast",
+      "You’re familiar with front-end speed and performance concerns and you know common strategies to alleviate them",
+      "Users access sites in unexpected ways, so you should be used to dealing with compatibility issues and checking your work systematically on various devices and browsers",
+      "You should feel comfortable at a Unix command line, even if you aren’t an expert",
+      "You must know your way around git and understand version control well, and be able to carry out typical operations with it, including branching, merging, submitting code for peer review, and reviewing your peers’ code yourself",
+      "Our work almost always uses WordPress as a CMS",
+      "Prior experience with WordPress and/or PHP is a major plus",
+      "We apply Scrum as a development methodology, and broadly endorse Agile as a philosophy",
+      "You should also have very strong written and verbal communication skills, and the ability to wield them with both team members and clients",
+      "Discipline concerning delivery dates, stylistic appreciation of what makes code good and readable, and a committed attitude about documentation, user stories, issue tracking, and timesheets are all very important skills for our developers to have",
+      "Open to residents of USA & Canada only"
+     ]
+    },
+    {
+     "title": "Benefits",
+     "items": [
+      "Competitive salaries – We recognize several levels of career progression for developers and tie compensation to those levels corresponding to their seniority and experience",
+      "The full range of salaries for these roles is $85k-105k, and we are currently searching for developer candidates to join us in an assortment of roles with base salaries starting at $85k and $90k",
+      "Medical, dental and vision benefits (US Only)",
+      "401k with company matching (US Only)",
+      "Profit sharing",
+      "Monthly lunch allowance",
+      "Flexible time off policy",
+      "Remote first – We are a fully distributed company, meaning we don’t have a set work location"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "Your responsibilities will range from prototyping web products alongside designers to developing and maintaining front-ends for highly trafficked websites"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=u1bKHPPtCeNqcOK1AAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXLvQrCMBSGYVx7AQ5OZ1ShjQgu6iL4A67SuaTpRxuJ54ScIPU6vGHr8i4Pb_GdFcdakegyRiQPdqDlNQnnEtyt6Iw3gkxEJd2lJYVNbiBhuon0AYvDkHPUvTGqoeo12-xd5eRlhNHKaJ7S6j-NDjYhBpvRbHebsYrcr-enEPAhz1Szz-joMf3QHwuLtH2WAAAA&shmds=v1_Ac3VAoyV4deZBSE3rsXY0vvKHlHXjg_guIFw86n5T2EXE9o19w&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=u1bKHPPtCeNqcOK1AAAAAA%3D%3D",
+   "extensions": [
+    "85K–105K a year",
+    "Work from home",
+    "Full-time",
+    "No degree mentioned",
+    "Paid time off",
+    "Dental insurance",
+    "Health insurance"
+   ],
+   "detected_extensions": {
+    "salary": "85K–105K a year",
+    "work_from_home": true,
+    "schedule_type": "Full-time",
+    "qualifications": "No degree mentioned",
+    "paid_time_off": true,
+    "dental_coverage": true,
+    "health_insurance": true
+   },
+   "source_link": "https://www.indeed.com/viewjob?jk=cf22427fc13e9be4",
+   "job_title": "User Experience (Front-end) Developer",
+   "description": "User Experience (UX) Developers at Alley work collaboratively at the intersection of web development, design, and information architecture. Your responsibilities will range from prototyping web products alongside designers to developing and maintaining front-ends for highly trafficked websites.\n\n\n UX Developers at Alley need to be well-rounded technologists, well-versed in the fast-changing landscape of front-end technologies and practices, excited about keeping our team at the cutting edge, and eager to work directly with clients to help them solve interesting and novel business problems.\n\n\n Alley is an equal opportunity employer and we seek to increase diversity in the tech industry. We encourage applications from women, Black people, indigenous people, people of color, LGBTQIA+ people, disabled people, and other communities traditionally underrepresented in this field. Read our DEI pledge to learn more about how Alley values diversity, equity and inclusion.\n\n\n For information on our hiring process and what it’s like to work at Alley, please check out our FAQ. If you have any questions about our hiring process, please contact us at contact@example.com.\n\n\n  Qualifications\n\n\n \n  This is not an entry-level position. We expect candidates to have some professional experience writing software. Seasoned developers will flourish with our balance of independence and support, while entry-level developers would not get the direct oversight they need to succeed.\n  You like to think critically and theoretically about human-computer interactions. JavaScript is our language of choice for building these interactions, so we’ll ask that you are fluent and can build front-end components using native DOM APIs (such as element creation, querying, and manipulation, events and event handling, and data fetching) and have done so in a professional context.\n  Our primary server-side development language is PHP. While not required, it would be beneficial if you are experienced in PHP and have worked with it in a professional context before.\n  You share our passion for making the web indexable and accessible through a deep and practical understanding of semantic HTML5 and have worked with it in a professional context before.\n  Translating designs into CSS is one of our core services to clients. It’s important you have an understanding of modern concepts such as flexbox, CSS Custom Properties, and CSS Grid. You also are familiar with CSS preprocessors, their syntax, and their usage.\n  You are comfortable with modern ES standards and understand transpilers and module bundlers. Familiarity with Node.js and webpack are not requirements, but are a big plus.\n  Maintainable code makes a maintainable website, part of which is separating presentation and business logic and creating clean, organized front-end templates to do it. Understanding of React components, JSX, and PHP Templating are a big plus.\n  Alley takes site performance seriously—sites should be beautiful and usable, but also fast. You’re familiar with front-end speed and performance concerns and you know common strategies to alleviate them.\n  Users access sites in unexpected ways, so you should be used to dealing with compatibility issues and checking your work systematically on various devices and browsers.\n  You should feel comfortable at a Unix command line, even if you aren’t an expert.\n  You must know your way around git and understand version control well, and be able to carry out typical operations with it, including branching, merging, submitting code for peer review, and reviewing your peers’ code yourself.\n  Our work almost always uses WordPress as a CMS. Prior experience with WordPress and/or PHP is a major plus.\n  We apply Scrum as a development methodology, and broadly endorse Agile as a philosophy. You must be open to working this way as well, and prior experience is a plus.\n  You should also have very strong written and verbal communication skills, and the ability to wield them with both team members and clients.\n  Discipline concerning delivery dates, stylistic appreciation of what makes code good and readable, and a committed attitude about documentation, user stories, issue tracking, and timesheets are all very important skills for our developers to have.\n  Open to residents of USA & Canada only\n \n Benefits\n\n\n \n  Competitive salaries – We recognize several levels of career progression for developers and tie compensation to those levels corresponding to their seniority and experience. The full range of salaries for these roles is $85k-105k, and we are currently searching for developer candidates to join us in an assortment of roles with base salaries starting at $85k and $90k. If you consider yourself to be at a higher level, we still encourage you to apply and can discuss additional opportunities with you!\n  Medical, dental and vision benefits (US Only)\n  401k with company matching (US Only)\n  Profit sharing\n  Monthly lunch allowance\n  Flexible time off policy\n  Remote first – We are a fully distributed company, meaning we don’t have a set work location. Team members can choose to work from home or from a co-working space. We’ll furnish your home office or rent you a co-working space.\n \n Recruiters: Please do NOT contact us about this job. All hiring duties at Alley are carried out by our staff.",
+   "apply_options": [
+    {
+     "title": "Indeed",
+     "link": "https://www.indeed.com/viewjob?jk=cf22427fc13e9be4&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Teal",
+     "link": "https://www.tealhq.com/job/user-experience-developer-4-proddev_7ea1a8ec18da3efd46ee8a0920b7bd0aec92b?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "EarnBetter",
+     "link": "https://earnbetter.com/app/job/01M1T7A8A3YG65ZZP8BNN8C4JF/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jobsnearme.jobjaniye",
+     "link": "https://gkhost.workfromhomehost.unaux.com/blogs/news/user-experience-front-end-developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJVc2VyIEV4cGVyaWVuY2UgKEZyb250LWVuZCkgRGV2ZWxvcGVyIiwiY29tcGFueV9uYW1lIjoiQWxsZXkiLCJodGlkb2NpZCI6InUxYktIUFB0Q2VOcWNPSzFBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lOVlc1cGRHVmtJRk4wWVhSbGN3IiwiZ2wiOiJ1cyIsImhsIjoiZW4iLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxZbFZ1ZW1wc01WbG9NM1JRUjAxVlgyUTNWa1J3Ym1wV1ZXVk9kbFpSUVdZeVZUVlFRalI2UjBoeE0xSkViRXBSWWtkVlFWVnFaSGR0TUVoNVNYWmxlamhmVURGcU5GVlFVbDh5VmpoUFZEVm9ORGxxU0Vwd2JXTjRkMEZmUm5RNGNrZE1TV05PTmpGS2RuRTVSWE5hTmxOSlFqWjFSelJKUnpSVVdVRkhjbWROWlRoMldFUVNGMkpoTkU1aE9WaE5RVGgxY1hCMFVWQjZiMTlVZVVGWkdpSkJTRTR3UlRkR2VGOUViWEZ6UlVOTGFWcEJVR05UVjBsTVgwSkVlVmhXVTBkUiIsImZjdiI6IjMiLCJmY19pZCI6InUxYktIUFB0Q2VOcWNPSzFBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Front End UI Developer",
+   "company_name": "Artech Information Systems LLC",
+   "location": "Englewood, CO",
+   "via": "Jooble",
+   "job_highlights": [
+    {
+     "title": "Qualifications",
+     "items": [
+      "Quickly learn new technologies and evaluate their architectural applicability Requirements:• User interface development experience programming in Angular or similar framework• Experience with HTML, JQuery, JavaScript, CSS, etc.• Experience with JSON and REST-based web services• Experience with Git/GitHub and Maven• Significant experience working in UNIX environments• Experience delivering large-scale, high-traffic software systems• Experience with at least one enterprise application server environment (e.g., JBoss, Tomcat, Jetty)• Outstanding organizational, interpersonal and communication skills",
+      "Kemble Avenue, 2000 Suite, Morristown, New Jersey 07960Contact : View phone number on click.appcast.io prashant.sharma@ artechinfo.comSummaryType: ContractFunction: OtherExperience level: Mid-Senior LevelIndustry: Telecommunications"
+     ]
+    },
+    {
+     "title": "Responsibilities",
+     "items": [
+      "This engineer will focus on designing, developing and delivering user interfaces for new services or features to support our deployed base of set-top boxes",
+      "Collaboration with other team members and interaction with cross-functional teams is required; therefore the ability to work both individually and with others is essential",
+      "Contribution to the functional specifications, design, and documentation of our complete product line is essential.Responsibilities:• Participate in complete software development life cycle from functional specification to production system support• Design and develop user interfaces planning for reliability, security, manageability, scalability, extensibility, performance and re-use• Participate in team planning and retrospective meetings• Perform peer design and code reviews• Interact with other cross-functioning teams within the company"
+     ]
+    }
+   ],
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=Front-End+Developer&htidocid=cMIKibC7oDbq8Py7AAAAAA%3D%3D&hl=en-US&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xWOuw6CQBBFY8snWE1thDUmNloZfARDYmGsyQIjYJaZzc5E8WP8V9fmdPfck3xnSXoKTApHauFewAFf6NhjgBQuXIOgDU0PTHBm7hzOd72ql60xIi7rRK0OTdbwaJiw5sk8uZY_KultQO-sYrXerKbMU7cw-6AYdQU9OIxxGr23jyiOAmWZw0CxI768mdsl5NcfkoNu5qAAAAA&shmds=v1_Ac3VAoxvLXziHscVHo5LfGKn0GCcie0y6DyiRuKdgFRjK081wA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=Front-End+Developer&htidocid=cMIKibC7oDbq8Py7AAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0dae6bb6981eaa1d9cdbf2/images/XbLW0vn_urJ9cs9-xpLxa42iqG2wPSKTvr3G21VH7kc.jpg",
+   "extensions": [
+    "6 days ago"
+   ],
+   "detected_extensions": {
+    "posted_at": "6 days ago"
+   },
+   "source_link": "https://jooble.org/jdp/-2591994510910718625",
+   "job_title": "Front End UI Developer",
+   "description": "Company DescriptionArtech is the 10th Largest IT Staffing Company in the US, according to Staffing Industry Analysts' 2012 annual report. Artech provides technical expertise to fill gaps in clients' immediate skill-sets availability, deliver emerging technology skill-sets, refresh existing skill base, allow for flexibility in project planning and execution phases, and provide budgeting/financial flexibility by offering contingent labor as a variable cost.Job DescriptionJob Title: Front End DeveloperLocation: Centennial, CO (80122)Duration: (Temp to Hire)Position Summary:The Core Video / Server group of Comcast is seeking a talented and motivated Frontend developer to join an Agile development team. This engineer will focus on designing, developing and delivering user interfaces for new services or features to support our deployed base of set-top boxes. Collaboration with other team members and interaction with cross-functional teams is required; therefore the ability to work both individually and with others is essential. Contribution to the functional specifications, design, and documentation of our complete product line is essential.Responsibilities:• Participate in complete software development life cycle from functional specification to production system support• Design and develop user interfaces planning for reliability, security, manageability, scalability, extensibility, performance and re-use• Participate in team planning and retrospective meetings• Perform peer design and code reviews• Interact with other cross-functioning teams within the company • Quickly learn new technologies and evaluate their architectural applicability Requirements:• User interface development experience programming in Angular or similar framework• Experience with HTML, JQuery, JavaScript, CSS, etc.• Experience with JSON and REST-based web services• Experience with Git/GitHub and Maven• Significant experience working in UNIX environments• Experience delivering large-scale, high-traffic software systems• Experience with at least one enterprise application server environment (e.g., JBoss, Tomcat, Jetty)• Outstanding organizational, interpersonal and communication skillsDesired:• Experience with configuration management, such as puppet• Experience with big data systems and cloud storage• Experience with build tools such as Jenkins or TeamCity• Database experience, including basic understanding of NoSQL and/or relational databases.• BS or higher degree in Computer ScienceAdditional InformationPrashant Sharma,Recruitment SpecialistArtech Information Systems LLC360 Mt. Kemble Avenue, 2000 Suite, Morristown, New Jersey 07960Contact : View phone number on click.appcast.io prashant.sharma@ artechinfo.comSummaryType: ContractFunction: OtherExperience level: Mid-Senior LevelIndustry: Telecommunications",
+   "apply_options": [
+    {
+     "title": "Jooble",
+     "link": "https://jooble.org/jdp/-2591994510910718625?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Talent.com",
+     "link": "https://www.talent.com/es/view?id=646387706529849352&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/us/jobs/front-end-ui-developer-artech-englewood-co--jooble--3690189949709452941?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jobilize",
+     "link": "https://www.jobilize.com/job/us-co-englewood-front-end-ui-developer-artech-hiring-now-job-immediately?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJGcm9udCBFbmQgVUkgRGV2ZWxvcGVyIiwiY29tcGFueV9uYW1lIjoiQXJ0ZWNoIEluZm9ybWF0aW9uIFN5c3RlbXMgTExDIiwiaHRpZG9jaWQiOiJjTUlLaWJDN29EYnE4UHk3QUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJTlZXNXBkR1ZrSUZOMFlYUmxjdyIsImdsIjoidXMiLCJobCI6ImVuIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWWxaR2VpMWljMFZsUjI1V1pqRkNTazFDVmpCWFVVaHpPRmxxY1RONGVFTlVMVFJTZVdoRE4xOVlWM0pxWjBSUk5qTkpjWGc0ZDFScGVuUkpSWEJRZUVnelZFVkpSMmRyYjNoZlozTXRRbEZmVW1nMFZuTndhWEJaVGxKTmVXMWZkVmRSYWtjeFJ6QTVka2hqVFVWVGNVRmpTRFo2ZDJrMVZGOWplV1EzUzFvMmRuRTFSMGNTRjJKaE5FNWhPVmhOUVRoMWNYQjBVVkI2YjE5VWVVRlpHaUpCU0U0d1JUZElhRXBXZVZsd1NuSnJUemsyZDB0NlpsVTRjR2d0UjNOaFpGVlIiLCJmY3YiOiIzIiwiZmNfaWQiOiJjTUlLaWJDN29EYnE4UHk3QUFBQUFBPT0ifQ=="
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "NEXT_PAGE_TOKEN",
+  "next": "https://serpapi.com/search.json?engine=google_jobs&gl=us&google_domain=google.com&hl=en&location=United+States&next_page_token=NEXT_PAGE_TOKEN&q=Front-End+Developer"
+ }
+}

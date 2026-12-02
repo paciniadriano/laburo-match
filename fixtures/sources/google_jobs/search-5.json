@@ -1,0 +1,582 @@
+{
+ "search_parameters": {
+  "q": "DevOps Engineer",
+  "engine": "google_jobs",
+  "location_requested": "Buenos Aires, Argentina",
+  "location_used": "Buenos Aires,Argentina",
+  "google_domain": "google.com",
+  "hl": "es",
+  "gl": "ar"
+ },
+ "filters": [
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw",
+      "q": "DevOps Engineer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP",
+      "q": "DevOps Engineer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d",
+      "q": "DevOps Engineer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0",
+      "q": "DevOps Engineer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0"
+    }
+   ]
+  },
+  {
+   "name": "Fecha de publicación",
+   "options": [
+    {
+     "name": "Ayer",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw",
+      "q": "DevOps Engineer desde ayer"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+desde+ayer&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXsLefaDUaQosLG6VlrQHRgnjWmiZIiNp9Qwf3rHPFMvpLCsngKLPHLcBxFzo67FDJZDWRl6RquSK5ya9q2c-R6kgADIMBYpgTOvh0fAdu0qEVeKQMEZe16q_fu7XT3-w4INc5tynL2aGoS0lP0uEYiVlrNWnw6iCzAfgPpI4lRErMPBqIikDdcNzOyxwd-hKJfLwQdzbV5KyHZFsWAd0XcZtRzGTW8CNkDGr-1akVZN1MKWqgSDNRP6A60zRt421IJy5HTayt4n7VbHFTdBPUzWyfOoteJWgPMrLfgXcY-YsQSvkQ6OSTya5S43KPFq9w06pLHfeeN2NyYPR_T1n6q_ie28ls3vm-ay2m38MJK4TDxZfw"
+    },
+    {
+     "name": "Últimos 3 días",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP",
+      "q": "DevOps Engineer en los últimos 3 días"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+los+%C3%BAltimos+3+d%C3%ADas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2SU7vpbTCEtnjqIMbCNVmLb5HkHt0YwF8pC8YadCVrUAmw5P8zgGH6-AD79anL4M2n-b-BSAdL1UwHO1OYjp-7D7l6NWjtkUUQ8lGPZmBhuVj0uSN2g-TYv1OzPVC5YKyWug5wnbb9XiHCU7LK7qer4fRN6HdghibHrdlz0MmYHlMhdfSJwj2J_nc-akvvewxPwNHXWs4GT7F3YD86pcBb3z_ysgqboVLwxHteC75TmsvJoIbATgXZlEo1KCovUqbGIFGhwrTNSdbKsZtiRrtPY11Qp3bL33lClOySo8PPV9hipmoSn7uAZtxELUh1SI2rHl7zMjY4sYGWdN0tW9HHqM1RvNZ7V1Usr1dV8rM_-ieAUP"
+    },
+    {
+     "name": "Última semana",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d",
+      "q": "DevOps Engineer en la última semana"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+la+%C3%BAltima+semana&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXA6OquyTQEVRk7Im6xeHdbTfqwTKjKtFea8-VXIoh7ZEp5Bqm3npZhBYVHNwtdd9vRSeEhl90OcQ0mHA6ZXf8DDNxw5zKh7ct8yetlHZpnsOXEk8oRJJiTs52vrb32PixO1GM0EcFiQsgh7DyJ3NDGD-cSt9wPJmFM_8MyfhuOqSzFx3n85PISo_Us4BpjmR9XajTbjitGcdYVM4bCwwOzf4_W2NndbS4udl72x1ouAQYfcTHsz1nD2UAbsvBTFUseTLUVyI9rUAR4WlwCbtFj-cIoiYbTyU6xnqVEIUE7cyq8HHFnEXfGZECRAdQGgYf5nSWFRgQ_ATs0_ffIREUoLRsnu8Yaie_Iq-2_r8ftMdqtG8d"
+    },
+    {
+     "name": "Último mes",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0",
+      "q": "DevOps Engineer en el último mes"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIhAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+en+el+%C3%BAltimo+mes&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXg4neQ392wegnp5oA-VnCRGLOWpE_fGzVIiWd5-4PAVhBdxL1O5I2NEYW9nSbEaM7lpzxYeemOG9llc7ff3x-jJi3_eWDxbIRfiq_sIJe591A_WaqwERON6v4oYHq2NtsCaDMCdK99PiHxgnPUQt4fAOnzTDNGmIty3G85IR2ElDa5iqYL8Bfybo7dQ_4BlPBDdJqIpxIMcnK18SG3YSQ-pMO2-CBYXsSMny9WkXQ6SRHhSic99t2t9RNCZt8gsz-toBxApkHfv8u-UIjDRJ6CmPV3OOgBynsTix_jEyo7WzhKsfV1XOt0KipUe20Qq0px8YK_2eBMGLx6L0QMqdy8UzlyD1db5ww05LTa_am8JkQ5rK0"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI",
+      "q": "DevOps Engineer tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ",
+      "q": "DevOps Engineer tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk",
+      "q": "DevOps Engineer con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI",
+      "q": "DevOps Engineer prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI"
+    }
+   ]
+  },
+  {
+   "name": "Tipo de trabajo",
+   "options": [
+    {
+     "name": "Tiempo completo",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI",
+      "q": "DevOps Engineer tiempo completo"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAC",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+tiempo+completo&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXfBRaI2gQoAYnaCdGfwN84bX18iQNqmjdvY-9BU6RK60skNLCeMR-MlxbeuR272c5x6enAxUQ2FbXoDYHT895fXwdogn_oIiLts3sslAlSF_teiJPs0BAuBnA0WHjd0HqsXLjpV1ip-SnQHxZl_lXdHRuJl7PNzIDSzwtzB6T_8KvydpA8JGAw5czgUy926Jf7ESvQtdVFtu722upkYxauj6D_8PygnE-4c2_ZV0Nijxs9MY1rAUSs4GThoqzEUKVUSQlQssZt6pItsYHdXYWsFt1zSTejgreweqwaePD3fssTDj5r70UzU_D7v0I7Od2ILICixVcJaFSIyBGt8sCeIUwESI"
+    },
+    {
+     "name": "Tiempo parcial",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ",
+      "q": "DevOps Engineer tiempo parcial"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAD",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+tiempo+parcial&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflX2rThfRCZwbds8myMVQMiyPqJ4vJ6UZMA_S1FIQ0erZBsnj1rlHw3zAyqCf4x17NCBNV4xhJMo8-3qZBbc0-Ibz2oarQidAA85ffw2bk77tZgRhq1Xdx9GoM-CYedyz2qui0UDUhosJtkCdhEsQqYQXcSj-7DzieMhKV1Sxl25Is1NiLrkBfxJ0XK7L4eHcXIcxDryvR_5z46sNLIFeEgu21b790ke6O3gOCXHcfn_k92eu6eejpbgZzWJt-b7_qN_kx-h0G1d-gyLoV32v6RDN4Nw2FaZeKJhWEfQyTOg5TLnh72eU2nxCkKDkwIOjQnXhjopGZebV4m5qBuGGsVBiH-8oQ"
+    },
+    {
+     "name": "Con contrato",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk",
+      "q": "DevOps Engineer con contrato"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAE",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+con+contrato&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXgNFQ6jx5UrnPgsW81LplljKqOssSrEqxzfqeLvqIQpxCuy1WZ2lQRR60pxx6Y7b9KOSEfcADEcZ-Ee5vpFAYOBNH6sMO98M3hAUlduVjTsyztcDcI5OoDjc6rGcO__z7mUG-hiQWHRY2TVCz9stSf1XObJV69f4d9iKhrFXhsnNC2kzLQ3fOsvNroCRvFldk0UX3WXqEWfs3d3_MoVluWEbmVFBSmGOYspIbpSoZ5rIlbQG7gD9eexyT8V1PH_75GzBDTyCRA227V2lHwD1T9m89L1TUeUdNf1sxmgSEloTUknJKQxavjCwsedw05xxdYK9hwIixD4eyPs7BzEkzfxFELOk"
+    },
+    {
+     "name": "Prácticas",
+     "parameters": {
+      "uds": "AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI",
+      "q": "DevOps Engineer prácticas"
+     },
+     "link": "https://www.google.com/search?sca_esv=d15246f19ecd94c9&hl=es&gl=ar&sxsrf=AKL5yDhzDJIfaEIUjXRjBEhvS2JyOHsZZg:[phone removed]&q=DevOps+Engineer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI&udm=8&sa=X&ved=2ahUKEwi11IvWkLCYAxWAIUQIHWLfF8oQkbEKegQIIxAF",
+     "serpapi_link": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&q=DevOps+Engineer+pr%C3%A1cticas&uds=AE2AFgbf06ZzDvczg9XBG5Z3qflXDuR0ZyvcfMFSEK9JPdR8C8FTgkkmkfcMW5lw1lonwAXqKTCIEQPYJbByZ30c0gH8CkKrRdvjAUulbEjfhLE0Fgfk01E680-dVQ7JHDfxzXMaYLtLnGViSJXxK8KT5JPZuAtcjiC4XL_ybqo55req0kgY8upctzLHa2vP665z0sC9UZYCVzfqZuQP4NBh0_tiCAmy_g2y2eqZ327RtUiX_dO8WaARe0K5FviXx84bC1NbeQw74gZ_xAWog7_1BECLsTmoBAqvY2adiB2Yf4hFamr4OfAs_6q989BKJQz2Qdco3VqjqeuBtCs_lw27Rs-Xbr5eAZo3Jpx3PAjgMD8-3jB4NHI"
+    }
+   ]
+  }
+ ],
+ "jobs_results": [
+  {
+   "title": "DevOps Engineer",
+   "company_name": "dLocal",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=IcaaeJglwVv8wmbvAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x3NMQ6CMBSH8bhyBKe36tAaExecEI2LiUcghf5TMKWv8orhKN7DzZWLGVy-8fdl71Wmznjdo9AluC4AQ071_JXnCGvIgtBHDyYEujI7j_WxTSlKrrWIV06SSV2jGu41B9Q86QfXsqSS1gyI3iRU-8NuUjG47cbeuDF-4UprrKJiTPMncP9_nUYEFiq6AfIDKKumDpsAAAA&shmds=v1_Ac3VAoxhpeE4ec0FWt5nTsn305tQ5vEQwxluiCdfC8biM2j3dg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=IcaaeJglwVv8wmbvAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAbFBMVEX___8AAAB2dnbKysr___3u7u7Ozs739_fn5-fg6vm4uLjg4OAAPfn6-vpsbGwPDw8AL_MRQ_n___lheO6FhYWkpKRAQECTk5MbGxvt8_wAFekAJ_NVbd1KSkoAMvBeduJVVVWTpehhYWEvLy8TvyMVAAABGUlEQVRIie2UW7OCIBSFMUFMxVtgp9PN7P__xzYChYkz2FPNsF5kz6xv1gY2IhQU9B1iiVS6HowjqfJTcBPAnwUpIXQ9yEQngU5k60Blf8kX3EefgeKd8wRTY6_-ZiCeLSyV2gyPkGTdC8QY7FupA8YOkCpO2JVJxNv_uq6PJ-Qi1YmedUXsRAi8NE1T7BB29MpHa-YEsQKvTnAYrfkclKhJbB2t9qM1XQCPRVHU7lbLpUTZ6uG0A92ctzHdYzI9HKPlU-11tZlcRytToc3WNQF6cDIr0HPkzsrMc5KaaR-8wHg241EUMx9ysJG7-ux9QHa3wHwFiFj_5BKdz71A2Odorzj8rhCHZ1kJTxBSSU7MmlJvLCjoW_UAfcQLEdcZE94AAAAASUVORK5CYII.png",
+   "extensions": [
+    "hace 14 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 14 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/devops-engineer-at-dlocal-[phone removed]",
+   "job_title": "DevOps Engineer",
+   "description": "What’s the opportunity?\n\n\n\n\nWe are looking for a DevOps Engineer to join dLocal’s Cloud Platform team and help evolve the infrastructure behind our mission-critical services.\n\n\n\n\nYou will partner with software engineers, Security, and Compliance to deliver reliable, secure, and scalable platforms. We value strong technical fundamentals and responsible use of AI-assisted tools, with ownership of every change and operational decision.\n\n\n\n\nWhat will I be doing?\n\nBuild and operate AWS infrastructure and production Kubernetes platforms, managing capacity, lifecycle, autoscaling, and multi-region availability while balancing performance, security, and cost.Implement Gateway API-based traffic management and service mesh capabilities, including gateway and route configuration, mTLS, traffic policies, observability, and controlled rollouts. Troubleshoot connectivity and performance across entry points, workloads, proxies, and networks.Develop reusable Terraform modules and infrastructure automation using version control, peer review, testing, and safe deployment and rollback practices.Help design, implement, and exercise multi-region disaster recovery plans (DRP). Translate agreed recovery time and recovery point objectives (RTO/RPO) into recovery procedures, validate restores, test regional failover and failback, and track remediation actions.Apply approved AI-assisted tools to IaC and script development and review, upgrade planning, configuration drift investigations, analysis of sanitized operational evidence, troubleshooting hypotheses, and improvements to tests and runbooks.Participate in the infrastructure on-call rotation, respond to incidents, contribute to post-incident reviews, and automate improvements that reduce operational toil.\n\nWhat skills do I need?\n\nHands-on experience with production AWS infrastructure, including compute, networking, storage, IAM, and load balancing.Production Kubernetes experience beyond application deployment, covering cluster operations, scheduling, security, and troubleshooting.Practical experience with Kubernetes traffic management, Gateway API, and a service mesh implementation. Comparable ingress/proxy experience combined with hands-on Gateway API work is also relevant.Strong Terraform and Git-based engineering practices, including module design, state management, change review, and safe infrastructure delivery.Strong Linux and networking fundamentals, including DNS, TCP/IP, HTTP, TLS, routing, and systematic troubleshooting across infrastructure and application boundaries.Practical experience with high availability and disaster recovery, including backups, restores, recovery runbooks, and testing against RTO/RPO. Understand regional failure scenarios and the distinction between high availability and disaster recovery.Demonstrable AI-assisted infrastructure work. Be ready to explain a real workflow, how you validated the output, where the tool was wrong or unhelpful, and how you protected sensitive data and production systems.Understanding of cloud security fundamentals, including least privilege, secrets management, encryption, network controls, and secure change management.Clear communication, ownership, and effective collaboration with distributed engineering teams during planned work and incidents.\n\nWhat would make you stand out?\n\nProven delivery of multi-region recovery exercises, with dependency mapping and measured recovery results.Advanced experience with Gateway API controllers or service meshes, including upgrades, migrations, policy enforcement, and operational trade-offs. Examples include Envoy Gateway, Istio, Linkerd, and Cilium; expertise in every product is not required.Experience with GitOps and Kubernetes packaging tools such as Argo CD, Flux, Helm, or Kustomize.Experience building reusable AI-assisted workflows or integrations with bounded permissions, auditability, evaluation, and human approval controls.Experience with SLOs, error budgets, resilience testing, capacity planning, performance tuning, and cloud cost optimization.Experience supporting payments, financial services, or other regulated, availability-sensitive environments.",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/devops-engineer-at-dlocal-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Built In",
+     "link": "https://builtin.com/job/devops-engineer/12007245?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Indeed Argentina",
+     "link": "https://ar.indeed.com/viewjob?jk=4770fdd979ccb60a&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/hyper-v-devops-engineer--buenos-aires--ee1144e724b9a61d0883105980548e2f9?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/-6216055083472530328?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "The Muse",
+     "link": "https://www.themuse.com/jobs/jpmorganchase/hyper-v-devops-engineer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Levels.fyi",
+     "link": "https://www.levels.fyi/jobs?jobId=1cj680tbrsmxg&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJEZXZPcHMgRW5naW5lZXIiLCJjb21wYW55X25hbWUiOiJkTG9jYWwiLCJodGlkb2NpZCI6IkljYWFlSmdsd1Z2OHdtYnZBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lXUW5WbGJtOXpJRUZwY21WekxFRnlaMlZ1ZEdsdVlRIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXV2xSZDJsZlUyb3dVRlYwZEZGWGVrUXdRMHRpWVUxblRYWnliRkUzVDFVM2RGUk9Xa3RzTlhSbWFISXpVRGd4VG05dVpXYzVaRmRqV25OTFRUbEpTbFV3YjNZMVZXNVZRWE5TYkROdU4yOVBXamxHTlY4MVNUWlRNa2hMUjBzMFRHSkpXRVUyYm5oa2VVa3hTMmx1ZDFkS2RrWnlNV3M0Y25wUmQxbFNSbTlpTkd4cll6VVNGMm8yV1U1aFgxaFJTRmxFUkd0UVNWQTBjamRtTUVGM0dpSkJTRTR3UlRkRlVIZzVjaTFsUVRKMVMwZzVkREJrTlc4NU1IZDVjR05sTUVkMyIsImZjdiI6IjMiLCJmY19pZCI6IkljYWFlSmdsd1Z2OHdtYnZBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Sr Devops Engineer",
+   "company_name": "Coderio | Software Company",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=cL0dgai0P2QM5meXAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x3NMQ6CQBBA0dhyBKupLUBNbDAWiMYDcACysCNgdmfWnUUx8U4WdrZcTLH51U9e9JpFq8LDAW_sBI7UdIToU6jGj1x71Ao0AlpnkAEJTsyNwfm2DcFJmiQiJm4kqNDVcc02YcKKh-TClUwppVUenVEBy_VmOcSOmsUuZ42-Y3hCwedw_x2Qs3WKHhORa6VjyPowvont39_3SCyQdR7lC0Jx_b2yAAAA&shmds=v1_Ac3VAoyBtVfdKug92hF0KIsE-0VUGzTma1YNVyfUw6qjQS0zSA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=cL0dgai0P2QM5meXAAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "De $139 M a $201 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "salary": "De $139 M a $201 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/sr-devops-engineer--buenos-aires--ed0de179f071c3ad80ef70afb65c2320e",
+   "job_title": "Sr Devops Engineer",
+   "description": "We may use artificial intelligence (AI) tools to support parts of the hiring process, such as reviewing applications, analysing resumes, or assessing responses and identifying potential inconsistencies or verification signals in application materials based on available information. These tools assist our recruitment team but do not replace human judgment. Final hiring decisions are ultimately made by humans. If you would like more information about how your data is processed, please contact us.\n\nCoderio designs and develops scalable digital solutions for global companies. We combine deep technical expertise with a product-driven mindset to lead complex software initiatives end-to-end. Working with international clients, we value autonomy, clear communication, and long-term relationships built on technical excellence. Learn more: coderio.com\n\nWe are looking for a Senior DevOps Engineer to join our engineering team and lead the design, implementation, and maintenance of scalable cloud infrastructures. In this role, you will play a critical part in automating deployments, managing containerized applications, and ensuring the reliability, security, and performance of our high-traffic environments.\n\nWhat To Expect In This Role (Responsibilities)Cloud Infrastructure: Design, provision, and maintain secure and highly available environments on AWS.Infrastructure as Code (IaC): Automate infrastructure deployment, scaling, and management using Terraform.Scripting / Automation: Proficiency in scripting languages (Python, Bash, or Go) for custom automation.CI/CD Pipelines: Build, maintain, and optimize continuous integration and continuous delivery pipelines using GitHub Actions.Container Orchestration: Manage, build, and deploy containerized applications using Docker and orchestrate them at scale with Kubernetes.Monitoring & Optimization: Implement observability practices and optimize cloud resources for cost and performance.Collaboration: Work closely with development and QA teams to streamline release processes and foster a strong DevOps culture.RequirementsExperience: 7+ years of proven experience as a DevOps Engineer, Cloud Engineer, or in similar roles.Scripting / Automation: Proficiency in scripting languages (Python, Bash, or Go) for custom automation.Cloud Platform: Solid hands-on expertise in AWS (EC2, S3, RDS, VPC, IAM, etc.).IaC: Strong experience with Terraform and Infrastructure as Code (IaC) principles.CI/CD: Advanced knowledge of building and managing pipelines using GitHub Actions.Containers: Deep understanding of Docker and Kubernetes container lifecycle management.Language Proficiency: Advanced English (C1/C2) for daily communication with global, multicultural teams.Nice to HaveExperience with container orchestration tools, particularly Kubernetes (EKS).Knowledge of scripting languages (Python, Bash, or Go) for custom automation.AWS Certifications (e.g., AWS Certified DevOps Engineer - Professional).Experience with modern monitoring and logging stacks (Datadog, Prometheus, Grafana, CloudWatch).BenefitsLong-term commitment with autonomy and impact on global, high-scale projects.Strategic, high-visibility role within a modern engineering culture.Collaborative, multicultural environment with strong technical leadership.Career growth path and continuous learning opportunities within Coderio.Why Join Coderio?At Coderio, we value top engineering talent and technical excellence. We offer an inclusive, challenging environment with genuine opportunities for professional growth. If you are driven by automating infrastructure, solving complex scalability challenges, and building reliable cloud environments, we want to hear from you!",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/sr-devops-engineer--buenos-aires--ed0de179f071c3ad80ef70afb65c2320e?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/sr-devops-engineer-coderio-greater-buenos-aires--t7xk-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/sr-devops-engineer-tandil-proofpoint-inc-148-6369702/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "WhatJobs",
+     "link": "https://ar.whatjobs.com/jobs/sr-devops-engineer/buenos-aires-mendoza?id=36141776&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTciBEZXZvcHMgRW5naW5lZXIiLCJjb21wYW55X25hbWUiOiJDb2RlcmlvIHwgU29mdHdhcmUgQ29tcGFueSIsImh0aWRvY2lkIjoiY0wwZGdhaTBQMlFNNW1lWEFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSVdRblZsYm05eklFRnBjbVZ6TEVGeVoyVnVkR2x1WVEiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdrRTNZbGxaWkRJeGRuUnBkMjFzTm5sNlF6bGhjRkZKTWsxVFdHSlNlVlo2Ym5RNGJVcG9MVjl3Y0dVd09VRnNVVE5IVDNaVk1FRmFPRWswZG5kblQyRmphM0JqYlVsdWNVbEVTemt6VERSalRUZEpZMEpuUzJOaE1XbGZhV3BCVW5nME5uVjZXblp0TTNsVldUUkdUREEwV0ZsbVpVbDZRWFE1ZVZrdE9XbE5Sall5U0hnU0YybzJXVTVoWDFoUlNGbEVSR3RRU1ZBMGNqZG1NRUYzR2lKQlNFNHdSVGRHZDAwMVkwcENabGd3ZGpGVWNrc3pVako2ZG5aWlIxOWZWRmgzIiwiZmN2IjoiMyIsImZjX2lkIjoiY0wwZGdhaTBQMlFNNW1lWEFBQUFBQT09In0="
+  },
+  {
+   "title": "Cloud DevOps & Technical Operations Engineer",
+   "company_name": "Monks",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=uXYtZPhsBmIfNa0rAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x2NMQ6CQBAAY8sTrLYyxgKMiQ1WiMbCGBp7ctxtAD12z9vD8C-tbPmYYjPdzETvWXTOLfcGDvgsnMACrqgbarWyUDj0KrRMAkeqW0L0KVTjRx49GgUGATtnkQEJTsy1xfmuCcFJmiQiNq4l_HQda-4SJqx4SG5cyYRSGuXRWRWw3GzXQ-yoXi0vTHeZarlRJoasD-OLuPuv9j0SC2StR_kChgkg57cAAAA&shmds=v1_Ac3VAoxEi5q75bljL1gRxVbUPM19Bvt2UYJ4KnqO21NG_Mzatg&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=uXYtZPhsBmIfNa0rAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/images/i/_9j_4AAQSkZJRgABAQAAAQABAAD_2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys_RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N__AABEIADgAOAMBIgACEQEDEQH_xAAaAAEBAAIDAAAAAAAAAAAAAAAABwMFAgQG_8QAKBAAAQQCAgEEAAcAAAAAAAAAAQACAwQFERIxBhMhIlEUMkFCYZGx_8QAFwEBAQEBAAAAAAAAAAAAAAAAAAEDAv_EABURAQEAAAAAAAAAAAAAAAAAAAAR_9oADAMBAAIRAxEAPwCbIiLVBERAREQEREBF3MRRZkbza0l2rSa5rj69p_Fg0N63_K95Rd4hzx9SxWw7opMKJbM7pdPFocfhyDvi47dsd_0pVTdFRag8RtsxVueLEwZCbHSudV9UsrCyOPASjZLe3d9-_ZAWb0vEI3GS5HhXXm4qV9iCvMfwxnBbwEZ3-Y_L2ad_6lE3jillD3RRPeGDk8taTxH2foLgqnjb3ikWJmsSPpVHX8I5l-rRlDXF_wCrGMLvZ5Bdod9LBBB4wMtkHNjwU9N0MRoCOxGHNH7g5srgC_rfJwOh7D3KlEzRbjy6HHweQWmYmatNU2Cw1QRGCQNgbJ6P0dfWukXSNOiIgIiICIiAiIgIiICIiAiIgIiIP__Z.jpg",
+   "extensions": [
+    "hace 19 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 19 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/cloud-devops-technical-operations-engineer-at-monks-[phone removed]",
+   "job_title": "Cloud DevOps & Technical Operations Engineer",
+   "description": "Please note that we will never request payment or bank account information at any stage of the recruitment process. As we continue to grow our teams, we urge you to be cautious of fraudulent job postings or recruitment activities that misuse our company name and information. Please protect your personal information during any recruitment process. While Monks may contact potential candidates via LinkedIn, all applications must be submitted through our official website (monks.com/careers).\n\nAbout The Role\n\nAs a Cloud DevOps & Technical Operations Engineer, you’ll serve as the \"throughput engine\" of our growing engineering and delivery team. You will spend 70% of your time designing, building, maintaining, and scaling robust CI/CD pipelines, automating infrastructure, integrating our solutions with shared enterprise systems, and driving the maintenance of enterprise-grade systems. The remaining 30% of your time will focus on Technical Operations, acting as our dedicated operational safeguard by managing cloud access control, security assessments, and compliance workflows to unblock senior engineers and lead developers. We are looking for someone who is a certified Google Cloud specialist, thrives on automating environments, enjoys maintaining high-security standards, and is highly organized in managing operational compliance.\n\nResponsibilities\n\n\n\n\nDesign, build, and maintain robust, secure CI/CD pipelines to automate application deployments on Google Cloud Platform. Write and maintain Infrastructure as Code (IaC) using Terraform to manage multi-tenant and single-tenant cloud environments. Integrate localized applications and workflows with shared enterprise systems to accelerate delivery speed and eliminate custom backend setups. Lead the continuous maintenance of enterprise-grade systems to ensure high availability, reliable scaling, and robust performance across all operational applications. Manage, configure, and monitor core Google Cloud services, specifically including App Engine (standard environments), Agent Engine (AI agent setups), Cloud Run, Cloud Storage/Firestore, Pub/Sub, and Cloud Build. Optimize runtime configurations (e.g., Python, Go, TypeScript) and manage secure application frameworks. Serve as the primary operational coordinator for client-specific security reviews, vendor security assessments (VSA), and launch compliance gates. Manage the technical operations backlog, including provisioning and managing API keys, monitoring AI policy compliance, and maintaining approved AI tool registries. Manage team access controls, repository/project group permissions, and Google Cloud project IAM roles (such as Editor/Viewer allocations). Execute and document static performance, compliance, and accessibility audits across staging environments before production releases to ensure top-tier standards. Coordinate with client-side technical liaisons and internal project managers to streamline code style reviews and secure deployment approvals. \n\n\nAbout You\n\nThe essentials:\n\n\nActive Google Cloud Certified Professional Cloud DevOps Engineer certification. 3–5+ years of professional experience in a DevOps, Site Reliability, or Systems Engineering role in a cloud-native environment. Demonstrated track record in the proactive maintenance of enterprise-grade systems with high availability and security requirements. Hands-on experience building and deploying services on App Engine standard/flexible environments. Understanding of or direct exposure to deploying and maintaining Agent Engine architectures or AI agent setups. Strong proficiency in Terraform and setting up automated CI/CD pipelines (e.g., Cloud Build, GitHub Actions, or GitLab CI). Solid scripting skills in Python or Bash, and familiarity with web technologies (TypeScript, Angular, or Lit). Experience configuring cloud security controls, including Identity-Aware Proxy (IAP), Web Security Scanners, and HTTPS enforcement. Exceptional organizational skills with a passion for documentation, process hygiene, and administrative coordination. \n\n\nNot a Must, But a Plus\n\n\nPrevious experience working directly with a major tech client or within their marketing agency ecosystem. Familiarity with Google-native developer tools, version control repositories, and internal launch compliance processes (e.g., Kato, SPUR, Buganizer). Additional certifications: Google Cloud Certified Professional Cloud Architect or Professional Cloud Security Engineer. Experience running web accessibility (WCAG 2.1 AA) and web performance audits. \n\n\n#ID12200\n\nAbout Monks\n\nMonks is the global, digital-first, data-driven, unitary operating brand of S4Capital plc, where our culture centers on how we show up for the work and for one another. That begins with the commitment to strive for mastery—taking deep pride in our craft and creating work that sets the bar. In everyday execution, we drive momentum by choosing bold action rather than waiting for certainty. Above all, our teams are stronger together, bringing diverse perspectives into a unified team that communicates with clarity, trust, and mutual respect.\n\nThis commitment to craft and innovation translates directly into widespread industry acclaim: Monks was named a Contender in The Forrester Wave™: Global Marketing Services and a leader in the 2026 Gartner® Magic Quadrant™ for Global Digital Marketing Agencies. It ranks among Cannes Lions' Top 10 Creative Companies (2022-25) and remains the only partner featured in AdExchanger’s Programmatic Power Players list every year (2020-24). Named Adweek’s first AI Agency of the Year (2023) and The One Show’s inaugural AI Pioneer Organization (2025), Monks was also awarded Business Intelligence Group’s 2026 Excellence in Artificial Intelligence Award in the Human-Machine Interaction Team category. Additionally, Monks.Flow earned AI-based Marketing Solution of the Year at the 2026 AI Breakthrough Awards and a 2026 Global Generative AI Award in the Agentic Marketing Innovation category. Finally, Monks achieved a record-breaking number of FWAs and continues to hold the most of any partner.\n\nWe are an equal-opportunity employer committed to building a respectful and empowering work environment for all people to freely express themselves amongst colleagues who embrace diversity in all respects. Including fresh voices and unique points of view in all aspects of our business not only creates an environment where we can all grow and thrive but also increases our potential to produce work that better represents—and resonates with—the world around us.",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/cloud-devops-technical-operations-engineer-at-monks-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-devops-data-engineer-aws-cloud--buenos-aires--e39db0612b2fc0d3c8a5e3811b5ca5fed?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Programming Jobs",
+     "link": "https://www.codingjobboard.com/job/cloud-devops-technical-operations-engineer-at-monks-others/22047?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/3156650808808397672?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobProMax",
+     "link": "https://jobpromax.com/jobs/cloud_devops_technical_operations_engineer_160021?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Beaverhand",
+     "link": "https://beaverhand.com/apply/cloud-devops-and-technical-operations-engineer-monks-buenos-aires-argentina-rva3qw?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Notify",
+     "link": "https://notify.careers/postings/d7c7ecea-e856-41c4-90aa-fdf985e53f2e?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Hirebase",
+     "link": "https://www.hirebase.org/company/media-monks/jobs/cloud-devops-technical-operations-engineer-7ff888d7?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJDbG91ZCBEZXZPcHMgXHUwMDI2IFRlY2huaWNhbCBPcGVyYXRpb25zIEVuZ2luZWVyIiwiY29tcGFueV9uYW1lIjoiTW9ua3MiLCJodGlkb2NpZCI6InVYWXRaUGhzQm1JZk5hMHJBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lXUW5WbGJtOXpJRUZwY21WekxFRnlaMlZ1ZEdsdVlRIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXVkExWkRGclEwcHZTbGhGUkZCcU16aEhNWGxwWVZwc1RrZ3RjRE16WlhKR2VVRk5UMlp2YWxVdFlsTjFOM0Y0U200MVRVRlBVVTFGUVhkRGFYUnNibEZUVDJ0alpEWlZPRTlKUkVwWVpWcHJTMmxuTmxwU1RTMVdTbFpCVm1reU5YTlVSa1pIY0VSdGNXbElhSEJ0ZGpGT2RYZ3lhMlJxYlhoQ2JUSlVTVFo1VVc5aFQyMFNGMm8yV1U1aFgxaFJTRmxFUkd0UVNWQTBjamRtTUVGM0dpSkJTRTR3UlRkRk4wbDVWQzFqVjNGdlJHOVhUV1F0YVZCbWFUWXpWV2hVY0hGUiIsImZjdiI6IjMiLCJmY19pZCI6InVYWXRaUGhzQm1JZk5hMHJBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "Remote DevOps Engineer — Cloud, CI/CD & AI Observability",
+   "company_name": "AgileEngine, LLC.",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=QVa1a2Sn6nkUdUKuAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_yWOsWpCMRhG6eojdPqnDkUSKXax020UEQShm5Mk5iOm5OaP988V3XyIvombq3sfok9SbJcznnMG3w-D9QdarqApDqsiNMshZqCjn_MXmcS9H5JZaDOlJ2oWtHKC7mBdTLGeJuRuV9n38JY8CG1JYEKmOXNIeHzb1VpkorVIUkGqrXGrttxqznB81J_s5I6N7GyHkmzF5uV1dFQlh-dxE2LC_86Qlkuj7mbjrVfU9PV2ydz-Zd97ZBZqYgf5Bcp9gMLRAAAA&shmds=v1_Ac3VAozYlguD9Evlokj2zEuI0J9Pn2BMqlRSuz0Qbp9mP8UBAA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=QVa1a2Sn6nkUdUKuAAAAAA%3D%3D",
+   "extensions": [
+    "hace 8 días",
+    "De $140 M a $217 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 8 días",
+    "salary": "De $140 M a $217 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/remote-devops-engineer-cloud-ci-cd-ai-observability--buenos-aires--e23cf6fdc3297188123897fc28d397c0b",
+   "job_title": "Remote DevOps Engineer — Cloud, CI/CD & AI Observability",
+   "description": "AgileEngine, LLC. is seeking a DevOps Engineer to build and run cloud infrastructure, CI/CD, and observability for Data and AI teams in a PCI‑compliant environment.\n\nYou will design IaC with Terraform/Pulumi/CloudFormation, own CI/CD pipelines, operate Kubernetes clusters, and drive security and reliability across multiple time zones. This role offers flexible remote/work options and growth opportunities.\n\nFormación\n\n4+ years of professional DevOps/SRE/platform‑engineering experience.3+ years building CI/CD pipelines and managing infrastructure as code.Kubernetes (EKS, AKS, or GKE) experience.Scripting in Python/Bash/Go; solid SQL skills and cloud platforms (AWS, Azure, or GCP).Hands‑on with observability stacks (Prometheus, Grafana, Datadog, OpenTelemetry).Strong understanding of cloud security and PCI‑compliant environments.Proven ability to work independently and with teams across time zones, including on‑call rotations.Upper‑intermediate English language skills.Responsabilidades\n\nBuild and run cloud infrastructure as code for Data & AI teams.Own CI/CD pipelines across GitHub Actions, Jenkins, or GitLab CI with automated rollbacks.Manage Kubernetes clusters (EKS/AKS/GKE) and container workloads.Develop observability with Prometheus, Grafana, OpenTelemetry, ELK, or Datadog.Implement security and PCI‑aware controls (IAM, secret management, policy‑as‑code).Lead incident response and reduce MTTR through blameless post‑mortems.Collaborate with developers to improve local dev experience and internal tooling.Contribute to internal platform standards across teams in different regions.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/remote-devops-engineer-cloud-ci-cd-ai-observability--buenos-aires--e23cf6fdc3297188123897fc28d397c0b?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Buscojobs",
+     "link": "https://www.buscojobs.com.ar/remote-gtm-ai-engineer-automate-sales-marketing-en-capital-federal-ID-15353498?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Jooble",
+     "link": "https://ar.jooble.org/jdp/-4363630161780499320?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/remote-ai-qa-coder-train-code-gen-models-latam-outlier-buenos-aires--techmap_ar_54879050663?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/remote-gtm-ai-engineer-automate-sales-marketing-tandil-tuxcare-148-6642237/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJSZW1vdGUgRGV2T3BzIEVuZ2luZWVyIOKAlCBDbG91ZCwgQ0kvQ0QgXHUwMDI2IEFJIE9ic2VydmFiaWxpdHkiLCJjb21wYW55X25hbWUiOiJBZ2lsZUVuZ2luZSwgTExDLiIsImh0aWRvY2lkIjoiUVZhMWEyU242bmtVZFVLdUFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSVdRblZsYm05eklFRnBjbVZ6TEVGeVoyVnVkR2x1WVEiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFlYVjZVVzFrUTNCeFgwWmhWRUkzYUVzd2RXcHVPRk4xZGpFdGRXazBSRU4zVEhoSGFVZFBSRTlVVWxSWGNHeERZV2w1ZG0wM1J6TjFlbmh5YzFodlNDMTJWbGQwTUhSVFNXaERTbTFLVFZGbFdWZzJjRTlqY0hKSE1ETmxabVZEVVZwamVHeFllRzlqYnkxWGNYVklVREZ2VjFCcmRqSTBVa0ZWUTJFMmIwNXNZa0o2Um0wU0YybzJXVTVoWDFoUlNGbEVSR3RRU1ZBMGNqZG1NRUYzR2lKQlNFNHdSVGRGTWxSVWMwbFRjWEpDTUdOeE9VZG9TVlZOVVZwMmVrUm5Ua1YzIiwiZmN2IjoiMyIsImZjX2lkIjoiUVZhMWEyU242bmtVZFVLdUFBQUFBQT09In0="
+  },
+  {
+   "title": "Senior DevOps Engineer: Cloud CI/CD & Observability",
+   "company_name": "Trg Tech Research Group Limited",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=hUm8cwdsO_UR5mGGAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXGsQrCMBQFUFz9BBff5ODQiOBSx1ZEEAR1l6S9pJE0L-alor_l6OqPqcvhjF-j8fGE4DhRjfshCm2CdQFIJVWeh5aqnapqmtHBCNJdG-ddfpZkPm-5DWg1tSD00YMJgbbM1mOy7nKOUiol4gsrWWfXFA33igMMP9SVjfy5SKcTotcZl-Vq8ShisPPpOVk6o-noCIFOv2wTD5H2rncZ7RdR-TxTtQAAAA&shmds=v1_Ac3VAowvzkpWmwbEeVfMXH9llkVdzebQnYxVkDbXmHKq4ebfhA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=hUm8cwdsO_UR5mGGAAAAAA%3D%3D",
+   "extensions": [
+    "hace 9 días",
+    "De $140 M a $217 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 9 días",
+    "salary": "De $140 M a $217 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-devops-engineer-cloud-ci-cd-observability--quilmes--e9001b96d5b7e6901981f1f528049be6a",
+   "job_title": "Senior DevOps Engineer: Cloud CI/CD & Observability",
+   "description": "AgileEngine is seeking a DevOps Engineer to build and run cloud infrastructure, CI/CD, and observability for Data and AI teams in a PCI‑compliant environment. The role requires 4+ years of DevOps/SRE experience, 3+ years building CI/CD pipelines, Kubernetes know‑how, and strong scripting with upper‑intermediate English.\n\nYou will design cloud infra as code, own CI/CD pipelines, manage Kubernetes clusters, and build observability stacks with Prometheus/Grafana.\n\nFormación\n\n Four or more years in DevOps, SRE, or platform engineering operating production services. Three or more years building CI/CD pipelines and managing infrastructure as code. Working knowledge of Kubernetes and container tooling. Strong scripting skills in Python, Bash, or Go; SQL skills; familiarity with at least one cloud platform.Responsabilidades\n\nDesign and own roadmaps for DevOps and observability for Data & AI teams.Build cloud infrastructure as code modules for AWS, Azure, or GCP.Own and optimize CI/CD pipelines in GitHub Actions, Jenkins, or GitLab CI.Operate Kubernetes clusters and manage container workloads with ArgoCD/Flux.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-devops-engineer-cloud-ci-cd-observability--quilmes--e9001b96d5b7e6901981f1f528049be6a?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRGV2T3BzIEVuZ2luZWVyOiBDbG91ZCBDSS9DRCBcdTAwMjYgT2JzZXJ2YWJpbGl0eSIsImNvbXBhbnlfbmFtZSI6IlRyZyBUZWNoIFJlc2VhcmNoIEdyb3VwIExpbWl0ZWQiLCJodGlkb2NpZCI6ImhVbThjd2RzT19VUjVtR0dBQUFBQUE9PSIsInV1bGUiOiJ3K0NBSVFJQ0lXUW5WbGJtOXpJRUZwY21WekxFRnlaMlZ1ZEdsdVlRIiwiZ2wiOiJhciIsImhsIjoiZXMiLCJmYyI6IkVzd0JDb3dCUVVSRVlsZGxXV1J6Y1ZWVmNUTnNVVmxmU2pjNFNEQlVlRzh6VEU5VE5GZFViM1pWYWpoelZFa3pOVGx4WkZGUU5HNWxXVmcyTVRsdU4xZDRkRkZzTTJoQlREbGlPRUZuYVd0d2FFVXlOWEJ3V0RoTVh6QlJNWGR1ZEdrMlNuQkZUa2REUldKVmQwZHpObE5ITmtwVU1GQlBhbWhsY1RsQ1RsbHJVbVk0TlhGSVJtcExXRGw1WlcxeFdua1NGMm8yV1U1aFgxaFJTRmxFUkd0UVNWQTBjamRtTUVGM0dpSkJTRTR3UlRkR2FuWlRPRWhRYVZVd2VUVnhTRXhoWkVvNU9YcEVjMjVMUVhGMyIsImZjdiI6IjMiLCJmY19pZCI6ImhVbThjd2RzT19VUjVtR0dBQUFBQUE9PSJ9"
+  },
+  {
+   "title": "DevOps Engineer with Azure Senior Level",
+   "company_name": "Globant",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=xdt-smVk69x-4_QGAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x3NPQ6CQBCG4dhyBKupKcCY2GiFv42JhQcgi3yBNcvMurOo8VbGzpaLGWze8nmT9yTZb3E_eaUdN5aBQA8bWypefQCdwVYCHXGHW1I1fPXWozZUg9B5ByEwHUQah-mqjdHrMs9VXdZoNNFesot0uTAqeeZXqXRMqa0J8M5ElPPF7Jl5btL04KQyHEdvU5s6o6KPw4el-8_WPViUChugP3CQk2S0AAAA&shmds=v1_Ac3VAoz8hl1WHrHQ0V7ohTjIPb2I84cDDg38BsnUkUFoAZhLyQ&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=xdt-smVk69x-4_QGAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/searches/6b0da68e8bed6d1f98b6677e/images/vm7PGjTwdfL2lbloyoHeTGUK7oEhvagjyRYgqWnt1_E.jpg",
+   "extensions": [
+    "hace 12 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 12 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/devops-engineer-with-azure-senior-level-at-globant-[phone removed]",
+   "job_title": "DevOps Engineer with Azure Senior Level",
+   "description": "At Globant, we are working to make the world a better place, one step at a time. We enhance business development and enterprise solutions to prepare them for a digital future. With a diverse and talented team present in more than 30 countries, we are strategic partners to leading global companies in their business process transformation.\n\nWe seek a Devops Engineer Senior with Azure Cloud who shares our passion for innovation and change. This role is critical to helping our business partners evolve and adapt to consumers' personalized expectations in this new technological era.\n\nWhat will help you succeed:\n\n\n\nFluent English (B2 - Upper Intermediate)Experience with Azure Cloud and resources relatedInfraestructure as Code CI/CD Experience with Containers (Kubernetes)It´s a plus to have experience on Oracle Cloud\n\n\nThis job can be filled in Argentina \n\nCreate with us digital products that people love. We will bring businesses and consumers together through AI technology and creativity, driving digital transformation to impact the world positively.\n\nWe may use AI and machine learning technologies in our recruitment process. Globant is an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, national origin, disability, veteran status, or any other characteristic protected by applicable federal, state, or local law. Globant is also committed to providing reasonable accommodations for qualified individuals with disabilities in our job application procedures. If you need assistance or an accommodation due to a disability, please let your recruiter know.",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/devops-engineer-with-azure-senior-level-at-globant-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Indeed Argentina",
+     "link": "https://ar.indeed.com/viewjob?jk=83ab13322d4f15aa&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-azure-devops-engineer-platform-engineering--buenos-aires--efc396df2cb8eea75c8d372fc9ccd707e?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Startup Jobs",
+     "link": "https://startup.jobs/senior-azure-platform-devops-engineer-makai-labs-10848166?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobzMall",
+     "link": "https://www.jobzmall.com/cognizant/job/azure-devops-developer?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Crear Curriculum Vitae Online En Argentina",
+     "link": "https://curriculumvitae.ar/empleos/engineer-azure-san-nicolas-e42336?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Glassdoor",
+     "link": "https://www.glassdoor.com.ar/job-listing/jv?jl=[phone removed]&utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJEZXZPcHMgRW5naW5lZXIgd2l0aCBBenVyZSBTZW5pb3IgTGV2ZWwiLCJjb21wYW55X25hbWUiOiJHbG9iYW50IiwiaHRpZG9jaWQiOiJ4ZHQtc21WazY5eC00X1FHQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJV1FuVmxibTl6SUVGcGNtVnpMRUZ5WjJWdWRHbHVZUSIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWVZaNmVqUTBXblpWY2xWclVXVjZNbGRPZFY5c2VqTk1XVEp2Wm1WaWQxSmZZbFo0ZFdsSFUxaEhXVmhJYkRRdFMwdFRNRU52YjBOM05XOHlkWG8zUTJOV1dHczRibWRRV21saE5qTTRXa2xvT0d4blMzaDNabmR0Wlc5d1VreG9UVlYzVlZwRU5teG1aMGt6YzNOblkyaG1iMHRGVTBwaVUwczRXVVEyVVRRelIyNTZZbVlTRjJvMldVNWhYMWhSU0ZsRVJHdFFTVkEwY2pkbU1FRjNHaUpCU0U0d1JUZEZWak4wTTFaS2VWWXdiRnBrWTJkUWNYcDNWV2t5YjNwdE1HeDMiLCJmY3YiOiIzIiwiZmNfaWQiOiJ4ZHQtc21WazY5eC00X1FHQUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior DevOps Engineer: Cloud, CI/CD & Observability",
+   "company_name": "Dev.Pro",
+   "location": "Quilmes, Provincia de Buenos Aires",
+   "via": "BeBee",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=k_2y98_6REjmhYyxAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x2OMU7DQBBFlTZHSDVVCmS8EVIaU4GDEFWCcgBr1_5yBq13lp21lVyNDnExHDdfes17f_27Wp_PCCyJDpiOUekt9ByAVFHtZewKqj9MfaAtHZ0iTdax53yryP396PeIzlIHwhA9hBDoXaT32Dxfco5aGaPqy16zzdyWrQxGApxczZc4vU-jF5sQvc1onva7axlD__A4XylPafF9juwHaEEzTxxaXnqvI4IovXCC_gMaLc-xxAAAAA&shmds=v1_Ac3VAoxVBdTqd_bvmDf_pocx9cHl9Oxs0KrvVE2YcC4QBNdsCw&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=k_2y98_6REjmhYyxAAAAAA%3D%3D",
+   "extensions": [
+    "hace 6 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 6 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://bebee.com/ar/jobs/senior-devops-engineer-cloud-ci-observability-devpro-quilmes--techmap_ar_55616682439",
+   "job_title": "Senior DevOps Engineer: Cloud, CI/CD & Observability",
+   "description": "Descripción de la vacante AgileEngine is seeking a DevOps Engineer to build and run cloud infrastructure, CI/CD, and observability for Data & AI teams in a PCI‑compliant environment. The role requires 4 years in DevOps/SRE or platform-engineering, plus 3 years building CI/CD pipelines and IaC.\n\n\nYou will manage Kubernetes clusters and automate deployments across AWS/Azure/GCP, while ensuring compliance and security. You will collaborate with data scientists, software engineers, QA, and product partners across time zones,",
+   "apply_options": [
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/senior-devops-engineer-cloud-ci-observability-devpro-quilmes--techmap_ar_55616682439?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRGV2T3BzIEVuZ2luZWVyOiBDbG91ZCwgQ0kvQ0QgXHUwMDI2IE9ic2VydmFiaWxpdHkiLCJjb21wYW55X25hbWUiOiJEZXYuUHJvIiwiaHRpZG9jaWQiOiJrXzJ5OThfNlJFam1oWXl4QUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJV1FuVmxibTl6SUVGcGNtVnpMRUZ5WjJWdWRHbHVZUSIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV2w4eGIxRXdNRWcyYlVjM1EyVnZkakk1VVVWQk9VdE1VRE0yVW1KU1dEUk5VVkJVV0ZGdlNtTm5WRVp4V2kxMVZrWkpXRWRqZUZkTlIxUXRPVzVXVkd3M1VtbExaalpEY25KRWVYbG5hR1ZSVkZoWlUyMXFOMXA1UlVKWGRUaFRNbFp6WkVwSFUzTlhSVXBLYUY5WmQxWlZTbU5ZZDNoSFNsRjNXbUpsTms1YWFsOXNMVElTRjJvMldVNWhYMWhSU0ZsRVJHdFFTVkEwY2pkbU1FRjNHaUpCU0U0d1JUZEhSMlZPZWpOSlZWUTFjMGh1Wm5OWWRFY3RaRmt4VVhvMmJVOW4iLCJmY3YiOiIzIiwiZmNfaWQiOiJrXzJ5OThfNlJFam1oWXl4QUFBQUFBPT0ifQ=="
+  },
+  {
+   "title": "Senior DevOps Engineer: AWS/EKS | Flexible & Remote",
+   "company_name": "T Rankin - State Farm Agent",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=14v0gO2i6vgiXzX8AAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x2OsU7DMBRFxdpPYHpTByRiVIklSEgpbRkYKiVIjJXTXLmm9nvGz6ky8FdsrP0C_gjKcrajc2Y_V7O2A3vJtMJpm5TW7DwDuabmrTPrl44-aRMw-T6A5tQiSkFN_flbP0YMlgYQYgoQAtOziAu4fjiUkrQ2RjVUTostfl_tJRph9DKZd-n1gp0ebEYKtmC3uL-bqsTu5vGVWstHz3RL3Z8K2tgcqXHgcmk8DXaoqBnL-Ysl_g8sR7AoNT5DfwHBdYtA1AAAAA&shmds=v1_Ac3VAowRfFBaO6EfMmuDbNZNRPNHhdy7OkbCF2qMwHPWBj07OA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=14v0gO2i6vgiXzX8AAAAAA%3D%3D",
+   "extensions": [
+    "hace 8 días",
+    "De $186 M a $279 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 8 días",
+    "salary": "De $186 M a $279 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/senior-devops-engineer-aws-eks-flexible-remote--buenos-aires--e8df56868ffee8abda3eb3064d757fa55",
+   "job_title": "Senior DevOps Engineer: AWS/EKS | Flexible & Remote",
+   "description": "AgileEngine is seeking a DevOps Engineer to build and run cloud infrastructure, CI/CD, and observability for Data and AI teams in a PCI-compliant environment.\n\nThe role requires 4+ years in DevOps/SRE or platform-engineering, 3+ years building CI/CD pipelines, and strong Kubernetes and scripting skills. Remote-friendly with flexible hours and hybrid options, with opportunities to work across global teams.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-devops-engineer-aws-eks-flexible-remote--buenos-aires--e8df56868ffee8abda3eb3064d757fa55?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Buscojobs",
+     "link": "https://www.buscojobs.com.ar/senior-devops-engineer-aws-eks-flexible-remote-en-capital-federal-ID-15360945?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Buenos Aires Jobs Expertini",
+     "link": "https://buenosaires.ar.expertini.com/job/senior-devops-engineer-awseks-flexible-remote-buenos-aires-t-rankin-state-farm-agent-148-6645317/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJTZW5pb3IgRGV2T3BzIEVuZ2luZWVyOiBBV1MvRUtTIHwgRmxleGlibGUgXHUwMDI2IFJlbW90ZSIsImNvbXBhbnlfbmFtZSI6IlQgUmFua2luIC0gU3RhdGUgRmFybSBBZ2VudCIsImh0aWRvY2lkIjoiMTR2MGdPMmk2dmdpWHpYOEFBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSVdRblZsYm05eklFRnBjbVZ6TEVGeVoyVnVkR2x1WVEiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFdtTnRaVUpLWjBsaU1tOU5jRFo2ZEZGdE9IQk5lRmc1U0ZZdFNFWjRXVE00WTAxTFR6bDJhVTU1TVRCTFFqRkhlR3BSVmt4cFRWQjNSVEZMUlhJNWFrcGlOMkZ6TFVwdE5rMW1jVlYzY0RBMVNVNXVhMVJWVVU5bGJsRm1iRXQyVkVoNU9WTmFOamxETWpZeFdYZGlkMVJYUTNabFNsaEhTekkyTlRkTWNGTlVaMnBpTkU4U0YybzJXVTVoWDFoUlNGbEVSR3RRU1ZBMGNqZG1NRUYzR2lKQlNFNHdSVGRHVDNoM1JrTklUMlpxTm5kcVNsUldXRmczZGxKdVVFVlZZa0ZCIiwiZmN2IjoiMyIsImZjX2lkIjoiMTR2MGdPMmk2dmdpWHpYOEFBQUFBQT09In0="
+  },
+  {
+   "title": "AI-Driven DevOps Engineer - Remote & Flexible",
+   "company_name": "Improvado",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "JobLeads",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=fNLpDdKUnL0fKgWwAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x2NvQrCMBRGcfURnO7kINqK4KJT_UUQBF9AUvPRRpLcmJuWvpeTrr6YP8vZzjn9Z69_LA6TTTQtPG3QnoLQ1lfGA5EmdIbjBBrSzqIzpcWCyvdL7g20Ig2CCxZMX3fPXFkMlnVKQRZ5LmKzSpJK5ppd2eXsUXKX37iUHy5Sq4hgVcJlNp92WfDVaHxwIXKr9L-41kpnVDTp_fDs_rtVA89ChYmQDxIlzHq8AAAA&shmds=v1_Ac3VAoz9liGMQedSfdp4CtpqOqi-6xYVbL7-ur-e_EY2dGejkA&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=fNLpDdKUnL0fKgWwAAAAAA%3D%3D",
+   "extensions": [
+    "hace 9 días",
+    "De $186 M a $279 M por año",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 9 días",
+    "salary": "De $186 M a $279 M por año",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://www.jobleads.com/ar/job/ai-driven-devops-engineer-remote-flexible--buenos-aires--ebcac70ef6a2da7eda96003db9bf38df3",
+   "job_title": "AI-Driven DevOps Engineer - Remote & Flexible",
+   "description": "AgileEngine is seeking a skilled DevOps Engineer to build and run cloud infrastructure, CI/CD, and observability for Data & AI teams in a PCI-compliant environment. You will own pipelines, Kubernetes clusters, and security controls across AWS, Azure, or GCP.\n\nYou will collaborate with developers, AI engineers, QA, DBAs, and product partners across time zones, driving reliability, automation, and scalable platforms in a fast-growing, people-first culture.",
+   "apply_options": [
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/ai-driven-devops-engineer-remote-flexible--buenos-aires--ebcac70ef6a2da7eda96003db9bf38df3?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Buscojobs",
+     "link": "https://www.buscojobs.com.ar/ai-driven-devops-engineer-remote-flexible-en-capital-federal-ID-15367431?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/remote-global-tech-recruiter-bi-sql-focus-tandil-metra-hr-148-5682389/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJBSS1Ecml2ZW4gRGV2T3BzIEVuZ2luZWVyIC0gUmVtb3RlIFx1MDAyNiBGbGV4aWJsZSIsImNvbXBhbnlfbmFtZSI6IkltcHJvdmFkbyIsImh0aWRvY2lkIjoiZk5McERkS1VuTDBmS2dXd0FBQUFBQT09IiwidXVsZSI6IncrQ0FJUUlDSVdRblZsYm05eklFRnBjbVZ6TEVGeVoyVnVkR2x1WVEiLCJnbCI6ImFyIiwiaGwiOiJlcyIsImZjIjoiRXN3QkNvd0JRVVJFWWxkbFlXZDFXRGRPVFhaU2FtMDNVMlptTjJ0eFdWWndSSE5HVmpOZlNGWjJZbTVhUkVwd1FqQmFiVzFWY0cxdmEzWkVlRGhmZWxobk1IVkhXa2QxZURsUWRHeDBUa3hIYWt0SWMyVjNRV2N5ZDBwWU0yVTNjWEV0VFRSVGVtTnlWRVJFZUVSc2NtRklZMlZXWWxsaFNGZHZNMk5WV1V0c2EwVnhVWGxmYVZCQ1JtZHBZMW90VmxnU0YybzJXVTVoWDFoUlNGbEVSR3RRU1ZBMGNqZG1NRUYzR2lKQlNFNHdSVGRJUldjMVVGRTFSbEV4Y21neldVOW1aazlWTlZGRWJVcHVhMDFCIiwiZmN2IjoiMyIsImZjX2lkIjoiZk5McERkS1VuTDBmS2dXd0FBQUFBQT09In0="
+  },
+  {
+   "title": "Agentic GCP DevOps Engineer - Remote - Latin America",
+   "company_name": "FullStack",
+   "location": "Cdad. Autónoma de Buenos Aires",
+   "via": "LinkedIn",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&q=DevOps+Engineer&htidocid=BL_h89NJ3YZxvLaUAAAAAA%3D%3D&hl=es-AR&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_x2Nu27CQBBFlZZPSDV1ROwoEg2pHAI0kYLgA9B6fbXeZHdm4xkj_itdKiR-jEdzdZpz7uT0MNk1AWzR03qxoQ8cvorSkkNkYKBn2iKL4QqfziJTkzFE7-bUnv_1d0TnqAMhlwQhMK1FQsLjW29WdF7XqqkKalfXV15yLYxWjvW3tHqbvfZuQEnOsH-dvRyrwuFpuhpT2pnzP7fionNdRc1o5z-WfL97H8Gi1MQBegHstbUswwAAAA&shmds=v1_Ac3VAowcdIBtcT4JDXMo0FzMtjhwXkPjZLdVcWmqf6HmSDYy2g&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=DevOps+Engineer&htidocid=BL_h89NJ3YZxvLaUAAAAAA%3D%3D",
+   "thumbnail": "https://serpapi.com/images/i/_9j_4AAQSkZJRgABAQAAAQABAAD_2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys_RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N__AABEIADgAOAMBIgACEQEDEQH_xAAcAAEBAQABBQAAAAAAAAAAAAAAAQcGAgMEBQj_xAAyEAABAgMFBgQFBQAAAAAAAAABAAQCAxEFBhIhMQcTFBVBYSJicoEWMlJxoRcjNUJR_8QAGAEAAgMAAAAAAAAAAAAAAAAAAAECAwT_xAAaEQEBAQEAAwAAAAAAAAAAAAAAARECAyEx_9oADAMBAAIRAxEAPwDGkVoomBEQBAEVUQBERAVD3VWnbJvgHfS-e15xi_b5hThq9MHSvrz_AMVnXOTSccuhs7vBeowTWzfhWEWrxyDDAR5BrH7ZdwtVGxG73KOG4t7x-vG4utNN38uHtr3XNbyXqsS7DYTrXfS5JihrLkw-KZM9MIzI76LOv1meFzx4uy4-HcW74nxY8VdcVMFfLX3SnNvwazy9-zu37rGOc4b8Uwh0eNgYoQPONYPfLuVxHVfW1271WLedsZtkPYJphFZkmLwzJfqhOY--ixra0Lhb2byOvOcXj5fTh69cf9a-jOuqMtuYGXURUiiKNgFdRmogK0c9Qnn2S9lsLTbvHTFvaMuURVu6xGCMDIDI9BpWo7FbcNsd2eQfxzgOMO75buhgpT6vlwfnyrBQVaq2-Pjr2WvYWq-lP7SnvGrFvZ0uaThbtcQggByIzPUa0oOwXgkADJQFWqt9ZhO3EEXUUWbvmalHaREWdJarqBRFb4-qVhVBEiKV6spYEoiJW2h__9k.jpg",
+   "extensions": [
+    "hace 23 días",
+    "Tiempo completo"
+   ],
+   "detected_extensions": {
+    "posted_at": "hace 23 días",
+    "schedule_type": "Tiempo completo"
+   },
+   "source_link": "https://ar.linkedin.com/jobs/view/agentic-gcp-devops-engineer-remote-latin-america-at-fullstack-[phone removed]",
+   "job_title": "Agentic GCP DevOps Engineer - Remote - Latin America",
+   "description": "About FullStack\n\nFullStack is your AI-native engineering partner, built to turn AI capability into certainty. Most companies can demo AI; few can get it to production and prove what it produced. We close that gap with three capabilities, AI built into your products from the start, elite vetted talent who apply it, and transparent execution that shows value every step of the way. With now over 600 customers in North America, FullStack is one integrated partner for all your AI engineering needs. With FullStack, you move forward with confidence.\n\nWe’re Most Proud Of\n\nOffering life-changing career opportunities to talented software professionals across the Americas.Building highly-skilled software development teams for hundreds of the world’s greatest companies.Having delivered hundreds of successful custom software solutions, which have positively impacted the lives and careers of millions of users.Our 4.1-star rating on GlassDoor.Our client Net Promoter Score of 68, twice the industry average.\n\nThe Opportunity\n\nJoin our talent network and connect with U.S. clients for flexible, project-based development work as an Agentic GCP DevOps Engineer.\n\nYou will integrate directly into our client's team and work alongside their existing designers and engineers on a daily basis.\n\nWhat We're Looking For\n\n5+ years of professional Software Engineering / DevOps experience.Hands-on experience with AI-assisted engineering workflows and agentic AI tools (e.g., Cursor, Claude Code, GitHub Copilot) integrated into daily development routines.Advanced English is required.Successful completion of a four-year college degree is required.Production experience with Google Cloud Platform (GCP), specifically managing services such as Compute Engine, Cloud Storage, Cloud Functions, Cloud SQL, and GKE.Proven track record of designing, building, and maintaining CI/CD pipelines for cloud-native applications in production environments.Hands-on Infrastructure-as-Code (IaC) experience using Terraform or Deployment Manager to provision and manage cloud infrastructure.Production experience with containerization and orchestration, including Docker and Kubernetes (GKE).Experience implementing monitoring, logging, and observability solutions using tools such as Google Cloud Observability (Stackdriver), Prometheus, or Grafana.Demonstrated experience optimizing GCP infrastructure for scalability, performance, and cost efficiency.Ability to work through new and difficult issues and contribute to libraries as needed.Ability to create and maintain continuous integration and delivery of applications.Forensic attention to detail.A positive mindset and a can-do attitude.Experience working on Agile/Scrum teams.Meaningful experience working on large, complex systems.Ability to take extreme ownership over your work. Every day is a challenge to ensure you are performing to the expectations you and your team have agreed upon.Ability to identify with the goals of FullStack's clients and dedicate yourself to delivering on the commitments you and your team make to them.\n\nWork Authorization Requirements\n\nApplicants must be currently authorized to work in the country of this job posting on a full-time basis.FullStack will not sponsor applicants for work visas now or in the future.\n\nWhat We Offer\n\nCompetitive pay in your local currency.100% remote work.The ability to work with leading startups and Fortune 500 companies.English Classes.Ample opportunity for career advancement.Continuing education opportunities.Depending on your location other benefits may apply.\n\nFullStack is proud to be an equal opportunity workplace. We are committed to equal employment opportunity regardless of race, color, ancestry, religion, sex, national origin, sexual orientation, age, citizenship, marital status, disability, gender identity, or Veteran status. If you have a disability or special need that requires accommodation, please let us know by completing our Accommodations for Applicants form, which can be provided upon request during our hiring and interview process.\n\nLearn more about our Applicants Privacy Notice.",
+   "apply_options": [
+    {
+     "title": "LinkedIn",
+     "link": "https://ar.linkedin.com/jobs/view/agentic-gcp-devops-engineer-remote-latin-america-at-fullstack-[phone removed]?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "JobLeads",
+     "link": "https://www.jobleads.com/ar/job/senior-devops-engineer-100-remote-latam-aws-eks-terraform--municipio-de-juan-jose-castelli--ef4a602ce92be60328fb23f6ae3f10157?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "BeBee",
+     "link": "https://bebee.com/ar/jobs/agentic-gcp-devops-engineer-remote-latin-america-fullstack-salta--techmap_ar_4480520164?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Argentina Jobs Expertini",
+     "link": "https://ar.expertini.com/job/100-remote-gcp-devops-engineer-for-ai-driven-production-quilmes-fullstack-148-5697288/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    },
+    {
+     "title": "Kit Empleo",
+     "link": "https://www.kitempleo.com.ar/empleo/60866883/remote-devops-engineer-ci-cd-iac-kubernetes-santa-fe?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+    }
+   ],
+   "job_id": "eyJqb2JfdGl0bGUiOiJBZ2VudGljIEdDUCBEZXZPcHMgRW5naW5lZXIgLSBSZW1vdGUgLSBMYXRpbiBBbWVyaWNhIiwiY29tcGFueV9uYW1lIjoiRnVsbFN0YWNrIiwiaHRpZG9jaWQiOiJCTF9oODlOSjNZWnh2TGFVQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJV1FuVmxibTl6SUVGcGNtVnpMRUZ5WjJWdWRHbHVZUSIsImdsIjoiYXIiLCJobCI6ImVzIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsV2pocVVYTlpNRlpxZWtONWJ6Tk5YMGhWUm10SmRGVTVTRmRXYURWamRrcE9OV3hUVWtwWFgzcHRkR0l5TkdScFgxSlNTbTlNUWpOUVRXWXRhVXBVVEhOb01FbDVkbDlFUVRKUFVpMUdkMU16WW1GSlJFZDFaV1J1YTBwV1dWaFZRV2w2VDFKVlRreHplRGRFVlV0MlMwaEtTRVF0ZVhKRlgweHJNRzFITlVwc1QyUjFTRVFTRjJvMldVNWhYMWhSU0ZsRVJHdFFTVkEwY2pkbU1FRjNHaUpCU0U0d1JUZEdTWGx3WlRWWFgwOTJibXg2ZVhwUk0wTlhieTFQV0ZKTVJVaFIiLCJmY3YiOiIzIiwiZmNfaWQiOiJCTF9oODlOSjNZWnh2TGFVQUFBQUFBPT0ifQ=="
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "NEXT_PAGE_TOKEN",
+  "next": "https://serpapi.com/search.json?engine=google_jobs&gl=ar&google_domain=google.com&hl=es&location=Buenos+Aires%2C+Argentina&next_page_token=NEXT_PAGE_TOKEN&q=DevOps+Engineer"
+ }
+}

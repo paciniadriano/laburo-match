@@ -1,0 +1,15 @@
+{
+ "search_parameters": {
+  "q": "AI Engineer",
+  "engine": "google_jobs",
+  "location_requested": "Argentina",
+  "location_used": "Argentina",
+  "google_domain": "google.com",
+  "hl": "en",
+  "gl": "ar"
+ },
+ "search_information": {
+  "jobs_results_state": "Fully empty"
+ },
+ "error": "Google hasn't returned any results for this query."
+}

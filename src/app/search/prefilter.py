@@ -1,9 +1,12 @@
 """Deterministic filters that discard a job only when it cannot be useful."""
 
-from datetime import datetime, timedelta
+import re
+from datetime import datetime
 
 from src.app.jobs.candidate import Candidate
+from src.core.job_age import too_old
 from src.core.places import resolve_places
+from src.core.text import fold
 
 
 def _declared_elsewhere(declared: str, country: str) -> bool:
@@ -33,23 +36,70 @@ def office_abroad(candidate: Candidate, country: str | None) -> bool:
 
 def residence_abroad(candidate: Candidate, country: str | None) -> bool:
     """Remote, but the source says candidates must live in countries that are not the user's
-    (Get on Board's "Locally remote only: candidates must reside in Chile")."""
+    (for example "Locally remote only: candidates must reside in Chile")."""
     if country is None or candidate.modality != "remote":
         return False
     return _declared_elsewhere(candidate.residence_text, country)
 
 
+def modality_not_accepted(candidate: Candidate, accepted: tuple[str, ...]) -> bool:
+    """Hybrid or on-site as the source declares it, and the user does not accept it. A profile
+    that does not say, or a source that does not declare, keeps the job: screening reads the
+    text. The profile is assumed stable while someone searches, so this discard is not undone."""
+    return (
+        bool(accepted)
+        and candidate.modality in ("hybrid", "onsite")
+        and (candidate.modality not in accepted)
+    )
+
+
+def _has_word(text: str, words: tuple[str, ...]) -> bool:
+    """Any of the words, whole and ignoring case and accents: "crypto" is not "cryptography"."""
+    folded = fold(text)
+    return any(
+        re.search(rf"(?<![a-z0-9]){re.escape(fold(word))}(?![a-z0-9])", folded)
+        for word in words
+        if fold(word)
+    )
+
+
+def excluded_company(candidate: Candidate, companies: tuple[str, ...]) -> bool:
+    """The employer is one the user excluded: their name as whole words in the employer's
+    ("Acme" excludes "Acme Corp", not "Acmetrics"). No employer named, nothing to compare."""
+    return bool(candidate.company) and _has_word(candidate.company, companies)
+
+
+def excluded_keyword(candidate: Candidate, keywords: tuple[str, ...]) -> bool:
+    """A word the user excluded appears in the title or the posting text. The user chose these
+    words, so a mention anywhere is enough."""
+    return _has_word(f"{candidate.title}\n{candidate.raw_text}", keywords)
+
+
 def prefilter_reason(
-    candidate: Candidate, now: datetime, max_age_days: int, country: str | None = None
+    candidate: Candidate,
+    now: datetime,
+    max_age_days: int,
+    country: str | None = None,
+    accepted_modalities: tuple[str, ...] = (),
+    excluded_companies: tuple[str, ...] = (),
+    excluded_keywords: tuple[str, ...] = (),
 ) -> str | None:
-    """Why the job is discarded, or None to keep it. A job with no date is kept: absence of
-    information is never a reason to discard."""
-    if candidate.closed_at is not None:
-        return "closed"
-    if candidate.posted_at is not None and now - candidate.posted_at > timedelta(days=max_age_days):
+    """Why the job is discarded, or None to keep it.
+
+    A job with no date is judged by when we first saw it: it was published at least that long
+    ago, so that is a fact, not a guess. One we have just met is always kept: absence of
+    information is never a reason to discard.
+    """
+    if too_old(candidate.posted_at, candidate.first_seen_at, now, max_age_days):
         return "too_old"
     if office_abroad(candidate, country):
         return "office_abroad"
     if residence_abroad(candidate, country):
         return "residence_abroad"
+    if modality_not_accepted(candidate, accepted_modalities):
+        return "modality"
+    if excluded_company(candidate, excluded_companies):
+        return "excluded_company"
+    if excluded_keyword(candidate, excluded_keywords):
+        return "excluded_keyword"
     return None

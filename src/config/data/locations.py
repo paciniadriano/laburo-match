@@ -67,6 +67,15 @@ REGION_NAMES: dict[str, tuple[str, ...]] = {
     "SOUTH_AMERICA": ("South America", "Sudamerica", "America del Sur"),
 }
 
+# Words that say a name is an administrative area ("Partido de Lanús", "Provincia de Buenos
+# Aires"), not a city or neighbourhood. GeoNames lists areas under their towns' names too
+# ("Departamento de Belgrano" answers to "Belgrano"), so an area counts only when it is named
+# as one; otherwise "Belgrano" would be a question instead of the barrio.
+AREA_WORDS = (
+    "partido", "departamento", "provincia", "province", "comuna", "municipio", "municipality",
+    "region", "estado", "state", "county", "condado", "distrito", "district", "alcaldia",
+)  # fmt: skip
+
 # Places whose name contains a country's but are somewhere else ("Albuquerque, New Mexico" is in
 # the US). They resolve to unknown, never to the country inside their name.
 NOT_THE_COUNTRY = ("New Mexico", "Nuevo Mexico", "Panama City", "New Jersey")
@@ -92,8 +101,28 @@ WORLDWIDE_WORDS = (
 # country, and "remote" says nothing about where. They can only mean `doubtful`.
 AMBIGUOUS_TERMS = ("americas", "emea", "apac", "remote", "remoto")
 
-# Payroll phrases that only make sense for someone who can be paid through the US system.
-# Ordinary contract types ("contractor", "prestacion de servicios") say nothing about where
-# you may live, but these do. Phase 4 maps them to work-authorization requirements.
-# Payroll phrases that need US tax status. Not "1099": a contractor abroad signs a W-8BEN.
+# Payroll phrases that only make sense for someone who can be paid through the US system, so
+# they ask for the right to work in the US. Ordinary contract types ("contractor", "prestacion
+# de servicios") say nothing about where you may live. Not "1099": a contractor abroad signs a
+# W-8BEN instead.
 US_PAYROLL_MARKERS = ("w2", "w 2", "ssn", "social security")
+
+# Words that make a citizenship or work-authorization quote a security-clearance requirement,
+# compared with the profile's `security_clearance`. Whole words, folded.
+CLEARANCE_MARKERS = ("clearance", "ts/sci", "top secret", "polygraph")
+
+# Words that name a work modality, folded, whole words. A modality quote that names exactly one
+# modality, and it is one the user accepts, offers that work ("Resto del pais: 100% remoto"),
+# so a job whose modality depends on where you live is never ruled out. "Office" alone is not
+# here: "home office" means working from home.
+MODALITY_WORDS = {
+    "remote": (
+        "remote", "remotely", "remoto", "remota", "remotos", "remotas", "teletrabajo",
+        "work from home", "home office",
+    ),
+    "hybrid": ("hybrid", "hibrido", "hibrida", "hibridos", "hibridas"),
+    "onsite": (
+        "onsite", "on-site", "in-office", "in person", "in-person", "presencial", "presenciales",
+        "oficina", "oficinas",
+    ),
+}  # fmt: skip
