@@ -94,7 +94,7 @@ Walked through three flows on the code: a daily user (CV, profile, search every 
 ## Definition of done
 - [ ] `make test` green, `make lint` clean, CI green on the PR
 - [ ] Demo: a search with both sources shows audited discards by reason (in-search `duplicate` included) and whether the two sources repeat any posting; SerpApi searches left visible (Account API) and above the reserve
-- [ ] Eligibility eval on dev recorded here
+- [x] Eligibility eval on dev recorded here: 2026-12-02 after 4.10 and 4.11 (user run, `version_hash` 5f51ace8d0e3, 33 cache hits, $0): 59 verdicts, 97 %, no valid job discarded (gate PASS); eligible P 100 % R 96 %, doubtful P 87 % R 100 %, not_eligible P 100 % R 95 %. Both misses are known limits on the safe side (Florida not in the map; "Debes vivir en Santiago" in a remote posting stays doubtful).
 - [x] New decisions in `CLAUDE.md`; `system.md` updated where contracts changed (drift from the review fixed in 38f7f90; the dead `closed` prefilter removed; `jobs.closed_at` and `list_jobs`' `closed` flag stay, unset, like `canonical_job_id`)
 - [ ] PR to `main`; **Current phase** → 5
 
