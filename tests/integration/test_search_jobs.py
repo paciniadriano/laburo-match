@@ -276,7 +276,11 @@ async def test_a_job_whose_call_died_is_carried_over(session: AsyncSession, user
     assert (second.already_seen, second.carried_over, second.to_screen) == (0, 1, 1)
 
 
-async def test_a_job_that_failed_screening_is_not_taken_again(session: AsyncSession, user_id: UUID):
+async def test_a_job_that_failed_screening_is_tried_again_by_the_next_search(
+    session: AsyncSession, user_id: UUID
+):
+    # Two failures in a round usually mean the provider was down: a daily user must not lose
+    # the job for good. It moves to the new run, so it still waits in one run only.
     source = FakeSource([make_source_job("a")])
 
     with clock.freeze(NOW):
@@ -285,7 +289,9 @@ async def test_a_job_that_failed_screening_is_not_taken_again(session: AsyncSess
         await session.flush()
         second = await search_jobs_tool(session, [source], SETTINGS, user_id)
 
-    assert (second.already_seen, second.carried_over, second.to_screen) == (1, 0, 0)
+    assert (second.already_seen, second.carried_over, second.to_screen) == (0, 1, 1)
+    assert await _rows(session, first.run_id) == []
+    assert await _row_states(session, second.run_id) == ["pending"]
 
 
 async def test_unfinished_jobs_over_the_cap_stay_where_they_are(

@@ -15,8 +15,11 @@ from src.db.models import RunJob, SearchRun
 
 
 def _unfinished(stale_before: datetime) -> ColumnElement[bool]:
-    """Rows still waiting for screening: `pending`, or `processing` by a call that died."""
-    return (RunJob.status == "pending") | (
+    """Rows without a verdict that a new search takes over: `pending`, `processing` by a call
+    that died, or `failed`. A job fails after two attempts in one round, which usually means
+    the provider was down: retried by the next search, a daily user does not lose it for good,
+    and a job that always fails costs two cheap calls per search."""
+    return RunJob.status.in_(("pending", "failed")) | (
         (RunJob.status == "processing") & (RunJob.claimed_at < stale_before)
     )
 
@@ -32,9 +35,9 @@ async def job_ids_already_seen(
     on right now.
 
     A job judged with another profile is not seen: the user changed what they look for, so the
-    search judges it again. A job an earlier run left unscreened (the host timed out, the user
-    walked away) is not seen either: a new search takes it over. Jobs left over a previous cap
-    have no row at all.
+    search judges it again. A job an earlier run left without a verdict (the host timed out, the
+    user walked away, it failed) is not seen either: a new search takes it over. Jobs left over
+    a previous cap have no row at all.
     """
     rows = await session.scalars(
         select(RunJob.job_id).where(
