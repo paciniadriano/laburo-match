@@ -182,8 +182,8 @@ from src.sources.google_jobs import SPEC, GoogleJobsReplay, recorded_searches  #
 async def test_replay_serves_every_recorded_posting_once_whatever_the_query():
     result = await GoogleJobsReplay(recorded_searches()).fetch(SourceQuery(max_jobs=500))
     assert result.warnings == []
-    assert len(result.jobs) == 53  # unique across the recordings, empty answers add none
-    assert len({job.external_id for job in result.jobs}) == 53
+    assert len(result.jobs) == 59  # unique across the recordings, empty answers add none
+    assert len({job.external_id for job in result.jobs}) == 59
     assert {job.language for job in result.jobs} == {""}  # hl is not the posting language
     other = await GoogleJobsReplay(recorded_searches()).fetch(
         SourceQuery(max_jobs=500, target_roles=("Gardener",), country="NZ")

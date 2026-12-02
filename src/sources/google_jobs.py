@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import anyio
 import httpx
 
 from src.core import clock
@@ -179,6 +180,23 @@ def read_answer(payload: dict[str, Any]) -> tuple[list[SourceJob], str | None]:
     return [job for job in jobs if job is not None], None
 
 
+PAGE_SIZE = 10  # Google Jobs never returns more per page
+
+
+def next_page_token(payload: dict[str, Any]) -> str:
+    """The token of the page after this one, "" when there is no point asking for it.
+
+    A page that came short means Google has nothing more for the query, even when SerpApi still
+    offers a token (a "last week" answer with 6 jobs did). Fullness is counted on the raw
+    results, so a posting we could not read never stops the paging.
+    """
+    results = payload.get("jobs_results")
+    pagination = payload.get("serpapi_pagination")
+    if not isinstance(results, list) or len(results) < PAGE_SIZE:
+        return ""
+    return _text(pagination.get("next_page_token")) if isinstance(pagination, dict) else ""
+
+
 def _unique(batches: list[list[SourceJob]], max_jobs: int) -> list[SourceJob]:
     """First appearance wins, so a posting several searches found is kept once."""
     unique: dict[str, SourceJob] = {}
@@ -195,6 +213,15 @@ SERPAPI_URL = "https://serpapi.com/search"
 # roles are asked in parallel, so a slow search costs at most this long.
 TIMEOUT_SECONDS = 20.0
 MAX_ROLES = 3
+# Each role pages on its own while its last page came full, up to this many pages (each one a
+# search). Paged to its end on 2026-12-02, Front-End in Argentina ended at page 2 (17 jobs);
+# on 2026-11-30 its page 2 had still come full. Three pages hold that pool with a page to spare,
+# and a larger one (the US, a broad role) is only a relevance-ordered slice past it anyway.
+MAX_PAGES = 3
+# Pages of one role come one after another (each needs the previous token), so no new page
+# starts after this long: a slow Google must not eat the whole tool call. Measured pages took
+# 0.7 to 1.1 s, so this only stops an unusually slow answer.
+DEPTH_SECONDS = 10.0
 
 # Where Google Jobs can be asked, by the person's country: Google's own location name and the
 # `hl` that market needs. `hl` must be the market's language: in Argentina the same query gave
@@ -478,12 +505,43 @@ class GoogleJobsSource:
     async def _search(
         self, role: str, country: str, state: SourceState | None, allowance: Allowance
     ) -> tuple[list[SourceJob], str | None, RequestAnswer | None]:
-        """One request; its `RequestAnswer` only when Google really answered, so a failure
-        leaves the key due for the next search."""
-        if not await self._reserve(COUNTER, allowance.cap, allowance.period):
-            return [], f"{role!r}: search limit for this period reached; skipped.", None
+        """Page 1 of one role, then its next pages while Google still has full ones.
+
+        Its `RequestAnswer` only when page 1 really answered, so a failure leaves the key due
+        for the next search. A later page that fails ends the paging with a warning but keeps
+        what came: the key was answered, just not as deeply.
+        """
+        started = anyio.current_time()
         now = clock.now()
         params, incremental = plan_request(role, country, state, now)
+        first, jobs, warning = await self._ask(params, allowance)
+        if first is None:
+            return [], f"{role!r}: {warning}", None
+
+        token, page, problem = next_page_token(first), 1, None
+        while token and page < MAX_PAGES and anyio.current_time() - started < DEPTH_SECONDS:
+            page += 1
+            payload, more, warning = await self._ask(
+                {**params, "next_page_token": token}, allowance
+            )
+            if payload is None:
+                problem = f"{role!r} page {page}: {warning}"
+                break
+            jobs += more
+            token = next_page_token(payload)
+
+        jobs = _unique([jobs], len(jobs))
+        _, hl = MARKETS[country]
+        new_state = next_state(state, first, hl, incremental=incremental, found=len(jobs), now=now)
+        return jobs, problem, RequestAnswer(tuple(job.external_id for job in jobs), new_state)
+
+    async def _ask(
+        self, params: dict[str, str], allowance: Allowance
+    ) -> tuple[dict[str, Any] | None, list[SourceJob], str | None]:
+        """One search, reserved on the counter first (every page costs one): the answer and its
+        postings, or no answer and why."""
+        if not await self._reserve(COUNTER, allowance.cap, allowance.period):
+            return None, [], "search limit for this period reached; skipped."
         payload, warning = await get_json(
             self._client,
             SERPAPI_URL,
@@ -491,15 +549,9 @@ class GoogleJobsSource:
             timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
         )
         if payload is None:
-            return [], f"{role!r}: {warning}", None
+            return None, [], warning
         jobs, warning = read_answer(payload)
-        if warning:
-            return [], f"{role!r}: {warning}", None
-        _, hl = MARKETS[country]
-        new_state = next_state(
-            state, payload, hl, incremental=incremental, found=len(jobs), now=now
-        )
-        return jobs, None, RequestAnswer(tuple(job.external_id for job in jobs), new_state)
+        return (None, [], warning) if warning else (payload, jobs, None)
 
 
 # --- replaying the recordings ---------------------------------------------------------------
