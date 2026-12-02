@@ -22,6 +22,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY fixtures ./fixtures
+COPY data/geonames ./data/geonames
 COPY src ./src
 COPY docker/entrypoint.sh /entrypoint.sh
 

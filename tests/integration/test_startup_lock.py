@@ -1,9 +1,13 @@
 import threading
 import time
+from pathlib import Path
 
 from src.config.settings import get_settings
 from src.db.startup import migration_lock, run_startup
 from tests.guards import ensure_test_database
+
+# The small real subset: tests never load the full GeoNames snapshot.
+GEONAMES_SUBSET = Path(__file__).resolve().parents[2] / "fixtures" / "geonames"
 
 
 def test_two_starters_never_hold_the_lock_at_the_same_time():
@@ -32,5 +36,7 @@ def test_startup_is_idempotent_on_an_already_migrated_database():
     url = get_settings().test_database_url
     ensure_test_database(url)
 
-    run_startup(url)
-    run_startup(url)  # a second container starting later must not fail or change anything
+    run_startup(url, GEONAMES_SUBSET)
+    run_startup(
+        url, GEONAMES_SUBSET
+    )  # a second container starting later must not fail or change anything

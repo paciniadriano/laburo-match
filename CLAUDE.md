@@ -41,7 +41,7 @@ Capstone project for the Agentic AI Engineering course (MCP server track). The f
 | Observability | Opik (optional at runtime: the server works without a key) |
 | HTTP | One shared `httpx.AsyncClient` with timeouts |
 | PDF | `pdfminer.six` (MIT, `>=20251230`), parsed in a subprocess with a timeout. Never PyMuPDF (AGPL) |
-| Geography | GeoNames `cities500` snapshot (CC BY), loaded into Postgres |
+| Geography | GeoNames snapshot derived from its full dump (CC BY), loaded into Postgres |
 | Quality | ruff, pyright (basic), pre-commit, gitleaks |
 | Tests | pytest, pytest-asyncio, respx, real Postgres (separate test database) |
 | Deploy (phase 8) | Azure Container Apps, image in GitHub Container Registry, GitHub Actions CI/CD with OIDC |
@@ -81,7 +81,7 @@ Capstone project for the Agentic AI Engineering course (MCP server track). The f
 | `make record-fixtures` | Record every Get on Board page, scrub contact data, save fixtures (free; manual only) |
 | `make record-google-jobs` | Record a few real Google Jobs searches the same way (SPENDS SerpApi searches through the quota check; skips searches already recorded; manual only) |
 | `make scrub-fixtures` | Scrub contact data from fixtures added by hand |
-| `make update-geonames` | Download a fresh GeoNames snapshot and rewrite its `MANIFEST` (manual only) |
+| `make update-geonames` | Download GeoNames' full dump (420 MB, kept outside the repo), rewrite the snapshot and its `MANIFEST.json` (manual only) |
 
 ---
 
@@ -183,7 +183,7 @@ alembic/                 # migrations
 - Country, citizenships, work authorizations and modalities come from the profile; nothing is hardcoded → works for any country.
 - Nothing is fixed to a country: v1's source (Get on Board) and fixtures are centered on LATAM, so a user elsewhere gets fewer results until SerpApi (phase 4); widening coverage means adding sources and rows to the `config/data/` tables (for Google Jobs, a row in its adapter's market table), not changing code → LATAM is where the job supply and the test data are, not a limit of the design; a place the tables do not know only makes a job `doubtful`.
 - Remote, hybrid and on-site supported; hybrid/on-site require an office within the max commute distance from the user's confirmed home location or in an extra accepted city → covers local markets too. No relocation countries → user decision: out of scope. It is the last, decoupled block of phase 4 → it can be postponed without touching the rest.
-- Office locations are normalized by the LLM (city, region, ISO country; a list when the posting names several offices) and resolved with a pinned GeoNames `cities500` snapshot; distance is computed in code; unresolvable locations → `doubtful` → global coverage without hand-made zone tables.
+- Office locations are normalized by the LLM (city, region, ISO country; a list when the posting names several offices) and resolved with the pinned GeoNames snapshot; distance is computed in code; unresolvable locations → `doubtful` → global coverage without hand-made zone tables.
 - Hybrid/on-site whose office country is known and differs from the user's country is discarded even if the city is unknown; unknown country or unresolvable city in an acceptable country is `doubtful` → a border cannot be crossed daily, so waiting for a city adds nothing.
 - When the source declares modality and country (Get on Board's `remote_modality` and `countries`), the search prefilter discards those jobs as `office_abroad` (and remote jobs only for other countries as `residence_abroad`), before the cap and with no LLM call, whatever the prose says (user decision: the employer's own policy beats a company blurb such as "work globally") → the cap fills with possible jobs; in the demo data 20 of 30 jobs were hybrid in Chile, the model found the office city in only 7 of the 15 it called hybrid, and on the 15 hand-labelled postings the rule removes exactly the two labelled `not_eligible`.
 - A search queues every job that passes the filters, most relevant first; `MAX_NEW_JOBS_PER_SEARCH` (300) is only a safety limit → a job seeker wants everything they can apply to; an extraction costs about $0.00024, is paid once per job and is shared by every user, so the count is not what limits the wait.
@@ -302,7 +302,8 @@ alembic/                 # migrations
 - The CV is read by the LLM inside the `/upload` request, after the upload commits, in its own transaction; `build_profile` then answers from the stored reading and retries only a failed one → a reading takes 16–23 s on the CVs tested (about 200 output tokens/s) and a long CV could pass 50 s, beyond a host's 60 s cut, while a browser waits with no such limit; a provider outage never loses the uploaded CV.
 - `build_profile` creates the account on first use (an upsert on `users.external_id`); every other tool still fails with `PROFILE_REQUIRED` without one → setting up a profile is how a new user arrives, so it cannot require one.
 - CV stored in Postgres (`cv_files`), never on the container disk → Azure Container Apps filesystems are ephemeral.
-- GeoNames lives in a Postgres table (`geo_places`), not in memory → scale-to-zero cold starts never re-parse ~185k places.
+- GeoNames lives in a Postgres table (`geo_places`), not in memory → scale-to-zero cold starts never re-parse 620k places.
+- The GeoNames snapshot is filtered from the full dump by one rule: towns of 500+ people or seats of government, every neighbourhood (`PPLX`) and administrative areas down to the third level (provinces, partidos, comunas), Latin-script names only; ~21 MB, the one file excluded from the 1 MB commit hook → measured on 2026-12-02: 141 of 797 recorded postings name a neighbourhood or comuna (Las Condes 116, Santiago Centro, Providencia, Núñez, Vicente López…), and `cities500` lacked most of them because GeoNames gives them population 0 (Providencia too, so `cities5000` would lose it); the areas' admin codes nest (Bernal carries Partido de Quilmes' codes), which decides containment without polygons; a lookup takes 2 ms through a GIN index on the folded names, a load 35 s, only when the manifest's hash changes.
 - Deterministic tables are Python modules (`config/data/`), not YAML → typed, testable, no loader.
 - One usage/cost module for per-user quotas, global ceiling, SerpApi monthly cap, eval budget and cost display → one mechanism, five uses.
 - Migrations, checkpointer setup and the GeoNames load run at container start under one advisory lock → works locally and with multiple replicas.
