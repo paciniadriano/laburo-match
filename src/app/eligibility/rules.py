@@ -12,6 +12,7 @@ compared here; citizenship, the right to work and clearances in `requirements.py
 requirement is never compared: the profile does not record which visas a person holds.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from src.app.eligibility.declared import Declared, DeclaredSignal, read_declared
@@ -20,9 +21,10 @@ from src.app.eligibility.requirements import (
     check_requirement,
     is_us_payroll,
     quote_has_any,
+    text_has_any,
 )
 from src.app.eligibility.result import EligibilityResult
-from src.config.data.locations import COUNTRIES, EXCLUSION_MARKERS
+from src.config.data.locations import COUNTRIES, EXCLUSION_MARKERS, MODALITY_WORDS
 from src.core.places import resolve_places
 from src.models.job_facts import JobFacts, Restriction
 from src.models.profile import Constraints
@@ -333,6 +335,21 @@ def _modality_evidence(
     return facts.work_modality, quotes
 
 
+def _offered_quote(quotes: list[str], accepted: Sequence[str] | None) -> str:
+    """A quote that offers only a modality the user accepts, "" if none.
+
+    A posting may set the modality by place ("Buenos Aires: hibrido", "Resto del pais: 100%
+    remoto"): then the job depends on where the user lives and is never ruled out for its
+    modality. A quote that names other modalities too offers nothing: "2 dias presenciales + 3
+    dias remotos" is a hybrid job.
+    """
+    for quote in quotes:
+        named = {name for name, words in MODALITY_WORDS.items() if text_has_any(quote, words)}
+        if len(named) == 1 and named <= set(accepted or ()):
+            return quote
+    return ""
+
+
 def _modality_not_accepted(
     modality: str, quotes: list[str], constraints: Constraints, warnings: list[str]
 ) -> EligibilityResult | None:
@@ -371,10 +388,20 @@ def evaluate_eligibility(
         return _not_eligible(found, constraints)
 
     modality, modality_quotes = _modality_evidence(facts, declared, contradicted)
+    offered = _offered_quote(modality_quotes, constraints.accepted_modalities)
     rejected = _modality_not_accepted(modality, modality_quotes, constraints, found.warnings)
-    if rejected is not None:
+    if rejected is not None and not offered:
         return rejected
-    if modality in ("hybrid", "onsite"):
+    if offered and modality in ("hybrid", "onsite"):
+        found.issues.append(
+            _Issue(
+                f"The modality depends on where you live, and the posting offers work you "
+                f'accept somewhere ("{offered}").',
+                [offered],
+                recruiter_question="Which work modality would apply where I live?",
+            )
+        )
+    elif modality in ("hybrid", "onsite"):
         found.issues.append(
             _Issue(
                 f"The job is {modality.replace('onsite', 'on-site')}; "

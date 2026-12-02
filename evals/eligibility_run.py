@@ -3,6 +3,11 @@
 Source fields -> prefilter (code; a discard ends there, with no LLM call) -> posting text ->
 `job_extraction` (LLM) -> quote verification -> eligibility verdict (code). The facts are
 cached in the LLM layer (see `llm/eval_cache.py`), not in Postgres.
+
+Each item is judged for one or more profiles (`verdicts`: {"AR": ..., "BR": ...}), from one
+extraction, as in production: the facts belong to the job, the comparison to the user. An item
+is a spike fixture or a pasted text (`fixture`), or a Google Jobs recording plus the posting's
+`external_id`.
 """
 
 import ast
@@ -28,6 +33,7 @@ from src.llm.backend import Usage
 from src.llm.tasks import JOB_EXTRACTION
 from src.models.job_facts import JobFacts
 from src.models.profile import Constraints
+from src.sources import google_jobs
 from src.sources.base import SourceModality
 from src.sources.getonbrd import declared_residence, normalize_modality
 
@@ -42,14 +48,26 @@ REFERENCE_CONSTRAINTS = Constraints(
     work_authorizations=["AR"],
     accepted_modalities=["remote"],
 )
+# Profile independence: the same postings judged for someone in Brazil, so a verdict that does
+# not change with the user (or changes the wrong way) shows up.
+PROFILES: dict[str, Constraints] = {
+    "AR": REFERENCE_CONSTRAINTS,
+    "BR": Constraints(
+        country="BR",
+        citizenships=["BR"],
+        work_authorizations=["BR"],
+        accepted_modalities=["remote"],
+    ),
+}
+PREFILTERED = "Discarded by the search prefilter"
 
 
 @dataclass
 class RunReport:
-    outcomes: list[Outcome] = field(default_factory=list)
-    failed: dict[str, str] = field(default_factory=dict)  # job -> why it could not be judged
-    skipped_for_budget: list[str] = field(default_factory=list)
-    prefiltered: list[str] = field(default_factory=list)  # discarded before any LLM call
+    outcomes: list[Outcome] = field(default_factory=list)  # one per item and profile: "01@AR"
+    failed: dict[str, str] = field(default_factory=dict)  # item -> why it could not be judged
+    skipped_for_budget: list[str] = field(default_factory=list)  # items
+    prefiltered: list[str] = field(default_factory=list)  # "01@AR": discarded before any LLM call
     usage: Usage = field(default_factory=Usage)
 
 
@@ -64,6 +82,7 @@ class FixturePosting:
     modality: SourceModality  # what the source declared, as the adapter would store it
     location_text: str  # the source's countries, as the adapter would store them
     residence: str  # who may apply to a remote job, as the adapter would store it
+    source: str = "Get on Board"  # the label the evidence names
 
 
 def parse_fixture(fixture: str) -> FixturePosting | None:
@@ -122,46 +141,74 @@ def _declared(posting: FixturePosting | None) -> Declared | None:
     if posting is None or posting.modality == "unknown":
         return None
     offices = posting.location_text if posting.modality in ("hybrid", "onsite") else ""
-    return Declared("Get on Board", posting.modality, offices, posting.residence)
+    return Declared(posting.source, posting.modality, offices, posting.residence)
 
 
-async def classify(item: dict[str, Any], constraints: Constraints) -> tuple[Outcome, Usage]:
-    fixture = (REPO_ROOT / item["fixture"]).read_text()
-    reason = prefiltered_reason(parse_fixture(fixture), constraints)
-    if reason:
-        message = f"Discarded by the search prefilter ({reason}), before any LLM call."
-        return Outcome(item["job"], item["verdict"], "not_eligible", message), Usage()
-    text = posting_text_as_served(fixture)[:JOB_TEXT_MAX_CHARS]
-    posting = parse_fixture(fixture)
-    result = await llm.run(JOB_EXTRACTION.name, text)
+@dataclass(frozen=True)
+class EvalPosting:
+    text: str  # what the model reads, capped as in production
+    fields: FixturePosting | None  # the source's own fields; None for a pasted text
+
+
+def _google_posting(path: Path, external_id: str) -> EvalPosting:
+    """A recorded Google Jobs posting, parsed by the adapter as a search would store it."""
+    jobs, _ = google_jobs.read_answer(json.loads(path.read_text()))
+    job = next(job for job in jobs if job.external_id == external_id)
+    fields = FixturePosting(
+        job.title, job.body, job.modality, job.location_text, job.residence_text, "Google Jobs"
+    )
+    return EvalPosting(f"{job.title}\n{job.body}"[:JOB_TEXT_MAX_CHARS], fields)
+
+
+def load_posting(item: dict[str, Any]) -> EvalPosting:
+    path = REPO_ROOT / item["fixture"]
+    if "external_id" in item:
+        return _google_posting(path, item["external_id"])
+    fixture = path.read_text()
+    return EvalPosting(posting_text_as_served(fixture)[:JOB_TEXT_MAX_CHARS], parse_fixture(fixture))
+
+
+async def classify(item: dict[str, Any]) -> tuple[list[Outcome], Usage]:
+    """Every profile of one item. The prefilter depends on the profile, so it runs for each;
+    the extraction runs once, only if some profile still needs it."""
+    posting = load_posting(item)
+    outcomes: list[Outcome] = []
+    pending: list[tuple[str, str, Constraints]] = []
+    for profile, expected in item["verdicts"].items():
+        name, constraints = f"{item['job']}@{profile}", PROFILES[profile]
+        reason = prefiltered_reason(posting.fields, constraints)
+        if reason:
+            message = f"{PREFILTERED} ({reason}), before any LLM call."
+            outcomes.append(Outcome(name, expected, "not_eligible", message))
+        else:
+            pending.append((name, expected, constraints))
+    if not pending:
+        return outcomes, Usage()
+    result = await llm.run(JOB_EXTRACTION.name, posting.text)
     assert isinstance(result.output, JobFacts)
-    facts = verify_facts(result.output, text).facts  # quotes the model made up are dropped
-    verdict = evaluate_eligibility(facts, constraints, _declared(posting))
-    outcome = Outcome(item["job"], item["verdict"], verdict.verdict, verdict.reason)
-    return outcome, result.usage
+    facts = verify_facts(result.output, posting.text).facts  # made-up quotes are dropped
+    for name, expected, constraints in pending:
+        verdict = evaluate_eligibility(facts, constraints, _declared(posting.fields))
+        outcomes.append(Outcome(name, expected, verdict.verdict, verdict.reason))
+    return outcomes, result.usage
 
 
-async def run_items(
-    items: list[dict[str, Any]],
-    constraints: Constraints = REFERENCE_CONSTRAINTS,
-    concurrency: int = 4,
-) -> RunReport:
+async def run_items(items: list[dict[str, Any]], concurrency: int = 4) -> RunReport:
     report = RunReport()
     gate = asyncio.Semaphore(concurrency)
 
     async def one(item: dict[str, Any]) -> None:
         async with gate:
             try:
-                outcome, usage = await classify(item, constraints)
+                outcomes, usage = await classify(item)
             except BudgetExceededError:
                 report.skipped_for_budget.append(item["job"])
             except LLMOutputError as error:
                 report.failed[item["job"]] = error.message
             else:
-                report.outcomes.append(outcome)
+                report.outcomes.extend(outcomes)
                 report.usage += usage
-                if outcome.reason.startswith("Discarded by the search prefilter"):
-                    report.prefiltered.append(outcome.job)
+                report.prefiltered += [o.job for o in outcomes if o.reason.startswith(PREFILTERED)]
 
     await asyncio.gather(*(one(item) for item in items))
     report.outcomes.sort(key=lambda o: o.job)

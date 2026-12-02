@@ -1,0 +1,19 @@
+Senior React Developer
+
+About us
+Brightlane builds payment tools for small businesses across the Americas. Our product team of 30 people works fully remote and mostly async.
+
+The role
+You will build and maintain our merchant dashboard in React and TypeScript, working closely with design and backend engineers, and help us grow our design system.
+
+Location
+This position is 100% remote for candidates based in Latin America, except Brazil.
+
+Requirements
+- 5+ years of experience with React and TypeScript
+- Experience with design systems and web accessibility
+- Advanced English, written and spoken
+
+What we offer
+- Payment in USD as an independent contractor
+- Flexible hours and a yearly learning budget

@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from evals.eligibility_run import RunReport, parse_fixture, posting_text_as_served, run_items
+from evals.eligibility_run import (
+    RunReport,
+    load_posting,
+    parse_fixture,
+    posting_text_as_served,
+    run_items,
+)
 from evals.metrics.eligibility import Outcome, score
 from evals.suites.eligibility import format_report
 from src import llm
@@ -32,10 +38,13 @@ def _facts_for(messages: list[Message]):
     return make_facts(restrictions=[make_restriction(quotes=[LATAM_TEXT])])
 
 
-def _item(directory: Path, job: str, text: str, expected: str) -> dict[str, str]:
+def _item(directory: Path, job: str, text: str, expected: str, **profiles: str) -> dict:
+    """A posting judged for the Argentine profile, and for others named as keyword arguments
+    (`BR="not_eligible"`)."""
     path = directory / f"{job}.txt"
     path.write_text(text)
-    return {"job": job, "fixture": str(path), "verdict": expected}  # absolute: used as is
+    # absolute path: used as is
+    return {"job": job, "fixture": str(path), "verdicts": {"AR": expected, **profiles}}
 
 
 # --- scores ---------------------------------------------------------------------------------
@@ -90,11 +99,11 @@ async def test_the_runner_reads_each_posting_and_gets_the_verdict_from_code(
     report = await run_items(items, concurrency=2)
 
     assert [(o.job, o.predicted) for o in report.outcomes] == [
-        ("a", "eligible"),
-        ("b", "not_eligible"),
-        ("c", "not_eligible"),
+        ("a@AR", "eligible"),
+        ("b@AR", "not_eligible"),
+        ("c@AR", "not_eligible"),
     ]
-    assert score(report.outcomes).wrongly_discarded == ["c"]
+    assert score(report.outcomes).wrongly_discarded == ["c@AR"]
     assert report.usage == Usage(input_tokens=300, output_tokens=60)  # the fake's default x3
 
 
@@ -118,7 +127,7 @@ async def test_when_the_budget_is_spent_the_rest_is_skipped_and_listed(tmp_path:
     with llm.use_backend(BudgetedBackend(expensive, guard)):
         report = await run_items(items, concurrency=1)
 
-    assert [o.job for o in report.outcomes] == ["a"]
+    assert [o.job for o in report.outcomes] == ["a@AR"]
     assert report.skipped_for_budget == ["b", "c"]
     assert len(expensive.calls) == 1
 
@@ -169,6 +178,43 @@ async def test_a_job_the_prefilter_discards_costs_no_llm_call(tmp_path: Path, fa
 
     report = await run_items([item], concurrency=1)  # an LLM call would fail: nothing is scripted
 
-    assert [(o.job, o.predicted) for o in report.outcomes] == [("14", "not_eligible")]
-    assert report.prefiltered == ["14"]
+    assert [(o.job, o.predicted) for o in report.outcomes] == [("14@AR", "not_eligible")]
+    assert report.prefiltered == ["14@AR"]
     assert fake_llm.calls == []
+
+
+# --- several profiles, Google Jobs recordings ------------------------------------------------
+async def test_one_extraction_serves_every_profile_and_each_gets_its_own_verdict(
+    tmp_path: Path, fake_llm: FakeLLM
+):
+    argentina_only = "This a Full Remote job, the offer is available from: Argentina"
+
+    def argentina(messages: list[Message]):
+        return make_facts(
+            restrictions=[make_restriction(quotes=[argentina_only], places=["Argentina"])]
+        )
+
+    fake_llm.script(JOB_EXTRACTION.name, argentina)  # one call only: a second would fail
+    item = _item(tmp_path, "a", argentina_only, "eligible", BR="not_eligible")
+
+    report = await run_items([item], concurrency=1)
+
+    assert [(o.job, o.predicted) for o in report.outcomes] == [
+        ("a@AR", "eligible"),
+        ("a@BR", "not_eligible"),
+    ]
+    assert len(fake_llm.calls) == 1
+
+
+def test_a_google_jobs_item_is_read_from_its_recording_as_the_server_would_store_it():
+    item = {
+        "job": "g",
+        "fixture": "fixtures/sources/google_jobs/search-9.json",
+        "external_id": "yq9viAC51HWI2jF_AAAAAA==",
+        "verdicts": {"AR": "eligible"},
+    }
+
+    posting = load_posting(item)
+
+    assert posting.text.startswith("Front-End Developer\nThis a Full Remote job")
+    assert posting.fields is not None and posting.fields.source == "Google Jobs"

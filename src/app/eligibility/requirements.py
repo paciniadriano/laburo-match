@@ -33,7 +33,11 @@ class RequirementCheck:
 def quote_has_any(restriction: Restriction, markers: tuple[str, ...]) -> bool:
     """Whether the restriction's verified quotes contain one of the markers as whole words,
     ignoring case and accents: the employer's words decide, never the model's reading."""
-    text = fold(" ".join(restriction.quotes))
+    return text_has_any(" ".join(restriction.quotes), markers)
+
+
+def text_has_any(text: str, markers: tuple[str, ...]) -> bool:
+    text = fold(text)
     return any(
         re.search(rf"(?<![a-z0-9]){re.escape(marker)}(?![a-z0-9])", text) for marker in markers
     )

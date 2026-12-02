@@ -1,0 +1,18 @@
+Desenvolvedor(a) Front-end Pleno (React)
+
+A Vela Pagamentos é uma fintech brasileira que simplifica pagamentos para pequenos negócios.
+
+Modelo de trabalho: 100% remoto, exclusivamente para pessoas residentes no Brasil.
+
+O que você vai fazer
+- Desenvolver novas telas em React e TypeScript
+- Colaborar com design e back-end na definição de APIs
+- Escrever testes automatizados
+
+Requisitos
+- 3+ anos de experiência com React
+- Conhecimento de TypeScript, HTML e CSS
+
+Benefícios
+- Contratação CLT
+- Vale-refeição e plano de saúde

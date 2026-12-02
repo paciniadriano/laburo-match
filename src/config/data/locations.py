@@ -101,3 +101,19 @@ US_PAYROLL_MARKERS = ("w2", "w 2", "ssn", "social security")
 # Words that make a citizenship or work-authorization quote a security-clearance requirement,
 # compared with the profile's `security_clearance`. Whole words, folded.
 CLEARANCE_MARKERS = ("clearance", "ts/sci", "top secret", "polygraph")
+
+# Words that name a work modality, folded, whole words. A modality quote that names exactly one
+# modality, and it is one the user accepts, offers that work ("Resto del pais: 100% remoto"),
+# so a job whose modality depends on where you live is never ruled out. "Office" alone is not
+# here: "home office" means working from home.
+MODALITY_WORDS = {
+    "remote": (
+        "remote", "remotely", "remoto", "remota", "remotos", "remotas", "teletrabajo",
+        "work from home", "home office",
+    ),
+    "hybrid": ("hybrid", "hibrido", "hibrida", "hibridos", "hibridas"),
+    "onsite": (
+        "onsite", "on-site", "in-office", "in person", "in-person", "presencial", "presenciales",
+        "oficina", "oficinas",
+    ),
+}  # fmt: skip

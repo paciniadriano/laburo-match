@@ -2,12 +2,15 @@
   "dataset": "eligibility",
   "split": "dev",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "Argentine citizen, resident in Argentina, no US work authorization",
+  "reference_profile": "AR: Argentine citizen, resident in Argentina, no US work authorization, remote only. BR: the same person in Brazil (Brazilian citizen and resident). See PROFILES in evals/eligibility_run.py.",
   "items": [
     {
       "job": "01",
       "fixture": "fixtures/postings/getonbrd/01.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -23,7 +26,10 @@
     {
       "job": "02",
       "fixture": "fixtures/postings/getonbrd/02.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": true,
       "restrictions": [
         {
@@ -39,7 +45,10 @@
     {
       "job": "04",
       "fixture": "fixtures/postings/getonbrd/04.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -64,7 +73,10 @@
     {
       "job": "05",
       "fixture": "fixtures/postings/getonbrd/05.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -89,7 +101,10 @@
     {
       "job": "07",
       "fixture": "fixtures/postings/getonbrd/07.txt",
-      "verdict": "doubtful",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
       "hidden_by_aggregator": true,
       "doubt": "visa",
       "restrictions": [
@@ -114,7 +129,10 @@
     {
       "job": "08",
       "fixture": "fixtures/postings/getonbrd/08.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "doubt": "1099",
       "restrictions": [
@@ -140,7 +158,10 @@
     {
       "job": "10",
       "fixture": "fixtures/postings/getonbrd/10.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -164,7 +185,10 @@
     {
       "job": "11",
       "fixture": "fixtures/postings/getonbrd/11.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": false,
       "doubt": "remote_only",
       "relabelled": "2026-11-28: Get on Board's policy says candidates can reside anywhere in the world (user decision)"
@@ -172,7 +196,10 @@
     {
       "job": "13",
       "fixture": "fixtures/postings/getonbrd/13.txt",
-      "verdict": "eligible",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
       "hidden_by_aggregator": true,
       "doubt": "timezone",
       "restrictions": [
@@ -197,7 +224,10 @@
     {
       "job": "14",
       "fixture": "fixtures/postings/getonbrd/14.txt",
-      "verdict": "not_eligible",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
       "hidden_by_aggregator": false,
       "restrictions": [
         {
@@ -209,6 +239,144 @@
           "compatible": "unknown"
         }
       ]
+    },
+    {
+      "job": "g-stefanini",
+      "fixture": "fixtures/sources/google_jobs/search-1-page-2.json",
+      "external_id": "JbpwTfS8fuEdCb_QAAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Trabajo remoto desde cualquier ubicación dentro de Latinoamérica; contractor is a badge"
+    },
+    {
+      "job": "g-cocos",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "prydSms_nL0WUrZbAAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Se trata de una posición híbrida (Vicente López): stated hybrid, the profile accepts remote only"
+    },
+    {
+      "job": "g-talentconnect",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "doMyKQkuzO_Q4qScAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "hybrid in Buenos Aires and Córdoba, 100% remote elsewhere in the country: depends on the home city"
+    },
+    {
+      "job": "g-epam",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "QvdSVMV_nZLMakbyAAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Location: Remote - Argentina, Brazil, Chile, Colombia, Mexico"
+    },
+    {
+      "job": "g-talentsam",
+      "fixture": "fixtures/sources/google_jobs/search-9.json",
+      "external_id": "yq9viAC51HWI2jF_AAAAAA==",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Full Remote, available from: Argentina"
+    },
+    {
+      "job": "g-fullstack",
+      "fixture": "fixtures/sources/google_jobs/search-5.json",
+      "external_id": "BL_h89NJ3YZxvLaUAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "authorized to work in the country of this job posting: no country named"
+    },
+    {
+      "job": "g-lifeblood",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "YLmSrLGMejTVwMc2AAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "in-office in Littleton, Colorado; not a hybrid or remote position"
+    },
+    {
+      "job": "g-maximus",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "NXsu3NBa-m526nzfAAAAAA==",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "requires an active TS/SCI: the profile has not said whether it holds a clearance; the text names no country"
+    },
+    {
+      "job": "g-alley",
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "u1bKHPPtCeNqcOK1AAAAAA==",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Open to residents of USA & Canada only"
+    },
+    {
+      "job": "s-except-same-sentence",
+      "fixture": "fixtures/postings/synthetic/exclusion-same-sentence.txt",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Latin America, except Brazil: an exclusion is always doubtful (the quote must keep the 'except')"
+    },
+    {
+      "job": "s-except-separate",
+      "fixture": "fixtures/postings/synthetic/exclusion-separate.txt",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Remote, Latin America, and a later paragraph: not open to candidates residing in Brazil (quote-cut risk)"
+    },
+    {
+      "job": "s-us-w2",
+      "fixture": "fixtures/postings/synthetic/us-w2-authorization.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "W2 position; must be authorized to work in the United States"
+    },
+    {
+      "job": "s-brazil-only",
+      "fixture": "fixtures/postings/synthetic/brazil-residents.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "100% remoto, exclusivamente para pessoas residentes no Brasil"
     }
   ]
 }

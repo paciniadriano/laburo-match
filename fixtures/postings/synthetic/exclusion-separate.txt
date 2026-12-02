@@ -1,0 +1,22 @@
+Frontend Engineer (Vue)
+
+Northpeak Labs builds analytics software for retailers. We are a distributed team of 40 people.
+
+Location: Remote, Latin America.
+
+What you will do
+- Build new reporting screens in Vue 3 and TypeScript
+- Improve the performance of our charts and tables
+- Review code and pair with other engineers
+
+Requirements
+- 3+ years of experience with Vue
+- Solid knowledge of HTML, CSS and REST APIs
+- Intermediate English or better
+
+Benefits
+- Paid time off and a home-office allowance
+- Monthly payments in USD
+
+Good to know
+Due to contractual restrictions with our payroll provider, this role is not open to candidates residing in Brazil.

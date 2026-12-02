@@ -502,6 +502,41 @@ def test_a_posting_that_contradicts_itself_about_modality_stays_doubtful():
     assert result.verdict == "doubtful"
 
 
+def test_modalities_that_depend_on_where_you_live_never_rule_the_job_out():
+    by_place = make_restriction(
+        kind="modality",
+        quotes=[
+            "Buenos Aires: híbrido (2 veces por semana en oficina) - Flex",
+            "Resto del país: 100% remoto",
+        ],
+        places=["Buenos Aires", "Resto del país"],
+        place_scope="region",
+    )
+
+    result = verdict([LATAM, by_place], REMOTE_ONLY, work_modality="hybrid")
+
+    assert result.verdict == "doubtful"
+    assert "Resto del país: 100% remoto" in result.quotes
+    assert "where you live" in result.reason
+
+
+@pytest.mark.parametrize(
+    ("quote", "modality"),
+    [
+        ("Modalidad híbrida | 2 días presenciales + 3 días remotos", "hybrid"),
+        ("This is not a hybrid or remote position.", "onsite"),
+    ],
+)
+def test_a_remote_word_inside_an_office_statement_does_not_offer_remote_work(
+    quote: str, modality: str
+):
+    office = make_restriction(
+        kind="modality", quotes=[quote], places=[], place_scope="not_applicable"
+    )
+
+    assert verdict([LATAM, office], REMOTE_ONLY, work_modality=modality).verdict == "not_eligible"
+
+
 def test_without_accepted_modalities_in_the_profile_the_job_is_never_ruled_out_for_it():
     assert verdict([LATAM, HYBRID], AR, work_modality="hybrid").verdict == "doubtful"
 

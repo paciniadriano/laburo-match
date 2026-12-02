@@ -1,0 +1,16 @@
+Front-End Engineer (React)
+
+Harborview Health is a healthcare software company headquartered in Austin, Texas. This is a remote position.
+
+Responsibilities
+- Build patient-facing web features in React and TypeScript
+- Work with product and design to ship accessible interfaces
+- Write unit and end-to-end tests
+
+Qualifications
+- 4+ years of front-end experience
+- Experience with React, TypeScript and GraphQL
+
+Employment details
+- This is a W2 position with full benefits.
+- Candidates must be authorized to work in the United States. We are unable to sponsor visas.
