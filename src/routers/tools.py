@@ -148,4 +148,6 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
-            return await list_jobs_tool(session, state.sources, user_id, status, limit, offset)
+            return await list_jobs_tool(
+                session, state.sources, state.settings, user_id, status, limit, offset
+            )

@@ -1,6 +1,6 @@
 """`list_jobs` after real screening: what the user can look at, what was left out, and why."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -32,7 +32,7 @@ async def _screened_run(sessions: Sessions, jobs: int) -> tuple[UUID, UUID]:
 async def _list(sessions: Sessions, user_id: UUID, **arguments: object):
     async with sessions() as session:
         with clock.freeze(NOW):
-            return await list_jobs_tool(session, [], user_id, **arguments)  # pyright: ignore[reportArgumentType]
+            return await list_jobs_tool(session, [], SETTINGS, user_id, **arguments)  # pyright: ignore[reportArgumentType]
 
 
 async def test_every_judged_job_can_be_listed_page_by_page(committed_sessions: Sessions):
@@ -48,6 +48,25 @@ async def test_every_judged_job_can_be_listed_page_by_page(committed_sessions: S
     assert all(item.verdict == "eligible" and item.apply_url for item in first.items)
     assert first.items[0].source == "Get on Board"  # attribution the source requires
     assert "not legal advice" in first.disclaimer
+
+
+async def test_a_job_past_the_max_age_is_no_longer_listed(committed_sessions: Sessions):
+    # Someone who searches every day lists for months: a job judged on day one ages like any
+    # other, by the same rule the search prefilter applies.
+    user_id, run_id = await _screened_run(committed_sessions, 2)
+    async with committed_sessions() as session:
+        old_id = await session.scalar(
+            select(RunJob.job_id).where(RunJob.run_id == run_id, RunJob.position == 1)
+        )
+        await session.execute(
+            update(Job).where(Job.id == old_id).values(posted_at=NOW - timedelta(days=365))
+        )
+        await session.commit()
+
+    result = await _list(committed_sessions, user_id)
+
+    assert result.total == 1
+    assert [item.job_id for item in result.items] != [str(old_id)]
 
 
 async def test_what_the_prefilter_left_out_is_listed_apart_with_its_reason(

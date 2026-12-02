@@ -1,9 +1,10 @@
 """Deterministic filters that discard a job only when it cannot be useful."""
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from src.app.jobs.candidate import Candidate
+from src.core.job_age import too_old
 from src.core.places import resolve_places
 from src.core.text import fold
 
@@ -89,8 +90,7 @@ def prefilter_reason(
     ago, so that is a fact, not a guess. One we have just met is always kept: absence of
     information is never a reason to discard.
     """
-    published_by = candidate.posted_at or candidate.first_seen_at
-    if published_by is not None and now - published_by > timedelta(days=max_age_days):
+    if too_old(candidate.posted_at, candidate.first_seen_at, now, max_age_days):
         return "too_old"
     if office_abroad(candidate, country):
         return "office_abroad"

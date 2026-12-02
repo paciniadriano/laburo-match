@@ -4,7 +4,7 @@ Each job is shown with the user's most recent finished row across all their runs
 seen in several searches appears once, with its latest judgement. A latest verdict made with
 another profile is left out and only counted: the next search judges again whatever it still
 brings, and what it no longer brings (a role the user dropped) should stop showing. So is a job
-its source no longer lists (see `freshness`).
+its source no longer lists (see `freshness`), and one past the profile's maximum age.
 """
 
 from dataclasses import dataclass
@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.config.constants import PREFILTER_REASON_TEXT
+from src.core.job_age import too_old
 from src.core.relevance import title_relevance
 from src.db.models import Job, RunJob
 from src.models.listing import ListedJob, ListStatus
@@ -41,6 +42,7 @@ async def list_judged_jobs(
     now: datetime,
     target_roles: tuple[str, ...] = (),
     cutoffs: Cutoffs | None = None,
+    max_age_days: int | None = None,
 ) -> JudgedPage:
     """One page of jobs in `status`, with what was left out and why.
 
@@ -76,7 +78,12 @@ async def list_judged_jobs(
     )
     # Ordered in Python: title relevance is not something SQL can compute. A user has at most a
     # few hundred judged jobs, so reading them all to sort one page is cheap.
-    judged = rows.all()
+    judged = [
+        r
+        for r in rows.all()
+        if max_age_days is None
+        or not too_old(r[0].posted_at, r[0].first_seen_at, now, max_age_days)
+    ]
     listed = [r for r in judged if still_listed(r[0].source, r[0].last_seen_at, cutoffs or {})]
     ordered = sorted(listed, key=lambda r: _order(r[0], r[2], status, target_roles))
     page = ordered[offset : offset + limit]

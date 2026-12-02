@@ -47,7 +47,7 @@ async def _screened_run(sessions: Sessions, jobs: int) -> tuple[UUID, UUID]:
 async def _list(sessions: Sessions, user_id: UUID, source: IndexedFakeSource, at: datetime):
     async with sessions() as session:
         with clock.freeze(at):
-            result = await list_jobs_tool(session, [source], user_id)
+            result = await list_jobs_tool(session, [source], SETTINGS, user_id)
         await session.commit()
         return result
 

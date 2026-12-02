@@ -17,6 +17,7 @@ from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
 from src.app.search.plan import source_query
 from src.config.constants import LIST_JOBS_MAX_LIMIT
+from src.config.settings import Settings
 from src.core import clock
 from src.models.listing import ListJobsResult, ListStatus
 from src.sources.base import JobSource
@@ -25,12 +26,14 @@ from src.sources.base import JobSource
 async def list_jobs_tool(
     session: AsyncSession,
     sources: list[JobSource],
+    settings: Settings,
     user_id: UUID,
     status: ListStatus = "all",
     limit: int = 20,
     offset: int = 0,
 ) -> ListJobsResult:
-    # 1. The current profile tells which verdicts still apply and which titles go first.
+    # 1. The current profile tells which verdicts still apply, which jobs are too old to show
+    #    and which titles go first.
     judging = await load_judging_profile(session, user_id)
     current_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
     target_roles = judging.target_roles
@@ -53,6 +56,7 @@ async def list_jobs_tool(
         now,
         target_roles,
         unseen_cutoffs(sources, now),
+        judging.exclusions.max_job_age_days or settings.job_max_age_days,
     )
 
     # 4. Say whether there is more, and what the host should do with it.
