@@ -9,7 +9,7 @@ from src.models.cv_profile import (
     CvProfileDraft,
     CvSkill,
 )
-from src.models.job_facts import JobFacts, Restriction
+from src.models.job_facts import Flag, JobFacts, Requirement, Restriction
 from src.models.profile_update import (
     ConstraintsChange,
     ExclusionsChange,
@@ -26,6 +26,7 @@ def make_restriction(**changes: Any) -> Restriction:
         "quotes": ["Remote within Latin America"],
         "places": ["Latin America"],
         "place_scope": "region",
+        "excluded_places": [],
     }
     return Restriction(**{**base, **changes})
 
@@ -38,8 +39,31 @@ def make_facts(**changes: Any) -> JobFacts:
         "restrictions": [],
         "office_locations": [],
         "apply_email": "",
+        "requirements": [],
+        "seniority": [],
+        "flags": [],
     }
     return JobFacts(**{**base, **changes})
+
+
+def make_requirement(**changes: Any) -> Requirement:
+    base: dict[str, Any] = {
+        "text": "React",
+        "quote": "",
+        "type": "skill",
+        "required": "required",
+        "min_years": 0,
+        "qualifier": "",
+        "language": "",
+        "cefr": "",
+        "education_level": "",
+        "equivalent_experience_ok": False,
+    }
+    return Requirement(**{**base, **changes})
+
+
+def make_flag(**changes: Any) -> Flag:
+    return Flag(**{"kind": "works_for_client", "quote": "", **changes})
 
 
 def gob_item(external_id: str = "job-1", **attributes: Any) -> dict[str, Any]:
