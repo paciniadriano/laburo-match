@@ -106,7 +106,7 @@ async def locate_job(
     office_places: list[str] = []
     country_names: dict[str, str] = {}
     for place in _unread_restriction_places(facts):
-        if country := await country_of(session, place):
+        if country := await country_of(session, place, within=declared_country):
             country_names[place] = country
         elif modality in ("hybrid", "onsite") and _is_explicit_location(facts, place):
             office_places.append(place)

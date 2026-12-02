@@ -178,6 +178,18 @@ async def test_an_inferred_restriction_city_is_never_an_office(places: AsyncSess
     assert located.offices == [] and located.office_places == frozenset()
 
 
+async def test_a_barrio_named_like_a_far_country_is_not_that_country(places: AsyncSession):
+    # "Debes vivir en Monserrat" in a job declared in Argentina names a barrio of Buenos Aires,
+    # not the Caribbean territory: read as a country, it would rule out every Argentine.
+    facts = make_facts(restrictions=[make_restriction(places=["Monserrat"])])
+
+    located = await locate_job(
+        places, facts, "Debes vivir en Monserrat.", location_text="Argentina"
+    )
+
+    assert located.country_names == {}
+
+
 async def test_a_country_named_alone_is_its_country_never_a_village_of_its_name(
     places: AsyncSession,
 ):

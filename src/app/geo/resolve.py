@@ -74,7 +74,7 @@ async def resolve_place(
     not as the centre of a radius."""
     name, hints = _split(text)
     country, hints = await _country_hint(session, hints, country_code)
-    if await country_of(session, name):
+    if await country_of(session, name, within=country):
         return Resolution(place=None, choices=[])  # a country is not a place to measure from
     candidates = await find_places(session, name, country)
     if not candidates:
@@ -137,10 +137,15 @@ async def _country_hint(
     return country, rest
 
 
-async def country_of(session: AsyncSession, text: str) -> str:
+async def country_of(session: AsyncSession, text: str, within: str = "") -> str:
     """The country `text` names, whole: an ISO code, a country of the hand-made table (which
     also knows regions and traps such as "New Mexico"), else a country GeoNames names that way
-    in any language ("Japan", "Japón"). "" when it is not exactly one country."""
+    in any language ("Japan", "Japón"). "" when it is not exactly one country.
+
+    `within`: the country being looked in (the person's, or the job's). A name only GeoNames'
+    country rows know is a place when that country's map has a place of that name: Monserrat is
+    a barrio of Buenos Aires before it is the Caribbean territory of Montserrat. The table's
+    countries are always the country: Colombia has a town called Colombia."""
     if text.strip().upper() in ISO_COUNTRY_CODES:
         return text.strip().upper()
     resolved = resolve_places([text])
@@ -148,7 +153,10 @@ async def country_of(session: AsyncSession, text: str) -> str:
         if len(resolved.countries) == 1 and not resolved.unknown:
             return next(iter(resolved.countries))
         return ""
-    return await find_country(session, text)
+    found = await find_country(session, text)
+    if found and within and found != within and await find_places(session, text, within):
+        return ""
+    return found
 
 
 async def _near_hint(

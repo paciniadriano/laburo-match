@@ -192,6 +192,17 @@ async def test_a_country_is_never_a_place(places: AsyncSession):
     assert all(place.feature_code != "PCLI" for place in await find_places(places, "Japan"))
 
 
+async def test_a_place_of_the_country_beats_a_far_country_of_its_name(places: AsyncSession):
+    # Monserrat is a barrio of Buenos Aires; Montserrat, a territory in the Caribbean that only
+    # GeoNames' country rows know. Inside Argentina the barrio wins; elsewhere, the territory.
+    barrio = await _resolved(places, "Monserrat", "AR", as_area=True)
+
+    assert (barrio.name, barrio.country_code) == ("Monserrat", "AR")
+    assert await country_of(places, "Montserrat") == "MS"
+    assert await country_of(places, "Monserrat", within="AR") == ""
+    assert (await resolve_place(places, "Japan", "AR")).place is None  # no Japan in Argentina
+
+
 async def test_a_country_name_that_is_also_a_province_elsewhere_names_no_country(
     places: AsyncSession,
 ):
