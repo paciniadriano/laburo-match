@@ -23,6 +23,10 @@ RUN_TTL_HOURS = 24
 PROFILE_CHANGE_TTL_MINUTES = 60
 # Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
 SEARCH_FETCH_LIMIT = 500
+# A search asks the sources for the first this many target roles (user decision, 2026-12-02):
+# each role is its own Google Jobs search of up to 3 paid pages, and the quota is shared by
+# every user. The others are named in the search's warnings and in the profile preview.
+MAX_SEARCHED_ROLES = 5
 
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2

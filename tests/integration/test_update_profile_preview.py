@@ -88,6 +88,18 @@ async def test_a_preview_shows_the_change_and_writes_nothing_to_the_profile(
     assert profile.preferences["target_roles"] == ROLES[:2]  # untouched until applied
 
 
+async def test_more_than_five_roles_preview_with_a_note_on_which_are_searched(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    roles = ["Frontend", "Backend", "Full-Stack", "Mobile", "QA", "AI Engineer"]
+    fake_llm.script(TASK, make_diff(preferences={"target_roles": roles}))
+
+    result = await preview_profile_change_tool(session, user_id, "add AI Engineer")
+
+    assert result.status == "preview"
+    assert any("first 5" in note and "AI Engineer" in note for note in result.notes)
+
+
 async def test_the_model_sees_the_current_profile_and_the_request(
     session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
 ):

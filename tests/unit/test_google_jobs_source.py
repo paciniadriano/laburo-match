@@ -18,7 +18,6 @@ from src.sources.google_jobs import (
     COUNTER,
     MARKETS,
     MAX_PAGES,
-    MAX_ROLES,
     SERPAPI_URL,
     GoogleJobsSource,
     build_request,
@@ -105,10 +104,10 @@ def test_every_market_has_a_location_and_a_two_letter_language():
         assert len(hl) == 2 and hl.islower()
 
 
-def test_roles_are_asked_once_each_ignoring_case_and_spacing_and_capped():
+def test_roles_are_asked_once_each_ignoring_case_and_spacing():
+    # How many roles a search asks for is the plan's decision (`MAX_SEARCHED_ROLES`).
     roles = ("Frontend Dev", "frontend  dev", "React Developer", "UI Engineer", "Designer", "")
-    assert distinct_roles(roles) == ["Frontend Dev", "React Developer", "UI Engineer"]
-    assert len(distinct_roles(roles)) == MAX_ROLES
+    assert distinct_roles(roles) == ["Frontend Dev", "React Developer", "UI Engineer", "Designer"]
 
 
 async def test_the_request_carries_the_key_and_the_postings_are_read(

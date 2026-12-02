@@ -5,11 +5,11 @@ from uuid import uuid4
 import pytest
 
 from src.app.jobs.candidate import Candidate
-from src.app.search.plan import build_plan
+from src.app.search.plan import build_plan, source_query
 from src.app.search.prefilter import office_abroad, prefilter_reason, residence_abroad
 from src.app.search.relevance import rank
 from src.core.relevance import title_relevance
-from src.models.profile import Preferences
+from src.models.profile import Constraints, Preferences
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 ROLES = ("Frontend Engineer", "Full-Stack Developer")
@@ -176,6 +176,24 @@ def test_a_plan_without_roles_still_searches():
 
     assert plan.target_roles == ()
     assert "any role" in plan.summary()
+
+
+def test_a_search_asks_for_the_first_five_roles_and_names_the_others():
+    # Each role is a paid Google Jobs search (up to 3 pages): five at most, and never silently.
+    roles = ["Frontend", "Backend", "Full-Stack", "Mobile", "QA", "AI Engineer", "Data"]
+
+    plan = build_plan(Preferences(target_roles=roles))
+
+    assert plan.target_roles == ("Frontend", "Backend", "Full-Stack", "Mobile", "QA")
+    assert plan.left_out == ("AI Engineer", "Data")
+    assert "AI Engineer, Data" in plan.warning()
+    assert source_query(tuple(roles), Constraints(country="AR")).target_roles == plan.target_roles
+
+
+def test_five_roles_or_fewer_leave_nothing_out():
+    plan = build_plan(Preferences(target_roles=["Frontend", "Backend"]))
+
+    assert (plan.left_out, plan.warning()) == ((), "")
 
 
 # --- office abroad -------------------------------------------------------------------------

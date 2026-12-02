@@ -25,6 +25,7 @@ class UpdateProfileResult(BaseModel):
     office_areas: list[str] = []
     not_applied: list[str] = []  # parts taken out, with the reason
     not_understood: list[str] = []  # parts that fit no field, in the user's words
+    notes: list[str] = []  # what the user should know about the change ("only 5 roles…")
     # After applying:
     is_complete: bool = False
     missing_required_fields: list[str] = []

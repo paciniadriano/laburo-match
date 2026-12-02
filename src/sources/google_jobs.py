@@ -212,7 +212,6 @@ SERPAPI_URL = "https://serpapi.com/search"
 # Google Jobs answers in a few seconds, sometimes far more; one tool call has about 30 s, and
 # roles are asked in parallel, so a slow search costs at most this long.
 TIMEOUT_SECONDS = 20.0
-MAX_ROLES = 3
 # Each role pages on its own while its last page came full, up to this many pages (each one a
 # search). Paged to its end on 2026-12-02, Front-End in Argentina ended at page 2 (17 jobs);
 # on 2026-11-30 its page 2 had still come full. Three pages hold that pool with a page to spare,
@@ -262,14 +261,15 @@ def _same_query(role: str) -> str:
 
 
 def distinct_roles(roles: tuple[str, ...]) -> list[str]:
-    """One query per distinct role, at most `MAX_ROLES`, each in the spelling the user wrote
-    first: Google already matches spellings and synonyms, so more would only spend credits."""
+    """One query per distinct role, each in the spelling the user wrote first: Google already
+    matches spellings and synonyms, so more would only spend credits. How many roles a search
+    asks for is the plan's decision (`MAX_SEARCHED_ROLES`)."""
     seen: dict[str, str] = {}
     for role in roles:
         cleaned = " ".join(role.split())
         if cleaned:
             seen.setdefault(_same_query(cleaned), cleaned)
-    return list(seen.values())[:MAX_ROLES]
+    return list(seen.values())
 
 
 def build_request(role: str, country: str) -> dict[str, str]:

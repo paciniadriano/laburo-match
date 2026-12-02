@@ -31,6 +31,7 @@ from src.app.profile.diff import (
 from src.app.profile.labels import check_labels
 from src.app.profile.store import active_evidence, refresh_completeness, stored_suggestions
 from src.app.profile.update_parse import parse_change
+from src.app.search.plan import roles_left_out_note, searched_roles
 from src.app.search.runs import has_search_runs
 from src.config.constants import PROFILE_CHANGE_TTL_MINUTES
 from src.config.settings import get_settings
@@ -41,11 +42,11 @@ from src.models.profile_update import ProfileDiff
 from src.models.update_profile import UpdateProfileResult
 
 PREVIEW_HINT = (
-    "Show these changes to the user in plain words, with what each office area covers and "
-    "anything not applied or not understood, and ask them to confirm. Only after they say "
-    "yes, call update_profile with apply=true and this change_id. If they correct something, "
-    "call update_profile again with their whole answer, corrected: the new preview replaces "
-    "this one."
+    "Show these changes to the user in plain words, with what each office area covers, the "
+    "notes, and anything not applied or not understood, and ask them to confirm. Only after "
+    "they say yes, call update_profile with apply=true and this change_id. If they correct "
+    "something, call update_profile again with their whole answer, corrected: the new preview "
+    "replaces this one."
 )
 APPLIED_HINT = (
     "Saved. Tell the user in one line. If earlier_results_stale is true, say that earlier job "
@@ -92,7 +93,8 @@ async def preview_profile_change_tool(
     areas = await _resolve_areas(session, labels.diff, current)
     diff, invalid = drop_invalid_fields(current, _with_area_labels(labels.diff, areas))
     new_areas = _new_areas(diff, areas)
-    fields = field_changes(current, apply_field_changes(current, diff, new_areas))
+    updated = apply_field_changes(current, diff, new_areas)
+    fields = field_changes(current, updated)
     not_applied = labels.not_applied + (areas.not_applied if areas else []) + invalid
     if not preview.has_changes(fields, diff):
         return UpdateProfileResult(
@@ -118,6 +120,7 @@ async def preview_profile_change_tool(
         office_areas=await _area_lines(session, areas, new_areas),
         not_applied=not_applied,
         not_understood=diff.not_understood,
+        notes=_notes(updated),
         next_step_hint=PREVIEW_HINT,
     )
 
@@ -186,6 +189,13 @@ def _new_areas(diff: ProfileDiff, areas: AreaCheck | None) -> list[OfficeArea] |
     if areas is None or diff.constraints.office_areas is None:
         return None
     return areas.areas
+
+
+def _notes(updated: ProfileBlocks) -> list[str]:
+    """What the user should know about the profile they are about to save."""
+    roles = tuple(updated.preferences.target_roles or ())
+    note = roles_left_out_note(roles[len(searched_roles(roles)) :])
+    return [note] if note else []
 
 
 async def _area_lines(
