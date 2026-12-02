@@ -1,0 +1,18 @@
+Desarrollador/a Front-end Semi Senior (React)
+
+Cordillera Labs es una startup chilena que construye herramientas de logística para pymes.
+
+Modalidad: 100% remoto. Debes vivir en Santiago, ya que una vez por trimestre nos juntamos en persona.
+
+Qué vas a hacer
+- Construir pantallas en React y TypeScript
+- Trabajar con diseño en el sistema de componentes
+- Escribir tests automatizados
+
+Requisitos
+- 2+ años de experiencia con React
+- Conocimientos de TypeScript, HTML y CSS
+
+Beneficios
+- Contrato indefinido
+- Seguro complementario de salud

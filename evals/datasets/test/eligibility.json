@@ -2,7 +2,7 @@
   "dataset": "eligibility",
   "split": "test",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "AR (and BR where labelled): see PROFILES in evals/eligibility_run.py.",
+  "reference_profile": "AR (and BR where labelled): see PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km.",
   "items": [
     {
       "job": "03",
@@ -115,6 +115,36 @@
       },
       "labelled": "2026-12-02, before any extraction run",
       "why": "Location: Remote - a list of Latin American countries including Argentina and Brazil"
+    },
+    {
+      "job": "gob-42labs-3-cities",
+      "fixture": "fixtures/sources/getonbrd/programming/page-1.json",
+      "external_id": "technical-lead-python-aws-api-42labs-santiago-vina-del-mar-rancagua",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Santiago, Viña del Mar and Rancagua"
+    },
+    {
+      "job": "gob-duoc-concepcion",
+      "fixture": "fixtures/sources/getonbrd/machine-learning-ai/page-1.json",
+      "external_id": "computer-vision-con-deep-learning-concepcion-diurno-duoc-uc-concepcion",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared on-site in Concepción, ~430 km away"
+    },
+    {
+      "job": "g-nunez-2",
+      "fixture": "fixtures/sources/google_jobs/search-8.json",
+      "external_id": "oH3PN_tHZV6hpb-KAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "zona de trabajo: Núñez, Ciudad Autónoma de Buenos Aires"
     }
   ]
 }

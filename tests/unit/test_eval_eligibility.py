@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 from evals.eligibility_run import (
+    AREAS,
+    PROFILES,
     RunReport,
     load_posting,
     parse_fixture,
@@ -218,3 +220,25 @@ def test_a_google_jobs_item_is_read_from_its_recording_as_the_server_would_store
 
     assert posting.text.startswith("Front-End Developer\nThis a Full Remote job")
     assert posting.fields is not None and posting.fields.source == "Google Jobs"
+
+
+def test_a_recorded_get_on_board_item_carries_its_declared_office():
+    item = {
+        "job": "gob",
+        "fixture": "fixtures/sources/getonbrd/programming/page-5.json",
+        "external_id": "ingeniero-a-de-software-c-c-atentus-cordoba-buenos-aires-mendoza-santiago",
+        "verdicts": {"AR-H": "eligible"},
+    }
+
+    posting = load_posting(item)
+
+    assert posting.fields is not None and posting.fields.source == "Get on Board"
+    assert posting.fields.modality == "hybrid"
+    assert posting.fields.office_text.startswith("Córdoba, Argentina; Buenos Aires, Argentina")
+    assert posting.text.startswith("Ingeniero/a de Software C/C++\n")
+
+
+def test_the_office_work_profiles_exist_and_get_their_areas_only_from_the_database():
+    # Without a database their areas stay unset; `with_areas` resolves them for a real run.
+    assert PROFILES["AR-H"].office_areas is None
+    assert set(AREAS) == {"AR-H", "CL-H"} <= set(PROFILES)

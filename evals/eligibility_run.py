@@ -29,6 +29,7 @@ from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.jobs.candidate import Candidate
 from src.app.jobs.verify import verify_facts
+from src.app.profile.areas import resolve_office_areas
 from src.app.search.prefilter import prefilter_reason
 from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.core import clock
@@ -37,7 +38,8 @@ from src.llm.backend import Usage
 from src.llm.tasks import JOB_EXTRACTION
 from src.models.job_facts import JobFacts
 from src.models.profile import Constraints
-from src.sources import google_jobs
+from src.models.profile_update import AreaRequest
+from src.sources import getonbrd, google_jobs
 from src.sources.base import SourceModality
 from src.sources.getonbrd import declared_residence, normalize_modality
 
@@ -62,8 +64,43 @@ PROFILES: dict[str, Constraints] = {
         work_authorizations=["BR"],
         accepted_modalities=["remote"],
     ),
+    # Office work: someone in Palermo (Buenos Aires) and someone in Las Condes (Santiago), who
+    # go to an office up to 10 km away. Their areas are resolved at run time, as `update_profile`
+    # resolves them (`AREAS`).
+    "AR-H": Constraints(
+        country="AR",
+        citizenships=["AR"],
+        work_authorizations=["AR"],
+        accepted_modalities=["remote", "hybrid", "onsite"],
+    ),
+    "CL-H": Constraints(
+        country="CL",
+        citizenships=["CL"],
+        work_authorizations=["CL"],
+        accepted_modalities=["remote", "hybrid", "onsite"],
+    ),
 }
 PREFILTERED = "Discarded by the search prefilter"
+
+AREAS: dict[str, list[AreaRequest]] = {
+    "AR-H": [AreaRequest(place="Palermo, Buenos Aires", radius_km=10)],
+    "CL-H": [AreaRequest(place="Las Condes", radius_km=10)],
+}
+
+
+async def with_areas(
+    sessions: async_sessionmaker[AsyncSession], profiles: dict[str, Constraints]
+) -> dict[str, Constraints]:
+    """The profiles with their office areas resolved against GeoNames."""
+    resolved = dict(profiles)
+    async with sessions() as session:
+        for name, requests in AREAS.items():
+            base = profiles[name]
+            check = await resolve_office_areas(session, requests, base.country or "", 30)
+            if check.not_applied:
+                raise ValueError(f"profile {name}: {check.not_applied}")
+            resolved[name] = base.model_copy(update={"office_areas": check.areas})
+    return resolved
 
 
 @dataclass
@@ -165,8 +202,26 @@ def _google_posting(path: Path, external_id: str) -> EvalPosting:
     return EvalPosting(f"{job.title}\n{job.body}"[:JOB_TEXT_MAX_CHARS], fields)
 
 
+def _getonbrd_posting(path: Path, external_id: str) -> EvalPosting:
+    """A recorded Get on Board job, parsed by the adapter as a search would store it."""
+    items = json.loads(path.read_text())["data"]
+    job = next(j for j in map(getonbrd.parse_job, items) if j and j.external_id == external_id)
+    fields = FixturePosting(
+        job.title,
+        job.body,
+        job.modality,
+        job.location_text,
+        job.residence_text,
+        "Get on Board",
+        job.office_text,
+    )
+    return EvalPosting(f"{job.title}\n{job.body}"[:JOB_TEXT_MAX_CHARS], fields)
+
+
 def load_posting(item: dict[str, Any]) -> EvalPosting:
     path = REPO_ROOT / item["fixture"]
+    if "external_id" in item and "getonbrd" in item["fixture"]:
+        return _getonbrd_posting(path, item["external_id"])
     if "external_id" in item:
         return _google_posting(path, item["external_id"])
     fixture = path.read_text()
@@ -174,7 +229,9 @@ def load_posting(item: dict[str, Any]) -> EvalPosting:
 
 
 async def classify(
-    item: dict[str, Any], sessions: async_sessionmaker[AsyncSession] | None
+    item: dict[str, Any],
+    sessions: async_sessionmaker[AsyncSession] | None,
+    profiles: dict[str, Constraints] = PROFILES,
 ) -> tuple[list[Outcome], Usage]:
     """Every profile of one item. The prefilter depends on the profile, so it runs for each;
     the extraction runs once, only if some profile still needs it."""
@@ -182,7 +239,7 @@ async def classify(
     outcomes: list[Outcome] = []
     pending: list[tuple[str, str, Constraints]] = []
     for profile, expected in item["verdicts"].items():
-        name, constraints = f"{item['job']}@{profile}", PROFILES[profile]
+        name, constraints = f"{item['job']}@{profile}", profiles[profile]
         reason = prefiltered_reason(posting.fields, constraints)
         if reason:
             message = f"{PREFILTERED} ({reason}), before any LLM call."
@@ -204,6 +261,7 @@ async def classify(
                 posting.text,
                 fields.office_text if fields else "",
                 fields.location_text if fields else "",
+                fields.modality if fields else "unknown",
             )
     for name, expected, constraints in pending:
         verdict = evaluate_eligibility(facts, constraints, _declared(fields), located)
@@ -219,11 +277,12 @@ async def run_items(
     """`sessions` reach the database where GeoNames is loaded; None skips locating jobs."""
     report = RunReport()
     gate = asyncio.Semaphore(concurrency)
+    profiles = await with_areas(sessions, PROFILES) if sessions is not None else PROFILES
 
     async def one(item: dict[str, Any]) -> None:
         async with gate:
             try:
-                outcomes, usage = await classify(item, sessions)
+                outcomes, usage = await classify(item, sessions, profiles)
             except BudgetExceededError:
                 report.skipped_for_budget.append(item["job"])
             except LLMOutputError as error:

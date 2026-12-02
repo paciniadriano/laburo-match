@@ -2,7 +2,7 @@
   "dataset": "eligibility",
   "split": "dev",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "AR: Argentine citizen, resident in Argentina, no US work authorization, remote only. BR: the same person in Brazil (Brazilian citizen and resident). See PROFILES in evals/eligibility_run.py.",
+  "reference_profile": "AR: Argentine citizen, resident in Argentina, no US work authorization, remote only. BR: the same person in Brazil (Brazilian citizen and resident). See PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km.",
   "items": [
     {
       "job": "01",
@@ -377,6 +377,118 @@
       },
       "labelled": "2026-12-02, before any extraction run",
       "why": "100% remoto, exclusivamente para pessoas residentes no Brasil"
+    },
+    {
+      "job": "gob-witi-condes",
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "arquitecto-a-cloud-security-hands-on-witi-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared Santiago; text: 2 días presenciales en oficina en Alto Las Condes, or reside in Santiago; Las Condes is inside the 10 km area"
+    },
+    {
+      "job": "gob-prontopaga-santiago",
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "cybersecurity-technical-lead-prontopaga-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Santiago, no neighbourhood: the city's centre is ~9 km from Las Condes, within 10 km (approximate)"
+    },
+    {
+      "job": "gob-ittecture-antofagasta",
+      "fixture": "fixtures/sources/getonbrd/technical-support/page-1.json",
+      "external_id": "ingeniero-de-sistemas-ittecture-spa-antofagasta",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid with base in Antofagasta, ~1,100 km away"
+    },
+    {
+      "job": "gob-usercode-19-cities",
+      "fixture": "fixtures/sources/getonbrd/sysadmin-devops-qa/page-2.json",
+      "external_id": "analista-qa-usercode-spa-santiago",
+      "verdicts": {
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in 19 Chilean cities and regions, Santiago among them"
+    },
+    {
+      "job": "gob-bc-buenos-aires",
+      "fixture": "fixtures/sources/getonbrd/programming/page-6.json",
+      "external_id": "front-end-developer-senior-react-next-js-bc-tecnologia-buenos-aires",
+      "verdicts": {
+        "AR-H": "eligible",
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Buenos Aires (~5 km from Palermo); the recruiter's template also mentions Las Condes; for CL-H the office is in another country"
+    },
+    {
+      "job": "gob-atentus-4-cities",
+      "fixture": "fixtures/sources/getonbrd/programming/page-5.json",
+      "external_id": "ingeniero-a-de-software-c-c-atentus-cordoba-buenos-aires-mendoza-santiago",
+      "verdicts": {
+        "AR-H": "eligible",
+        "CL-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared hybrid in Córdoba, Buenos Aires, Mendoza and Santiago: Buenos Aires for AR-H, Santiago for CL-H"
+    },
+    {
+      "job": "g-florida-vicente-lopez",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "prydSms_nL0WUrZbAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "posición híbrida, oficinas en Florida, Vicente López, ~8 km from Palermo (Florida is missing from the snapshot: a known limit)"
+    },
+    {
+      "job": "g-barracas",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "GExRt5JT3LUAabDkAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "trabajar en nuestras oficinas en el barrio de Barracas, CABA, ~8 km from Palermo"
+    },
+    {
+      "job": "g-san-isidro",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "WwOguDd7qoTeDD8VAAAAAA==",
+      "verdicts": {
+        "AR-H": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "Híbrido - San Isidro: the city's centre is ~16 km from Palermo, past 10 km but within the city slack"
+    },
+    {
+      "job": "g-nunez",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "dIZyEdQNLAxdIhaNAAAAAA==",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "zona de trabajo: Núñez, CABA, ~5 km from Palermo"
+    },
+    {
+      "job": "s-live-in-santiago",
+      "fixture": "fixtures/postings/synthetic/live-in-santiago.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "CL-H": "doubtful"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "100% remoto, debes vivir en Santiago: another country for AR; for CL-H the code knows the areas, not whether that counts as living in Santiago"
     }
   ]
 }
