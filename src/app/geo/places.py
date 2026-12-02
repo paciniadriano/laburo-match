@@ -6,15 +6,18 @@ which know the context; these are the pieces they share.
 
 import math
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.geo.load import without_area_word
 from src.core.text import fold
 from src.db.models import GeoPlace
 from src.models.place import Place
 
 EARTH_RADIUS_KM = 6371.0088  # mean radius (IUGG)
 MAX_CANDIDATES = 50  # "Miguel Hidalgo" names over 100 places in Mexico; the biggest come first
+KM_PER_DEGREE = 111.32  # of latitude; a degree of longitude is this times cos(latitude)
+NOTABLE_TOWN = 10_000  # towns this big are worth naming in "what a radius covers"
 
 
 async def find_places(session: AsyncSession, name: str, country_code: str = "") -> list[Place]:
@@ -46,6 +49,48 @@ async def describe_place(session: AsyncSession, place: Place) -> str:
             .limit(1)
         )
     return ", ".join(part for part in (place.name, region, place.country_code) if part)
+
+
+async def places_within(session: AsyncSession, centre: Place, radius_km: float) -> list[Place]:
+    """The places a person recognises within `radius_km` of `centre`, in its country, most
+    populous first, one per name: partidos, comunas and barrios (areas below the first level),
+    neighbourhoods and towns of `NOTABLE_TOWN` people or more. What a radius covers, said with
+    names, so the centre itself, provinces and areas named by letters ("Municipio G") are left
+    out.
+
+    A box on latitude and longitude narrows the rows in SQL; the exact distance decides.
+    """
+    lat_span = radius_km / KM_PER_DEGREE
+    lon_span = radius_km / (KM_PER_DEGREE * max(math.cos(math.radians(centre.lat)), 0.01))
+    rows = await session.scalars(
+        select(GeoPlace)
+        .where(
+            GeoPlace.country_code == centre.country_code,
+            GeoPlace.lat.between(centre.lat - lat_span, centre.lat + lat_span),
+            GeoPlace.lon.between(centre.lon - lon_span, centre.lon + lon_span),
+            or_(
+                GeoPlace.feature_code.in_(("ADM2", "ADM3", "PPLX")),
+                GeoPlace.population >= NOTABLE_TOWN,
+            ),
+            GeoPlace.feature_code != "ADM1",
+        )
+        .order_by(GeoPlace.population.desc(), GeoPlace.geonameid)
+    )
+    centre_key = without_area_word(fold(centre.name))
+    within: dict[str, Place] = {}
+    for place in map(_place, rows):
+        key = without_area_word(fold(place.name))
+        if key in within or key == centre_key or _named_by_letters(key):
+            continue  # Partido de Quilmes and Quilmes are one name
+        if distance_km(centre, place) <= radius_km:
+            within[key] = place
+    return list(within.values())
+
+
+def _named_by_letters(key: str) -> bool:
+    """Montevideo's municipios are named by letters ("municipio g", "municipio ch"): nothing a
+    person knows."""
+    return len(key.split()[-1]) <= 2
 
 
 def _place(row: GeoPlace) -> Place:

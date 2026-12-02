@@ -2,7 +2,7 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.geo.places import describe_place
+from src.app.geo.places import describe_place, places_within
 from src.app.geo.resolve import resolve_place
 
 
@@ -122,3 +122,24 @@ async def test_a_place_is_described_with_its_province(places: AsyncSession):
 
     assert await describe_place(places, quilmes) == "Quilmes, Buenos Aires, AR"
     assert await describe_place(places, mendoza) == "San Martín, Mendoza Province, AR"
+
+
+async def test_a_radius_is_described_by_the_places_it_covers(places: AsyncSession):
+    palermo = await _resolved(places, "Palermo", "AR")
+
+    covered = [place.name for place in await places_within(places, palermo, 10)]
+
+    assert covered[0] == "Buenos Aires"  # most populous first
+    assert {"Belgrano", "Partido de Vicente López"} <= set(covered)
+    assert "Palermo" not in covered  # the centre itself
+    assert "Ciudad Autónoma de Buenos Aires" not in covered  # a first-level area
+    assert "Quilmes" not in covered and "Partido de Quilmes" not in covered  # ~20 km away
+    assert len(covered) == len(set(covered))
+
+
+async def test_a_place_and_its_area_of_the_same_name_are_listed_once(places: AsyncSession):
+    palermo = await _resolved(places, "Palermo", "AR")
+
+    covered = [place.name for place in await places_within(places, palermo, 15)]
+
+    assert covered.count("Partido de Avellaneda") + covered.count("Avellaneda") == 1

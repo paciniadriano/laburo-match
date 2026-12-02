@@ -48,12 +48,13 @@ def names_of(row: PlaceRow) -> list[str]:
     only by that full name, and people say "Esteban Echeverría".
     """
     folded = {fold(name) for name in (row.name, row.ascii_name, *row.alternates)}
-    folded |= {_without_area_word(name) for name in folded}
+    folded |= {without_area_word(name) for name in folded}
     return sorted(name for name in folded if name)
 
 
-def _without_area_word(name: str) -> str:
-    """ "partido de lanus" -> "lanus", "mendoza province" -> "mendoza"; other names unchanged."""
+def without_area_word(name: str) -> str:
+    """A folded name without its area type: "partido de lanus" becomes "lanus" and "mendoza
+    province" becomes "mendoza"; other names come back unchanged."""
     words = name.split()
     if len(words) > 2 and words[0] in _AREA_WORDS and words[1] in _OF:
         return " ".join(words[2:])
