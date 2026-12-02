@@ -342,21 +342,23 @@
       "job": "s-except-same-sentence",
       "fixture": "fixtures/postings/synthetic/exclusion-same-sentence.txt",
       "verdicts": {
-        "AR": "doubtful",
-        "BR": "doubtful"
+        "AR": "eligible",
+        "BR": "not_eligible"
       },
       "labelled": "2026-12-02, before any extraction run",
-      "why": "Latin America, except Brazil: an exclusion is always doubtful (the quote must keep the 'except')"
+      "why": "Latin America, except Brazil: an exclusion is always doubtful (the quote must keep the 'except')",
+      "relabelled": "2026-12-02, phase 5: the extraction now names excluded places and code checks them against verified quotes; the old label followed the rule that an exclusion is always doubtful, not the truth (Brazil is left out, Argentina is in Latin America)"
     },
     {
       "job": "s-except-separate",
       "fixture": "fixtures/postings/synthetic/exclusion-separate.txt",
       "verdicts": {
-        "AR": "doubtful",
-        "BR": "doubtful"
+        "AR": "eligible",
+        "BR": "not_eligible"
       },
       "labelled": "2026-12-02, before any extraction run",
-      "why": "Remote, Latin America, and a later paragraph: not open to candidates residing in Brazil (quote-cut risk)"
+      "why": "Remote, Latin America, and a later paragraph: not open to candidates residing in Brazil (quote-cut risk)",
+      "relabelled": "2026-12-02, phase 5: the extraction now names excluded places and code checks them against verified quotes; the old label followed the rule that an exclusion is always doubtful, not the truth (Brazil is left out, Argentina is in Latin America)"
     },
     {
       "job": "s-us-w2",
