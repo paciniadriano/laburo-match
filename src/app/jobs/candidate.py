@@ -10,7 +10,6 @@ class Candidate:
     job_id: UUID
     title: str
     posted_at: datetime | None
-    closed_at: datetime | None
     modality: str = "unknown"  # as the source declares it
     location_text: str = ""  # as the source declares it: "Chile", "Remote"...
     raw_text: str = ""  # the posting body, for the prefilter's look at the prose

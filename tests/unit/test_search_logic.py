@@ -15,12 +15,11 @@ NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 ROLES = ("Frontend Engineer", "Full-Stack Developer")
 
 
-def candidate(title: str, days_old: int | None = 1, closed: bool = False) -> Candidate:
+def candidate(title: str, days_old: int | None = 1) -> Candidate:
     return Candidate(
         job_id=uuid4(),
         title=title,
         posted_at=None if days_old is None else NOW - timedelta(days=days_old),
-        closed_at=NOW if closed else None,
     )
 
 
@@ -77,17 +76,16 @@ def test_rank_without_roles_is_just_newest_first():
 
 
 @pytest.mark.parametrize(
-    ("days_old", "closed", "expected"),
+    ("days_old", "expected"),
     [
-        (1, False, None),
-        (30, False, None),  # exactly at the limit is still fresh
-        (31, False, "too_old"),
-        (None, False, None),  # no date: never a reason to discard
-        (1, True, "closed"),
+        (1, None),
+        (30, None),  # exactly at the limit is still fresh
+        (31, "too_old"),
+        (None, None),  # no date: never a reason to discard
     ],
 )
-def test_prefilter_reasons(days_old: int | None, closed: bool, expected: str | None):
-    job = candidate("Frontend Engineer", days_old=days_old, closed=closed)
+def test_prefilter_reasons(days_old: int | None, expected: str | None):
+    job = candidate("Frontend Engineer", days_old=days_old)
 
     assert prefilter_reason(job, NOW, max_age_days=30) == expected
 
@@ -166,10 +164,6 @@ def test_a_word_the_user_excluded_in_the_title_or_text_is_discarded(
     assert prefilter_reason(job, NOW, 30, excluded_keywords=("crypto", "Casino")) == expected
 
 
-def test_a_closed_job_is_reported_as_closed_even_when_it_is_also_old():
-    assert prefilter_reason(candidate("X", days_old=90, closed=True), NOW, 30) == "closed"
-
-
 def test_the_plan_names_its_roles_and_serializes_for_audit():
     plan = build_plan(Preferences(target_roles=["Frontend Engineer"]))
 
@@ -186,7 +180,7 @@ def test_a_plan_without_roles_still_searches():
 
 # --- office abroad -------------------------------------------------------------------------
 def at_office(modality: str, location: str, body: str = "3 dias en oficina") -> Candidate:
-    return Candidate(uuid4(), "Backend Developer", NOW, None, modality, location, body)
+    return Candidate(uuid4(), "Backend Developer", NOW, modality, location, body)
 
 
 @pytest.mark.parametrize("modality", ["hybrid", "onsite"])
@@ -216,9 +210,7 @@ def test_without_the_users_country_nothing_is_discarded_for_its_office():
 
 # --- remote, but only for other countries ----------------------------------------------------
 def remote_for(residence: str, body: str = "Trabajo 100% remoto") -> Candidate:
-    return Candidate(
-        uuid4(), "Backend Developer", NOW, None, "remote", "Remote", body, "", residence
-    )
+    return Candidate(uuid4(), "Backend Developer", NOW, "remote", "Remote", body, "", residence)
 
 
 def test_a_remote_job_only_for_people_in_other_countries_is_discarded():

@@ -172,7 +172,7 @@ def prefiltered_reason(posting: FixturePosting | None, constraints: Constraints)
     if posting is None:
         return None
     candidate = Candidate(
-        uuid4(), posting.title, None, None, posting.modality, posting.location_text, posting.body,
+        uuid4(), posting.title, None, posting.modality, posting.location_text, posting.body,
         "", posting.residence,
     )  # fmt: skip
     return prefilter_reason(candidate, clock.now(), max_age_days=30, country=constraints.country)

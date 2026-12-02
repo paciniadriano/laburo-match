@@ -89,8 +89,6 @@ def prefilter_reason(
     ago, so that is a fact, not a guess. One we have just met is always kept: absence of
     information is never a reason to discard.
     """
-    if candidate.closed_at is not None:
-        return "closed"
     published_by = candidate.posted_at or candidate.first_seen_at
     if published_by is not None and now - published_by > timedelta(days=max_age_days):
         return "too_old"

@@ -99,7 +99,7 @@ src/
   models/                # Pydantic contracts: LLM outputs, profile blocks, tool I/O schemas
   db/                    # database infrastructure only: base, session, models/ (the tables), migrations, startup
   prompts/               # host-facing only: MCP prompt texts, shared workflow fragments, application_guidelines.md (LLM task prompts live in llm/prompts/)
-  config/                # settings.py (pydantic-settings), constants.py, data/{locations,levels,known_sites,role_families}.py
+  config/                # settings.py (pydantic-settings), constants.py, data/{locations,countries,levels,known_sites}.py
   core/                  # errors.py, logging.py, observability.py, usage.py (costs/limits), clock.py, security.py
   ui/upload.html         # CV upload page (plain HTML + vanilla JS)
 data/geonames/           # pinned GeoNames snapshot + MANIFEST (refreshed manually)
@@ -223,7 +223,6 @@ alembic/                 # migrations
 - No ghost-job signals; "works for a client" (placed at a client of the poster, or a recruiter posting for another company) is one extraction field with a verified quote, shown as a badge that never changes a verdict, added with phase 5's extraction change (its `flags`) → measured on 2026-12-02 over 780 recorded jobs: none without a company, old ones already left out by the max-age filter and Get on Board's 24 h refresh, no source says "reposted"; "nuestros clientes" is in 116 of 721 Get on Board texts, mostly employers talking about their customers, so a phrase table cannot tell the ~20 real cases apart; the user decides.
 - Timezone overlap is a warning that never changes a verdict; no UTC-window table and no working-hours field (user decision, spike 1.5) → hours vary by team and are rarely stated, so a rule would discard valid jobs on a guess.
 - A job with no date counts as at least as old as its `first_seen_at` for the max-age filter; one just met is always kept → it is a floor, not a guess: without it an undated job linked in the query index would stay shown forever, while "unknown never discards" still holds for what we have just seen.
-- A discard that depends on the profile (country, roles, exclusions, max age) stores the hash of the inputs it used (`prefilter_hash`), and a job discarded under a different hash counts as not seen → "already seen" forever would hide jobs the user's corrected profile now allows; an unchanged profile re-judges nothing.
 
 ### Sources
 - Google Jobs via SerpApi + Get on Board; any other posting is pasted into `analyze_posting` → legal, public, no scraping.
