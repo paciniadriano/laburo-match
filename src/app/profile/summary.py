@@ -127,6 +127,39 @@ def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
     ]
 
 
+def _cv_language_question(code: str) -> str:
+    """Ask the level of the language the CV is written in but does not list.
+
+    A CV written in a language other than English is almost always in the person's own
+    language, so "native" is proposed and a plain "ok" can accept it. English is a common second
+    language for CVs, so it gets no proposal. The person's country is never used: living in a
+    country says nothing about which language someone grew up with.
+    """
+    if code == "en":
+        return (
+            f"Your CV is written in '{code}' but does not list it as a language: what is your "
+            "level? (A1 to C2, or native)"
+        )
+    return (
+        f"Your CV is written in '{code}' but does not list it as a language: is it your native "
+        "language? If not, what is your level (A1 to C2)?"
+    )
+
+
+def _native_language_known(languages: list[LanguageLine]) -> bool:
+    """Whether a CV written in English already tells which language is the person's own.
+
+    English at C2 does not: "English (Fluent)" is often the only language such a CV lists,
+    and the person's native language would then be missing from every requirement it meets.
+    Another language at C2 does, and so does any level the user confirmed as native, so a
+    native English speaker who said so is not asked again.
+    """
+    return any(
+        lang.cefr == "C2" and (lang.language != "en" or lang.level_source == "user_confirmed")
+        for lang in languages
+    )
+
+
 def review_questions(
     experiences: list[ExperienceLine],
     languages: list[LanguageLine],
@@ -156,10 +189,9 @@ def review_questions(
         questions.append(f"Confirm your language levels: {', '.join(known)}.")
     listed = {lang.language for lang in languages}
     if inferred.cv_language and inferred.cv_language not in listed:
-        questions.append(
-            f"Your CV is written in '{inferred.cv_language}' but does not list it as a "
-            "language: what is your level? (native, or A1 to C2)"
-        )
+        questions.append(_cv_language_question(inferred.cv_language))
+    if inferred.cv_language == "en" and not _native_language_known(languages):
+        questions.append("What is your native language? Your CV does not say.")
 
     unfinished = [item.name for item in education if item.status in (None, "", "unknown")]
     if unfinished:

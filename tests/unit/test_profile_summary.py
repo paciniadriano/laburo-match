@@ -74,6 +74,63 @@ def test_a_language_without_a_level_and_the_unlisted_cv_language_are_asked():
     assert any("written in 'es' but does not list it" in q for q in questions)
 
 
+def test_a_cv_written_in_a_language_other_than_english_proposes_native():
+    questions = _questions([], missing=[], cv_language="pt")
+
+    assert questions == [
+        "Your CV is written in 'pt' but does not list it as a language: is it your native "
+        "language? If not, what is your level (A1 to C2)?"
+    ]
+
+
+NATIVE_QUESTION = "What is your native language? Your CV does not say."
+
+
+def test_a_cv_written_in_english_proposes_no_level_and_asks_the_native_language():
+    # Many people write their CV in English as a second language: nothing is assumed.
+    questions = _questions([], missing=[], cv_language="en")
+
+    assert questions == [
+        "Your CV is written in 'en' but does not list it as a language: what is your level? "
+        "(A1 to C2, or native)",
+        NATIVE_QUESTION,
+    ]
+
+
+def test_english_read_as_c2_from_an_english_cv_does_not_say_which_language_is_native():
+    # "English (Fluent)" is often the only language a CV in English lists.
+    rows = [
+        _row("E3", "language", "English", language="en", cefr="C2", level_source="self_assessed")
+    ]
+
+    assert NATIVE_QUESTION in _questions(rows, missing=[], cv_language="en")
+
+
+def test_another_language_at_native_level_answers_it():
+    rows = [
+        _row("E3", "language", "English", language="en", cefr="C1", level_source="self_assessed"),
+        _row("E4", "language", "Spanish", language="es", cefr="C2", level_source="self_assessed"),
+    ]
+
+    assert NATIVE_QUESTION not in _questions(rows, missing=[], cv_language="en")
+
+
+def test_a_native_language_the_user_confirmed_is_never_asked_again_even_english():
+    rows = [
+        _row("E3", "language", "English", language="en", cefr="C2", level_source="user_confirmed")
+    ]
+
+    assert NATIVE_QUESTION not in _questions(rows, missing=[], cv_language="en")
+
+
+def test_a_cv_in_another_language_proposes_it_instead_of_asking_the_native_language():
+    rows = [
+        _row("E3", "language", "Inglés", language="en", cefr="B2", level_source="user_confirmed")
+    ]
+
+    assert NATIVE_QUESTION not in _questions(rows, missing=[], cv_language="es")
+
+
 def test_a_complete_profile_with_confirmed_levels_has_nothing_left_to_ask():
     rows = [
         _row("E4", "language", "Spanish", language="es", cefr="C2", level_source="user_confirmed")
