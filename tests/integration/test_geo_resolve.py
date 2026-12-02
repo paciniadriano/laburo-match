@@ -122,6 +122,14 @@ async def test_a_city_glued_after_a_place_is_read_as_its_hint(places: AsyncSessi
     assert place.name in ("Núñez", "Nuñez")
 
 
+async def test_a_last_word_that_is_no_known_place_is_never_a_hint(places: AsyncSession):
+    # "cercano a metro Manquehue": read as Metro near a place called Manquehue, it landed in
+    # Indonesia, since no Manquehue could narrow the Metros down.
+    result = await resolve_place(places, "metro Manquehue")
+
+    assert (result.place, result.choices) == (None, [])
+
+
 async def test_a_name_found_as_written_is_never_reworded(places: AsyncSession):
     # "Las Condes" is found whole: it is not "Las" near a place called "Condes".
     place = await _resolved(places, "Las Condes", "CL")

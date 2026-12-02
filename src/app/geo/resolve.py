@@ -98,16 +98,22 @@ async def _reworded(
 ) -> tuple[str, list[str], list[Place]]:
     """The name as postings word a known place, when it was not found as written: without a
     lead ("barrio de Barracas"), then, with no hint yet, its last word as the hint ("Nuñez
-    CABA"). Unchanged, with no candidates, when neither is found."""
+    CABA") when that word is itself a known place or country: an unknown one narrows nothing,
+    and "metro Manquehue" became a town called Metro in Indonesia. Unchanged, with no
+    candidates, when neither applies."""
     plain = _LEAD.sub("", name)
     if plain != name and (found := await find_places(session, plain, country)):
         return plain, hints, found
     words = plain.split()
-    if len(words) > 1 and not hints:
+    if len(words) > 1 and not hints and await _known(session, words[-1], country):
         head = " ".join(words[:-1])
         if found := await find_places(session, head, country):
             return head, [words[-1]], found
     return name, hints, []
+
+
+async def _known(session: AsyncSession, name: str, country: str) -> bool:
+    return bool(await country_of(session, name) or await find_places(session, name, country))
 
 
 def _split(text: str) -> tuple[str, list[str]]:

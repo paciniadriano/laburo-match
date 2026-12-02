@@ -106,6 +106,38 @@ async def test_a_text_office_counts_only_near_an_office_the_source_declares(plac
     ]
 
 
+async def test_a_text_office_in_the_area_around_a_declared_city_counts(places: AsyncSession):
+    # Pudahuel is a comuna of Greater Santiago, 20 km from the point GeoNames gives the city.
+    facts = make_facts(work_modality="onsite", office_locations=["Pudahuel, Chile"])
+
+    located = await locate_job(
+        places,
+        facts,
+        "Modalidad presencial en Pudahuel.",
+        office_text="Santiago, Chile",
+        declared_modality="onsite",
+    )
+
+    assert "Pudahuel, Chile" in [office.written for office in located.offices]
+
+
+async def test_an_office_is_never_looked_up_outside_the_country_of_the_job(places: AsyncSession):
+    # "Santiago Centro" is only in Mexico's part of the map; Chile calls it the comuna of
+    # Santiago. Placed in Mexico, the office would be out of reach for everyone in Santiago.
+    facts = make_facts(
+        work_modality="onsite",
+        office_locations=["Santiago Centro"],
+        restrictions=[make_restriction(places=["Santiago Centro"])],
+    )
+    text = "Este rol es 100% presencial en Santiago Centro."
+
+    for location_text in ("Chile", "Santiago, Región Metropolitana de Santiago, Chile"):
+        located = await locate_job(places, facts, text, location_text=location_text)
+
+        assert located.offices, location_text
+        assert all(office.country != "MX" for office in located.offices), location_text
+
+
 async def test_without_declared_offices_the_text_offices_are_all_there_is(places: AsyncSession):
     facts = make_facts(work_modality="hybrid", office_locations=["Las Condes, Chile"])
 

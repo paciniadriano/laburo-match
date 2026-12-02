@@ -10,25 +10,34 @@ stay pure. Two sources of offices:
   when its place name appears in the text, since a model can name an office the posting never
   mentions. An unverified office can only make a job doubtful.
 
+Every office from the text is looked up within the country its own text names, else the
+country the source declares, and never elsewhere: "Santiago Centro" exists in the map only in
+Mexico (Chile calls it the comuna of Santiago), and placed there it would put a job in Santiago
+out of everyone's reach.
+
 When the source declares offices, the employer's form beats the prose, as it does for countries
-and modality: an office from the text counts only near a declared one, where it says which part
-of a declared city (Las Condes in Santiago) and replaces that city, since it gives the better
-distance. Far away, or not in the map, it is dropped: company templates name other offices
-("la sede San Carlos de Apoquindo" in a Duoc UC job declared in Concepción, "ubicada en Las
-Condes" in a BC Tecnología job declared in Buenos Aires). Measured on 2026-12-02: none of the 14
-recorded jobs with both kinds had a text office far from a declared one, so the rule removes
-templates only. Without declared offices (Google Jobs, pasted postings), the text is all there
-is. Each office keeps how precise its place is: a neighbourhood
-or comuna is precise, a city is only as precise as the city is big, and a region or province
-says nothing about distance.
+and modality: an office from the text counts only inside, or within `HINT_KM` of, a declared
+one, where it says which part of the area around a declared city (Las Condes or Pudahuel in
+Santiago). Far away, or not in the map, it is dropped. Measured on 2026-12-02 over the 457
+recorded Get on Board office jobs (199 with text offices, every one read): the far ones were
+company templates ("la sede San Carlos de Apoquindo" in a Duoc UC job declared in Concepción,
+"ubicada en Las Condes" in BC Tecnología jobs declared in Buenos Aires and Bogotá), travel or
+field visits ("viajar a Antofagasta"), and one form that names the wrong city (Factor IT,
+Ciudad de México on the form, Bogotá in the text: shown as reachable to someone in Mexico City,
+never a discard); the ones not in the map lay inside the declared city (Alto Las Condes,
+Costanera) save one plant. Without declared offices (Google Jobs, pasted postings), the text
+is all there is.
+
+Each office keeps how precise its place is: a neighbourhood or comuna is precise, a city is
+only as precise as the city is big, and a region or province says nothing about distance.
 
 In a hybrid or on-site job (the source's modality first, else the model's), a city an explicit
 location restriction names is the office, not where to live: "La modalidad híbrida que
 ofrecemos, ubicada en Las Condes" is extracted as a location restriction, and read as a place
 to live it would rule out everyone outside Chile, even for a job declared in Buenos Aires.
 Measured on the stored extractions: none of the cities such restrictions named was a residence
-requirement. Those places become offices (looked up within the country their own text names,
-else the country the source declares, else anywhere) and leave the location judgement. In a
+requirement. Those places become offices, like any office from the text, and leave the
+location judgement. In a
 remote job such a city stays a place the code cannot read: doubtful, never a "no".
 
 A restriction place that is a whole country the hand-made table lacks ("Japan only") gets its
@@ -42,7 +51,7 @@ from typing import Literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.geo.places import contains, distance_km
-from src.app.geo.resolve import country_of, resolve_place
+from src.app.geo.resolve import HINT_KM, country_of, resolve_place
 from src.core.places import resolve_places
 from src.core.text import fold
 from src.models.job_facts import JobFacts
@@ -107,17 +116,9 @@ async def locate_job(
             written,
             declared=False,
             verified=_named_in(written, folded_text),
-        )
-        for written in facts.office_locations
-    ] + [
-        await _office(
-            session,
-            written,
-            declared=False,
-            verified=_named_in(written, folded_text),
             country_hint=await _country_named(session, written) or declared_country,
         )
-        for written in office_places
+        for written in [*facts.office_locations, *office_places]
     ]
     if any(office.place is not None for office in declared):
         from_text = [office for office in from_text if _near_declared(office, declared)]
@@ -126,11 +127,11 @@ async def locate_job(
 
 
 def _near_declared(office: JobOffice, declared: list[JobOffice]) -> bool:
-    """The office lies inside, or within a city's reach of, an office the source declares."""
+    """The office lies inside, or in the area around, an office the source declares: within
+    `HINT_KM`, the distance at which a place counts as part of the city named next to it."""
     place = office.place
     return place is not None and any(
-        d.place is not None
-        and (contains(d.place, place) or distance_km(d.place, place) <= CITY_SLACK_KM)
+        d.place is not None and (contains(d.place, place) or distance_km(d.place, place) <= HINT_KM)
         for d in declared
     )
 
@@ -169,16 +170,15 @@ def _split_offices(office_text: str) -> list[str]:
 async def _office(
     session: AsyncSession, written: str, declared: bool, verified: bool, country_hint: str = ""
 ) -> JobOffice:
-    """`country_hint`: where to look first ("Santiago" in a job declared in Chile); only a
-    guess, so a name not found there is looked up anywhere."""
+    """`country_hint`: the job's country, the only one looked in ("Santiago" in a job declared in
+    Chile). A name not found there is not in the map: found in another country, it would only
+    be a homonym, and an office abroad is out of everyone's reach."""
     text = _commas(written)
     resolution = await resolve_place(session, text, country_hint)
-    if resolution.place is None and not resolution.choices and country_hint:
-        resolution = await resolve_place(session, text)
     place = resolution.place
     if place is None and not resolution.choices:
         # Nothing to measure from: a region named as an office ("Biobío") is still an area.
-        place = (await resolve_place(session, text, as_area=True)).place
+        place = (await resolve_place(session, text, country_hint, as_area=True)).place
     if place is None:
         country = await _country_named(session, written) or await country_of(session, written)
         return JobOffice(written, None, "area", country, declared, verified)
@@ -231,9 +231,12 @@ async def _country_named(session: AsyncSession, written: str) -> str:
 
 
 def _single_country(location_text: str) -> str:
-    """The country a source declares for the job, when it declares exactly one."""
-    parts = [part.strip() for part in location_text.split(",") if part.strip()]
-    found = resolve_places(parts) if parts else None
-    if found is None or found.unknown or len(found.countries) != 1:
-        return ""
-    return next(iter(found.countries))
+    """The country a source declares for the job, when its parts name exactly one: "Chile"
+    (Get on Board), "Santiago, Región Metropolitana de Santiago, Chile" (Google Jobs). Parts
+    that name no country (a city, a region) say nothing either way; "Chile, Peru" names two."""
+    countries: set[str] = set()
+    for part in (part.strip() for part in location_text.split(",")):
+        found = resolve_places([part]) if part else None
+        if found and found.countries and not (found.unknown or found.ambiguous or found.worldwide):
+            countries |= found.countries
+    return next(iter(countries)) if len(countries) == 1 else ""
