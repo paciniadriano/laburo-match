@@ -1,0 +1,1858 @@
+{
+ "data": [
+  {
+   "id": "arquitecto-empresarial-digital-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Arquitecto Empresarial Digital",
+    "description_headline": "Requisitos y perfil",
+    "description": "<p>Profesional en Ingeniería Civil Industrial, Informática o carreras afines. Mínimo 5 años de experiencia en tecnología, con al menos 2 años en arquitectura empresarial, de soluciones o de negocio. Experiencia sólida en marcos de arquitectura (TOGAF, CSVLOD o similares) y en arquitecturas cloud native, microservicios, API-first y Event Driven.</p><p>Capacidad para diseñar sistemas escalables, evaluar trade-offs tecnológicos y gestionar la deuda técnica. Habilidad para traducir requerimientos de negocio en modelos de arquitectura y para comunicar ideas complejas de forma clara a diferentes audiencias. Inglés avanzado obligatorio (lectura, escritura y conversación).</p><p>Buscamos alguien proactivo, orientado a resultados, con excelentes habilidades de comunicación, colaboración entre equipos y capacidad para influir en decisiones estratégicas sin autoridad formal.</p>",
+    "projects": "<p>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</p>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Diseñar y mantener la arquitectura empresarial alineada con la estrategia de negocio y la evolución tecnológica de la organización.</li><li>Evaluar impactos de cambios en plataformas considerando experiencia de cliente, cumplimiento normativo y resultados financieros.</li><li>Definir y gobernar principios y estándares arquitectónicos corporativos; modelar capacidades organizacionales y dominios de negocio.</li><li>Facilitar la colaboración entre áreas de tecnología y negocio en iniciativas estratégicas, promoviendo la arquitectura como habilitadora de negocio.</li><li>Gestionar la deuda técnica, realizar trade-offs entre soluciones y facilitar decisiones de inversión tecnológica.</li><li>Conducir marcos de trabajo de arquitectura, como TOGAF u otros frameworks, para garantizar consistencia y reuse de componentes.</li><li>Participar en la definición de estrategias de cloud native, microservicios, API-first y event-driven, asegurando escalabilidad y seguridad.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<p>Ambiente de trabajo colaborativo, con foco en desarrollo profesional y aprendizaje continuo. Modalidad híbrida ubicada en Las Condes, que combina flexibilidad de trabajo remoto con presencia en oficina cuando sea necesario.</p><p>Participación en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</p><p>Oportunidad de crecer dentro de una consultora de TI con enfoque en soluciones, formación de equipos y outsourcing, acompañado de un programa de acompañamiento y oportunidades de carrera.</p>",
+    "desirable_headline": "Competencias deseables",
+    "desirable": "<p>Experiencia en migraciones o transformaciones digitales en sectores regulados; conocimiento de marcos de gobernanza de datos y seguridad; certificaciones en arquitectura de software o cloud (AWS/Azure/GCP) y experiencia práctica con herramientas de modellado y repositorios de arquitectura.</p><p>Capacidad para trabajar en entornos dinámicos, manejar múltiples prioridades y liderar iniciativas de arquitectura con stakeholders de alto nivel. Se valorará experiencia previa en LATAM Airlines o en aerolíneas/autoservicios, así como habilidades de negociación y gestión de cambios organizacionales.</p>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": 3500,
+    "max_salary": 4500,
+    "published_at": 1773237209,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 291,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 156,
+       "type": "tag"
+      },
+      {
+       "id": 1471,
+       "type": "tag"
+      },
+      {
+       "id": 1474,
+       "type": "tag"
+      },
+      {
+       "id": 1636,
+       "type": "tag"
+      },
+      {
+       "id": 4192,
+       "type": "tag"
+      },
+      {
+       "id": 27992,
+       "type": "tag"
+      },
+      {
+       "id": 37497,
+       "type": "tag"
+      },
+      {
+       "id": 42021,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/arquitecto-empresarial-digital-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "analista-qa-qa-tester-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Analista QA / QA Tester",
+    "description_headline": "Requisitos y experiencia",
+    "description": "<ul><li>Experiencia en QA de Retail y en pruebas automatizadas, con capacidad para ejecutar pruebas y asegurar la integridad de datos.</li><li>Conocimiento sólido de metodologías de pruebas de software y buenas prácticas de QA; experiencia en pruebas manuales y automatizadas de tamaño medio.</li><li>Evaluación de consistencia visual entre diseño (Figma) y desarrollo; capacidad para identificar desalineaciones en UI y microinteracciones.</li><li>Validación de navegación, interacción y usabilidad; detección de fricciones desde la experiencia del usuario.</li><li>Colaboración estrecha con equipos de diseño y desarrollo; habilidad para levantar issues y gestionar respuestas con stakeholders.</li><li>Conocimientos de APIs REST y validación de respuestas (Postman) a nivel básico; habilidades de documentación de defects y buenas comunicaciones.</li><li>Habilidades blandas: trabajo en equipo, comunicación efectiva y asertiva, orientación a resultados, flexibilidad ante cambios y enfoque en soluciones.</li></ul>",
+    "projects": "<div>BC Tecnología es una consultora de TI que ofrece servicios de IT Staffing, outsourcing y desarrollo de proyectos para clientes en sectores como servicios financieros, seguros, retail y gobierno. Diseñamos equipos ágiles para Infraestructura, Desarrollo de Software y Unidades de Negocio, con un enfoque en soluciones a medida, cambio organizacional y desarrollo de productos. Participarás en proyectos innovadores con clientes de alto nivel, contribuyendo a la calidad y entrega de soluciones TI integrales.</div>",
+    "functions_headline": "Funciones principales",
+    "functions": "<ul><li>Ejecutar pruebas manuales y automatizadas para garantizar la integridad de datos y la correcta operación de sistemas en entornos de Retail.</li><li>Diseñar y ejecutar pruebas basadas en casos de uso, criterios de aceptación y flujos de usuario, asegurando consistencia entre diseño (Figma) y desarrollo.</li><li>Identificar desalineaciones en tipografía, colores, íconos y espaciados; validar navegación, interacción y microinteracciones; detectar fricciones desde la experiencia de usuario.</li><li>Colaborar con equipos de diseño y desarrollo para cerrar brechas, levantar issues y gestionar respuestas con stakeholders.</li><li>Realizar validaciones de interrupciones (llamadas, pérdida de red, cierre forzado, etc.) y garantizar la resiliencia de las soluciones.</li><li>Documentar defectos de forma clara y precisa, priorizando su impacto en la calidad del producto.</li><li>Participar en la mejora continua de procesos de QA, incluyendo pruebas de estrés y casos de uso cuando aplique.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<ul><li>Conocimientos en pruebas de estrés y casos de uso más complejos.</li><li>Experiencia en automatización de pruebas pequeñas y en entornos DevOps/CI-CD.</li><li>Conocimiento básico de APIs REST y validación de respuestas (Postman) con enfoque en calidad de datos.</li><li>Capacidad de priorizar bugs y comunicar su impacto a equipos multifuncionales.</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1772744494,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 227,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 54,
+       "type": "tag"
+      },
+      {
+       "id": 106,
+       "type": "tag"
+      },
+      {
+       "id": 298,
+       "type": "tag"
+      },
+      {
+       "id": 304,
+       "type": "tag"
+      },
+      {
+       "id": 1448,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 36809,
+       "type": "tag"
+      },
+      {
+       "id": 36853,
+       "type": "tag"
+      },
+      {
+       "id": 86242,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/analista-qa-qa-tester-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "qa-manual-senior-bc-tecnologia-buenos-aires",
+   "type": "job",
+   "attributes": {
+    "title": "QA Manual Senior",
+    "description_headline": "Descripción",
+    "description": "<div>Buscamos un QA Manual Senior para integrarse a un proyecto en el sector bancario. El/la candidato/a será responsable de garantizar la calidad de aplicaciones web, móviles y servicios mediante diseño, ejecución y documentación de pruebas. Requisitos: experiencia previa en bancos o sector financiero; estudiantes de carreras de Sistemas con al menos 2 años cursados; manejo de Jira; pruebas de APIs con Postman; conocimiento de SQL; conocimiento básico de automatización de pruebas; experiencia en pruebas funcionales, de integración, de regresión y entre sistemas; pruebas en entornos web, móvil y de APIs/REST; experiencia en el rubro bancario (medios de pago, core bancario, créditos, onboarding digital, entre otros); experiencia trabajando con Sybase y Oracle; conocimiento de Scrum. Condiciones: modalidad híbrida (3 días presenciales en Buenos Aires).</div><div>Se valorará certificaciones relacionadas y documentación académica. El equipo se asigna por el proveedor y el contrato es de 4 meses. Interesados deben enviar su CV a través de la vía indicada por la empresa.</div>",
+    "projects": "<div>BC Tecnología es una consulting de TI que gestiona portafolio, desarrolla proyectos y ofrece outsourcing y selección de profesionales. Nos enfocamos en equipos ágiles para Infraestructura, Desarrollo de Software y Unidades de Negocio para clientes en servicios financieros, seguros, retail y gobierno.<br>Trabajo hibrido en Argentina-Buenos Aires, El <strong>QA (Quality Assurance)</strong> es el profesional encargado de asegurar la calidad del software mediante la planificación, diseño y ejecución de pruebas. Su objetivo es identificar errores o fallas antes de que los sistemas lleguen a producción, garantizando que las aplicaciones funcionen correctamente, cumplan con los requisitos definidos y ofrezcan una buena experiencia al usuario. Participa activamente en el ciclo de desarrollo validando funcionalidades en aplicaciones web, mobile y servicios. </div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Diseñar, ejecutar y documentar pruebas de calidad para aplicaciones web, móviles y APIs/servicios REST.</li><li>Gestionar evidencias y reportes de pruebas; asegurar trazabilidad de casos de prueba y defectos.</li><li>Colaborar con equipos de desarrollo y negocio para validar requisitos y criterios de aceptación.</li><li>Aplicar pruebas funcionales, de integración, de regresión y de extremo a extremo en entornos bancarios.</li><li>Trabajar con herramientas como Jira para seguimiento de incidencias y gestión de pruebas; usar Postman para pruebas de APIs; consultar bases de datos (Sybase y Oracle) para validaciones.</li><li>Contribuir a la automatización de pruebas a nivel básico y apoyar iniciativas de mejora continua en calidad y procesos Scrum.</li><li>Participar en revisiones de pruebas y en la planificación de sprints dentro de un marco ágil.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><p>La modalidad híbrida que ofrecemos permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</p><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<div>Certificaciones en pruebas de software (ISTQB, CTFL/CTAL) y cursos o certificaciones en automatización de pruebas. Experiencia adicional en herramientas de automatización y comprensión de flujos de pruebas en entornos bancarios. Orientación a procesos y mejora continua, con capacidad para trabajar en entornos dinámicos y bajo presión, manteniendo comunicación efectiva con equipos distribuidos.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Argentina"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "health_coverage",
+     "computer_provided"
+    ],
+    "min_salary": 3000,
+    "max_salary": 3500,
+    "published_at": 1772729845,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 553,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 69,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 64,
+       "type": "tag"
+      },
+      {
+       "id": 74,
+       "type": "tag"
+      },
+      {
+       "id": 138,
+       "type": "tag"
+      },
+      {
+       "id": 304,
+       "type": "tag"
+      },
+      {
+       "id": 305,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2754,
+       "type": "tag"
+      },
+      {
+       "id": 4030,
+       "type": "tag"
+      },
+      {
+       "id": 36853,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/qa-manual-senior-bc-tecnologia-buenos-aires"
+   }
+  },
+  {
+   "id": "analista-qa-funcional-canales-digitales-web-amp-app-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Analista QA Funcional – Canales Digitales (Web & App)",
+    "description_headline": "Descripción del perfil y requerimientos",
+    "description": "<p>Buscamos un Analista QA Funcional con experiencia en entornos digitales y capacidad para validar flujos y experiencias de usuario. Debe ser capaz de documentar de forma clara y concisa los resultados de pruebas, gestionar incidencias y colaborar con equipos multidisciplinarios para garantizar entregas de alta calidad. Se valorará experiencia en pruebas manuales, manejo de herramientas de colaboración (Jira, Confluence, Trello o similares) y trabajo en equipos ágiles. Se ofrece modalidad híbrida y la oportunidad de participar en proyectos innovadores con clientes de alto nivel.</p>",
+    "projects": "<p>En BC Tecnología somos una consultora de TI con foco en soluciones para clientes de sectores como servicios financieros, seguros, retail y gobierno. Diseñamos equipos ágiles y gestionamos proyectos de desarrollo, infraestructura y outsourcing. El equipo de Analista QA Funcional trabajará en proyectos de canales digitales (Web y App), asegurando que las plataformas ofrezcan una experiencia de usuario robusta y cumplimiento de requerimientos funcionales, colaborando estrechamente con Producto, Diseño y Tecnología para mejoras continuas.</p>",
+    "functions_headline": "Principales funciones del rol",
+    "functions": "<ul><li>Ejecutar pruebas funcionales en plataformas digitales Web y App, incluyendo validación de flujos end-to-end y experiencia de usuario.</li><li>Documentar hallazgos, incidentes y requerimientos en herramientas colaborativas y mantener trazabilidad de pruebas.</li><li>Comunicar observaciones de calidad a equipos de desarrollo y producto, proponiendo soluciones y mejoras.</li><li>Analizar procesos operativos y tecnológicos para identificar oportunidades de optimización y automatización básica.</li><li>Gestionar y dar seguimiento a incidencias, asegurando priorización adecuada y cierre efectivo.</li><li>Trabajar en entornos ágiles, participando en reuniones y entregas con equipos multifuncionales (Producto, Diseño y Tecnología).</li><li>Apoyar en la definición de criterios de aceptación y planes de prueba para nuevas funcionalidades.</li></ul>",
+    "benefits_headline": "Beneficios y entorno",
+    "benefits": "<p>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</p><p>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</p><p>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</p>",
+    "desirable_headline": "Competencias y experiencia deseables",
+    "desirable": "<p>Desarrollar una mentalidad analítica, atención al detalle y capacidad para priorizar tareas en entornos dinámicos. Se valora experiencia en automatización básica de pruebas o testing de APIs, familiaridad con diagnósticos de problemas y habilidades de comunicación para articular observaciones a equipos técnicos y de negocio. Idiomas: español avanzado; inglés técnico es un plus.</p>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1772039936,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 203,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 2754,
+       "type": "tag"
+      },
+      {
+       "id": 3448,
+       "type": "tag"
+      },
+      {
+       "id": 28603,
+       "type": "tag"
+      },
+      {
+       "id": 36815,
+       "type": "tag"
+      },
+      {
+       "id": 37240,
+       "type": "tag"
+      },
+      {
+       "id": 40684,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/analista-qa-funcional-canales-digitales-web-amp-app-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "ingeniero-de-proyectos-de-tecnologia-e-infraestructura-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Ingeniero de Proyectos de Tecnología e Infraestructura",
+    "description_headline": "Descripción",
+    "description": "<div>Requisitos: experiencia mínima de 5 años en gestión de proyectos de TI e infraestructura. Dominio de metodologías PMI/PMBOK y marcos ágiles/híbridos. Conocimientos en ITIL para gestión de servicios TI; deseable certificaciones relevantes. Sólidos conocimientos técnicos en infraestructura (servidores, virtualización, almacenamiento, sistemas operativos Windows y Linux, redes, seguridad, y servicios en la nube IaaS/PaaS/SaaS). Capacidad de liderar equipos multidisciplinarios, gestionar cambios y riesgos, y comunicarse efectivamente con stakeholders de alto nivel. Disponibilidad para modalidad presencial en Pudahuel (con posibilidad de combinación híbrida según políticas internas).</div><div>Competencias blandas: liderazgo proactivo, toma de decisiones basada en datos, orientación a resultados, habilidades de negociación y trabajo en equipo. Capacidad para gestionar múltiples proyectos simultáneamente y adaptarse a ambientes dinámicos y clientes de alto perfil.</div>",
+    "projects": "<div>En BC Tecnología, somos una consultora de TI que gestiona portafolios, desarrolla proyectos y ofrece outsourcing. Nuestro objetivo es armar equipos ágiles para Infraestructura, Desarrollo de Software y Unidades de Negocio, trabajando para clientes de servicios financieros, seguros, retail y gobierno. Buscamos un Ingeniero de Proyectos de Tecnología e Infraestructura para liderar iniciativas tecnológicas y de infraestructura crítica, asegurando el cumplimiento de plazos, costos, calidad y continuidad operativa. Formará parte de proyectos de alto impacto, con enfoque en soluciones de infraestructura, servicio IT y continuidad de negocio.</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Dirigir y gestionar proyectos de tecnología e infraestructura desde inicio hasta cierre, garantizando alcance, cronograma, presupuesto y calidad.</li><li>Definir planes de proyecto, gestión de riesgos, cambios y comunicaciones; reportar estado a stakeholders ejecutivos.</li><li>Aplicar marcos PMI/PMBOK y metodologías ágiles e híbridas (Scrum, Kanban) adaptadas al contexto del cliente.</li><li>Gestionar el ciclo de vida del proyecto: iniciación, planificación, ejecución, control y cierre; asegurar continuidad operativa y gestión de servicios (ITIL deseable).</li><li>Coordinación con equipos de infraestructura (servidores, virtualización, almacenamiento, redes, seguridad) y proveedores.</li><li>Gestión de instalaciones y proyectos de data center, cableado estructurado, seguridad física y normativa de calidad.</li><li>Administrar herramientas de planificación (MS Project, Primavera) y plataformas colaborativas (Jira, Confluence, Trello); mantener documentación ejecutiva y reportes.</li><li>Gestionar riesgos, cambios y calidad, con foco en cumplimiento de normas técnicas y estándares de la industria.</li><li>Participar en la definición de estrategias de continuidad y recuperación ante desastres (DRP/BCP).</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<div>Experiencia en proyectos de clientes en servicios financieros, seguros, retail o sector público. Conocimientos en frameworks de seguridad y cumplimiento normativo. Certificaciones en PMI, ITIL, Cisco/Juniper para redes, o VMware/Hyper-V para virtualización. Inglés técnico deseable para interactuar con equipos internacionales.</div>",
+    "remote": false,
+    "remote_modality": "no_remote",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "health_coverage",
+     "computer_provided"
+    ],
+    "min_salary": 3000,
+    "max_salary": 3500,
+    "published_at": 1772034039,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 161,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 119,
+       "type": "tag"
+      },
+      {
+       "id": 248,
+       "type": "tag"
+      },
+      {
+       "id": 879,
+       "type": "tag"
+      },
+      {
+       "id": 944,
+       "type": "tag"
+      },
+      {
+       "id": 950,
+       "type": "tag"
+      },
+      {
+       "id": 1404,
+       "type": "tag"
+      },
+      {
+       "id": 6455,
+       "type": "tag"
+      },
+      {
+       "id": 36855,
+       "type": "tag"
+      },
+      {
+       "id": 37278,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/ingeniero-de-proyectos-de-tecnologia-e-infraestructura-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "sre-devops-engineer-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "SRE / DevOps Engineer",
+    "description_headline": "Requisitos",
+    "description": "<div>• 1 a 3 años en roles SRE o DevOps.</div><div>• Nube (AWS / GCP / Azure) – Nivel intermedio.</div><div>• Terraform – Nivel intermedio.</div><div>• Docker y Linux – Nivel intermedio.</div><div>• CI/CD y automatización (Bash o Python).</div><div>• Conocimientos en observabilidad y resolución de problemas en producción.</div>",
+    "projects": "<div>BC Tecnología es una consultora de TI enfocada en Servicios IT, con experiencia en administrar portafolios, desarrollar proyectos, realizar outsourcing y selección de profesionales para equipos ágiles en Infraestructura Tecnológica, Desarrollo de Software y Unidades de Negocio. Trabajamos con clientes de servicios financieros, seguros, retail y gobierno, promoviendo un enfoque centrado en el cliente, metodologías ágiles y desarrollo de productos. Buscamos integrar a nuestro equipo a un/a SRE/DevOps Junior para apoyar en la implementación, automatización y operación de infraestructuras críticas para servicios digitales, asegurando disponibilidad, estabilidad y observabilidad.</div><div>En BC Tecnología participarás en proyectos innovadores con clientes de alto nivel, colaborando con equipos de Desarrollo y Arquitectura para impulsar infraestructura como código, despliegue continuo y soporte a plataformas productivas en un entorno de crecimiento y aprendizaje profesional.</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Implementación de Infraestructura como Código (IaC) con Terraform para entornos de desarrollo, pruebas y producción.</li><li>Automatización de entornos y despliegues para acelerar entregas y mejorar la consistencia entre entornos.</li><li>Operación de servicios en la nube (ideal AWS) y optimización de costos y rendimiento.</li><li>Soporte en monitoreo, alertamiento e incidentes (RCA) para garantizar disponibilidad y respuesta oportuna.</li><li>Mantenimiento de pipelines CI/CD y documentación técnica para equipos de desarrollo y operaciones.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Desirable",
+    "desirable": "<div>• Experiencia en entornos de alta disponibilidad y resiliencia.</div><div>• Conocimientos en herramientas de monitoreo (Prometheus, Grafana, CloudWatch) y logging (ELK/EFK).</div><div>• Certificaciones en AWS/GCP/Azure o en DevOps (upskilling continuo).</div>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1771954686,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 393,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 76,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 235,
+       "type": "tag"
+      },
+      {
+       "id": 286,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 628,
+       "type": "tag"
+      },
+      {
+       "id": 629,
+       "type": "tag"
+      },
+      {
+       "id": 1948,
+       "type": "tag"
+      },
+      {
+       "id": 3564,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/sre-devops-engineer-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "cloud-engineer-guinea-mobile-sac-cuy-movil-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Cloud Engineer",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li><strong>Mentalidad Resolutiva:</strong> Profesionales que piensen en soluciones prácticas y sostenibles, no solo en cumplir con tareas.</li><li><strong>Balance entre Velocidad y Estabilidad:</strong> Habilidad para entregar resultados rápidos sin sacrificar la estabilidad operativa.</li><li><strong>Curiosidad Técnica:</strong> Personas que vean los desafíos como oportunidades para aprender y mejorar.</li><li><strong>Gestión en GCP:</strong><ul><li>Experiencia administrando servicios clave como Compute Engine, Kubernetes, Cloud Storage y BigQuery.</li><li>Configuración y mantenimiento de entornos productivos con enfoque en alta disponibilidad y eficiencia.</li></ul></li><li><strong>Control de Accesos (IAM):</strong><ul><li>Conocimiento avanzado en Identity and Access Management (IAM) para definir roles personalizados y aplicar el principio de menor privilegio.</li><li>Auditoría y control de accesos con enfoque en seguridad y trazabilidad.</li></ul></li><li><strong>Infraestructura como Código (IaC):</strong><ul><li>Uso de Terraform o Google Deployment Manager para automatizar el aprovisionamiento de infraestructura reproducible y versionada.</li><li>Organización modular del código IaC para facilitar mantenibilidad y escalabilidad.</li></ul></li><li><strong>CI/CD y Automatización:</strong><ul><li>Implementación de pipelines de integración y despliegue continuo con Cloud Build, Jenkins o GitLab CI.</li><li>Automatización de procesos de testing, linting y despliegue en múltiples entornos.</li></ul></li><li><strong>Optimización y Costos:</strong><ul><li>Análisis detallado de uso de recursos en GCP con foco en reducción de costos sin perder capacidad operativa.</li><li>Aplicación de políticas de autoescalado, apagado programado y reservas para eficiencia financiera.</li></ul></li><li><strong>Monitorización y Alertas:</strong><ul><li>Configuración de Google Cloud Monitoring y Cloud Logging para supervisión en tiempo real.</li><li>Diseño de dashboards e implementación de alertas para detección temprana de incidentes.</li></ul></li></ul>",
+    "projects": "<p>Guinea Mobile SAC es una startup latinoamericana de tecnología en telecomunicaciones, fundada en 2019, con sede en Lima, Perú. Nos especializamos en desarrollar soluciones innovadoras que transforman y optimizan la experiencia móvil.</p><p>Los impulsores estratégicos clave de nuestro éxito son nuestra tecnología única, tanto en lo que respecta a las interfaces de usuario y el análisis de datos de última generación como la plataforma de tecnología operativa que se maneja.</p><p>Se encuentra en la búsqueda de 1 Cloud Engineer</p>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ol><li><strong>Administrar la Infraestructura en GCP:</strong> Diseñar, desplegar y mantener una infraestructura escalable, eficiente y segura en la nube de Google.</li><li><strong>Optimización de Costos:</strong> Identificar áreas de oportunidad para reducir gastos y crear estrategias efectivas de monitoreo y control de costos.</li><li><strong>Gestión de Permisos:</strong> Implementar políticas de acceso claras y seguras, manteniendo un control estricto con IAM.</li><li><strong>Automatización de Infraestructura:</strong> Utilizar IaC para garantizar que los despliegues sean consistentes y replicables.</li><li><strong>Monitorización y Resolución de Incidencias:</strong> Configurar alertas proactivas y sistemas de monitoreo para minimizar el impacto de problemas en la operación.</li><li><strong>Mejoras en CI/CD:</strong> Desarrollar pipelines que aceleren despliegues seguros y confiables, garantizando alta disponibilidad.</li></ol>",
+    "benefits_headline": "Condiciones",
+    "benefits": "",
+    "desirable_headline": "Opcionales",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full",
+     "flexible_hours"
+    ],
+    "min_salary": 800,
+    "max_salary": 1200,
+    "published_at": 1770754077,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 209,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 209,
+       "type": "tag"
+      },
+      {
+       "id": 355,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 628,
+       "type": "tag"
+      },
+      {
+       "id": 629,
+       "type": "tag"
+      },
+      {
+       "id": 1737,
+       "type": "tag"
+      },
+      {
+       "id": 1948,
+       "type": "tag"
+      },
+      {
+       "id": 37743,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "cuy-movil",
+      "type": "company",
+      "attributes": {
+       "name": "Guinea Mobile SAC (Cuy Móvil)",
+       "description": "Guinea Mobile SAC (Guinea) es una startup de tecnología de telecomunicaciones latinoamericana, fundada en 2016 con sede en Lima. Somos un Operador Móvil Virtual especializado en desarrollar marcas de telefonía móvil con un baja inversión.",
+       "long_description": "<p>Guinea se encarga de la parte legal, regulatoria, atención al cliente, tecnológica y operativa, el CLIENTE se ocupa de comercializar. Actualmente, tenemos 4 marcas en el mercado de Perú - Guinea IoT, PeruSIM, Wings Mobile y Cuy Móvil. Nuestra tecnología también se implementa con más de 300 empresas dentro del espacio IoT y TPI. Guinea ofrece una plataforma de operador de telefonía móvil basada en la nube que le permite incluir una oferta móvil en su experiencia de usuario principal con una API simple o mediante las aplicaciones móviles que creamos para usted. Esto le brinda el poder de integrar componentes comerciales centrales como lealtad, pagos, recompensas y mejorar los datos del consumidor en cuestión de semanas.</p>",
+       "projects": "<p>Guinea Mobile SAC es una startup latinoamericana de tecnología en telecomunicaciones, fundada en 2019, con sede en Lima, Perú. Nos especializamos en desarrollar soluciones innovadoras que transforman y optimizan la experiencia móvil.</p><p>Los impulsores estratégicos clave de nuestro éxito son nuestra tecnología única, tanto en lo que respecta a las interfaces de usuario y el análisis de datos de última generación como la plataforma de tecnología operativa que se maneja.</p><p>Se encuentra en la búsqueda de 1 Cloud Engineer</p>",
+       "benefits": "<ul><li>Horario híbrido (2 a 4 días en oficina).</li><li>Full time: 48 h semanales 6 días a la semana L a S.</li><li>Contrato: 3 meses de prueba + 6 meses renovables.</li><li>Ingreso a planilla.</li><li>Sueldo: S/ 1,300 – S/ 1,500 Tope.</li><li>Movilidad: S/ 100 (aplicativos).</li><li>Variable en base a cantidad de líneas activas mensuales</li><li>Variable en base a soles vendidos por alta</li><li>Variable por alcance de objetivos grupales</li></ul><p><br></p>",
+       "web": "https://guinea.pe",
+       "twitter": "",
+       "github": "",
+       "facebook": "guineamobile",
+       "angellist": "",
+       "country": "PE",
+       "response_time_in_days": {
+        "min": 21,
+        "max": 33
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/5881/Untitled-1.jpg"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/cloud-engineer-guinea-mobile-sac-cuy-movil-remote"
+   }
+  },
+  {
+   "id": "analista-qa-sonda-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Analista QA",
+    "description_headline": "Descripción",
+    "description": "<ul><li>Formación: Titulado en Ingeniería en Informática, Ciencias de la Computación, Ingeniería de Software u otra profesión afín.</li><li>Conocimientos: gestión de proyectos tradicionales y ágiles; ejecución de pruebas funcionales y técnicas; dominio de SQL Server para validación de datos y pruebas de base de datos (JOINs, constraints, índices, integridad referencial).</li><li>Pruebas: experiencia en pruebas funcionales, de regresión, de integración, rendimiento y seguridad; pruebas automatizadas (Selenium, Postman, JMeter, Newman, PyTest).</li><li>Metodologías: trabajo en entornos ágiles (Scrum/Kanban) o mixtos; herramientas como JIRA, Azure DevOps, TestLink o Zephyr; gestión de defectos, trazabilidad y reportes de QA.</li><li>Certificaciones: ISTQB Foundation o superior; deseables CSQA, ICP-TST, Selenium/JMeter/DevOps QA.</li></ul>",
+    "projects": "<p>SONDA es una empresa líder en transformación digital de la región, dedicada a impulsar soluciones tecnológicas que transformen negocios y mejoren la vida de las personas. Buscamos sumar a nuestro equipo de QA un analista que ayude a garantizar la calidad de productos y procesos, colaborando estrechamente con equipos de desarrollo, operaciones y negocio para entregar software confiable y alineado a requerimientos. En este rol, participarás en iniciativas de control de calidad técnico y de proceso, promoviendo prácticas que mejoren la eficiencia, trazabilidad y trazabilidad de pruebas a lo largo del ciclo de vida del software.</p>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Trabajar como miembro de la división de control de calidad técnica y de proceso.</li><li>Aplicar principios de ingeniería para desarrollar métodos y procedimientos que mantengan y mejoren los estándares de calidad del producto.</li><li>Diseñar sistemas de registro y análisis de los niveles de calidad del software.</li><li>Desarrollar requisitos y técnicas de inspección de control de calidad del producto e interpretar tendencias para tomar acciones correctivas.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<p>En SONDA promovemos la flexibilidad laboral para favorecer el equilibrio entre la vida personal y profesional.</p><p>Ofrecemos un ambiente colaborativo, diverso e innovador, que fomenta el trabajo en equipo y el respeto entre colegas.</p><p>Contamos con SONDA Academy, una plataforma educativa que impulsa el desarrollo y la evolución constante de tus habilidades profesionales de acuerdo a tus intereses.</p><p>El trabajo es híbrido, combinando jornadas presenciales y teletrabajo para adaptarnos a tus necesidades.</p><p>Además, SONDA Wellness es un programa dedicado a apoyar la salud física, mental y social de nuestros colaboradores mediante diversas iniciativas.</p><p>Promovemos un ambiente inclusivo y equitativo, asegurando igualdad de oportunidades para el desarrollo profesional y personal de todas las personas.</p>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<ul><li>Certificación ISTQB o equivalente y/o experiencia en certificaciones de automatización de pruebas.</li><li>Experiencia práctica en automatización de pruebas y en entornos de DevOps.</li><li>Habilidad para trabajar de forma colaborativa en equipos multidisciplinarios, con enfoque en calidad y mejora continua.</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "flexible_hours",
+     "health_coverage",
+     "computer_provided",
+     "informal_dresscode",
+     "beverages_and_snacks"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1770328287,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 192,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 837,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2106,
+       "type": "tag"
+      },
+      {
+       "id": 3522,
+       "type": "tag"
+      },
+      {
+       "id": 3841,
+       "type": "tag"
+      },
+      {
+       "id": 3873,
+       "type": "tag"
+      },
+      {
+       "id": 5931,
+       "type": "tag"
+      },
+      {
+       "id": 37284,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "sonda-sa",
+      "type": "company",
+      "attributes": {
+       "name": "SONDA",
+       "description": "Empresa líder en transformación digital de la región",
+       "long_description": "<p>Desde nuestros inicios, creemos en el rol y la responsabilidad que tenemos para aportar a través de la tecnología al desarrollo de las sociedades donde operamos.</p><p>En SONDA sentirás el apoyo de nuestros equipos de trabajo en un <strong>ambiente de respeto, equidad y compañerismo,</strong> otorgándote todas las herramientas para que crezcas de acuerdo a tus intereses y habilidades.</p><p><strong>Nuestro propósito</strong> es contribuir a mejorar la calidad de vida de las personas, innovando y agregando valor, por medio de soluciones tecnológicas que desarrollen y transformen el negocio y quehacer de nuestros clientes.</p><p>Forma parte de la empresa<strong> líder en transformación digital</strong> de la región. </p>",
+       "projects": "<div>En SONDA somos una empresa líder en transformación digital de la región. Nuestro objetivo es mejorar la calidad de vida de las personas mediante soluciones tecnológicas que transformen el negocio de nuestros clientes. Buscamos un/a Consultor/a de DevOps para unirse a nuestro equipo, aportando experiencia y liderazgo técnico en proyectos que involucren integraciones, despliegues y operaciones en entornos cloud y on-premise. Trabajarás en un entorno colaborativo y diverso, con oportunidades de crecimiento profesional mediante herramientas como SONDA Academy y programas de bienestar como SONDA Wellness. El proyecto implica colaborar estrechamente con equipos de desarrollo, arquitectura, seguridad y operación para escalar plataformas, optimizar pipelines y asegurar alta disponibilidad y control de costos en entornos híbridos.</div>",
+       "benefits": "<div>En SONDA promovemos la flexibilidad laboral para favorecer el equilibrio entre la vida personal y profesional.</div><div>Ofrecemos un ambiente colaborativo, diverso e innovador, que fomenta el trabajo en equipo y el respeto entre colegas.</div><div>Contamos con SONDA Academy, una plataforma educativa que impulsa el desarrollo y la evolución constante de tus habilidades profesionales de acuerdo a tus intereses.</div><div>El trabajo es híbrido, combinando jornadas presenciales y teletrabajo para adaptarnos a tus necesidades.</div><div>Además, SONDA Wellness es un programa dedicado a apoyar la salud física, mental y social de nuestros colaboradores mediante diversas iniciativas.</div><div>Promovemos un ambiente inclusivo y equitativo, asegurando igualdad de oportunidades para el desarrollo profesional y personal de todas las personas.</div>",
+       "web": "http://sonda.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 15,
+        "max": 29
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/13470/SONDA-azul_y_blanco.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/analista-qa-sonda-santiago"
+   }
+  },
+  {
+   "id": "qa-automatizador-a-latam-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "QA Automatizador/a (LATAM)",
+    "description_headline": "Descripción",
+    "description": "<div>Buscamos un/a QA Automatizador/a con experiencia sólida en automatización de pruebas y capacidad para trabajar en un entorno LATAM distribuido. El/la candidato/a ideal deberá diseñar y ejecutar pruebas automatizadas, validar entregables en coordinación con equipos de desarrollo y producto, y mantener la calidad a lo largo de todo el ciclo de vida del proyecto. Se valorará experiencia con procesos ágiles Scrum o Kanban, proactividad para resolver bloqueos y una comunicación asertiva para colaborar efectivamente con la célula.</div>",
+    "projects": "<div>BC Tecnología es una consultora de TI que gestiona portafolio, desarrolla proyectos y ofrece outsourcing y selección de profesionales para clientes en servicios financieros, seguros, retail y gobierno. El equipo de QA Automatizador/a trabajará en proyectos regionales dentro de LATAM, asegurando la calidad transversal del software desde etapas tempranas hasta la entrega, colaborando con equipos distribuidos y manejando herramientas de automatización para garantizar entregables con altos estándares. El rol forma parte de una célula ágil, orientada a la mejora continua y la entrega confiable de soluciones en entornos dinámicos.</div>",
+    "functions_headline": "Rol Principal",
+    "functions": "<div>• Asegurar la calidad integral del proyecto, validando entregables técnicos y funcionales.<br>• Diseñar, ejecutar y mantener pruebas automatizadas para aplicaciones web y móviles.<br>• Colaborar activamente con equipos de desarrollo y producto para la resolución temprana de incidencias.<br>• Crear y mantener scripts de automatización, ejecutar pruebas regresivas y de humo, y generar reportes de calidad claros para stakeholders.<br>• Participar en la definición de estrategias de pruebas, gestión de defectos y mejora de procesos dentro de la célula ágil.</div>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><p>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</p>",
+    "desirable_headline": "Requisitos Deseables",
+    "desirable": "<p>• Experiencia en automatización con Katalon Studio y Playwright.<br>• Conocimiento de pruebas móviles y herramientas como Kobiton.<br>• Gestión de incidencias, tareas y seguimiento de pruebas con Jira.</p>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1768260542,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 877,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 305,
+       "type": "tag"
+      },
+      {
+       "id": 1357,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2023,
+       "type": "tag"
+      },
+      {
+       "id": 3322,
+       "type": "tag"
+      },
+      {
+       "id": 3522,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/qa-automatizador-a-latam-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "analista-qa-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Analista QA",
+    "description_headline": "Requisitos y perfil",
+    "description": "<div>Formación: Título profesional o técnico en Ingeniería en Informática, Ingeniería en Ejecución en Computación, Analista Programador o carrera afín.</div><div>Experiencia: Mínimo 3 años como QA en pruebas manuales, funcionales y no funcionales; experiencia en entornos ágiles (Scrum, Kanban, etc.).</div><div>Conocimientos técnicos deseables: Linux, herramientas de gestión de pruebas, herramientas de automatización, pruebas de carga y rendimiento, pruebas de aplicaciones móviles y web, herramientas de inspección de código y control de calidad, metodologías ágiles y herramientas de gestión de proyectos.</div><div>Habilidades: Análisis detallado, capacidad para identificar riesgos y proponer soluciones, organización, planificación, trabajo en equipo y comunicación efectiva con equipos técnicos y funcionales. Proactividad y orientación a la mejora continua. Disponibilidad para proyectos en distintas áreas y tecnologías. Conocimientos en Linux y POS. Certificaciones o cursos relacionados con QA y metodologías ágiles son valorados.</div>",
+    "projects": "<div>BC Tecnología es una consultora de TI con foco en Servicios IT, que administra portafolio, desarrolla proyectos y ofrece outsourcing y selección de profesionales para clientes en servicios financieros, seguros, retail y gobierno. En este puesto, te incorporarás a un equipo de QA dentro de nuestro portafolio de soluciones, trabajando en proyectos de desarrollo de software para clientes estratégicos, con un enfoque ágil (Scrum, Kanban) y con necesidad de garantizar calidad en entregables de software. La posición está ubicada en Las Condes con modalidad híbrida, buscando contribuir a soluciones innovadoras y de alto impacto en un entorno de colaboración y aprendizaje continuo.</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Planificar y diseñar pruebas de software basadas en requerimientos funcionales y no funcionales.</li><li>Ejecutar pruebas manuales y automatizadas en diferentes niveles y fases del ciclo de desarrollo.</li><li>Identificar, documentar y hacer seguimiento de defectos y oportunidades de mejora.</li><li>Asegurar la trazabilidad entre casos de prueba, requisitos y funcionalidades evaluadas.</li><li>Proponer mejoras a la funcionalidad de sistemas y herramientas evaluadas.</li><li>Participar en ceremonias ágiles y colaborar con equipos multidisciplinarios.</li><li>Verificar cumplimiento de políticas de seguridad y controlar acceso a información sensible.</li><li>Reportar incidentes de seguridad y apoyar en la implementación de controles y buenas prácticas.</li><li>Colaborar con equipos de desarrollo, producto y operaciones para garantizar entregas de calidad.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Deseables",
+    "desirable": "<div>Experiencia en automatización de pruebas (Selenium, Playwright u otras), experiencia en pruebas de servicios y API, conocimiento de herramientas de integración y entrega continua, y familiaridad con entornos regulados del sector financiero o gobierno.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1767653615,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 163,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 76,
+       "type": "tag"
+      },
+      {
+       "id": 2754,
+       "type": "tag"
+      },
+      {
+       "id": 3322,
+       "type": "tag"
+      },
+      {
+       "id": 4297,
+       "type": "tag"
+      },
+      {
+       "id": 4750,
+       "type": "tag"
+      },
+      {
+       "id": 36809,
+       "type": "tag"
+      },
+      {
+       "id": 36815,
+       "type": "tag"
+      },
+      {
+       "id": 36853,
+       "type": "tag"
+      },
+      {
+       "id": 39111,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/analista-qa-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "qa-manual-sector-bancario-bc-tecnologia-bogota",
+   "type": "job",
+   "attributes": {
+    "title": "QA Manual – Sector Bancario",
+    "description_headline": "Descripción",
+    "description": "<div>Buscamos un profesional de QA Manual con experiencia en el sector bancario para unirse a nuestro equipo en Bogotá. El/a la candidata ideal tendrá un historial comprobable en QA dentro de proyectos bancarios, dominio de metodologías ágiles y una sólida capacidad analítica para identificar, documentar y comunicar defectos de forma clara y oportuna. Se valorará experiencia con pruebas de API, herramientas de gestión de pruebas y trazabilidad, y conocimiento de procesos de onboarding y riesgo en entornos regulatorios. Se requiere formación en informática, desarrollo de software o carreras afines, y al menos 3 años de experiencia en QA. Habilidades de trabajo en entornos dinámicos, atención al detalle y capacidad para colaborar con equipos multifuncionales.</div>",
+    "projects": "<div>En BC Tecnología somos una consultora de TI con experiencia en servicios de mejora y transformación digital para clientes del sector financiero. Nuestro equipo de QA participa en proyectos de banca, asegurando la calidad de productos y servicios tecnológicos a lo largo de todo el ciclo de vida del desarrollo. El rol se desarrollará dentro de equipos multidisciplinarios que colaboran con áreas de desarrollo, negocio y riesgo, con un foco en entregar soluciones confiables y seguras para clientes de alto perfil. Participarás en iniciativas de aseguramiento de calidad que requieren rigor, trazabilidad y una mentalidad de mejora continua, contribuyendo a la reducción de riesgos y al cumplimiento de estándares reguladores del sector. Trabajarás en un entorno híbrido, con presencia en la oficina cuando sea necesario y posibilidad de trabajo remoto parcial, manteniendo una alta colaboración con el equipo y los clientes.</div>",
+    "functions_headline": "Funciones principales",
+    "functions": "<div>Garantizar la calidad de soluciones de software en proyectos bancarios, desde la planificación de pruebas hasta la entrega. Diseñar y ejecutar planes y casos de prueba, gestionar defectos y hacer seguimiento de su resolución. Colaborar con equipos de desarrollo, negocio y riesgo para comprender requisitos, identificar riesgos y definir criterios de aceptación. Participar en la definición de estrategias de prueba (pruebas funcionales, de integración, API y móviles) y en la automatización de pruebas cuando sea aplicable. Mantener y mejorar la documentación de pruebas, informes de resultados y métricas de calidad. Apoyar procesos de onboarding de nuevos productos y gestionar pruebas en entornos con alta demanda y cambios frecuentes. Proporcionar análisis de calidad y recomendaciones para optimizar procesos y reducir riesgos operativos y de cumplimiento.</div>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<div>Experiencia previa en onboarding de clientes y gestión de procesos de riesgo bancario. Conocimientos en seguridad de la información, cumplimiento regulatorio y experiencia con herramientas de pruebas de API (Postman, SoapUI) y pruebas móviles (Android/iOS). Certificaciones relacionadas con aseguramiento de calidad o pruebas (ISTQB u otros) serán valoradas. Capacidad para priorizar tareas, gestionar múltiples iniciativas y adaptarse a cambios rápidos. Habilidad para comunicar de forma efectiva hallazgos y recomendaciones a stakeholders no técnicos.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Colombia"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "health_coverage",
+     "computer_provided"
+    ],
+    "min_salary": 1500,
+    "max_salary": 2000,
+    "published_at": 1764972211,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 587,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 183,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1404,
+       "type": "tag"
+      },
+      {
+       "id": 1448,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 1983,
+       "type": "tag"
+      },
+      {
+       "id": 2128,
+       "type": "tag"
+      },
+      {
+       "id": 2754,
+       "type": "tag"
+      },
+      {
+       "id": 3322,
+       "type": "tag"
+      },
+      {
+       "id": 3522,
+       "type": "tag"
+      },
+      {
+       "id": 36853,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/qa-manual-sector-bancario-bc-tecnologia-bogota"
+   }
+  },
+  {
+   "id": "qa-automatizador-latam-remoto-proyecto-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "QA Automatizador – LATAM (, Proyecto)",
+    "description_headline": "Requisitos y habilidades",
+    "description": "<div>Buscamos un profesional con al menos 3 años de experiencia en automatización de pruebas y un historial comprobable en entornos modernos. Debe dominar herramientas como Playwright, Cypress, Selenium, Postman y frameworks como Robot Framework o similares. Experiencia con REST APIs, pruebas en contenedores (Docker) y orquestación (Kubernetes) es imprescindible. Conocimientos en Java, JavaScript, TypeScript, Python o Bash para scripting y mantenimiento de pruebas. Familiaridad con herramientas de CI/CD (GitHub Actions, Jenkins, GitLab CI, Bitbucket) y gestión de código en repositorios (Git). Capacidad para comunicarse efectivamente en español e inglés técnico, y habilidades para trabajar en entornos dinámicos y orientados a resultados. Se valorarán experiencia en AWS o tecnologías cloud y capacidad de liderazgo técnico dentro de equipos de QA.</div>",
+    "projects": "<div>En BC Tecnología somos una consultora de TI con experiencia en administrar portafolios, desarrollar proyectos y brindar outsourcing y selección de profesionales para clientes de servicios financieros, seguros, retail y gobierno. Buscamos un QA Automatizador para LATAM, orientado a liderar iniciativas de automatización, promover cultura Shift Left y participar en pipelines CI/CD para garantizar QA continua en ecosistemas modernos. Colaborarás con equipos multidisciplinarios para entregar soluciones de software de alta calidad y mejorar procesos de pruebas a lo largo del ciclo de desarrollo.</div>",
+    "functions_headline": "QA Automatizador – LATAM (Remoto, Proyecto)",
+    "functions": "<ul><li>Diseñar e implementar frameworks de automatización robustos para pruebas funcionales, de regresión, smoke y end-to-end (E2E).</li><li>Automatizar pruebas sobre microservicios, APIs y UI, asegurando cobertura adecuada y mantenimiento de las suites en pipelines CI/CD.</li><li>Gestionar ambientes con Docker y Kubernetes para entornos de pruebas consistentes y escalables.</li><li>Coaching al equipo de QA, revisión de pull requests y promoción de prácticas de calidad desde etapas tempranas (Shift Left).</li><li>Colaborar con equipos de desarrollo y DevOps para optimizar pipelines de integración y entrega continua (CI/CD) y mejorar la calidad del producto.</li></ul>",
+    "benefits_headline": "Beneficios y cultura",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Requisitos deseables",
+    "desirable": "<div>Conocimientos en herramientas de testing de rendimiento y seguridad, experiencia en automatización en entornos multi-nube, certificaciones en calidad de software y familiaridad con metodologías ágiles. Capacidad para adaptar frameworks a nuevas tecnologías y promover una cultura de calidad y mejora continua. Se valorará experiencia en equipos que trabajan en sectores regulados y con alta exigencia de cumplimiento.</div>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full",
+     "computer_provided"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1764176962,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 380,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 54,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 206,
+       "type": "tag"
+      },
+      {
+       "id": 209,
+       "type": "tag"
+      },
+      {
+       "id": 291,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1357,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2160,
+       "type": "tag"
+      },
+      {
+       "id": 3564,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/qa-automatizador-latam-remoto-proyecto-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "qa-engineer-qa-analyst-latam-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "QA Engineer / QA Analyst (LATAM)",
+    "description_headline": "Requisitos",
+    "description": "<div>Profesional o estudiante avanzado en Ingeniería en Sistemas o carreras afines.</div><div>Certificación ISTQB Foundation o Agile Tester.</div><div>3+ años de experiencia en QA funcional y automatización.</div><div>Experiencia en pruebas: POS (Point of Sale), WMS (Warehouse Management Systems), API REST, móviles (Android/iOS), BI.</div><div>Conocimiento en metodologías Agile/Scrum/Kanban.</div>",
+    "projects": "<div>BC Tecnología es una consultora de TI que opera con proyectos para clientes de sectores como servicios financieros, seguros, retail y gobierno. Como QA Engineer / QA Analyst freelance, te incorporarás a un proyecto remoto LATAM, participando en el diseño, ejecución y mejora continua de pruebas para productos digitales. Serás parte de un equipo ágil, colaborando con desarrollo, UX y negocio para asegurar la calidad funcional y la entrega de soluciones con altos estándares. Trabajarás en un entorno que fomenta la inclusión, el aprendizaje y la innovación, aportando tu experiencia en aseguramiento de la calidad y automatización.</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Ser responsable de asegurar la calidad funcional de productos digitales, diseñando y ejecutando pruebas manuales y automatizadas en entornos Agile.</li><li>Participar en el ciclo completo de desarrollo, colaborando estrechamente con equipos técnicos y de negocio.</li><li>Participar en reuniones Waterfall y ceremonias Agile (Daily, Planning, Retro).</li><li>Diseñar y ejecutar pruebas funcionales manuales y automatizadas; definir criterios de aceptación junto al Product Owner.</li><li>Trabajar en estrecha colaboración con desarrollo, UX, negocio y líderes técnicos; generar y mantener documentación: plan de pruebas, cobertura y trazabilidad.</li><li>Validación continua mediante CI/CD integrando pruebas en pipelines (GitLab CI, GitHub Actions).</li><li>Automatizar pruebas de regresión UI y API; analizar resultados con dashboards (Allure, Grafana).</li><li>Reportar y hacer seguimiento de defectos (Jira, Zephyr); generar informes técnicos y ejecutivos.</li><li>Utilizar procesos definidos del área y colaborar con los equipos involucrados.</li><li>Herramientas y tecnologías como Xray, Zephyr, TestRail; automatización UI (Playwright, Cypress, Selenium 4); automatización API (Postman, REST Assured, Karate DSL); gestión de requerimientos (Jira, Confluence); monitoreo (Grafana, InfluxDB, Prometheus, Allure); control de versiones (Git en GitHub/GitLab).</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div>",
+    "desirable_headline": "Deseables",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1764165386,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 932,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1588,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2754,
+       "type": "tag"
+      },
+      {
+       "id": 4297,
+       "type": "tag"
+      },
+      {
+       "id": 36815,
+       "type": "tag"
+      },
+      {
+       "id": 36991,
+       "type": "tag"
+      },
+      {
+       "id": 37557,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/qa-engineer-qa-analyst-latam-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "devops-engineer-cloud-engineer-latam-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "DevOps Engineer / Cloud Engineer (LATAM)",
+    "description_headline": "Requisitos y perfil",
+    "description": "<div>Ingeniería en Informática, Sistemas o similar. Mínimo <strong>3 años</strong> en roles DevOps, Cloud u Operations. Sólido dominio de Linux/UNIX, redes y conceptos de seguridad. Experiencia en arquitecturas de alta disponibilidad y gestión de incidentes. Se valora experiencia con entornos en la nube (AWS, Azure, GCP) y herramientas IaC (Terraform, CloudFormation, Ansible). Conocimientos en contenedores (Docker) y orquestación (Kubernetes). Habilidades de scripting (Bash, Python; PowerShell deseable). Capacidad para trabajar de forma proactiva, con buena comunicación y enfoque colaborativo.</div>",
+    "projects": "<div>BC Tecnología, una consultora de TI con experiencia en servicios, outsourcing y selección de profesionales, busca ampliar su equipo con un DevOps Engineer / Cloud Engineer para un proyecto inicial de 6 meses con posibilidad de extensión. El rol contribuirá a la estabilidad y rendimiento de plataformas en producción, trabajando en colaboración con Desarrollo y Seguridad, en un entorno de clientes de alto nivel y diversos sectores (finanzas, seguros, retail y gobierno).</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Garantizar la disponibilidad, estabilidad y rendimiento de sistemas productivos.</li><li>Gestionar infraestructura como código y automatizar despliegues.</li><li>Administrar contenedores y clusters Kubernetes.</li><li>Implementar monitoreo y alertas (Prometheus, CloudWatch, Grafana).</li><li>Organizar respuestas a incidentes y participar en post-mortems para mejora continua.</li><li>Trabajar estrechamente con Desarrollo y Seguridad para optimizar la arquitectura.</li><li>Documentar runbooks y procedimientos operativos para soporte y escalamiento.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Deseables",
+    "desirable": "<div>Certificaciones relevantes en nube (AWS/Azure/GCP) y DevOps; experiencia en entornos regulados; experiencia en monitoreo avanzado (ELK, Datadog) y gestión de costos en la nube. Orientación a soluciones y capacidades de análisis para resolver incidentes de manera eficiente; habilidades de documentación y entrega de runbooks claros.</div>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1764158669,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 559,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 76,
+       "type": "tag"
+      },
+      {
+       "id": 209,
+       "type": "tag"
+      },
+      {
+       "id": 235,
+       "type": "tag"
+      },
+      {
+       "id": 628,
+       "type": "tag"
+      },
+      {
+       "id": 950,
+       "type": "tag"
+      },
+      {
+       "id": 966,
+       "type": "tag"
+      },
+      {
+       "id": 1948,
+       "type": "tag"
+      },
+      {
+       "id": 3564,
+       "type": "tag"
+      },
+      {
+       "id": 36776,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/devops-engineer-cloud-engineer-latam-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "analista-de-aseguramiento-de-calidad-de-software-usercode-spa-remote-eb1a",
+   "type": "job",
+   "attributes": {
+    "title": "Analista de Aseguramiento de Calidad de Software",
+    "description_headline": "Descripción",
+    "description": "<div>Buscamos un/a Analista de Aseguramiento de Calidad de Software con al menos 5 años de experiencia para un rol 100% remoto. Reportarás directamente al jefe de proyecto y colaborarás estrechamente con desarrolladores, arquitecto de software y otros stakeholders. Realizarás pruebas funcionales y no funcionales en plataformas web, contribuyendo a asegurar la calidad y la confiabilidad de los productos entregados a clientes. Participarás en reuniones de levantamiento de requerimientos y estarás involucrado en todo el ciclo de pruebas, desde la planificación hasta la entrega de informes y métricas de calidad.</div><div><br></div><div><strong>Requerimientos del cargo</strong></div><div><strong>Experiencia excluyente</strong>: </div><ul><li>Estudios relacionados al Desarrollo de Software y Aseguramiento de Calidad de Software.</li><li>Al menos 5 años de experiencia en Aseguramiento de Calidad de Software.</li><li>Capacidad de análisis y comprensión de requerimientos y procesos de negocios.</li><li>Tener disponibilidad para trabajar <strong>full time</strong>.</li></ul><div><strong>¿Qué tienes que saber excluyentemente a nivel técnico?</strong></div><div>Conocimientos en sistemas de gestión de la calidad y normas de calidad.</div><div>Manejo de herramientas básicas de software (Excel). </div><div>Conocimiento básico en lenguajes de programación Javascript, SQL y NoSQL.</div><div>Lo que buscamos en ti: </div><ul><li>Proactividad</li><li>Trabajo en equipo</li><li>Autonomía</li><li>Orientado a objetivos y resultados</li></ul>",
+    "projects": "<div>Usercode SpA es una empresa tecnológica 100% remota, especializada en desarrollo de software a medida para instituciones públicas y privadas. Nuestro foco está en tecnologías Cloud, automatización y digitalización de procesos. Contamos con un equipo distribuido entre Chile, México y Perú y trabajamos con herramientas de colaboración como Slack, Meet/Hangouts y Monday. Nuestro objetivo es entregar productos de clase mundial para clientes diversos, con un enfoque en calidad, innovación y crecimiento profesional de nuestro equipo.</div>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<div>Como Analista de Aseguramiento de Calidad de Software, trabajarás en el aseguramiento de la calidad de software para nuestros desarrollos de software a medida. Además, trabajarás en estrecha colaboración con el equipo de desarrollo de software junto con los demás desarrolladores, arquitecto de software y jefe de proyecto. Los proyectos desarrollados son mayoritariamente plataformas web.</div><div>El cargo reporta directamente al jefe de proyecto de Usercode, todas las mañanas se realiza una daily para conversar sobre avances y posibles bloqueos del día anterior. Durante el día, todo el equipo trabaja en sus actividades planificadas pudiendo conectarse a una videollamada con todo o parte del equipo de desarrollo para reuniones de trabajo y/o aclarar dudas.</div><div>Responsabilidades:</div><ul><li>Entender los requisitos del negocio: leer requerimientos y participar en reuniones de levantamiento de requisitos con clientes.</li><li>Desarrollar planes y casos de prueba; generar datos de prueba y ejecutar pruebas manuales conforme al plan.</li><li>Detectar defectos, documentar, reportar y gestionar incidencias, colaborando con el equipo de desarrollo para su resolución.</li><li>Generar informes de prueba (avance y cierre).</li><li>Automatización de pruebas: diseñar, desarrollar y mantener scripts de prueba; participar en la creación y ejecución de pruebas automatizadas.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>Ofrecemos un entorno de trabajo 100% remoto, brindando flexibilidad para adaptarse a necesidades presenciales puntuales de clientes. Disfrutarás de días extras de vacaciones y una modalidad laboral 3x5 que otorga días libres adicionales, además de un día libre especial por cumpleaños, cambio de domicilio o fallecimiento de mascota. Proporcionamos pagos para certificaciones seleccionadas para potenciar tu desarrollo profesional. Promovemos pausas activas colaborativas para el bienestar del equipo y entregamos aguinaldos como parte de nuestros beneficios. Todo esto enmarcado en una cultura que fomenta el crecimiento y la calidad de vida laboral.</div>",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "es",
+    "category_name": "SysAdmin / DevOps / QA",
+    "perks": [
+     "remote_full",
+     "informal_dresscode",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1760379229,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 1403,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1,
+       "type": "tag"
+      },
+      {
+       "id": 64,
+       "type": "tag"
+      },
+      {
+       "id": 85,
+       "type": "tag"
+      },
+      {
+       "id": 1448,
+       "type": "tag"
+      },
+      {
+       "id": 1589,
+       "type": "tag"
+      },
+      {
+       "id": 2128,
+       "type": "tag"
+      },
+      {
+       "id": 3522,
+       "type": "tag"
+      },
+      {
+       "id": 5931,
+       "type": "tag"
+      },
+      {
+       "id": 36853,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "usercode-spa",
+      "type": "company",
+      "attributes": {
+       "name": "Usercode SpA",
+       "description": "Somos una empresa 100% remota, especialista en crear productos digitales a la medida de cada cliente. ",
+       "long_description": "<p>Somos una empresa 100% remota, especialista en crear productos digitales a la medida de cada cliente. Nuestro equipo es multidisciplinario, se encuentra distribuido en Chile, México y Perú; con especialistas en tecnología de información, inteligencia de negocios e infraestructura en la nube de Amazon AWS. Como equipo buscamos desafíos que nos permitan maximizar el crecimiento profesional de nuestros colaboradores desarrollando productos de clase mundial.</p><p>Los más de 10 años de experiencia en TI de nuestros fundadores, nos han permitido en tan solo dos años tener más de 40 casos de éxito en Chile, trabajando con importantes clientes como Almagro, Ministerio Público, Servicio Electoral de Chile, Instituto de Seguridad Laboral y varias Municipalidades.</p>",
+       "projects": "<div>Estamos buscando un nuevo Usercoder y este podrías ser tú!<br>Usercode es una empresa tecnológica enfocada en el desarrollo de software a medida para instituciones públicas y privadas. Aunque por regla general operamos de manera remota, según las necesidades del cliente y las características de cada proyecto pueden requerirse actividades presenciales, como reuniones, hitos de validación, entregas de producto u otras instancias. En estos casos, el colaborador debe contar con disponibilidad para asistir presencialmente cuando sea solicitado. No es posible realizar teletrabajo desde fuera de chile por reglas de seguridad de nuestros clientes.</div><div>Trabajamos remoto, nuestro equipo está en distintas regiones de Chile. Para comunicarnos y trabajar utilizamos Slack, Meet Hangout y Monday.</div>",
+       "benefits": "<div>Ofrecemos un entorno de trabajo 100% remoto, brindando flexibilidad para adaptarse a necesidades presenciales puntuales de clientes. Disfrutarás de días extras de vacaciones y una modalidad laboral 3x5 que otorga días libres adicionales, además de un día libre especial por cumpleaños, cambio de domicilio o fallecimiento de mascota. Proporcionamos pagos para certificaciones seleccionadas para potenciar tu desarrollo profesional. Promovemos pausas activas colaborativas para el bienestar del equipo y entregamos aguinaldos como parte de nuestros beneficios. Todo esto enmarcado en una cultura que fomenta el crecimiento y la calidad de vida laboral.</div>",
+       "web": "https://usercode.cl/",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 15,
+        "max": 29
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/13432/logo_512x512.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/analista-de-aseguramiento-de-calidad-de-software-usercode-spa-remote-eb1a"
+   }
+  }
+ ],
+ "meta": {
+  "page": 3,
+  "per_page": 50,
+  "total_pages": 3
+ }
+}

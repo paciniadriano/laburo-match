@@ -1,0 +1,1858 @@
+{
+ "data": [
+  {
+   "id": "desarrollad-r-mobile-mediastream-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollad@R Mobile",
+    "description_headline": "Perfil y requisitos técnicos",
+    "description": "<p>Buscamos una persona apasionada por el desarrollo mobile, con un conocimiento técnico integral del ecosistema React Native y habilidades sólidas para trabajar con desarrollo nativo en Roku, LG, Tizen, Apple TV, Android TV, iOS/Android</p><p><strong>Experiencia técnica requerida:</strong></p><ul><li>Mínimo 3 años de experiencia en desarrollo de aplicaciones mobile.</li><li>Al menos 2 años desarrollando en producción con React Native, demostrando capacidad para liderar la implementación y escalabilidad de apps multiplataforma.</li><li>Dominio sólido en desarrollo nativo para Android usando Java y Kotlin, así como para iOS con Swift y Objective-C; idealmente experiencia en ambos sistemas.</li><li>Conocimiento avanzado de JavaScript moderno, incluyendo manejo de asincronía y patrones de diseño relevantes para apps mobile.</li><li>Experiencia profunda en integración con APIs REST y GraphQL, asegurando un manejo eficiente de los datos y la comunicación cliente-servidor.</li><li>Capacidad para gestionar navegación dentro de la app y manejo robusto de estados, utilizando librerías o arquitecturas adecuadas.</li><li>Destrezas en debugging de código y performance tuning para garantizar que las aplicaciones funcionen de manera óptima en diversos dispositivos y condiciones de red.</li><li>Competencias en crear e integrar módulos nativos como extensiones para React Native, mejorando funcionalidades cuando la librería base es insuficiente.</li></ul>",
+    "projects": "<div>Mediastream es líder en tecnología de streaming con 18 años de experiencia. Ofrecemos una plataforma integral para administrar, distribuir y producir contenido audiovisual, conectando grandes empresas y emisoras con sus audiencias. Nuestro objetivo es optimizar la experiencia del usuario y generar ingresos con soluciones tecnológicas propias y soporte 24/7. El área de Live Streaming es fundamental, gestionando transmisiones en vivo con tecnología avanzada para una experiencia impactante.</div>",
+    "functions_headline": "Responsabilidades principales",
+    "functions": "<p>Como desarrollador mobile en Mediastream, formarás parte de un equipo técnico especializado encargado de diseñar, implementar y mantener aplicaciones móviles multiplataforma que soportan la experiencia audiovisual de nuestros clientes. Tendrás la responsabilidad de:</p><ul><li>Desarrollar aplicaciones usando React Native que sean eficientes, escalables y con alto rendimiento en dispositivos Android e iOS.</li><li>Integrar módulos nativos en Android (Java/Kotlin) y iOS (Swift/Objective-C) para complementar funcionalidades específicas que requieren acceso profundo al hardware o al sistema operativo móvil.</li><li>Colaborar estrechamente con equipos de backend para la integración de APIs REST y GraphQL garantizando transporte eficiente y seguro de datos.</li><li>Optimizar la navegación y el manejo de estados para mejorar la experiencia del usuario, evitando cuellos de botella y problemas de rendimiento.</li><li>Realizar debugging avanzado y aplicar técnicas de optimización específicas para entornos móviles.</li><li>Crear y mantener módulos SDK nativos, facilitando su uso dentro del entorno React Native.</li><li>Participar activamente en la mejora continua de procesos y prácticas de desarrollo, incluyendo la integración continua y entrega continua (CI/CD).</li><li>Trabajar de manera coordinada con diseñadores utilizando herramientas como Figma para asegurar la correcta implementación de interfaces visuales y usabilidad.</li></ul>",
+    "benefits_headline": "Beneficios y cultura",
+    "benefits": "<div>En Mediastream ofrecemos un entorno laboral dinámico y colaborativo que fomenta la innovación constante y el crecimiento profesional continuo. Promovemos una cultura inclusiva basada en el apoyo mutuo y el desarrollo tanto personal como profesional. Contamos con amplias oportunidades de capacitación en tecnologías de vanguardia y trabajamos en conjunto con un equipo de alto nivel para enfrentar desafíos relevantes dentro de la industria del streaming y distribución audiovisual.</div>",
+    "desirable_headline": "Conocimientos y habilidades deseables",
+    "desirable": "<ul><li>Experiencia en integración y uso de servicios Firebase, aprovechando sus características para análisis, autenticación y mensajería push.</li><li>Familiaridad con prácticas CI/CD en proyectos móviles, incluyendo automatización de compilaciones, pruebas y despliegues.</li><li>Experiencia en trabajo con herramientas de diseño como Figma para asegurar la fidelidad en el producto final.</li><li>Conocimiento en el uso de librerías avanzadas para animaciones, mapas o multimedia en React Native.</li><li>Participación en proyectos open source o contribuciones a la comunidad React Native o desarrollo móvil en general.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1796133365,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 80,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "peru",
+       "type": "country",
+       "attributes": {
+        "name": "Peru"
+       }
+      },
+      {
+       "id": "argentina",
+       "type": "country",
+       "attributes": {
+        "name": "Argentina"
+       }
+      },
+      {
+       "id": "mexico",
+       "type": "country",
+       "attributes": {
+        "name": "Mexico"
+       }
+      },
+      {
+       "id": "bolivia",
+       "type": "country",
+       "attributes": {
+        "name": "Bolivia"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1,
+       "type": "tag"
+      },
+      {
+       "id": 6,
+       "type": "tag"
+      },
+      {
+       "id": 7,
+       "type": "tag"
+      },
+      {
+       "id": 157,
+       "type": "tag"
+      },
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 1594,
+       "type": "tag"
+      },
+      {
+       "id": 11838,
+       "type": "tag"
+      },
+      {
+       "id": 16611,
+       "type": "tag"
+      },
+      {
+       "id": 37059,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "mediastream--2",
+      "type": "company",
+      "attributes": {
+       "name": "Mediastream",
+       "description": "Más de 18 años liderando la tecnología streaming, trabajando con grandes empresas y broadcasters en todo el mundo.\n",
+       "long_description": "<p>Somos un <strong>equipo profesional</strong> dedicado a crear una experiencia extraordinaria en la visualización del contenido audiovisual de nuestros clientes, por eso desarrollamos nuestras propias herramientas para satisfacer las necesidades de la audiencia digital de hoy.</p><p>Ofrecemos una <strong>solución end-to-end</strong> donde nuestro valor agregado es el acompañamiento que le brindamos a los clientes. Creemos en ellos desde su primera necesidad de gestionar y transmitir el contenido, adaptamos nuestros productos a medida y entregamos soluciones para conocer cómo se comporta el público mientras consume el contenido.Por eso, contamos con el mejor servicio personalizado y <strong>soporte 24/7 para cada necesidad</strong>.</p>",
+       "projects": "<div><strong>Mediastream</strong> es una empresa con más de 12 años liderando la tecnología de streaming, trabajando con grandes empresas y broadcasters a nivel mundial. Nuestro equipo profesional crea una experiencia extraordinaria en la visualización de contenido audiovisual y desarrollamos herramientas propias para satisfacer las necesidades de la audiencia digital actual. Ofrecemos una solución end-to-end, con un acompañamiento cercano a los clientes y un servicio personalizado 24/7. En Mediastream, gestionamos proyectos SaaS orientados a transformar la captación, distribución y análisis del contenido de nuestros clientes, con un enfoque en soluciones para organizaciones que demandan alta disponibilidad, escalabilidad y rendimiento en entornos de streaming.</div>",
+       "benefits": "<p>En Mediastream ofrecemos un entorno laboral dinámico y colaborativo que fomenta la innovación constante y el crecimiento profesional continuo. Promovemos una cultura inclusiva basada en el apoyo mutuo y el desarrollo tanto personal como profesional. Contamos con amplias oportunidades de capacitación en tecnologías de vanguardia y trabajamos en conjunto con un equipo de alto nivel para enfrentar desafíos relevantes dentro de la industria del streaming y distribución audiovisual.<br><br></p>",
+       "web": "http://mediastre.am",
+       "twitter": "mediastream",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 8,
+        "max": 20
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/1436/Avatar_MS___1_2x.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollad-r-mobile-mediastream-remote"
+   }
+  },
+  {
+   "id": "lider-tecnico-de-desarrollo-movil-y-web-bc-tecnologia-santiago-a8b6",
+   "type": "job",
+   "attributes": {
+    "title": "Líder Técnico de Desarrollo Móvil y Web",
+    "description_headline": "Requisitos",
+    "description": "<ul><li>Formación en Ingeniería Informática, Ingeniería Civil en Computación o carrera afín.</li><li>Mínimo 7 años de experiencia profesional en TI.</li><li>Mínimo 5 años desarrollando software Mobile y/o Web.</li><li>Mínimo 2 a 3 años como Líder Técnico o liderando equipos técnicos.</li><li>Dominio Senior de React Native, React Hooks y gestión de estado (Redux, Zustand, Context API).</li><li>Experiencia sólida con React y/o Angular, TypeScript, SSR/SPA y optimización de rendimiento.</li><li>Conocimientos de APIs REST/GraphQL, BFF, SOLID y Clean Architecture.</li><li>Experiencia con Git, GitHub/GitLab y CI/CD (Fastlane, Bitrise o GitHub Actions).</li><li>Experiencia administrando App Store Connect y Google Play Console.</li></ul>",
+    "projects": "<p>El proyecto está enfocado en el <strong>desarrollo, evolución y mantenimiento de aplicaciones móviles y plataformas web</strong>, utilizando principalmente <strong>React Native, React y Angular</strong>.</p><p>El profesional será responsable de liderar técnicamente al equipo de desarrolladores, definir soluciones de arquitectura y asegurar la calidad, seguridad, rendimiento y escalabilidad de las aplicaciones.</p><p>Se requiere un perfil <strong>Hands-on</strong>, es decir, que además de liderar equipos continúe participando activamente en el desarrollo de código, revisiones técnicas, resolución de incidentes y procesos de integración y despliegue continuo (CI/CD).</p><p>También trabajará en conjunto con equipos de producto, UX/UI y QA, coordinando proveedores y promoviendo buenas prácticas de desarrollo.</p>",
+    "functions_headline": "Principales funciones",
+    "functions": "<ul><li>Liderar el diseño, arquitectura y desarrollo de aplicaciones móviles con React Native y plataformas web con React y/o Angular.</li><li>Participar activamente en el desarrollo de código, manteniendo un nivel técnico Senior.</li><li>Realizar Code Reviews, asegurando calidad, seguridad, rendimiento y buenas prácticas.</li><li>Liderar, orientar y brindar mentoring a equipos de desarrollo Mobile y Frontend.</li><li>Definir estrategias CI/CD para despliegues móviles y web.</li><li>Gestionar publicaciones en App Store y Google Play.</li><li>Aplicar principios SOLID, Clean Architecture y Arquitectura Hexagonal.</li><li>Resolver incidentes críticos y problemas de rendimiento.</li><li>Coordinar con Product Owners, UX/UI, QA y proveedores tecnológicos.</li><li>Mantener documentación técnica y asegurar la continuidad operacional.</li></ul>",
+    "benefits_headline": "Condiciones laborales",
+    "benefits": "<p>Modalidad: Presencial.</p><p>Contrato: Indefinido.</p><p>Si cuentas con experiencia liderando equipos técnicos y dominas React Native y React/Angular, ¡te invitamos a postular y ser parte de BC Tecnología!</p>",
+    "desirable_headline": "Deseable",
+    "desirable": "<ul><li>Certificaciones en Arquitectura de Software, Metodologías Ágiles o tecnologías Mobile/Web.</li></ul>",
+    "remote": false,
+    "remote_modality": "no_remote",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1795058996,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 14,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 104,
+       "type": "tag"
+      },
+      {
+       "id": 123,
+       "type": "tag"
+      },
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1604,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 2303,
+       "type": "tag"
+      },
+      {
+       "id": 37059,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/lider-tecnico-de-desarrollo-movil-y-web-bc-tecnologia-santiago-a8b6"
+   }
+  },
+  {
+   "id": "android-software-engineer-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Android Software Engineer",
+    "description_headline": "Required Technical Skills & Experience",
+    "description": "<p>Strong knowledge of and experience with:</p><ul><li>Kotlin and Java</li><li>Jetpack Compose</li><li>Android Views and Material Design</li><li>ViewModels</li><li>Unidirectional data flow</li><li>Kotlin Coroutines and Flow</li><li>Clean Architecture</li><li>Dependency Injection using Hilt/Dagger</li><li>Room and SQLite, including:<ul><li>Schema design</li><li>Database migrations</li><li>Efficient queries</li></ul></li><li>Offline-first application development, including:<ul><li>Background work</li><li>Data synchronization</li><li>WorkManager</li></ul></li><li>RESTful APIs using:<ul><li>Retrofit</li><li>OkHttp</li></ul></li><li>CI/CD concepts, including:<ul><li>Build and release pipelines</li><li>Automated testing</li><li>Gradle build configuration</li></ul></li><li>Software security principles and practices, including:<ul><li>Common vulnerabilities</li><li>Secure coding methodologies<p>WE NEED ADVANCED ENGLISH SKILLS</p></li></ul></li></ul>",
+    "projects": "<p>As a Senior Software Developer, you will be responsible for independently enhancing <strong>the client’s Android products</strong> across the entire software development lifecycle.</p><p>This includes developing, testing, and deploying high-quality software features, ensuring clean, well-tested code that meets coding standards.</p><p>You will analyze <strong>the client’s Android products</strong>, local database schemas, and architecture to identify and implement valuable improvements, including significant features.Collaboration within an Agile development team is essential. You will actively participate in code reviews and team discussions to improve product architecture and contribute to continuous improvement.</p><p>Additionally, your contributions will include mentoring other developers, engaging in technical discussions, managing complex production escalations, and leading projects.</p>",
+    "functions_headline": "Key Responsibilities",
+    "functions": "<ul><li>Deeply understand and analyze your assigned client product(s), database schema, and architecture for improvements that can increase value, including ROI and benefit to the team. </li><li>Lead the design and implementation of major software modules or features. </li><li>Develop, test, and deploy high-quality software. </li><li>Write clean, maintainable, and well-tested code that meets established coding standards. </li><li>Participate actively in code reviews and technical discussions. </li><li>Contribute to improvements in product architecture. Identify and implement valuable improvements across Android products. </li><li>Collaborate effectively within an Agile development team. </li><li>Mentor other developers and contribute to their technical growth. Participate in technical discussions and help drive engineering decisions. </li><li>Manage complex production escalations. </li><li>Lead projects and significant development initiatives. </li><li>Contribute to continuous improvement across the development lifecycle.</li></ul>",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "Nice to have",
+    "desirable": "<ul><li>Experience with Firebase, static analysis tools and perfo proof ling. </li><li>Experience with CammeraX , ML, Kit, PDF tooling , Google Maps /Location or push notification and chat integrations. </li><li>Comprehensive knowledge of software security principles and practices, including common vulnerabilities and secure coding methodologies. </li><li>Experience with Koin dependency injection. </li><li>Understanding of devops culture and practices beyond just CI CD m encompassing monitoring , logging and incident response. </li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Mobile Development",
+    "perks": [
+     "computer_provided",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793980252,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 75,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "costa_rica",
+       "type": "country",
+       "attributes": {
+        "name": "Costa Rica"
+       }
+      },
+      {
+       "id": "peru",
+       "type": "country",
+       "attributes": {
+        "name": "Peru"
+       }
+      },
+      {
+       "id": "mexico",
+       "type": "country",
+       "attributes": {
+        "name": "Mexico"
+       }
+      },
+      {
+       "id": "colombia",
+       "type": "country",
+       "attributes": {
+        "name": "Colombia"
+       }
+      },
+      {
+       "id": "argentina",
+       "type": "country",
+       "attributes": {
+        "name": "Argentina"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 2,
+       "type": "tag"
+      },
+      {
+       "id": 251,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 1724,
+       "type": "tag"
+      },
+      {
+       "id": 2678,
+       "type": "tag"
+      },
+      {
+       "id": 37168,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "description": "Improving is an IT services firm focused on AI, Data, and Applications. We modernize legacy systems, build cloud-native platforms, and deliver future-ready solutions through collaborative, long-term partnerships that drive measurable outcomes.",
+       "long_description": "<p>Improving is dedicated to creating and fostering a great work culture that exemplifies teamwork, excellence, and fun. We believe this inspires and motivates everyone while building lifelong relationships. Improving has long supported the Conscious Capitalism movement. We work to serve the interests of all our stakeholders, building trust along the way.</p><p>Providing an exceptional work culture is at the forefront of everything we do. By creating an environment that fosters joy, we believe our people will feel inspired and motivated, while also building strong personal and professional relationships. At Improving, our optimistic approach to open communication, personal growth, and shared rewards has led to our sustainable success. At the heart of Improving is our set of core values.</p>",
+       "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil.&nbsp;</div><div>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/la candidato/a formará parte de una comunidad que prioriza la comunicación abierta y relaciones laborales sólidas a largo plazo, respaldada por una estructura de desarrollo profesional y aprendizaje continuo.</div>",
+       "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+       "web": "https://www.improving.com/",
+       "twitter": "ImprovingSAM",
+       "github": "improving",
+       "facebook": "improvingdallas",
+       "angellist": "",
+       "country": "US",
+       "response_time_in_days": {
+        "min": 9,
+        "max": 23
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/4161/improving-splash-200px.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/android-software-engineer-improving-remote"
+   }
+  },
+  {
+   "id": "android-developer-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Android Developer",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li><strong>Nivel de inglés B2/C1 (intermedio alto/avanzado). Excluyente.</strong></li><li><strong>Contar con más de 4 años de experiencia en desarrollo con Kotlin y Java.</strong></li><li><strong>Experiencia en desarrollo de interfaces Android utilizando Jetpack Compose, Android Views y Material Design.</strong></li><li><strong>Conocimiento de ViewModels, Unidirectional Data Flow (UDF), Kotlin Coroutines, Flow y Clean Architecture.</strong></li><li><strong>Experiencia implementando inyección de dependencias (Dependency Injection) mediante Hilt o Dagger.</strong></li><li><strong>Experiencia con Room y SQLite, incluyendo diseño de esquemas, migraciones y optimización de consultas.</strong></li><li><strong>Experiencia desarrollando aplicaciones Offline-First, incluyendo ejecución de tareas en segundo plano y sincronización de datos mediante WorkManager.</strong></li><li><strong>Experiencia consumiendo APIs RESTful utilizando Retrofit y OkHttp.</strong></li><li><strong>Conocimientos de CI/CD, incluyendo pipelines de build y release, testing automatizado y configuración de builds con Gradle.</strong></li><li><strong>Conocimientos de seguridad de software, incluyendo principios y buenas prácticas, vulnerabilidades comunes y metodologías de desarrollo seguro.</strong></li></ul>",
+    "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil. </div><div>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/la candidato/a formará parte de una comunidad que prioriza la comunicación abierta y relaciones laborales sólidas a largo plazo, respaldada por una estructura de desarrollo profesional y aprendizaje continuo.</div>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ul><li>Analizar en profundidad los productos Android asignados, sus esquemas de bases de datos y arquitectura, identificando oportunidades de mejora que aporten valor al negocio y al equipo.</li><li>Diseñar, desarrollar e implementar módulos y funcionalidades de software de alta complejidad, garantizando escalabilidad, rendimiento y mantenibilidad.</li><li>Desarrollar, probar e implementar funcionalidades de alta calidad utilizando Kotlin, Jetpack Compose y arquitecturas modernas de Android.</li><li>Impulsar la adopción de buenas prácticas de desarrollo, nuevas tecnologías e iniciativas de mejora continua dentro del equipo.</li><li>Liderar iniciativas de reducción de deuda técnica y modernización de código legacy, incluyendo la migración de Java, XML y RxJava hacia Kotlin, Jetpack Compose y Coroutines/Flow.</li><li>Contribuir a la evolución de la arquitectura modular, promoviendo la separación de funcionalidades y la reutilización de componentes.</li><li>Liderar iniciativas de integración entre sistemas complejos y servicios compartidos, trabajando en conjunto con equipos multidisciplinarios.</li><li>Gestionar incidentes críticos en producción, liderando el análisis de causa raíz e implementando soluciones preventivas.</li><li>Participar en discusiones de arquitectura, planificación de capacidad y decisiones técnicas para garantizar la escalabilidad y confiabilidad de la plataforma.</li><li>Colaborar en la mejora de la infraestructura, herramientas y flujos de trabajo para optimizar la eficiencia y productividad del equipo.</li><li>Realizar revisiones de código (Code Reviews), asegurando el cumplimiento de estándares de calidad y buenas prácticas de desarrollo.</li><li>Investigar y proponer soluciones técnicas para nuevos requerimientos, compartiendo conocimientos y recomendaciones con el equipo.</li><li>Participar activamente en la definición, evaluación y actualización de estándares técnicos y metodologías de trabajo.</li></ul>",
+    "benefits_headline": "Beneficios ",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo. </li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Mobile Development",
+    "perks": [
+     "internal_talks",
+     "computer_provided",
+     "informal_dresscode",
+     "vacation_over_legal",
+     "vacation_on_birthday"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793806880,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 54,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "peru",
+       "type": "country",
+       "attributes": {
+        "name": "Peru"
+       }
+      },
+      {
+       "id": "colombia",
+       "type": "country",
+       "attributes": {
+        "name": "Colombia"
+       }
+      },
+      {
+       "id": "argentina",
+       "type": "country",
+       "attributes": {
+        "name": "Argentina"
+       }
+      },
+      {
+       "id": "chile",
+       "type": "country",
+       "attributes": {
+        "name": "Chile"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 2,
+       "type": "tag"
+      },
+      {
+       "id": 251,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1724,
+       "type": "tag"
+      },
+      {
+       "id": 2678,
+       "type": "tag"
+      },
+      {
+       "id": 14684,
+       "type": "tag"
+      },
+      {
+       "id": 37168,
+       "type": "tag"
+      },
+      {
+       "id": 38025,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "description": "Improving is an IT services firm focused on AI, Data, and Applications. We modernize legacy systems, build cloud-native platforms, and deliver future-ready solutions through collaborative, long-term partnerships that drive measurable outcomes.",
+       "long_description": "<p>Improving is dedicated to creating and fostering a great work culture that exemplifies teamwork, excellence, and fun. We believe this inspires and motivates everyone while building lifelong relationships. Improving has long supported the Conscious Capitalism movement. We work to serve the interests of all our stakeholders, building trust along the way.</p><p>Providing an exceptional work culture is at the forefront of everything we do. By creating an environment that fosters joy, we believe our people will feel inspired and motivated, while also building strong personal and professional relationships. At Improving, our optimistic approach to open communication, personal growth, and shared rewards has led to our sustainable success. At the heart of Improving is our set of core values.</p>",
+       "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil.&nbsp;</div><div>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/la candidato/a formará parte de una comunidad que prioriza la comunicación abierta y relaciones laborales sólidas a largo plazo, respaldada por una estructura de desarrollo profesional y aprendizaje continuo.</div>",
+       "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+       "web": "https://www.improving.com/",
+       "twitter": "ImprovingSAM",
+       "github": "improving",
+       "facebook": "improvingdallas",
+       "angellist": "",
+       "country": "US",
+       "response_time_in_days": {
+        "min": 9,
+        "max": 23
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/4161/improving-splash-200px.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/android-developer-improving-remote"
+   }
+  },
+  {
+   "id": "technical-lead-dynamic-devs-santiago-9933",
+   "type": "job",
+   "attributes": {
+    "title": "Technical Lead Mobile & Front-end Web",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<p><strong>Formación</strong></p><ul><li>Título universitario en Ingeniería Civil en Computación, Ingeniería en Informática o una carrera afín.</li></ul><p><strong>Experiencia</strong></p><ul><li>Al menos 7 años de experiencia profesional en TI.</li><li>Al menos 5 años como desarrollador de software Mobile y/o Web, con experiencia senior comprobable en React Native y en React o Angular.</li><li>Entre 2 y 3 años, como mínimo, liderando equipos técnicos o trabajando formalmente como Tech Lead.</li></ul><p><strong>Conocimientos técnicos</strong></p><ul><li><strong>Mobile:</strong> nivel senior en React Native y React Hooks, gestión de estado avanzada (Redux, Zustand, Context API) y optimización de rendimiento.</li><li><strong>Web:</strong> experiencia sólida en React o Angular, gestión de estado, TypeScript, SSR/SPA y optimización de carga y renderizado.</li><li><strong>Arquitectura:</strong> Clean Architecture, principios SOLID, Backend for Frontend (BFF), consumo de APIs REST y GraphQL, y diseño de componentes reutilizables.</li><li><strong>Herramientas y DevOps:</strong> Git (GitHub o GitLab), CI/CD para mobile (Fastlane, Bitrise o GitHub Actions) y administración de App Store Connect y Google Play Console.</li><li><strong>Idioma:</strong> inglés técnico para leer documentación avanzada y comunicarse ocasionalmente.</li></ul>",
+    "projects": "<p>En Dynamic Devs somos una consultora boutique de software enfocada en calidad, relaciones de largo plazo y excelencia en ejecución. Trabajamos con proyectos de industrias como seguros, finanzas y retail, donde la tecnología tiene que responder a objetivos de negocio concretos.</p><p>El candidato ideal para Technical Lead debe ser un apasionado en liderar e innovar en proyectos y productos tecnológicos. Estará a cargo de la construcción, evolución y mantenimiento de las aplicaciones móviles (React Native) y plataformas web (React / Angular).</p><p><strong>Es una posición 100% presencial en Santiago. </strong>Horario laboral estándar, con disponibilidad para ventanas de mantención o pasos a producción fuera de horario cuando sea estrictamente necesario.</p>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ul><li>Liderar el diseño técnico, la arquitectura y la implementación de soluciones móviles (React Native) y web (React / Angular).</li><li>Escribir, revisar y optimizar código fuente de alta complejidad, participando activamente en el desarrollo y manteniendo un nivel de contribución técnica equivalente a un Desarrollador Senior.</li><li>Realizar revisiones de código (Code Reviews) exhaustivas, garantizando el cumplimiento de estándares, buenas prácticas, seguridad y reducción continua de deuda técnica.</li><li>Guiar y mentorizar al equipo de desarrollo, fomentando una cultura de excelencia técnica, autonomía y colaboración (coaching técnico).</li><li>Definir la estrategia técnica para integración continua y despliegue continuo (CI/CD) orientada a tiendas de aplicaciones móviles (App Store, Google Play) y despliegues web.</li><li>Asegurar el alineamiento técnico con la estrategia definida por Arquitectura, aplicando patrones de diseño (ej. Arquitectura Hexagonal, Clean Architecture, SOLID).</li><li>Resolver incidentes críticos, problemas de rendimiento y asegurar una excelente experiencia de usuario (UX) técnica en ambas plataformas.</li><li>Colaborar activamente con los stakeholders (Product Owners, UX/UI, QA) para traducir las necesidades del negocio en soluciones técnicas viables.</li><li>Velar por la documentación técnica de las soluciones (diagramas de arquitectura, componentes y decisiones de diseño / ADRs) garantizando la transferencia de conocimiento.</li><li>Garantizar la estabilidad y seguridad operacional de las aplicaciones móviles y web, implementando monitoreo y gestionando activamente los riesgos técnicos</li></ul>",
+    "benefits_headline": "Condiciones",
+    "benefits": "<div>⌚ Horario flexible 🕒<br>🚀 Haz un impacto. Trabaja en proyectos desafiantes<br>📚 IT Training: acceso a más de 500 cursos actualizados cada semana 📖<br>🎤 Dev Talks: conferencias exclusivas con expertos del sector<br>🎉 Día especial: 🎂 ¡Día libre por cumpleaños!<br>👥 Trabaja en un equipo talentoso y multicultural usando tecnología increíble<br>🎙️ Escucha nuestro podcast aquí: 🔗 Escuchar Podcast<br>🌐 Visítanos en nuestra web: 🔗 Dynamic Devs</div>",
+    "desirable_headline": "Opcionales",
+    "desirable": "<ul><li>Deseable: certificaciones en Arquitectura de Software, Metodologías Ágiles o tecnologías Mobile/Web.</li></ul>",
+    "remote": false,
+    "remote_modality": "no_remote",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [
+     "health_coverage",
+     "computer_provided"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1792514496,
+    "response_time_in_days": {
+     "min": 16,
+     "max": 32
+    },
+    "applications_count": 21,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 104,
+       "type": "tag"
+      },
+      {
+       "id": 123,
+       "type": "tag"
+      },
+      {
+       "id": 139,
+       "type": "tag"
+      },
+      {
+       "id": 157,
+       "type": "tag"
+      },
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 2206,
+       "type": "tag"
+      },
+      {
+       "id": 2303,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "dynamic-devs",
+      "type": "company",
+      "attributes": {
+       "name": "Dynamic Devs",
+       "description": "Desarrollo de software: Auténtico entendimiento y habilitación de la innovación tecnológica",
+       "long_description": "<p><strong>Dynamic Devs: habilitamos procesos de innovación apoyados en la tecnología</strong></p><p>🚀 <strong>¿Por qué lo hacemos? </strong></p><ul><li>Nos motiva <strong>posibilitar cambios de impacto real en la vida de las personas</strong> que ayudamos. </li><li>Nos divierte ver que las cosas estén <strong>funcionando mejor y superarnos en el proceso</strong>. </li><li>Nos motiva lograr los resultados y <strong>ayudar a las personas a cumplir sus objetivos</strong>. </li></ul><blockquote>Más que proveedores, somos habilitadores de la tecnología y sus beneficios</blockquote><p>✨<strong>¿Cómo lo hacemos? </strong></p><p>Facilitamos el acceso a la tecnología para generar entendimiento y soluciones para las personas. Profundizamos y nos involucramos en las problemáticas de negocio de nuestros clientes para la <strong>optimización de sus procesos y el desarrollo de oportunidades</strong>. Nuestro principal activo es el conocimiento directo de los involucrados y sus desafíos, para crear soluciones de impacto. </p><p>Una de las principales problemáticas que encontramos en las empresas es la comunicación entre los stakeholders y la toma decisiones, por eso, más allá de proveer herramientas y conocimientos tecnológicos, nos preocupamos por <strong>gestionar el cambio,</strong> además de <strong>fortalecer lazos y comunicaciones</strong> a través de historias relevantes que generen <strong>confianza en la tecnología</strong> y que faciliten la toma de decisiones, para que los cambios puedan ocurrir. </p><p>👩‍💻 <strong>¿Qué hacemos? </strong></p><p>El pilar de nuestros servicios es el desarrollo de software, centrado en las mejores prácticas de DevOps, Continuous Delivery y Continuous Integration. Habilitamos procesos de innovación apoyados en la tecnología para la gestión de productos digitales y procesos empresariales. </p><p><strong>Service Offering de Dynamic Devs</strong></p><p>Te invitamos a unirte a nuestro equipo y desarrollar tu carrera en las siguientes áreas:</p><p><strong>Accelerator Approach</strong></p><ul><li>Tech Accelerator Team</li><li>Habilitación DevOps</li></ul><p><strong>Build &amp; Integrate</strong></p><ul><li>Software Development</li><li>Design As A Service (UX/UI)</li><li>Tech Talent As A Service</li><li>Interview As A Service</li></ul><p><strong>Make It Live</strong></p><ul><li>Cloud Engineering</li><li>Automation Engineering</li><li>Quality Engineering</li></ul><p><strong>Dynamic Culture</strong></p><ul><li>Gestión del cambio</li><li>Academy &amp; Learning</li><li>People</li></ul><p>¡También tenemos un <a href=\"https://open.spotify.com/show/4fvKHii2mWHkX8mz28klz8?si=aOrmcEkDSJ68yEozh7ZJ4w\">podcast</a>! Allí conversamos con referentes del sector tecnológicos, además de compartir experiencias y conocimientos a partir de los proyectos que abordamos. </p><p>¡Únete a nuestro equipo! Te estamos esperando.</p>",
+       "projects": "<p>En Dynamic Devs somos una consultora de ingeniería de software especializada en modernización de sistemas, cloud-native development, arquitectura en nube y plataformas basadas en datos e inteligencia artificial.&nbsp;</p><p>Trabajamos con organizaciones líderes en industrias altamente reguladas como banca, seguros, AFPs, servicios financieros y retail financiero, ayudándolas a transformar sus sistemas críticos y canales digitales para habilitar nuevas capacidades de negocio.&nbsp;</p><p>📢 Buscamos un Technical Account Manager (TAM) para liderar la relación técnica estratégica con nuestros clientes en Perú. Este rol actúa como el principal asesor técnico y de arquitectura para las cuentas, asegurando que las soluciones implementadas generen valor sostenido y ayudando a identificar oportunidades de modernización, optimización y expansión tecnológica.&nbsp;</p>",
+       "benefits": "<p>⌚ Horario flexible 🕒<br>🚀 Haz un impacto. Trabaja en proyectos desafiantes<br>📚 IT Training: acceso a más de 500 cursos actualizados cada semana 📖<br>🎤 Dev Talks: conferencias exclusivas con expertos del sector<br>🎉 Día especial: 🎂 ¡Día libre por cumpleaños!<br>👥 Trabaja en un equipo talentoso y multicultural usando tecnología increíble<br>🎙️ Escucha nuestro podcast aquí: 🔗 Escuchar Podcast<br>🌐 Visítanos en nuestra web: 🔗 Dynamic Devs</p>",
+       "web": "https://www.dynamicdevs.io",
+       "twitter": "devsinfo",
+       "github": "dynamicdevs",
+       "facebook": "dynamicdevs",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 13,
+        "max": 25
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9218/1631561689394.jpeg"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/technical-lead-dynamic-devs-santiago-9933"
+   }
+  },
+  {
+   "id": "full-stack-mobile-react-native-java-3it-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Mobile (React Native + Java)",
+    "description_headline": " Lo que necesitamos para este rol ",
+    "description": "<ul><li>Dominio en Java y Spring Boot.</li><li>Manejo de JavaScript y Node.js.</li><li>Práctica en OCI / Oracle Cloud.</li><li>Gestión de Dynatrace y trace/tracing.</li><li>Competencia en Google Analytics 4 (GA4).</li><li>Uso de servicios REST, SOAP y microservicios.</li><li>Conocimientos en herramientas Eclipse e IntelliJ.</li><li>Experiencia con prácticas DevOps y DevSecOps.</li><li>Trayectoria de 3 a 5 años con las herramientas mencionas.</li><li>Experiencia con React Native, React Navigation, Redux Toolkit y React Hooks.</li><li>Formación en Ingeniería Informática, Analista Programador o carreras afines.</li></ul>",
+    "projects": "<p>El principal desafío será desarrollar soluciones Full Stack orientadas al ecosistema mobile, asegurando aplicaciones robustas, seguras y eficientes tanto en frontend como en backend. Trabajarás participando principalmente en el desarrollo de aplicaciones con React Native, la construcción y mantención de servicios backend con Java y Spring Boot, y el monitoreo y análisis del funcionamiento de las soluciones implementadas.</p>",
+    "functions_headline": "¿Dónde y cómo trabajarás?",
+    "functions": "<ul><li>Cliente: Banco de Chile.</li><li>Ubicación: Santiago, Región Metropolitana.</li><li>Modalidad: Hibrida, 1 vez a la semana todos los martes.</li><li>Acompañamiento 3IT: contarás con un Service Manager que te apoyará durante tu integración y experiencia en cliente.</li></ul>",
+    "benefits_headline": "¿Por qué trabajar con nosotros?",
+    "benefits": "<p>En 3IT te integras a proyectos tecnológicos de distintas industrias con el respaldo de un equipo que acompaña tu experiencia y desarrollo. Podrás aportar desde tu especialidad, seguir fortaleciendo tus capacidades y ser parte de una cultura donde la colaboración, la confianza y el aprendizaje continuo forman parte de cómo trabajamos.</p><p>Esta vacante está acogida a la Ley 21.015, como parte de nuestro compromiso con la inclusión y la igualdad de oportunidades.</p>",
+    "desirable_headline": "Beneficios tritianos",
+    "desirable": "<p>🏥 Cuidamos tu salud: seguro de vida y complementario de salud MetLife, con cobertura ampliada y dental para ti y tus cargas legales.<br>📚 Sigue aprendiendo: acceso a Udemy Business, formación continua y oportunidades para fortalecer tus competencias técnicas y profesionales.<br>🎂 Tiempo para ti: hasta 2 días administrativos al año, medio día libre por tu cumpleaños y beneficios adicionales asociados a parentalidad.<br>💰 Un extra que suma: bono anual de desempeño, tarjeta de alimentación PLUXEE y aguinaldos de Fiestas Patrias y fin de año.<br>✨ Convenios para tu día a día: Caja Los Andes, Mundo ACHS, Beneficios Buk y descuento en seguro para mascotas.</p>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": 2200,
+    "max_salary": 2500,
+    "published_at": 1791081844,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 26,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 2,
+       "type": "tag"
+      },
+      {
+       "id": 58,
+       "type": "tag"
+      },
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 587,
+       "type": "tag"
+      },
+      {
+       "id": 1686,
+       "type": "tag"
+      },
+      {
+       "id": 2492,
+       "type": "tag"
+      },
+      {
+       "id": 4505,
+       "type": "tag"
+      },
+      {
+       "id": 37138,
+       "type": "tag"
+      },
+      {
+       "id": 38739,
+       "type": "tag"
+      },
+      {
+       "id": 39725,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "3it-cl",
+      "type": "company",
+      "attributes": {
+       "name": "3IT",
+       "description": "Empresa especializada en desarrollo de software a medida, hunting, ciberseguridad y outsourcing TI estratégico. ",
+       "long_description": "<h3>¿Por qué trabajar con nosotros?</h3><p>En 3IT te integras a proyectos tecnológicos de distintas industrias con el respaldo de un equipo que acompaña tu experiencia y desarrollo. Podrás aportar desde tu especialidad, seguir fortaleciendo tus capacidades y ser parte de una cultura donde la colaboración, la confianza y el aprendizaje continuo forman parte de cómo trabajamos.</p><p>Nuestras vacantes están acogidas a la Ley 21.015, como parte de nuestro compromiso con la inclusión y la igualdad de oportunidades.</p>",
+       "projects": "<p>&nbsp;Somos 3IT <strong>¡Innovación y talento que marcan la diferencia!</strong></p><p>Para nosotros, la innovación es un proceso colaborativo y el crecimiento una meta compartida. Nos guiamos por valores como el <strong>trabajo en equipo, la confiabilidad, la empatía, el compromiso, la honestidad y la calidad,</strong> porque sabemos que los buenos resultados parten de buenas relaciones.</p><p>Además, valoramos la diversidad y promovemos espacios de trabajo inclusivos. Por eso nos sumamos activamente al cumplimiento de la Ley 21.015, asegurando procesos accesibles y con igualdad de oportunidades.</p><p>Si estás buscando un lugar donde seguir aprendiendo, aportar con lo que sabes y crecer en un ambiente cercano y colaborativo, esta puede ser tu próxima oportunidad.&nbsp;</p>",
+       "benefits": "<p>🏥 Cuidamos tu salud: seguro de vida y complementario de salud MetLife, con cobertura ampliada y dental para ti y tus cargas legales.<br>📚 Sigue aprendiendo: acceso a Udemy Business, formación continua y oportunidades para fortalecer tus competencias técnicas y profesionales.<br>🎂 Tiempo para ti: hasta 2 días administrativos al año, medio día libre por tu cumpleaños y beneficios adicionales asociados a parentalidad.<br>💰 Un extra que suma: bono anual de desempeño, tarjeta de alimentación PLUXEE y aguinaldos de Fiestas Patrias y fin de año.<br>✨ Convenios para tu día a día: Caja Los Andes, Mundo ACHS, Beneficios Buk y descuento en seguro para mascotas.</p>",
+       "web": "https://www.3it.cl/",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 0,
+        "max": 6
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/6322/Favicon.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/full-stack-mobile-react-native-java-3it-santiago"
+   }
+  },
+  {
+   "id": "desarrollador-a-android-senior-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador(a) Android Senior",
+    "description_headline": "🛠️ Requisitos",
+    "description": "<div>3+ años de experiencia en desarrollo Android nativo con Kotlin.</div><div>Experiencia sólida desarrollando aplicaciones con Jetpack Compose.</div><div>Conocimientos de MVVM, Clean Architecture y patrones de diseño.</div><div>Experiencia en testing automatizado.</div><div>Manejo de Git y procesos CI/CD.</div><div>Experiencia trabajando con arquitecturas complejas y soluciones modulares.</div><div>Capacidad para trabajar colaborativamente en equipos ágiles.</div><div>Orientación a la calidad, buenas prácticas y mejora continua.</div>",
+    "projects": "<div><strong>🎯 Objetivo del cargo</strong></div><div>Buscamos un(a) Desarrollador(a) Android Senior para integrarse a un equipo de tecnología y participar en el desarrollo y evolución de aplicaciones móviles modernas, utilizando Kotlin y Jetpack Compose.</div><div>El desafío contempla trabajar con arquitecturas escalables, soluciones modulares y buenas prácticas de desarrollo, asegurando altos estándares de calidad, mantenibilidad y una excelente experiencia de usuario.</div>",
+    "functions_headline": "💻 Principales responsabilidades",
+    "functions": "<div>Desarrollar y mantener nuevas funcionalidades utilizando Kotlin y Jetpack Compose.</div><div>Diseñar y mantener soluciones bajo Clean Architecture y MVVM.</div><div>Integrar APIs, servicios y componentes modulares.</div><div>Trabajar en conjunto con el Design System, asegurando consistencia visual y funcional.</div><div>Implementar y mantener Unit Tests y UI Tests.</div><div>Incorporar funcionalidades de Analytics, Tracking y Localización.</div><div>Participar activamente en Code Reviews.</div><div>Apoyar técnicamente al equipo y promover buenas prácticas de desarrollo.</div><div>Proponer mejoras de arquitectura, performance y calidad de código.</div><div>Participar en la evolución y mantenimiento de aplicaciones de alta complejidad.</div>",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "⭐ Será un plus",
+    "desirable": "<div>Experiencia trabajando con arquitecturas modulares y manejo de dependencias.</div><div>Experiencia en aplicaciones de alto tráfico, e-commerce o plataformas digitales de gran escala.</div><div>Conocimiento de procesos de publicación y despliegue de aplicaciones en Google Play.</div><div>Experiencia con Analytics, Tracking y Localización.</div><div>Participación en decisiones y mejoras de arquitectura.</div><div>Orientación a la calidad de código, documentación y mejora continua.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1787585457,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 31,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 251,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 1720,
+       "type": "tag"
+      },
+      {
+       "id": 1721,
+       "type": "tag"
+      },
+      {
+       "id": 3075,
+       "type": "tag"
+      },
+      {
+       "id": 36809,
+       "type": "tag"
+      },
+      {
+       "id": 37168,
+       "type": "tag"
+      },
+      {
+       "id": 44634,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-android-senior-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "desarrollador-a-ios-senior-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador(a) iOS Senior",
+    "description_headline": "🛠️ Requisitos",
+    "description": "<ul><li>3+ años de experiencia en desarrollo iOS nativo con Swift.</li><li>Experiencia sólida desarrollando aplicaciones con SwiftUI.</li><li>Conocimientos de MVVM, Clean Architecture y patrones de diseño.</li><li>Experiencia en testing automatizado.</li><li>Manejo de Git y procesos CI/CD.</li><li>Experiencia trabajando con arquitecturas complejas y código modular.</li><li>Capacidad para trabajar colaborativamente en equipos ágiles.</li><li>Orientación a la calidad, buenas prácticas y mejora continua.</li></ul><div>Una persona proactiva, autónoma y orientada a la calidad, con capacidad para trabajar en equipos multidisciplinarios y aportar desde una mirada técnica, proponiendo soluciones que permitan construir aplicaciones iOS escalables, mantenibles y de alto rendimiento.</div><div><strong>Stack tecnológico</strong></div><div>Swift | SwiftUI | SPM | Factory | XCTest | XCUITest | Fastlane | GitHub Actions | Clean Architecture | MVVM | Coordinator Pattern</div>",
+    "projects": "<div>Buscamos un(a) Desarrollador(a) iOS Senior para integrarse a un equipo de tecnología y participar en el desarrollo y evolución de aplicaciones móviles modernas, utilizando Swift y SwiftUI.</div><div>El desafío contempla trabajar con arquitecturas escalables y código modular, asegurando altos estándares de calidad, buenas prácticas de desarrollo y una excelente experiencia de usuario.</div>",
+    "functions_headline": "💻 Principales responsabilidades",
+    "functions": "<ul><li>Desarrollar y mantener nuevas funcionalidades utilizando Swift y SwiftUI.</li><li>Diseñar y mantener soluciones bajo Clean Architecture, MVVM y Coordinator Pattern.</li><li>Integrar APIs, servicios y componentes modulares.</li><li>Trabajar en conjunto con el Design System, asegurando consistencia visual y funcional.</li><li>Implementar y mantener Unit Tests y UI Tests.</li><li>Incorporar funcionalidades de Analytics, Tracking y Localización.</li><li>Participar activamente en Code Reviews.</li><li>Apoyar técnicamente al equipo y promover buenas prácticas de desarrollo.</li><li>Proponer mejoras de arquitectura, performance y calidad de código.</li><li>Participar en la evolución y mantenimiento de aplicaciones de alta complejidad.</li></ul>",
+    "benefits_headline": "",
+    "benefits": "<div>Si te interesa este desafío y cumples con los requisitos, ¡queremos conocerte!</div>",
+    "desirable_headline": "⭐ Será un plus",
+    "desirable": "<ul><li>Experiencia avanzada con Swift Package Manager (SPM).</li><li>Experiencia utilizando Coordinator Pattern.</li><li>Experiencia en aplicaciones de alto tráfico, e-commerce o plataformas digitales de gran escala.</li><li>Conocimientos de Analytics, Tracking y Localización.</li><li>Experiencia participando en decisiones y mejoras de arquitectura.</li><li>Interés por la documentación, calidad de código y mejora continua. 🤝</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1787583641,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 26,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 4,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 98,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 642,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 1720,
+       "type": "tag"
+      },
+      {
+       "id": 36809,
+       "type": "tag"
+      },
+      {
+       "id": 38464,
+       "type": "tag"
+      },
+      {
+       "id": 44634,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-ios-senior-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "desarrollador-a-full-stack-node-js-flutter-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador/a Full-Stack Node.js/Flutter",
+    "description_headline": "🔹 Requisitos",
+    "description": "<ul><li>Al menos 2 años de experiencia en desarrollo de software.</li><li>Experiencia con Node.js.</li><li>Experiencia con NestJS.</li><li>Experiencia en desarrollo con Flutter.</li><li>Manejo de BLoC para gestión de estado en Flutter.</li><li>Experiencia con MongoDB y/o MySQL.</li><li>Experiencia en desarrollo e integración de APIs REST.</li><li>Experiencia trabajando con metodologías ágiles, idealmente Scrum.</li></ul><div>Buscamos una persona con enfoque colaborativo, que se adapte al trabajo en equipo multidisciplinario y que participe activamente en las etapas del ciclo de desarrollo. Valoramos el orden, la comunicación efectiva dentro del marco Scrum y la responsabilidad en la entrega y mantención de soluciones.</div>",
+    "projects": "<p>En <strong>BC Tecnología</strong> somos una consultora de TI que diseña e implementa soluciones mediante metodologías ágiles. Creamos equipos especializados para áreas de Infraestructura, Tecnología, Desarrollo de Software y Unidades de Negocio, trabajando con clientes de diversos sectores.</p><p>Para esta oportunidad, buscamos incorporar un/a profesional para integrarse a un importante <strong>cliente del área bancaria</strong>, participando en el desarrollo y evolución de soluciones tecnológicas para la industria financiera.</p><p>Contamos con 6 años de experiencia en el diseño de soluciones alineadas a las necesidades de nuestros clientes, con foco en consultoría y diseño, formación de equipos y outsourcing de personal, desarrollo de proyectos y soporte y administración IT.</p><p>En este rol, te integrarás a un <strong>equipo ágil del sector bancario</strong>, participando en la construcción y evolución de aplicaciones y servicios de software de principio a fin, trabajando bajo metodología <strong>Scrum</strong>.</p>",
+    "functions_headline": "🔹 Principales responsabilidades",
+    "functions": "<ul><li>Diseñar, desarrollar y mantener aplicaciones y servicios de software.</li><li>Desarrollar y consumir APIs REST.</li><li>Participar en el desarrollo backend utilizando Node.js y NestJS.</li><li>Participar en el desarrollo de aplicaciones móviles utilizando Flutter.</li><li>Implementar y mantener soluciones usando bases de datos MongoDB y MySQL.</li><li>Trabajar colaborativamente con equipos multidisciplinarios bajo metodología Scrum.</li><li>Participar activamente en las distintas etapas del ciclo de desarrollo de software.</li></ul>",
+    "benefits_headline": "📌 Modalidad",
+    "benefits": "<ul><li>💻 100% Full Remoto</li><li>Entorno ágil y colaborativo con metodología Scrum.</li></ul><div>Si eres un/a profesional con experiencia en Node.js + NestJS + Flutter y te interesa trabajar en un entorno ágil y colaborativo, ¡queremos conocerte!</div>",
+    "desirable_headline": "📌 Modalidad",
+    "desirable": "<div>Trabajo 100% remoto. Ideal si te interesa un entorno ágil y colaborativo y ya has trabajado con Node.js + NestJS + Flutter en productos o servicios.</div>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1784934164,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 87,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "chile",
+       "type": "country",
+       "attributes": {
+        "name": "Chile"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 50,
+       "type": "tag"
+      },
+      {
+       "id": 54,
+       "type": "tag"
+      },
+      {
+       "id": 58,
+       "type": "tag"
+      },
+      {
+       "id": 133,
+       "type": "tag"
+      },
+      {
+       "id": 138,
+       "type": "tag"
+      },
+      {
+       "id": 296,
+       "type": "tag"
+      },
+      {
+       "id": 828,
+       "type": "tag"
+      },
+      {
+       "id": 2832,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-full-stack-node-js-flutter-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "ingeniero-a-de-software-react-native-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Ingeniero(a) de Software React Native",
+    "description_headline": "Requisitos",
+    "description": "<div>Buscamos un(a) Ingeniero(a) de Software con formación y experiencia comprobable en el desarrollo de aplicaciones móviles y web.</div><ul><li>Título profesional de Ingeniería en Informática, Ingeniería de Software o carrera afín.</li><li>Experiencia desarrollando aplicaciones con <strong>React Native</strong>.</li><li>Experiencia en desarrollo de aplicaciones web con <strong>React</strong>.</li><li>Conocimientos de <strong>JavaScript</strong> (ES6+).</li><li>Conocimientos de <strong>TypeScript</strong>.</li><li>Experiencia en consumo e integración de <strong>APIs REST</strong>.</li><li>Manejo de <strong>Git</strong>.</li></ul><div>Valoramos el trabajo colaborativo, la orientación a la calidad del código y la disposición para aprender e iterar con el equipo.</div>",
+    "projects": "<div>En BC Tecnología somos una consultora TI que diseña soluciones y crea equipos ágiles para impulsar el desarrollo de productos y la evolución tecnológica en distintas industrias. Contamos con experiencia gestionando portafolios, proyectos y servicios de soporte para clientes de servicios financieros, seguros, retail y gobierno. Para este proyecto, buscamos un(a) Ingeniero(a) de Software que contribuya al desarrollo y evolución de aplicaciones digitales, trabajando junto a equipos multidisciplinarios y participando en la mantención continua para asegurar calidad, escalabilidad y buenas prácticas en el código.</div>",
+    "functions_headline": "¿Qué harás?",
+    "functions": "<div>Desarrollar y mantener aplicaciones móviles utilizando <strong>React Native</strong>.</div><div>Participar en el desarrollo de aplicaciones web utilizando <strong>React</strong>.</div><div>Desarrollar e integrar <strong>APIs REST</strong>, asegurando una integración sólida y orientada a la calidad.</div><div>Colaborar con <strong>equipos multidisciplinarios</strong> para alinear requerimientos, avances y objetivos técnicos.</div><div>Participar en el <strong>mantenimiento</strong> y la <strong>evolución</strong> de las aplicaciones, contribuyendo a mejoras continuas del producto.</div>",
+    "benefits_headline": "Ofrecemos",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional mediante la integración y el intercambio de conocimientos entre equipos.</div><div>Contarás con <strong>modalidad híbrida</strong> y participarás en <strong>proyectos tecnológicos</strong> de alto impacto, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div><div>Ofrecemos <strong>contrato por proyecto</strong> e integración a un equipo colaborativo y dinámico.</div><div><strong>¿Te interesa este desafío?</strong> Comparte tu CV actualizado indicando tus expectativas de renta.</div>",
+    "desirable_headline": "Deseable",
+    "desirable": "<ul><li>Experiencia con patrones de arquitectura front-end y manejo de estado (por ejemplo, Redux u otras estrategias equivalentes).</li><li>Conocimiento de buenas prácticas para pruebas (unitarias y/o de integración) y aseguramiento de calidad.</li><li>Experiencia en herramientas de automatización para desarrollo y distribución (por ejemplo, CI/CD).</li><li>Familiaridad con diseño de APIs (contratos, versionamiento y manejo de errores).</li></ul><div>Como equipo, apreciamos la comunicación efectiva, la proactividad y el compromiso por mantener un código mantenible y consistente.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1783969301,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 48,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1,
+       "type": "tag"
+      },
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 54,
+       "type": "tag"
+      },
+      {
+       "id": 123,
+       "type": "tag"
+      },
+      {
+       "id": 171,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 1694,
+       "type": "tag"
+      },
+      {
+       "id": 37059,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/ingeniero-a-de-software-react-native-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "desarrollador-full-stack-mobile-web-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador Full-Stack Mobile & Web",
+    "description_headline": "✅ Requisitos:",
+    "description": "<div>Buscamos un/a profesional que combine experiencia técnica con colaboración efectiva, enfoque en resultados y ganas de seguir creciendo en metodologías ágiles.</div><ul><li><strong>Experiencia en desarrollo móvil con JavaScript</strong>.</li><li><strong>Conocimientos sólidos en PostgreSQL</strong>.</li><li><strong>Experiencia desarrollando aplicaciones web en PHP Laravel</strong>.</li><li>Manejo de <strong>APIs</strong> e <strong>integraciones</strong>.</li><li>Capacidad de <strong>trabajo en equipo</strong> y <strong>orientación a resultados</strong>.</li><li><strong>Deseable:</strong> experiencia en <strong>metodologías ágiles</strong>.</li></ul><div>Valoramos también la disposición para aprender, comunicar avances y colaborar en el diseño de soluciones junto al equipo.</div>",
+    "projects": "<div>En BC Tecnología creamos equipos de trabajo ágiles para distintas áreas, incluyendo Infraestructura de Tecnología, Desarrollo de Software y Unidades de Negocio. Diseñamos soluciones desde hace 6 años, enfocándonos en necesidades reales de nuestros clientes y en metodologías ágiles. El proyecto para este rol se enmarca en el desarrollo y evolución de aplicaciones móviles y plataformas web, con integración de datos y soporte continuo. Participarás en un entorno técnico orientado a la mejora continua y a la entrega de soluciones que aporten valor a clientes de servicios financieros, seguros, retail y gobierno, trabajando con un equipo que fomenta la colaboración y el intercambio de conocimientos.</div>",
+    "functions_headline": "🚀 Principales funciones:",
+    "functions": "<div>Nos enfocamos en el desarrollo y mantenimiento de productos digitales, por lo que tu rol tendrá como objetivo asegurar calidad, continuidad y evolución constante de las soluciones.</div><ul><li>Desarrollar y mantener aplicaciones móviles con <strong>JavaScript</strong>.</li><li>Integrar y administrar bases de datos en <strong>PostgreSQL</strong>.</li><li>Construir y evolucionar plataformas y sistemas web utilizando <strong>PHP Laravel</strong>.</li><li>Implementar mejoras continuas, optimizar rendimiento y asegurar soporte técnico.</li><li>Participar en análisis, diseño y evolución de soluciones tecnológicas, aportando al ciclo completo de entrega.</li></ul>",
+    "benefits_headline": "",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en <strong>Las Condes</strong>, permite combinar flexibilidad del trabajo remoto con colaboración presencial para favorecer un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div><div>Si te apasiona construir soluciones en móvil y web, ¡queremos conocerte y revisar tu postulación!</div>",
+    "desirable_headline": "Deseable:",
+    "desirable": "<ul><li>Experiencia en <strong>metodologías ágiles</strong> (por ejemplo, Scrum o Kanban).</li><li>Buenas prácticas de <strong>optimización</strong> y <strong>mantenimiento</strong> de aplicaciones.</li><li>Experiencia colaborando en análisis y diseño de soluciones, considerando requerimientos funcionales y no funcionales.</li><li>Interés por el <strong>intercambio de conocimientos</strong> y la mejora continua dentro de equipos multidisciplinarios.</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1778202316,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 85,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 1,
+       "type": "tag"
+      },
+      {
+       "id": 22,
+       "type": "tag"
+      },
+      {
+       "id": 51,
+       "type": "tag"
+      },
+      {
+       "id": 429,
+       "type": "tag"
+      },
+      {
+       "id": 1594,
+       "type": "tag"
+      },
+      {
+       "id": 1658,
+       "type": "tag"
+      },
+      {
+       "id": 37121,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-full-stack-mobile-web-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "desarrollador-a-fullstack-angular-ionic-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador/a Full-Stack (Angular/Ionic) LATAM",
+    "description_headline": "🔍 Requisitos",
+    "description": "<p>Buscamos un/a Desarrollador/a Fullstack con experiencia sólida en el desarrollo de frontend y backend. En este proyecto de digitalización, serás responsable de construir y mantener componentes web y PWA, además de colaborar en el desarrollo de APIs y su integración con servicios. Debes contar con conocimientos en arquitecturas modernas y APIs REST, y manejar control de versiones con GitLab y/o GitHub.</p><p>Valoramos también la capacidad de trabajar de forma colaborativa en equipos ágiles, el enfoque en la entrega y la responsabilidad sobre la calidad del software.</p>",
+    "projects": "<p>En BC Tecnología buscamos un/a Desarrollador/a Fullstack para integrarse a un proyecto de Digitalización de Trámites. Nos enfocamos en modernizar plataformas mediante tecnologías web, cloud e inteligencia artificial, formando parte de un equipo que trabaja con metodologías ágiles y orientado al cliente. El rol participa en el desarrollo y evolución de interfaces web y aplicaciones móviles (PWA), apoyando la construcción de APIs, la integración con servicios y la operación sobre infraestructura en la nube, asegurando calidad, escalabilidad y mantenibilidad para clientes de alto nivel en distintos sectores.</p>",
+    "functions_headline": "🚀 Principales responsabilidades",
+    "functions": "<ul><li>Desarrollo de interfaces web y apps móviles (PWA) con Angular y/o Ionic</li><li>Implementación de UI con HTML5, CSS3, JavaScript y Bootstrap</li><li>Desarrollo y mantenimiento de APIs con NodeJS y NestJS</li><li>Trabajo con contenedores (Docker, Kubernetes)</li><li>Integración y desarrollo en tecnologías como .NET, C# o Python según necesidad</li><li>Gestión de bases de datos SQL (SQL Server, Oracle) y NoSQL (MongoDB, Redis, etc.)</li><li>Despliegue y operación en Google Cloud Platform (GCP)</li><li>Uso de herramientas de IA como apoyo al desarrollo</li></ul>",
+    "benefits_headline": "🤝 Beneficios",
+    "benefits": "<p>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</p><p>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</p>",
+    "desirable_headline": "✨ Deseable",
+    "desirable": "<ul><li>Experiencia usando contenedores y orquestación con Docker y Kubernetes</li><li>Experiencia con despliegue y operación en Google Cloud Platform (GCP)</li><li>Conocimiento adicional en bases de datos SQL/NoSQL (por ejemplo, SQL Server, Oracle, MongoDB, Redis)</li><li>Experiencia integrando soluciones con tecnologías .NET, C# o Python</li><li>Uso de herramientas de IA como apoyo al desarrollo</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": 2800,
+    "max_salary": 3000,
+    "published_at": 1776699736,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 810,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 5,
+       "type": "tag"
+      },
+      {
+       "id": 58,
+       "type": "tag"
+      },
+      {
+       "id": 64,
+       "type": "tag"
+      },
+      {
+       "id": 85,
+       "type": "tag"
+      },
+      {
+       "id": 104,
+       "type": "tag"
+      },
+      {
+       "id": 134,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 209,
+       "type": "tag"
+      },
+      {
+       "id": 355,
+       "type": "tag"
+      },
+      {
+       "id": 828,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-fullstack-angular-ionic-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "android-developer-semi-senior-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Android Developer Semi Senior",
+    "description_headline": "Descripción y requisitos",
+    "description": "<div>Requisitos técnicos:</div><ul><li>Experiencia de 2 a 4 años desarrollando aplicaciones Android nativas.</li><li>Dominio de Kotlin; Java es deseable.</li><li>Experiencia con Android Studio, Gradle, Git (Bitbucket/GitHub).</li><li>Conocimiento en arquitecturas MVVM, MVI o Clean Architecture.</li><li>Experiencia con Android Jetpack (Room, ViewModel, LiveData, Navigation, Compose) y servicios UI/UX (diseño adaptativo, Material Design).</li><li>Integración de APIs RESTful con Retrofit/OkHttp, manejo de seguridad (JWT/OAuth) y manejo de datos locales (Room/SQLite).</li><li>Conocimientos de pruebas (JUnit, Espresso) y prácticas de calidad de código; capacidad de resolver problemas de rendimiento y estabilidad.</li><li>Capacidad de trabajo autónomo, orientación a resultados, y buena comunicación en equipo.</li></ul><div>Soft skills:</div><ul><li>Colaboración efectiva con equipos de producto y backend.</li><li>Enfoque en la entrega de soluciones escalables y de alta calidad.</li><li>Proactividad, adaptabilidad y ganas de aprender en un entorno ágil.</li></ul>",
+    "projects": "<div>BC Tecnología es una consultora de TI con experiencia en diversos sectores, incluyendo servicios financieros, seguros, retail y gobierno. En BC Tecnología promovemos un enfoque de trabajo colaborativo y ágil, con equipos especializados en Infraestructura, Desarrollo de Software y Unidades de Negocio. El proyecto para Android busca potenciar la experiencia móvil de clientes, con aplicaciones de alto rendimiento, escalables y seguras que integran APIs REST, autenticación y módulos de datos locales para una experiencia fluida en distintos dispositivos.</div>",
+    "functions_headline": "Funciones del puesto",
+    "functions": "<div>Buscamos un Desarrollador Android Semi-Senior con pasión por la calidad y la escalabilidad para diseñar y construir aplicaciones móviles modernas. El candidato ideal dominará Kotlin (con experiencia en Java deseable), y tendrá un profundo entendimiento del ciclo de vida de Android, aplicando buenas prácticas de arquitectura, pruebas y seguridad. Entre las responsabilidades se incluyen:</div><ul><li>Diseñar, implementar y mantener módulos y pantallas Android nativas conforme a MVVM, MVI o Clean Architecture.</li><li>Trabajar con Android Jetpack (Room, ViewModel, LiveData, Navigation, Compose) y APIs RESTful ( Retrofit/OkHttp ).</li><li>Gestionar almacenamiento local (Room/SQLite) y manejo de datos en JSON con autenticación (JWT, OAuth).</li><li>Aplicar pruebas unitarias e de interfaz (JUnit, Espresso) y asegurar la calidad de código y rendimiento.</li><li>Participar en revisiones de código, integración continua y despliegue continuo (CI/CD).</li><li>Colaborar estrechamente con equipos de producto y backend para entregar soluciones de alta calidad en plazos definidos.</li></ul>",
+    "benefits_headline": "Beneficios y entorno",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Competencias y experiencias deseables",
+    "desirable": "<div>Se valorará experiencia adicional en arquitecturas de software modernas, pruebas de consumo y rendimiento, conocimientos de seguridad en dispositivos móviles, experiencia con CI/CD y exposición a equipos distribuidos. También se aprecia dominio del inglés técnico para lectura de documentación y colaboración con equipos internacionales.</div>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1768912577,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 481,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 251,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 586,
+       "type": "tag"
+      },
+      {
+       "id": 1720,
+       "type": "tag"
+      },
+      {
+       "id": 1724,
+       "type": "tag"
+      },
+      {
+       "id": 1731,
+       "type": "tag"
+      },
+      {
+       "id": 3323,
+       "type": "tag"
+      },
+      {
+       "id": 4452,
+       "type": "tag"
+      },
+      {
+       "id": 36852,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/android-developer-semi-senior-bc-tecnologia-remote"
+   }
+  },
+  {
+   "id": "desarrollador-ios-semi-senior-bc-tecnologia-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador iOS Semi Senior",
+    "description_headline": "Requisitos y experiencia",
+    "description": "<ul><li>Experiencia de 2 a 4 años desarrollando aplicaciones iOS nativas.</li><li>Lenguajes: Swift; conocimiento en Objective-C es deseable.</li><li>Entorno y herramientas: Xcode, Swift Package Manager, CocoaPods, Git (Bitbucket/GitHub).</li><li>Arquitecturas: experiencia comprobada en MVVM, Clean Architecture o similares.</li><li>Frameworks: UIKit, SwiftUI, Combine, CoreData.</li><li>Concurrencia: GCD, async/await, Operations.</li><li>APIs y servicios: integración de APIs RESTful, manejo de JSON, autenticación y control de errores.</li><li>Testing: pruebas unitarias, de UI y automatizadas.</li><li>UI/UX: conocimiento de Apple Human Interface Guidelines y buenas prácticas de diseño y experiencia de usuario.</li><li>CI/CD: familiaridad con flujos de integración continua y publicación en App Store.</li><li>Competencias clave: capacidad de análisis, diseño y desarrollo end-to-end, enfoque en calidad, mantención y escalabilidad, trabajo colaborativo y comunicación efectiva, autonomía y mejora continua.</li></ul>",
+    "projects": "<div>BC Tecnología es una consultora de TI que gestiona portafolio, desarrolla proyectos, realiza outsourcing y selección de profesionales. Diseñamos equipos de trabajo ágiles para Infraestructura, Desarrollo de Software y Unidades de Negocio, con clientes en servicios financieros, seguros, retail y gobierno. Buscamos integrar a nuestro equipo de desarrollo iOS para impulsar soluciones móviles nativas de alto rendimiento, escalables y mantenibles, alineadas a las necesidades del negocio y la experiencia del usuario.</div><div>Participarás en proyectos innovadores para clientes de alto nivel, colaborando con diseño, backend y producto. En BC Tecnología promovemos un entorno de aprendizaje continuo y crecimiento profesional, con foco en la calidad del código, buenas prácticas y entrega constante de valor.</div>",
+    "functions_headline": "Funciones",
+    "functions": "<ul><li>Desarrollar y mantener aplicaciones iOS nativas (Swift) con atención a rendimiento, usabilidad y calidad de código.</li><li>Contribuir a la arquitectura de soluciones utilizando MVVM, Clean Architecture u otras arquitecturas modernas.</li><li>Colaborar estrechamente con equipos de diseño, backend y producto para construir soluciones escalables y mantenibles.</li><li>Aplicar buenas prácticas de desarrollo, pruebas unitarias y de UI, y automatización de pruebas cuando corresponda.</li><li>Participar en revisiones de código, diseño de API RESTful y manejo de JSON, autenticación y manejo de errores.</li><li>Trabajar con herramientas como Xcode, Swift Package Manager, CocoaPods y control de versiones (Git - Bitbucket/GitHub).</li><li>Contribuir a procesos de CI/CD y a la preparación de despliegues en App Store.</li><li>Seguir las Directrices de Apple Human Interface Guidelines y promover experiencias de usuario de alta calidad.</li><li>Documentar decisiones técnicas y mantener la base de código orientada a la mantenibilidad y escalabilidad.</li></ul>",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+    "desirable_headline": "Deseables",
+    "desirable": "<div>Conocimientos en Objective-C, SwiftUI avanzado, Combine, CoreData especializado, testing automatizado y experiencia en despliegue en App Store. Deseable experiencia en entornos ágiles y habilidades de comunicación en español e inglés.</div>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Mobile Development",
+    "perks": [
+     "remote_full"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1768911575,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 301,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 98,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 642,
+       "type": "tag"
+      },
+      {
+       "id": 888,
+       "type": "tag"
+      },
+      {
+       "id": 1687,
+       "type": "tag"
+      },
+      {
+       "id": 1720,
+       "type": "tag"
+      },
+      {
+       "id": 2209,
+       "type": "tag"
+      },
+      {
+       "id": 3185,
+       "type": "tag"
+      },
+      {
+       "id": 5732,
+       "type": "tag"
+      },
+      {
+       "id": 36852,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "description": "Somos una consultora de TI con personal experto en diferentes áreas de tecnología.",
+       "long_description": "<p>Somos una consultora de Servicios IT. Administramos portafolio, desarrollamos proyectos, realizamos outsourcing y selección de profesionales.</p><p>Creamos equipos de trabajos ágiles para áreas de Infraestructura Tecnología, Desarrollo de Software y Unidades de Negocio, en clientes de servicios financieros, seguros, retail y gobierno.</p><p>Desde hace 6 años diseñamos soluciones acorde a las necesidades de nuestros clientes. Nuestras principales áreas de negocio son:</p><p>- Consultoría y diseño de soluciones.<br>- Formación de equipos de trabajo, outsourcing de personal.<br>- Desarrollo de proyectos.<br>- Servicios de soporte y administración IT </p><p>Tenemos un enfoque claro en el cliente, metodologías ágiles, cambio organizacional y desarrollo de productos. </p>",
+       "projects": "<div>En BC Tecnología gestionamos portafolios, desarrollamos proyectos y ofrecemos servicios de outsourcing y selección de profesionales para clientes de sectores como servicios financieros, seguros, retail y gobierno. Participarás en iniciativas estratégicas de transformación digital para LATAM Airlines, una organización líder en la industria aeronáutica, en un entorno que combina trabajo remoto con presencia ocasional en oficina. Serás parte de la Gerencia de Arquitectura, colaborando en la definición de la arquitectura empresarial y su evolución ante cambios tecnológicos y de negocio, asegurando alineación con la estrategia corporativa y con estándares de gobernanza.</div>",
+       "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presencial, facilitando un mejor equilibrio y dinamismo laboral.</div><div>Participarás en proyectos innovadores con clientes de alto nivel y sectores diversos, en un entorno que fomenta la inclusión, el respeto y el desarrollo técnico y profesional.</div>",
+       "web": "http://www.bctecnologia.com",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 5,
+        "max": 19
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/9458/Copia_de_logo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-ios-semi-senior-bc-tecnologia-remote"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 50,
+  "total_pages": 1
+ }
+}

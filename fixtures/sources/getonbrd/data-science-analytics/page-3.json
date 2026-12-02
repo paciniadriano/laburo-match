@@ -1,0 +1,145 @@
+{
+ "data": [
+  {
+   "id": "data-scientist-artefact-latam-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Data Scientist",
+    "description_headline": "Los requisitos del cargo son:",
+    "description": "<ul><li>Conocimientos demostrables en analítica avanzada, sean por estudios o experiencia laboral.</li><li>Manejo de Python, SQL y Git.</li><li>Conocimiento de bases de datos relacionales </li><li>Conocimiento de:<ul><li>Procesamiento de datos (ETL)</li><li>Machine Learning</li><li>Feature engineering, reducción de dimensiones</li><li>Estadística y analítica avanzada</li></ul></li></ul>",
+    "projects": "<p>Somos Artefact, una consultora líder a nivel mundial en crear valor a través del uso de datos y las tecnologías de IA. Buscamos transformar los datos en impacto comercial en toda la cadena de valor de las organizaciones, trabajando con clientes de diversos tamaños, rubros y países. Nos enorgullese decir que estamos disfrutando de un crecimiento importante en la región, y es por eso que queremos que te sumes a nuestro equipo de profesionales altamente capacitados, a modo de abordar problemas complejos para nuestros clientes.</p><p>Nuestra cultura se caracteriza por un alto grado de colaboración, con un ambiente de aprendizaje constante, donde creemos que la innovación y las soluciones vienen de cada integrante del equipo. Esto nos impulsa a la acción, y generar entregables de alta calidad y escalabilidad. </p>",
+    "functions_headline": "Tus responsabilidades serán:",
+    "functions": "<ul><li>Recolectar, limpiar y organizar grandes volúmenes de datos provenientes de diversas fuentes, como bases de datos, archivos planos, APIs, entre otros. Aplicando técnicas de análisis exploratorio para identificar patrones y resumir las características principales de los datos, así como para entender el problema del cliente.</li><li>Desarrollar modelos predictivos utilizando técnicas avanzadas de aprendizaje automático y estadística para predecir tendencias, identificar patrones y realizar pronósticos precisos </li><li>Optimizar algoritmos y modelos existentes para mejorar la precisión, eficiencia y escalabilidad, ajustando parámetros y explorando nuevas técnicas</li><li>Crear visualizaciones claras y significativas para comunicar los hallazgos y resultados al cliente, de manera efectiva </li><li>Comunicar los resultados efectivamente, contando una historia para facilitar la comprensión de los hallazgos y la toma de decisiones por parte del cliente</li><li>Diseñar y desarrollar herramientas analíticas personalizadas y sistemas de soporte para la toma de decisiones basadas en datos, utilizando lenguaje de programación como Python, R o SQL</li><li><strong>Trabajo colaborativo: </strong>colaborar con equipos multidisciplinarios para abordar problemas complejos y proporcionar soluciones integrales al cliente, además de participar en proyectos de diversa complejidad, asegurando la calidad de los entregables y el cumplimiento de los plazos establecidos.</li><li>Investigar y mantenerse actualizado en análisis de datos, inteligencia artificial y metodologías para mejorar las capacidades analíticas, adquiriendo rápidamente conocimientos sobre diversas industrias y herramientas específicas</li></ul>",
+    "benefits_headline": "Algunos de nuestros beneficios:",
+    "benefits": "<ul><li>Presupuesto de 500 USD al año para capacitaciones, sean cursos, membresías, eventos u otros.</li><li>Rápido crecimiento profesional: Un plan de mentoring para formación y avance de carrera, ciclos de evaluación de aumentos y promociones cada 6 meses.</li><li>Hasta 11 días de vacaciones adicionales a lo legal. Esto para descansar y poder generar un sano equilibrio entre vida laboral y personal.</li><li>Participación en el bono por utilidades de la empresa, además de bonos por trabajador referido y por cliente.</li><li>Medio día libre de cumpleaños, además de un regalito.</li><li>Almuerzos quincenales pagados con el equipo en nuestros hubs (Santiago, Bogotá, Lima y Ciudad de Mexico).</li><li>Flexibilidad horaria y trabajo por objetivos.</li><li>Trabajo remoto, con posibilidad de hacerse híbrido (Oficina en Santiago de Chile, Cowork pagado en Bogotá, Lima y Ciudad de Mexico).</li><li>Post Natal extendido para hombres, y cobertura de diferencia pagado por sistema de salud para mujeres (Chile)</li></ul><p>...y más!</p>",
+    "desirable_headline": "Algunos deseables no excluyentes:",
+    "desirable": "<p>Experiencia con:</p><ul><li>Herramientas de BI (Power BI o Tableau)</li><li>Servicios cloud (Azure, AWS, GCP)</li><li>Conocimiento de bases de datos no relacionales (ej: Mongo DB)</li><li>Conocimiento en optimización</li></ul>",
+    "remote": true,
+    "remote_modality": "fully_remote",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "es",
+    "category_name": "Data Science / Analytics",
+    "perks": [
+     "remote_full",
+     "flexible_hours",
+     "meals_provided",
+     "paid_sick_days",
+     "bicycle_parking",
+     "digital_library",
+     "company_retreats",
+     "computer_repairs",
+     "computer_provided",
+     "performance_bonus",
+     "informal_dresscode",
+     "vacation_over_legal",
+     "beverages_and_snacks",
+     "parental_leave_over_legal"
+    ],
+    "min_salary": 1500,
+    "max_salary": 2000,
+    "published_at": 1759342452,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 1321,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": 3,
+      "type": "seniority"
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 18,
+       "type": "tag"
+      },
+      {
+       "id": 53,
+       "type": "tag"
+      },
+      {
+       "id": 64,
+       "type": "tag"
+      },
+      {
+       "id": 163,
+       "type": "tag"
+      },
+      {
+       "id": 175,
+       "type": "tag"
+      },
+      {
+       "id": 1829,
+       "type": "tag"
+      },
+      {
+       "id": 3180,
+       "type": "tag"
+      },
+      {
+       "id": 22934,
+       "type": "tag"
+      },
+      {
+       "id": 37036,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "artefact",
+      "type": "company",
+      "attributes": {
+       "name": "Artefact LatAm",
+       "description": "Artefact es una consultora líder a nivel mundial, dedicada a acelerar la adopción de datos e inteligencia artificial para generar un impacto positivo en las personas y las organizaciones.",
+       "long_description": "",
+       "projects": "<p>En Artefact LatAm, somos una consultora líder enfocada en acelerar la adopción de datos e inteligencia artificial para generar impacto positivo<br><br>Como <strong>Tech Manager</strong>, liderarás la visión técnica y ejecución estratégica de soluciones avanzadas en Data Engineering, BI e IA, garantizando arquitecturas escalables y de alto impacto. Serás el catalizador de transformaciones digitales complejas, gestionando equipos multidisciplinarios y actuando como el puente crítico entre los objetivos de negocio de los clientes y la innovación tecnológica. Tu enfoque integrará la excelencia en el delivery, la gobernanza de datos y el desarrollo de talento, consolidando estándares globales que posicionen a la compañía como un referente técnico en el mercado.<br><br><br></p>",
+       "benefits": "<div>- Dias adicionales de vacaciones<br>- Bono Empresa a partir de los resultados del año.<br>- Becas y montos asociados a capacitación.<br>- Tarde libre de cumpleaños<br>- Opción de trabajo híbrido / remoto<br>- Cowork en ciudades clave donde opera la empresa.<br>- Eventos trimestrales en hubs.<br>- Horario flexible.<br>- Post natal extendido para hombres y mujeres.<br>- Posibilidad de intercambios con otros países con presencia del grupo.<br>- Almuerzos quincenales de camaradería.<br>- Posibilidad de participar en proyectos a nivel global.<br>- Posibilidad de participar de entrenamientos y eventos internacionales.</div>",
+       "web": "https://www.artefact.com/es/",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 19,
+        "max": 33
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/17529/Artefact_AI_Color_-_copia.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/data-scientist-artefact-latam-remote"
+   }
+  }
+ ],
+ "meta": {
+  "page": 3,
+  "per_page": 50,
+  "total_pages": 3
+ }
+}

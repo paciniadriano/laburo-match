@@ -31,7 +31,7 @@ eval:  ## Eval on the dev split: make eval DATASET=eligibility|profile_build (co
 eval-test:  ## Same on the held-out test split. Milestones only: never tune on it
 	uv run python -m evals.run_eval --dataset $(DATASET) --split test $(ARGS)
 
-record-fixtures:  ## Record every Get on Board page of the category as scrubbed fixtures (free, manual only)
+record-fixtures:  ## Record Get on Board tech categories not recorded yet as scrubbed fixtures (free, manual only)
 	uv run python -m scripts.record_fixtures
 
 record-google-jobs:  ## Record a few real Google Jobs searches as scrubbed fixtures (SPENDS SerpApi searches, manual only)

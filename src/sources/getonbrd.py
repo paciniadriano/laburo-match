@@ -1,15 +1,14 @@
 """Get on Board public API (free, no key).
 
-Its terms (https://www.getonbrd.com/help/how-can-i-use-get-on-board-public-api-to-show-jobs-on-my-site):
-credit "Get on Board" and link each job to its page, send applicants there, show job data as the
-API returns it, and stay under the rate limit (20 requests per 5 seconds per IP at the time of
-writing, not a contractual number). The host is fixed here: nothing a user or a posting says can
-make the server call another address.
+Its terms (Section 7.1 of https://www.getonbrd.com/about/tos): credit "Get on Board" and link
+each job to its page, send applicants there, show job data as the API returns it, refresh what is
+shown every 24 hours, and stay under the rate limit (20 requests per 5 seconds per IP at the time
+of writing, not a contractual number). The host and the category names are fixed here: nothing a
+user or a posting says can make the server call another address.
 """
 
 import asyncio
 import json
-import re
 from collections.abc import Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -19,6 +18,7 @@ from typing import Any
 import httpx
 
 from src.core import clock
+from src.core.relevance import normalized_words
 from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
@@ -36,12 +36,46 @@ from src.sources.http import Sleep, get_json
 NAME = "getonbrd"
 BASE_URL = "https://www.getonbrd.com/api/v0"
 PER_PAGE = 120  # the API silently caps larger values at 120
-# v1 targets tech roles, and one Get on Board category covers them all.
-TECH_CATEGORIES = ("programming",)
-MAX_PAGES_PER_CATEGORY = 5  # ~288 jobs today in the largest category: 3 pages
+MAX_PAGES_PER_CATEGORY = 5  # ~290 jobs today in the largest category: 3 pages
 MAX_RETRIES_ON_429 = 2  # its rate limit clears in seconds
-RECORDINGS = FIXTURES_DIR / "getonbrd"
-_CATEGORY = re.compile(r"^[a-z0-9-]{1,40}$")
+RECORDINGS = FIXTURES_DIR / "getonbrd"  # one folder per category
+
+# Get on Board files each job under one category. A target role asks for every tech category
+# whose words it contains (as `normalized_words` writes them: lower case, no accents), and
+# `programming` is always asked: developer roles of every kind are filed there. QA, for one,
+# lives in `sysadmin-devops-qa`: 289 `programming` jobs held no QA title.
+ALWAYS = "programming"
+CATEGORY_WORDS: dict[str, frozenset[str]] = {
+    "sysadmin-devops-qa": frozenset({
+        "qa", "quality", "calidad", "tester", "testing", "test", "pruebas", "sdet", "devops",
+        "sre", "sysadmin", "infrastructure", "infraestructura", "cloud", "platform",
+    }),
+    "data-science-analytics": frozenset({
+        "data", "datos", "analyst", "analista", "analytics", "analitica", "bi", "etl",
+        "scientist", "cientifico",
+    }),
+    "machine-learning-ai": frozenset({"ml", "mlops", "ai", "ia", "machine", "llm", "nlp"}),
+    "mobile-developer": frozenset({"mobile", "movil", "android", "ios", "flutter", "native"}),
+    "design-ux": frozenset({"ux", "ui", "design", "designer", "diseno", "disenador", "disenadora"}),
+    "cybersecurity": frozenset({
+        "security", "seguridad", "cybersecurity", "ciberseguridad", "pentest", "pentester",
+        "appsec", "soc",
+    }),
+    "innovation-agile": frozenset({
+        "scrum", "agile", "agilista", "product", "project", "proyecto", "proyectos", "owner",
+    }),
+    "technical-support": frozenset({"support", "soporte", "helpdesk"}),
+}  # fmt: skip
+
+
+def categories_for(target_roles: tuple[str, ...]) -> tuple[str, ...]:
+    """The categories to ask for these roles: the ones the roles name first, `programming` last,
+    so the safety limit on jobs per search trims the catch-all before the user's own field."""
+    words = set().union(*(normalized_words(role) for role in target_roles))
+    named = [category for category, names in CATEGORY_WORDS.items() if words & names]
+    return (*named, ALWAYS)
+
+
 # Same sections and order as the fixtures the eligibility labels were written on.
 _SECTIONS = (
     "description_headline",
@@ -136,14 +170,8 @@ def parse_job(item: Any) -> SourceJob | None:
 class GetOnBoardSource:
     name = NAME
 
-    def __init__(
-        self,
-        client: httpx.AsyncClient,
-        sleep: Sleep = asyncio.sleep,
-        categories: tuple[str, ...] = TECH_CATEGORIES,
-    ) -> None:
+    def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep) -> None:
         self._client = client
-        self._categories = categories
         self._sleep = sleep
 
     refresh_days = 0  # asked on every search, never indexed
@@ -156,12 +184,9 @@ class GetOnBoardSource:
     ) -> SourceResult:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
-        for category in self._categories:
+        for category in categories_for(query.target_roles):
             if len(jobs) >= query.max_jobs:
                 break
-            if not _CATEGORY.match(category):
-                warnings.append(f"invalid category {category!r}, skipped.")
-                continue
             await self._fetch_category(category, query.max_jobs, jobs, warnings)
         return SourceResult(list(jobs.values())[: query.max_jobs], warnings)
 
@@ -212,19 +237,22 @@ def recorded_pages(directory: Path = RECORDINGS) -> list[Path]:
 class GetOnBoardReplay:
     """Demo mode: serves recorded pages instead of calling the API.
 
-    Pages are read in order and a job seen twice is kept once, as the live adapter does. Dates
-    are moved forward so the newest recorded job reads as published now. Otherwise the
-    freshness filter would, a month later, discard the whole demo. It ignores the query: the
-    recording holds one category.
+    It asks the same categories as the live source, each from its own folder (a category never
+    recorded serves nothing). Pages are read in order and a job seen twice is kept once, as the
+    live adapter does. Dates are moved forward so the newest recorded job reads as published
+    now. Otherwise the freshness filter would, a month later, discard the whole demo.
     """
 
     name = NAME
 
-    def __init__(self, recorded_pages: list[Path]) -> None:
-        self._items: list[Any] = []
-        for page in recorded_pages:
-            payload = json.loads(page.read_text(encoding="utf-8"))
-            self._items.extend(payload.get("data", []))
+    def __init__(self, directory: Path = RECORDINGS) -> None:
+        self._directory = directory
+
+    def _items(self, category: str) -> list[Any]:
+        items: list[Any] = []
+        for page in recorded_pages(self._directory / category):
+            items.extend(json.loads(page.read_text(encoding="utf-8")).get("data", []))
+        return items
 
     refresh_days = 0  # asked on every search, never indexed
 
@@ -235,7 +263,8 @@ class GetOnBoardReplay:
         self, query: SourceQuery, due: Mapping[str, SourceState | None] = EMPTY_DUE
     ) -> SourceResult:
         unique: dict[str, SourceJob] = {}
-        for item in self._items:
+        items = [item for c in categories_for(query.target_roles) for item in self._items(c)]
+        for item in items:
             job = parse_job(item)
             if job is not None:
                 unique.setdefault(job.external_id, job)
@@ -254,5 +283,5 @@ SPEC = SourceSpec(
     name=NAME,
     label="Get on Board",  # its terms require crediting it by this name
     live=lambda context: GetOnBoardSource(context.client),
-    replay=lambda: GetOnBoardReplay(recorded_pages()),
+    replay=GetOnBoardReplay,
 )

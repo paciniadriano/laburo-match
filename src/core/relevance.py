@@ -21,9 +21,10 @@ _IGNORED = {
 }  # fmt: skip
 
 
-def _words(text: str) -> set[str]:
-    """Each hyphenated word counts both joined and split, so "Front-end" meets "Frontend" and
-    "Full-Stack" meets both "Fullstack" and "Full Stack"."""
+def normalized_words(text: str) -> set[str]:
+    """Lower case, no accents, seniority and filler left out. Each hyphenated word counts both
+    joined and split, so "Front-end" meets "Frontend" and "Full-Stack" meets both "Fullstack"
+    and "Full Stack"."""
     plain = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
     joined = [word.replace("-", "") for word in re.findall(r"[a-z0-9+#]+(?:-[a-z0-9+#]+)+", plain)]
     found = re.findall(r"[a-z0-9+#]+", plain) + joined
@@ -32,5 +33,5 @@ def _words(text: str) -> set[str]:
 
 def title_relevance(title: str, target_roles: tuple[str, ...]) -> int:
     """Words the title shares with the best-matching target role."""
-    title_words = _words(title)
-    return max((len(_words(role) & title_words) for role in target_roles), default=0)
+    title_words = normalized_words(title)
+    return max((len(normalized_words(role) & title_words) for role in target_roles), default=0)

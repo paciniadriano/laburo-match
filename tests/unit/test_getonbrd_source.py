@@ -6,8 +6,11 @@ import respx
 
 from src.sources.base import SourceQuery
 from src.sources.getonbrd import (
+    ALWAYS,
     BASE_URL,
+    CATEGORY_WORDS,
     GetOnBoardSource,
+    categories_for,
     declared_residence,
     normalize_modality,
     parse_job,
@@ -198,30 +201,48 @@ async def test_a_malformed_job_is_skipped_and_counted_without_losing_the_others(
     assert result.warnings == ["2 malformed job(s) skipped."]
 
 
-@pytest.mark.parametrize("category", ["../../admin", "programming/../x", "a b", "", "A" * 41])
-async def test_a_category_that_could_alter_the_url_path_is_never_requested(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient, category: str
-):
-    # No routes are registered: any request would raise, so reaching the end proves none was sent.
-    result = await GetOnBoardSource(client, categories=(category,)).fetch(SourceQuery(max_jobs=10))
+@pytest.mark.parametrize(
+    ("roles", "expected"),
+    [
+        (("Frontend Developer",), ("programming",)),
+        (("QA Automation Engineer",), ("sysadmin-devops-qa", "programming")),
+        (("Analista de Datos",), ("data-science-analytics", "programming")),
+        (("Diseñadora UX/UI",), ("design-ux", "programming")),
+        (
+            ("Machine Learning Engineer", "DevOps"),
+            (
+                "sysadmin-devops-qa",
+                "machine-learning-ai",
+                "programming",
+            ),
+        ),
+        ((), ("programming",)),
+    ],
+)
+def test_categories_follow_the_roles_and_programming_is_always_asked_last(roles, expected):
+    assert categories_for(roles) == expected
 
-    assert result.jobs == []
-    assert "invalid category" in result.warnings[0]
+
+def test_only_known_category_names_ever_reach_the_url():
+    hostile = ("../../admin qa", "programming/../x", "data?page=1")
+
+    assert set(categories_for(hostile)) <= {ALWAYS, *CATEGORY_WORDS}
 
 
-async def test_the_same_job_in_two_categories_is_returned_once(
+async def test_each_category_of_the_roles_is_fetched_and_a_job_in_two_is_returned_once(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
-    respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("same")]))
-    respx_mock.get(f"{BASE_URL}/categories/data-science/jobs").respond(
-        json=gob_page([gob_item("same")])
+    respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("same"), gob_item("dev")]))
+    respx_mock.get(f"{BASE_URL}/categories/sysadmin-devops-qa/jobs").respond(
+        json=gob_page([gob_item("qa"), gob_item("same")])
     )
 
-    result = await GetOnBoardSource(client, categories=("programming", "data-science")).fetch(
-        SourceQuery(max_jobs=50)
+    result = await GetOnBoardSource(client).fetch(
+        SourceQuery(max_jobs=50, target_roles=("QA Engineer",))
     )
 
-    assert [job.external_id for job in result.jobs] == ["same"]
+    # The role's own category first, so a full search trims the catch-all, not the QA jobs.
+    assert [job.external_id for job in result.jobs] == ["qa", "same", "dev"]
 
 
 @pytest.mark.parametrize(
