@@ -11,11 +11,11 @@ What the source declares in its own fields (`declared.py`) is explicit evidence 
 compared here; citizenship, the right to work and clearances in `requirements.py`. A visa
 requirement is never compared: the profile does not record which visas a person holds.
 
-Where the job is (`job_places.py`) arrives resolved: the cities its restrictions name, with the
-country GeoNames places them in, and its offices, which `reach.py` measures against the
-person's office areas. An office within one is a compatible location signal; an office outside
-all of them rules a job out only when its modality is stated, like a modality the person does
-not accept.
+Where the job is (`job_places.py`) arrives resolved: its offices, which `reach.py` measures
+against the person's office areas (in an office job, a city a location restriction names is one
+of them and leaves the location judgement), and the whole country names the table lacks. An
+office within an area is a compatible location signal; an office outside all of them rules a
+job out only when its modality is stated, like a modality the person does not accept.
 """
 
 from collections.abc import Sequence
@@ -71,7 +71,7 @@ class _Unmet:
 
 @dataclass
 class _Findings:
-    residence_countries: dict[str, str] = field(default_factory=dict)  # city -> its country
+    located: JobPlaces = field(default_factory=lambda: JobPlaces([]))
     met: list[Restriction] = field(default_factory=list)  # places the user may work from
     anywhere: list[Restriction] = field(default_factory=list)  # the met ones that say "anywhere"
     unmet: list[_Unmet] = field(default_factory=list)
@@ -91,6 +91,10 @@ def _first_quote(restriction: Restriction) -> str:
 def _judge_location(
     restriction: Restriction, constraints: Constraints, contradicted: set[str], found: _Findings
 ) -> None:
+    kept = [place for place in restriction.places if place not in found.located.office_places]
+    if restriction.places and not kept:
+        return  # the office of an office job: `reach.py` measures it, it is not where to live
+    restriction = restriction.model_copy(update={"places": kept})
     country = constraints.country
     if country is None:  # never asked: it can only make the job doubtful
         found.issues.append(
@@ -114,21 +118,7 @@ def _judge_location(
         )
         return
 
-    places, cities = _placed(restriction.places, found.residence_countries)
-    if country in cities:
-        # "Must live in Santiago" for someone in Chile: the city is checked nowhere else.
-        names = ", ".join(cities[country])
-        found.issues.append(
-            _Issue(
-                f"The posting asks you to live in {names}, in your country; the code cannot "
-                "tell whether you live there.",
-                restriction.quotes,
-                recruiter_question=f"Is living in {names} required, or is anywhere in "
-                f"{_country_name(country)} fine?",
-                kind="place",
-            )
-        )
-        return
+    places = _with_country_names(restriction.places, found.located.country_names)
     if country in places.countries:
         if restriction.evidence_kind == "explicit":
             found.met.append(restriction)  # an inferred hint is never a compatible signal
@@ -185,29 +175,19 @@ def _judge_location(
         )
 
 
-def _placed(
-    places: list[str], residence_countries: dict[str, str]
-) -> tuple[PlaceResolution, dict[str, list[str]]]:
-    """The places as the country table reads them, with the cities it cannot read counted in
-    the country GeoNames placed them in. Also returns those cities by country. A place neither
-    can read leaves the whole restriction unknown, as before."""
-    resolved = resolve_places(places)
+def _with_country_names(places: list[str], country_names: dict[str, str]) -> PlaceResolution:
+    """The places as the country table reads them, with whole country names it lacks ("Japan")
+    read from GeoNames. Any other place it cannot read leaves the restriction unknown."""
     unread = [place for place in places if resolve_places([place]).unknown]
-    if not unread or any(place not in residence_countries for place in unread):
-        return resolved, {}
-    cities: dict[str, list[str]] = {}
-    for place in unread:
-        cities.setdefault(residence_countries[place], []).append(place)
+    if not unread or any(place not in country_names for place in unread):
+        return resolve_places(places)
     known = resolve_places([place for place in places if place not in unread])
-    return (
-        PlaceResolution(
-            countries=known.countries | frozenset(cities),
-            worldwide=known.worldwide,
-            ambiguous=known.ambiguous,
-            unknown=known.unknown,
-            names=list(places),
-        ),
-        cities,
+    return PlaceResolution(
+        countries=known.countries | frozenset(country_names[place] for place in unread),
+        worldwide=known.worldwide,
+        ambiguous=known.ambiguous,
+        unknown=known.unknown,
+        names=list(places),
     )
 
 
@@ -472,12 +452,12 @@ def evaluate_eligibility(
     located: JobPlaces | None = None,
 ) -> EligibilityResult:
     """`located`: where the job is, resolved beforehand (`locate_job`); without it, offices
-    cannot be measured and cities the country table cannot read stay unknown."""
+    cannot be measured and every place the country table cannot read stays unknown."""
     if not facts.is_job_posting:
         return EligibilityResult("doubtful", "The text does not look like a job posting.")
 
     contradicted = {r.kind for r in facts.restrictions if r.evidence_kind == "contradictory"}
-    found = _Findings(residence_countries=located.residence_countries if located else {})
+    found = _Findings(located=located or JobPlaces([]))
     for restriction in facts.restrictions:
         _judge(restriction, constraints, contradicted, found)
 
@@ -505,8 +485,20 @@ def evaluate_eligibility(
             )
         )
     office: OfficeReach | None = None
-    if modality in ("hybrid", "onsite") and not offered:
-        office = office_reach(located.offices if located else [], constraints.office_areas)
+    accepted = constraints.accepted_modalities
+    if modality in ("hybrid", "onsite") and not offered and accepted and modality not in accepted:
+        # Only the model's reading (a stated one returned above): ask the recruiter, and never
+        # ask someone who does not go to offices where they would go to one.
+        names = " or ".join(m.replace("onsite", "on-site") for m in accepted)
+        found.issues.append(
+            _Issue(
+                f"The posting reads as {modality.replace('onsite', 'on-site')} work without "
+                f"stating it, and your profile accepts only {names} work.",
+                recruiter_question="Is the job remote, or must I go to the office?",
+            )
+        )
+    elif modality in ("hybrid", "onsite") and not offered:
+        office = office_reach(found.located.offices, constraints.office_areas)
         outside = _office_outside(office, modality, modality_quotes, found)
         if outside is not None:
             return outside

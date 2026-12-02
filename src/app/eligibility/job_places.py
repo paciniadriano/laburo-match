@@ -1,4 +1,5 @@
-"""Where a job is: its offices and the cities its location restrictions name, resolved in code.
+"""Where a job is: its offices, and the countries its location restrictions name that the
+country table lacks, resolved in code.
 
 Job-level and independent of who looks at it; eligibility rules receive the result, so they
 stay pure. Two sources of offices:
@@ -14,14 +15,21 @@ wins: it gives the better distance. Each office keeps how precise its place is: 
 or comuna is precise, a city is only as precise as the city is big, and a region or province
 says nothing about distance.
 
-Location restrictions name cities the country table cannot read ("Santiago", "Quito,
-Ecuador"). Each is looked up in GeoNames, within the country its own text names, else the
-country the source declares, else anywhere under the homonym rules: the lookup is what makes
-the country trustworthy, never the model's guess.
+In a hybrid or on-site job (the source's modality first, else the model's), a city an explicit
+location restriction names is the office, not where to live: "La modalidad híbrida que
+ofrecemos, ubicada en Las Condes" is extracted as a location restriction, and read as a place
+to live it would rule out everyone outside Chile, even for a job declared in Buenos Aires.
+Measured on the stored extractions: none of the cities such restrictions named was a residence
+requirement. Those places become offices (looked up within the country their own text names,
+else the country the source declares, else anywhere) and leave the location judgement. In a
+remote job such a city stays a place the code cannot read: doubtful, never a "no".
+
+A restriction place that is a whole country the hand-made table lacks ("Japan only") gets its
+code from GeoNames' country rows.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,8 +63,10 @@ class JobOffice:
 @dataclass(frozen=True)
 class JobPlaces:
     offices: list[JobOffice]
-    # A place of a location restriction the country table cannot read -> its country.
-    residence_countries: dict[str, str]
+    # Places of location restrictions that are the office of an office job, not a residence.
+    office_places: frozenset[str] = frozenset()
+    # Places of location restrictions that are whole countries the table lacks -> ISO code.
+    country_names: dict[str, str] = field(default_factory=dict)
 
 
 async def locate_job(
@@ -65,15 +75,25 @@ async def locate_job(
     posting_text: str,
     office_text: str = "",
     location_text: str = "",
+    declared_modality: str = "unknown",
 ) -> JobPlaces:
-    """The job's offices and restriction cities. `office_text` and `location_text` are what
-    the source declares (`jobs.office_text`, `jobs.location_text`)."""
+    """The job's offices and restriction countries. `office_text`, `location_text` and
+    `declared_modality` are what the source declares (`jobs.office_text`, `jobs.location_text`,
+    `jobs.modality`)."""
+    modality = declared_modality if declared_modality != "unknown" else facts.work_modality
     declared_country = _single_country(location_text)
     declared = [
         await _office(session, written, declared=True, verified=True)
         for written in _split_offices(office_text)
     ]
     folded_text = fold(posting_text)
+    office_places: list[str] = []
+    country_names: dict[str, str] = {}
+    for place in _unread_restriction_places(facts):
+        if country := await country_of(session, place):
+            country_names[place] = country
+        elif modality in ("hybrid", "onsite") and _is_explicit_location(facts, place):
+            office_places.append(place)
     from_text = [
         await _office(
             session,
@@ -82,24 +102,60 @@ async def locate_job(
             verified=_named_in(written, folded_text),
         )
         for written in facts.office_locations
+    ] + [
+        await _office(
+            session,
+            written,
+            declared=False,
+            verified=_named_in(written, folded_text),
+            country_hint=await _country_named(session, written) or declared_country,
+        )
+        for written in office_places
     ]
     offices = [office for office in declared if not _covered(office, from_text)] + from_text
-    cities = {
-        place: country
-        for restriction in facts.restrictions
-        for place in restriction.places
-        if (country := await _restriction_country(session, place, declared_country))
-    }
-    return JobPlaces(offices=offices, residence_countries=cities)
+    return JobPlaces(offices, frozenset(office_places), country_names)
+
+
+def _unread_restriction_places(facts: JobFacts) -> list[str]:
+    """Places of location restrictions the country table cannot read, exclusions apart
+    ("not Brazil" is not where the job is). Countries and regions are the table's job."""
+    found: list[str] = []
+    for restriction in facts.restrictions:
+        if restriction.kind != "location":
+            continue
+        for place in restriction.places:
+            readable = resolve_places([place])
+            if not readable.unknown or readable.ambiguous or readable.worldwide:
+                continue
+            if re.search(r"\b(not|except|excluding|excepto|sin|outside|fuera)\b", fold(place)):
+                continue
+            if place not in found:
+                found.append(place)
+    return found
+
+
+def _is_explicit_location(facts: JobFacts, place: str) -> bool:
+    """An explicit restriction names the place: its quote was verified, so the place is in the
+    posting. An inferred one can only make the job doubtful, as a place to live."""
+    return any(
+        r.kind == "location" and r.evidence_kind == "explicit" and place in r.places
+        for r in facts.restrictions
+    )
 
 
 def _split_offices(office_text: str) -> list[str]:
     return [part.strip() for part in office_text.split(";") if part.strip()]
 
 
-async def _office(session: AsyncSession, written: str, declared: bool, verified: bool) -> JobOffice:
+async def _office(
+    session: AsyncSession, written: str, declared: bool, verified: bool, country_hint: str = ""
+) -> JobOffice:
+    """`country_hint`: where to look first ("Santiago" in a job declared in Chile); only a
+    guess, so a name not found there is looked up anywhere."""
     text = _commas(written)
-    resolution = await resolve_place(session, text)
+    resolution = await resolve_place(session, text, country_hint)
+    if resolution.place is None and not resolution.choices and country_hint:
+        resolution = await resolve_place(session, text)
     place = resolution.place
     if place is None and not resolution.choices:
         # Nothing to measure from: a region named as an office ("Biobío") is still an area.
@@ -141,25 +197,6 @@ def _named_in(written: str, folded_text: str) -> bool:
 def _commas(written: str) -> str:
     """ "Santiago (Chile)" reads like "Santiago, Chile": parentheses hold a hint, like a comma."""
     return written.replace("(", ",").replace(")", "")
-
-
-async def _restriction_country(session: AsyncSession, written: str, declared_country: str) -> str:
-    """The country of a restriction place the table cannot read; "" when GeoNames cannot place
-    it, or when the table can read it (countries and regions are the table's job)."""
-    readable = resolve_places([written])
-    if not readable.unknown or readable.ambiguous or readable.worldwide:
-        return ""
-    if re.search(r"\b(not|except|excluding|excepto|sin|outside|fuera)\b", fold(written)):
-        return ""  # an exclusion: its country is not where the job is open
-    whole = await country_of(session, written)
-    if whole:
-        return whole  # a country the hand-made table does not list ("Japan only")
-    text = _commas(written)
-    hint = await _country_named(session, written) or declared_country
-    resolution = await resolve_place(session, text, hint)
-    if resolution.place is None and hint == declared_country and declared_country:
-        resolution = await resolve_place(session, text)  # the declared country is only a guess
-    return resolution.place.country_code if resolution.place else ""
 
 
 async def _country_named(session: AsyncSession, written: str) -> str:

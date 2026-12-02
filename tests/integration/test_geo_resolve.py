@@ -108,6 +108,27 @@ async def test_a_name_the_snapshot_lacks_falls_back_to_its_hint_marked_approxima
     assert result.place is not None and result.place.name == "Partido de Vicente López"
 
 
+async def test_a_lead_word_postings_put_before_a_place_is_dropped(places: AsyncSession):
+    # "Disponibilidad para trabajar en nuestras oficinas ubicadas en el barrio de Barracas".
+    for text in ("barrio de Núñez, Argentina", "Zona de Núñez"):
+        place = await _resolved(places, text, "AR")
+        assert place.name in ("Núñez", "Nuñez"), text
+
+
+async def test_a_city_glued_after_a_place_is_read_as_its_hint(places: AsyncSession):
+    # "Zona de trabajo, Nuñez CABA."
+    place = await _resolved(places, "Nuñez CABA", "AR")
+
+    assert place.name in ("Núñez", "Nuñez")
+
+
+async def test_a_name_found_as_written_is_never_reworded(places: AsyncSession):
+    # "Las Condes" is found whole: it is not "Las" near a place called "Condes".
+    place = await _resolved(places, "Las Condes", "CL")
+
+    assert place.name == "Las Condes"
+
+
 async def test_a_name_the_snapshot_lacks_is_neither_resolved_nor_a_choice(places: AsyncSession):
     # Bernal is a real town, but GeoNames records no population for it: the person names the
     # nearest place the snapshot has (Quilmes) instead.

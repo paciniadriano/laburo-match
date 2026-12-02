@@ -50,7 +50,12 @@ async def screen_one(
             return ScreenStats(errors=1)
         job = await session.get_one(Job, job_id)
         located = await locate_job(
-            session, extracted.facts, posting_text(job), job.office_text, job.location_text
+            session,
+            extracted.facts,
+            posting_text(job),
+            job.office_text,
+            job.location_text,
+            job.modality,
         )
         verdict = evaluate_eligibility(extracted.facts, constraints, outcome.declared, located)
         await save_verdict(session, run_id, job_id, verdict, judged_hash, now)

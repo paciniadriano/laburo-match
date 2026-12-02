@@ -1,4 +1,5 @@
-"""Where a job is, on real GeoNames places: offices declared and extracted, restriction cities."""
+"""Where a job is, on real GeoNames places: offices declared, extracted and named by location
+restrictions of office jobs; whole country names."""
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,33 +59,61 @@ async def test_a_region_named_as_an_office_is_an_area_and_an_unknown_one_keeps_i
     assert (unknown.place, unknown.precision, unknown.country) == (None, "area", "CL")
 
 
-async def test_a_restriction_city_gets_its_country_from_geonames_with_context(
+async def test_a_restriction_city_of_an_office_job_is_an_office_not_a_residence(
     places: AsyncSession,
 ):
+    # BC Tecnología's template: "La modalidad híbrida que ofrecemos, ubicada en Las Condes".
     facts = make_facts(
-        restrictions=[
-            make_restriction(places=["Santiago"]),  # the source declares Chile
-            make_restriction(places=["Quito, Ecuador"]),  # its own text names the country
-            make_restriction(places=["Santiago (Chile)"]),
-            make_restriction(places=["Latin America", "Argentina"]),  # the table reads these
-        ]
+        work_modality="hybrid",
+        restrictions=[make_restriction(places=["Las Condes"]), make_restriction(places=["Chile"])],
     )
 
-    located = await locate_job(places, facts, "", location_text="Chile")
+    located = await locate_job(
+        places,
+        facts,
+        "La modalidad híbrida que ofrecemos, ubicada en Las Condes.",
+        office_text="Buenos Aires, Argentina",
+        location_text="Argentina",
+        declared_modality="hybrid",
+    )
 
-    assert located.residence_countries == {
-        "Santiago": "CL",
-        "Quito, Ecuador": "EC",
-        "Santiago (Chile)": "CL",
-    }
+    assert located.office_places == frozenset({"Las Condes"})
+    declared, from_restriction = located.offices
+    assert declared.written == "Buenos Aires, Argentina"
+    assert (from_restriction.written, from_restriction.country) == ("Las Condes", "CL")
+    assert from_restriction.verified and not from_restriction.declared
 
 
-async def test_a_restriction_city_with_rivals_and_no_context_stays_unknown(places: AsyncSession):
-    facts = make_facts(restrictions=[make_restriction(places=["Springfield"])])
+async def test_a_restriction_city_uses_the_declared_country_as_a_hint(places: AsyncSession):
+    facts = make_facts(work_modality="onsite", restrictions=[make_restriction(places=["Santiago"])])
 
-    located = await locate_job(places, facts, "")
+    located = await locate_job(places, facts, "Presencial en Santiago.", location_text="Chile")
 
-    assert located.residence_countries == {}  # many Springfields, nothing says which
+    [office] = located.offices
+    assert office.place is not None and office.country == "CL"
+
+
+async def test_a_restriction_city_of_a_remote_job_is_left_unread(places: AsyncSession):
+    # The declared modality beats the model's reading.
+    facts = make_facts(work_modality="hybrid", restrictions=[make_restriction(places=["Santiago"])])
+
+    located = await locate_job(
+        places, facts, "Santiago.", location_text="Chile", declared_modality="remote"
+    )
+
+    assert located.offices == [] and located.office_places == frozenset()
+    assert located.country_names == {}  # a city is not a country: it stays an unknown place
+
+
+async def test_an_inferred_restriction_city_is_never_an_office(places: AsyncSession):
+    facts = make_facts(
+        work_modality="hybrid",
+        restrictions=[make_restriction(places=["Santiago"], evidence_kind="inferred")],
+    )
+
+    located = await locate_job(places, facts, "Santiago.", location_text="Chile")
+
+    assert located.offices == [] and located.office_places == frozenset()
 
 
 async def test_a_country_named_alone_is_its_country_never_a_village_of_its_name(
@@ -98,6 +127,7 @@ async def test_a_country_named_alone_is_its_country_never_a_village_of_its_name(
 
     located = await locate_job(places, facts, "Hybrid in Tokyo. Japan only.")
 
-    assert located.residence_countries == {"Japan": "JP"}
+    assert located.country_names == {"Japan": "JP"}
+    assert located.office_places == frozenset()  # a country is not an office
     [office] = located.offices
     assert office.place is not None and (office.place.name, office.country) == ("Tokyo", "JP")

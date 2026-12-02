@@ -711,8 +711,12 @@ HYBRID_AR = AR.model_copy(
 AREA_PALERMO_ONLY = OfficeArea(label="Palermo, CABA, AR", place=PALERMO, radius_km=0)
 
 
-def _at(*offices: JobOffice, cities: dict[str, str] | None = None) -> JobPlaces:
-    return JobPlaces(offices=list(offices), residence_countries=cities or {})
+def _at(
+    *offices: JobOffice,
+    office_places: tuple[str, ...] = (),
+    countries: dict[str, str] | None = None,
+) -> JobPlaces:
+    return JobPlaces(list(offices), frozenset(office_places), countries or {})
 
 
 def _office(place, precision: Precision = "city", declared=True, verified=True) -> JobOffice:
@@ -751,6 +755,19 @@ def test_an_office_out_of_reach_never_rules_out_a_job_only_the_model_calls_hybri
     assert result.recruiter_questions == ["Is the job remote, or must I go to the office?"]
 
 
+def test_a_remote_only_user_is_never_asked_for_office_areas():
+    # The model reads the job as hybrid, the posting never states it: ask the recruiter, and
+    # never ask someone who works only remotely where they would go to an office.
+    remote_only = AR.model_copy(update={"accepted_modalities": ["remote"]})
+
+    result = located([LATAM], remote_only, _at(_office(ROSARIO)), work_modality="hybrid")
+
+    assert result.verdict == "doubtful"
+    assert "your profile accepts only remote work" in result.reason
+    assert result.recruiter_questions == ["Is the job remote, or must I go to the office?"]
+    assert result.profile_questions == []
+
+
 def test_a_city_office_just_beyond_the_radius_is_a_question_not_a_no():
     # La Plata's centre is 35 km from Quilmes: with 30 km accepted, its office may be closer.
     result = located([HYBRID], HYBRID_AR, _at(_office(LA_PLATA)), work_modality="hybrid")
@@ -774,25 +791,61 @@ def test_a_remote_job_ignores_offices():
     assert result.verdict == "eligible" and result.warnings == []
 
 
-# --- cities the country table cannot read -----------------------------------------------------
+# --- places of location restrictions ---------------------------------------------------------
 LIVE_IN_SANTIAGO = make_restriction(
     quotes=["Debes vivir en Santiago"], places=["Santiago"], place_scope="countries"
 )
+IN_LAS_CONDES = make_restriction(
+    quotes=["La modalidad híbrida que ofrecemos, ubicada en Las Condes"],
+    places=["Las Condes"],
+    place_scope="countries",
+)
+LAS_CONDES = make_place("Las Condes", "ADM3", "CL", "12/131/13114", -33.41611, -70.58417)
 CL = Constraints(country="CL", citizenships=["CL"], work_authorizations=["CL"])
 
 
-def test_a_city_in_another_country_rules_out_once_geonames_places_it():
-    placed = located([LIVE_IN_SANTIAGO], AR, _at(cities={"Santiago": "CL"}))
-    unplaced = located([LIVE_IN_SANTIAGO], AR, _at())
-
-    assert placed.verdict == "not_eligible" and "Santiago" in placed.reason
-    assert unplaced.verdict == "doubtful"  # as before: a place the code cannot read
-
-
-def test_a_city_in_the_users_own_country_asks_whether_anywhere_in_it_is_fine():
-    result = located([LIVE_IN_SANTIAGO], CL, _at(cities={"Santiago": "CL"}))
+def test_a_city_the_table_cannot_read_is_a_question_never_a_no():
+    # Measured: none of the cities restrictions named was where to live. Unread, safe side.
+    result = located([LIVE_IN_SANTIAGO], AR, _at())
 
     assert result.verdict == "doubtful"
-    assert result.recruiter_questions == [
-        "Is living in Santiago required, or is anywhere in Chile fine?"
-    ]
+    assert result.recruiter_questions == ["Is the role open to candidates living in Argentina?"]
+
+
+def test_the_office_named_by_a_restriction_is_measured_not_read_as_a_residence():
+    # BC Tecnología: a company template names Las Condes in a job declared in Buenos Aires.
+    places = _at(
+        _office(BUENOS_AIRES),
+        _office(LAS_CONDES, "precise", declared=False),
+        office_places=("Las Condes",),
+    )
+
+    result = located(
+        [IN_LAS_CONDES],
+        HYBRID_AR,
+        places,
+        declared("hybrid", offices="Argentina"),
+        work_modality="hybrid",
+    )
+
+    assert result.verdict == "eligible"
+    assert result.warnings == ["Office: ~16 km from Quilmes, Buenos Aires, AR"]
+
+
+def test_a_restriction_keeps_its_other_places_when_one_is_the_office():
+    both = make_restriction(quotes=["Híbrido en Las Condes, Chile"], places=["Las Condes", "Chile"])
+    places = _at(_office(LAS_CONDES, "precise", declared=False), office_places=("Las Condes",))
+
+    result = located([both], HYBRID_AR, places, work_modality="hybrid")
+
+    assert result.verdict == "not_eligible" and "limited to Chile" in result.reason
+
+
+def test_a_country_the_table_lacks_is_read_from_geonames():
+    japan = make_restriction(quotes=["Japan only"], places=["Japan"], place_scope="countries")
+
+    placed = located([japan], AR, _at(countries={"Japan": "JP"}))
+    unplaced = located([japan], AR, _at())
+
+    assert placed.verdict == "not_eligible" and "Japan" in placed.reason
+    assert unplaced.verdict == "doubtful"

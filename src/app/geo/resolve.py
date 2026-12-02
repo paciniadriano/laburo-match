@@ -11,7 +11,9 @@ order:
    inside or near a place of that name ("Palermo, Buenos Aires" is not the Palermo in
    Corrientes). A hint the snapshot does not know is ignored. A name the snapshot lacks falls
    back to its hint, marked approximate ("Florida, Vicente López": GeoNames records no
-   population for Florida, so the snapshot does not keep it).
+   population for Florida, so the snapshot does not keep it). Before that, a name not found as
+   written is tried the two ways postings word a known place: without a lead ("barrio de
+   Barracas", "zona de Núñez") and with a last word glued on as its hint ("Nuñez CABA").
 2. Candidates within `TWIN_KM` of each other are one place: GeoNames lists many places twice
    (Núñez as a neighbourhood point and as a CABA barrio area; Quilmes and Partido de Quilmes).
 3. The centre of a radius is a town or neighbourhood whenever one matches, an area only when
@@ -32,6 +34,7 @@ of the same place when GeoNames has one, because an area contains everything ins
 contains every barrio, Partido de Quilmes contains its towns.
 """
 
+import re
 from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,6 +52,9 @@ DOMINANCE = 10  # Monterrey 1.1M vs 1,086; San Martín 82k vs 30k stays a questi
 MAX_CHOICES = 5
 
 _AREA_WORDS = frozenset(fold(word) for word in AREA_WORDS)
+# Words postings put before a place name; never stripped from a name found as written, since
+# GeoNames has places such as Barrio Norte.
+_LEAD = re.compile(r"^\s*(barrio|zona)\s+de\s+", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -71,6 +77,8 @@ async def resolve_place(
     if await country_of(session, name):
         return Resolution(place=None, choices=[])  # a country is not a place to measure from
     candidates = await find_places(session, name, country)
+    if not candidates:
+        name, hints, candidates = await _reworded(session, name, hints, country)
     if not candidates and hints:
         fallback = await resolve_place(session, ", ".join(hints), country, as_area)
         return Resolution(fallback.place, fallback.choices, approximate=True)
@@ -83,6 +91,23 @@ async def resolve_place(
     if len(groups) == 1 or _leads(groups[0], groups[1], groups):
         return Resolution(place=_pick(groups[0], as_area), choices=[])
     return Resolution(place=None, choices=[_pick(group, as_area) for group in groups[:MAX_CHOICES]])
+
+
+async def _reworded(
+    session: AsyncSession, name: str, hints: list[str], country: str
+) -> tuple[str, list[str], list[Place]]:
+    """The name as postings word a known place, when it was not found as written: without a
+    lead ("barrio de Barracas"), then, with no hint yet, its last word as the hint ("Nuñez
+    CABA"). Unchanged, with no candidates, when neither is found."""
+    plain = _LEAD.sub("", name)
+    if plain != name and (found := await find_places(session, plain, country)):
+        return plain, hints, found
+    words = plain.split()
+    if len(words) > 1 and not hints:
+        head = " ".join(words[:-1])
+        if found := await find_places(session, head, country):
+            return head, [words[-1]], found
+    return name, hints, []
 
 
 def _split(text: str) -> tuple[str, list[str]]:
