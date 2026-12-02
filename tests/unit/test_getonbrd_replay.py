@@ -27,6 +27,15 @@ async def test_every_recorded_job_parses_so_the_adapter_understands_the_real_api
         assert "<" not in job.body  # HTML never reaches the LLM
 
 
+async def test_recorded_hybrid_and_on_site_jobs_carry_their_declared_office():
+    result = await GetOnBoardReplay().fetch(QUERY)
+
+    office_work = [job for job in result.jobs if job.modality in ("hybrid", "onsite")]
+    assert office_work and all(job.office_text for job in office_work)
+    assert all(job.office_text == "" for job in result.jobs if job.modality == "remote")
+    assert any(job.office_text == "Santiago, Chile" for job in office_work)
+
+
 async def test_the_newest_recorded_job_reads_as_published_now_and_relative_ages_are_kept():
     recorded = (await GetOnBoardReplay().fetch(QUERY)).jobs
     far_future = datetime(2027, 6, 1, 12, 0, tzinfo=UTC)

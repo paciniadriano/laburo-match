@@ -47,12 +47,20 @@
     "location_cities": {
      "data": [
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       },
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -282,8 +290,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -402,8 +414,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -527,12 +543,20 @@
     "location_cities": {
      "data": [
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       },
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -649,16 +673,28 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       },
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       },
       {
-       "id": 130,
-       "type": "location_city"
+       "id": "130",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Lima",
+        "country": "Peru"
+       }
       }
      ]
     },
@@ -779,16 +815,28 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       },
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       },
       {
-       "id": 243,
-       "type": "location_city"
+       "id": "243",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "São Paulo",
+        "country": "Brasil"
+       }
       }
      ]
     },
@@ -908,12 +956,20 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       },
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       }
      ]
     },
@@ -1031,8 +1087,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 272,
-       "type": "location_city"
+       "id": "272",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Montevideo",
+        "country": "Uruguay"
+       }
       }
      ]
     },
@@ -1283,8 +1343,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -1782,8 +1846,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -2003,8 +2071,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 130,
-       "type": "location_city"
+       "id": "130",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Lima",
+        "country": "Peru"
+       }
       }
      ]
     },
@@ -2105,8 +2177,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -2227,8 +2303,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 183,
-       "type": "location_city"
+       "id": "183",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Bogotá",
+        "country": "Colombia"
+       }
       }
      ]
     },
@@ -2847,8 +2927,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -2981,8 +3065,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -3099,8 +3187,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -3220,8 +3312,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -3349,8 +3445,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -3471,8 +3571,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },
@@ -3599,8 +3703,12 @@
     "location_cities": {
      "data": [
       {
-       "id": 1,
-       "type": "location_city"
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
       }
      ]
     },

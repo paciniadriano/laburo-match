@@ -11,8 +11,10 @@ from src.sources.getonbrd import (
     CATEGORY_WORDS,
     GetOnBoardSource,
     categories_for,
+    declared_offices,
     declared_residence,
     normalize_modality,
+    page_params,
     parse_job,
 )
 from tests.factories import gob_item, gob_page
@@ -99,7 +101,7 @@ async def test_pages_are_requested_one_at_a_time_until_the_last(
     first, second = (call.request.url.params for call in route.calls)
     assert (first["page"], second["page"]) == ("1", "2")
     assert first["per_page"] == "120"
-    assert first["expand"] == '["company","location_tenants"]'
+    assert first["expand"] == '["company","location_tenants","location_cities"]'
 
 
 async def test_it_stops_asking_for_pages_once_it_has_enough_jobs(
@@ -353,3 +355,55 @@ def test_who_may_apply_is_read_from_the_declared_policy(attributes: dict, expect
 def test_a_parsed_job_carries_who_may_apply():
     job = parse_job(gob_item(remote_modality="remote_local", location_tenants=_tenants("Chile")))
     assert job is not None and (job.modality, job.residence_text) == ("remote", "Chile")
+
+
+def _cities(*places: tuple[str, str]) -> dict[str, object]:
+    """`location_cities` as the API expands it."""
+    return {
+        "data": [
+            {"id": str(n), "type": "tenant_city", "attributes": {"name": name, "country": country}}
+            for n, (name, country) in enumerate(places, start=1)
+        ]
+    }
+
+
+def test_every_page_asks_for_the_office_cities():
+    assert "location_cities" in str(page_params(1)["expand"])
+
+
+@pytest.mark.parametrize(
+    ("attributes", "expected"),
+    [
+        (
+            {"remote_modality": "hybrid", "location_cities": _cities(("Santiago", "Chile"))},
+            "Santiago, Chile",
+        ),
+        (  # several offices: any of them
+            {
+                "remote_modality": "no_remote",
+                "location_cities": _cities(("Santiago", "Chile"), ("Valparaíso", "Chile")),
+            },
+            "Santiago, Chile; Valparaíso, Chile",
+        ),
+        (  # a remote job has no office to go to
+            {"remote_modality": "fully_remote", "location_cities": _cities(("Lima", "Peru"))},
+            "",
+        ),
+        (  # cities not expanded: not declared, never guessed
+            {"remote_modality": "hybrid", "location_cities": {"data": [{"id": 1}]}},
+            "",
+        ),
+        ({"remote_modality": "hybrid"}, ""),
+    ],
+)
+def test_the_office_of_a_hybrid_or_on_site_job_is_read_from_the_declared_cities(
+    attributes: dict, expected: str
+):
+    assert declared_offices(attributes) == expected
+
+
+def test_a_parsed_job_carries_its_declared_office():
+    job = parse_job(
+        gob_item(remote_modality="hybrid", location_cities=_cities(("Montevideo", "Uruguay")))
+    )
+    assert job is not None and job.office_text == "Montevideo, Uruguay"

@@ -38,6 +38,9 @@ class SourceJob:
     # world, never "anywhere in one country"), "Chile, Argentina", or "" when it does not say.
     # It opens or rules out jobs, so only an explicit statement of the source may fill it.
     residence_text: str = ""
+    # Where the office of a hybrid or on-site job is, as the source declares it: "Santiago,
+    # Chile; Valparaíso, Chile" (any of them), or "" when it does not say. Code resolves it.
+    office_text: str = ""
 
 
 @dataclass(frozen=True)

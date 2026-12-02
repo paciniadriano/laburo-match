@@ -60,6 +60,9 @@ class Job(Base):
     modality: Mapped[str] = mapped_column(default="unknown", server_default="unknown")
     # Who may apply to a remote job, as the source declares it: "anywhere", "Chile, Peru", "".
     residence_text: Mapped[str] = mapped_column(default="", server_default="")
+    # Where the office of a hybrid or on-site job is, as the source declares it: "Santiago,
+    # Chile; Valparaíso, Chile" (any of them), or "".
+    office_text: Mapped[str] = mapped_column(default="", server_default="")
     raw_text: Mapped[str]
     content_hash: Mapped[str]
     language: Mapped[str] = mapped_column(default="")

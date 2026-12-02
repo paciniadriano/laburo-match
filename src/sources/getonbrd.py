@@ -89,9 +89,11 @@ _SECTIONS = (
 
 
 def page_params(page: int, per_page: int = PER_PAGE) -> dict[str, str | int]:
-    """Query string of one jobs page. `expand` adds the company's name and, for "locally remote"
-    jobs, the names of the countries the candidate must live in (`location_tenants`)."""
-    return {"per_page": per_page, "page": page, "expand": '["company","location_tenants"]'}
+    """Query string of one jobs page. `expand` adds the company's name, for "locally remote"
+    jobs the names of the countries the candidate must live in (`location_tenants`), and for
+    hybrid and on-site jobs the cities of the office (`location_cities`)."""
+    expand = '["company","location_tenants","location_cities"]'
+    return {"per_page": per_page, "page": page, "expand": expand}
 
 
 def _dig(obj: Any, *keys: str) -> Any:
@@ -138,6 +140,27 @@ def declared_residence(attributes: dict[str, Any]) -> str:
     return ", ".join(name for name in names if isinstance(name, str) and name)
 
 
+def declared_offices(attributes: dict[str, Any]) -> str:
+    """Where the office of a hybrid or on-site job is, as the employer declared it: "Santiago,
+    Chile; Valparaíso, Chile" (any of them). "" for remote jobs, or when no city was expanded.
+
+    Measured on 2026-12-02: 215 of the 369 hybrid or on-site jobs declared in Santiago name no
+    place of Santiago in their text, so this field is the only place where their office is.
+    """
+    if attributes.get("remote_modality") not in ("hybrid", "no_remote"):
+        return ""
+    cities = _dig(attributes, "location_cities", "data")
+    if not isinstance(cities, list):
+        return ""
+    places = []
+    for city in cities:
+        name = _dig(city, "attributes", "name")
+        country = _dig(city, "attributes", "country")
+        if isinstance(name, str) and name:
+            places.append(f"{name}, {country}" if isinstance(country, str) and country else name)
+    return "; ".join(places)
+
+
 def normalize_modality(value: object) -> SourceModality:
     return _MODALITIES.get(value, "unknown") if isinstance(value, str) else "unknown"
 
@@ -165,6 +188,7 @@ def parse_job(item: Any) -> SourceJob | None:
         posted_at=datetime.fromtimestamp(published, UTC) if isinstance(published, int) else None,
         modality=normalize_modality(attributes.get("remote_modality")),
         residence_text=declared_residence(attributes),
+        office_text=declared_offices(attributes),
     )
 
 

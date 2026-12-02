@@ -17,3 +17,4 @@ class Candidate:
     company: str = ""  # normalized ("acme inc"), "" when the source does not name it
     residence_text: str = ""  # who may apply to a remote job: "anywhere", "Chile, Peru", ""
     first_seen_at: datetime | None = None  # when we first stored it: a floor for its age
+    office_text: str = ""  # office cities of a hybrid or on-site job: "Santiago, Chile; …"
