@@ -131,8 +131,9 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
     """Split a spike fixture into the posting text and the source's own fields.
 
     The header (job number, `title:`, a line of aggregator metadata) is not posting text: the
-    server never shows it to the model. Its modality and countries are what the adapter stores
-    as structured fields, and they reach the prefilter, as in production. None when the file
+    server never shows it to the model. Its modality, countries and office cities (`cities=`,
+    "City, Country" as the adapter expands them) are what the adapter stores as structured
+    fields, and they reach the prefilter and eligibility, as in production. None when the file
     has no such header.
     """
     lines = fixture.splitlines()
@@ -147,6 +148,7 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
     modality = re.search(r"remote_modality=(\S+)", meta)
     countries = re.search(r"countries=(\[.*?\])", meta)
     names = ast.literal_eval(countries.group(1)) if countries else []
+    cities = re.search(r"cities=(\[.*?\])", meta)
     declared_modality = modality.group(1) if modality else None
     return FixturePosting(
         title=title,
@@ -156,6 +158,7 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
         # The spike fixtures predate the expanded `location_tenants`, so a "locally remote" job
         # has no list here, as an old recording would have none.
         residence=declared_residence({"remote_modality": declared_modality}),
+        office_text="; ".join(ast.literal_eval(cities.group(1))) if cities else "",
     )
 
 

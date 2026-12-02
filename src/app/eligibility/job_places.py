@@ -10,8 +10,15 @@ stay pure. Two sources of offices:
   when its place name appears in the text, since a model can name an office the posting never
   mentions. An unverified office can only make a job doubtful.
 
-When the text names a precise place inside a declared city (Las Condes in Santiago), the text
-wins: it gives the better distance. Each office keeps how precise its place is: a neighbourhood
+When the source declares offices, the employer's form beats the prose, as it does for countries
+and modality: an office from the text counts only near a declared one, where it says which part
+of a declared city (Las Condes in Santiago) and replaces that city, since it gives the better
+distance. Far away, or not in the map, it is dropped: company templates name other offices
+("la sede San Carlos de Apoquindo" in a Duoc UC job declared in Concepción, "ubicada en Las
+Condes" in a BC Tecnología job declared in Buenos Aires). Measured on 2026-12-02: none of the 14
+recorded jobs with both kinds had a text office far from a declared one, so the rule removes
+templates only. Without declared offices (Google Jobs, pasted postings), the text is all there
+is. Each office keeps how precise its place is: a neighbourhood
 or comuna is precise, a city is only as precise as the city is big, and a region or province
 says nothing about distance.
 
@@ -34,7 +41,7 @@ from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.geo.places import distance_km
+from src.app.geo.places import contains, distance_km
 from src.app.geo.resolve import country_of, resolve_place
 from src.core.places import resolve_places
 from src.core.text import fold
@@ -112,8 +119,20 @@ async def locate_job(
         )
         for written in office_places
     ]
+    if any(office.place is not None for office in declared):
+        from_text = [office for office in from_text if _near_declared(office, declared)]
     offices = [office for office in declared if not _covered(office, from_text)] + from_text
     return JobPlaces(offices, frozenset(office_places), country_names)
+
+
+def _near_declared(office: JobOffice, declared: list[JobOffice]) -> bool:
+    """The office lies inside, or within a city's reach of, an office the source declares."""
+    place = office.place
+    return place is not None and any(
+        d.place is not None
+        and (contains(d.place, place) or distance_km(d.place, place) <= CITY_SLACK_KM)
+        for d in declared
+    )
 
 
 def _unread_restriction_places(facts: JobFacts) -> list[str]:

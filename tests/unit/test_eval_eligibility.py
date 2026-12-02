@@ -175,6 +175,17 @@ def test_the_source_fields_in_the_header_reach_the_prefilter_not_the_model():
     assert (posting.modality, posting.location_text) == ("hybrid", "Chile")
 
 
+def test_office_cities_in_the_header_are_the_declared_offices():
+    fixture = SPIKE_FIXTURE.replace(
+        "countries=['Chile']", "countries=['Chile'] cities=['Valparaíso, Chile']"
+    )
+
+    posting = parse_fixture(fixture)
+
+    assert posting is not None and posting.office_text == "Valparaíso, Chile"
+    assert "Valparaíso" not in posting_text_as_served(fixture)
+
+
 async def test_a_job_the_prefilter_discards_costs_no_llm_call(tmp_path: Path, fake_llm: FakeLLM):
     item = _item(tmp_path, "14", SPIKE_FIXTURE, "not_eligible")
 

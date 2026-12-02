@@ -77,11 +77,41 @@ async def test_a_restriction_city_of_an_office_job_is_an_office_not_a_residence(
         declared_modality="hybrid",
     )
 
+    # Not a residence, and not an office either: the source's form says Buenos Aires.
     assert located.office_places == frozenset({"Las Condes"})
-    declared, from_restriction = located.offices
-    assert declared.written == "Buenos Aires, Argentina"
-    assert (from_restriction.written, from_restriction.country) == ("Las Condes", "CL")
-    assert from_restriction.verified and not from_restriction.declared
+    [office] = located.offices
+    assert office.written == "Buenos Aires, Argentina" and office.declared
+
+
+async def test_a_text_office_counts_only_near_an_office_the_source_declares(places: AsyncSession):
+    # Duoc UC's template: "Sede Concepción" on the form, "la sede San Carlos de Apoquindo" in
+    # the benefits. The employer's form beats the prose, as for countries and modality.
+    facts = make_facts(
+        work_modality="onsite", office_locations=["Las Condes, Chile", "Atlantis, Chile"]
+    )
+
+    located = await locate_job(
+        places,
+        facts,
+        "Jornada en la sede Las Condes. Atlantis.",
+        office_text="Santiago, Chile; Buenos Aires, Argentina",
+        declared_modality="onsite",
+    )
+
+    # Las Condes is inside Santiago and refines it; Atlantis is not in the map, so it cannot be
+    # shown to be near a declared office.
+    assert [office.written for office in located.offices] == [
+        "Buenos Aires, Argentina",
+        "Las Condes, Chile",
+    ]
+
+
+async def test_without_declared_offices_the_text_offices_are_all_there_is(places: AsyncSession):
+    facts = make_facts(work_modality="hybrid", office_locations=["Las Condes, Chile"])
+
+    located = await locate_job(places, facts, "Híbrido en Las Condes.")
+
+    assert [office.written for office in located.offices] == ["Las Condes, Chile"]
 
 
 async def test_a_restriction_city_uses_the_declared_country_as_a_hint(places: AsyncSession):

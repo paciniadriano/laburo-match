@@ -489,6 +489,15 @@
       },
       "labelled": "2026-12-02, before any extraction run",
       "why": "100% remoto, debes vivir en Santiago: another country for AR; for CL-H the code knows the areas, not whether that counts as living in Santiago"
+    },
+    {
+      "job": "s-template-other-campus",
+      "fixture": "fixtures/postings/synthetic/template-other-campus.txt",
+      "verdicts": {
+        "CL-H": "not_eligible"
+      },
+      "labelled": "2026-12-02, before any extraction run",
+      "why": "declared on-site in Valparaíso, ~100 km from Las Condes; a copied campus template in the benefits names Las Condes. Modelled on Duoc UC's recorded template (test item gob-duoc-concepcion): the employer's form beats the prose"
     }
   ]
 }
