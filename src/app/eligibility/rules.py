@@ -7,19 +7,23 @@ Definitions (CLAUDE.md, `specs/system.md` 11.3):
 - doubtful: everything else.
 
 The LLM only extracts; it never decides. Facts must already have gone through `verify_facts`.
-What the source declares in its own fields (`declared.py`) is explicit evidence too. Phase 2
-compares location only: other explicit restrictions make the job `doubtful` until phase 4
-teaches the code to compare them.
+What the source declares in its own fields (`declared.py`) is explicit evidence too. Places are
+compared here; citizenship, the right to work and clearances in `requirements.py`. A visa
+requirement is never compared: the profile does not record which visas a person holds.
 """
 
-import re
 from dataclasses import dataclass, field
 
 from src.app.eligibility.declared import Declared, DeclaredSignal, read_declared
+from src.app.eligibility.requirements import (
+    RequirementCheck,
+    check_requirement,
+    is_us_payroll,
+    quote_has_any,
+)
 from src.app.eligibility.result import EligibilityResult
-from src.config.data.locations import COUNTRIES, EXCLUSION_MARKERS, US_PAYROLL_MARKERS
+from src.config.data.locations import COUNTRIES, EXCLUSION_MARKERS
 from src.core.places import resolve_places
-from src.core.text import fold
 from src.models.job_facts import JobFacts, Restriction
 from src.models.profile import Constraints
 
@@ -46,11 +50,20 @@ class _Issue:
     kind: str = ""
 
 
+@dataclass(frozen=True)
+class _Unmet:
+    """An explicit, uncontradicted restriction the profile does not meet."""
+
+    reason: str  # the sentence of the verdict
+    conflict: str  # what the posting asks, set against a source that says the job is open
+    quotes: list[str]
+
+
 @dataclass
 class _Findings:
-    met: list[Restriction] = field(default_factory=list)
+    met: list[Restriction] = field(default_factory=list)  # places the user may work from
     anywhere: list[Restriction] = field(default_factory=list)  # the met ones that say "anywhere"
-    unmet: list[Restriction] = field(default_factory=list)
+    unmet: list[_Unmet] = field(default_factory=list)
     declared_no: DeclaredSignal | None = None  # the source's own policy rules the user out
     issues: list[_Issue] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -127,7 +140,14 @@ def _judge_location(
             )
         )
     elif restriction.evidence_kind == "explicit" and restriction.kind not in contradicted:
-        found.unmet.append(restriction)
+        found.unmet.append(
+            _Unmet(
+                f'The posting is limited to {where} ("{_first_quote(restriction)}"), and your '
+                f"profile says {_country_name(country)}.",
+                f"the posting limits it to {where}",
+                restriction.quotes,
+            )
+        )
     else:
         found.issues.append(
             _Issue(
@@ -148,18 +168,7 @@ def _excludes_places(restriction: Restriction) -> bool:
     except during onboarding"), so neither a yes nor a no would be safe. The quotes are
     verified against the posting, so this reads the employer's words, not the model's.
     """
-    text = fold(" ".join(restriction.quotes))
-    return any(
-        re.search(rf"(?<![a-z0-9]){re.escape(marker)}(?![a-z0-9])", text)
-        for marker in EXCLUSION_MARKERS
-    )
-
-
-def _is_us_payroll(restriction: Restriction) -> bool:
-    text = fold(" ".join(restriction.quotes))
-    return any(
-        re.search(rf"(?<![a-z0-9]){marker}(?![a-z0-9])", text) for marker in US_PAYROLL_MARKERS
-    )
+    return quote_has_any(restriction, EXCLUSION_MARKERS)
 
 
 def _judge(
@@ -180,7 +189,7 @@ def _judge(
         )
     elif restriction.kind == "modality":
         return  # covered by `work_modality`
-    elif restriction.kind == "payroll" and not _is_us_payroll(restriction):
+    elif restriction.kind == "payroll" and not is_us_payroll(restriction):
         # An ordinary contract type says nothing about where you may live: a badge, not a verdict.
         # A "1099 contractor" too: a contractor abroad signs a W-8BEN instead, so it rules no one
         # out by itself.
@@ -190,26 +199,78 @@ def _judge(
         )
     elif restriction.kind == "location":
         _judge_location(restriction, constraints, contradicted, found)
-    elif restriction.evidence_kind == "explicit":  # citizenship, authorization, visa, US payroll
+    elif restriction.evidence_kind == "explicit" and restriction.kind == "visa":
         found.issues.append(
             _Issue(
-                f"The posting asks about {label}, which is not checked yet.",
+                "The posting asks for a visa, which is not checked: your profile does not "
+                "record visas.",
+                restriction.quotes,
+                recruiter_question="The posting mentions a visa. Does it apply to me?",
+            )
+        )
+    elif restriction.evidence_kind == "explicit" and _excludes_places(restriction):
+        # "Not open to US citizens" comes back with the place "US": read as a requirement, it
+        # would rule out everyone but the people it excludes.
+        found.issues.append(
+            _Issue(
+                f"The posting leaves some people out of {label}, and the code cannot be sure whom.",
                 restriction.quotes,
                 recruiter_question=f"The posting mentions {label}. Does it apply to me?",
             )
         )
+    elif restriction.evidence_kind == "explicit":  # citizenship, work authorization, US payroll
+        for check in check_requirement(restriction, constraints):
+            _record(check, restriction, restriction.kind in contradicted, found)
     else:
         found.warnings.append(f"Possible requirement about {label} (inferred, not checked).")
 
 
+def _record(
+    check: RequirementCheck, restriction: Restriction, contradicted: bool, found: _Findings
+) -> None:
+    """Where one requirement check leaves the job. A met one adds nothing: it says who may be
+    hired, not where the work can be done from. An unmet one the posting contradicts elsewhere
+    is only a doubt."""
+    quote = _first_quote(restriction)
+    if check.outcome == "unmet" and contradicted:
+        found.issues.append(
+            _Issue(
+                f"The posting asks for {check.asks_for} and says otherwise elsewhere.",
+                restriction.quotes,
+                recruiter_question=f"Does the role require {check.asks_for}?",
+            )
+        )
+    elif check.outcome == "unmet":
+        found.unmet.append(
+            _Unmet(
+                f'The posting asks for {check.asks_for} ("{quote}"), and your profile does not '
+                "have it.",
+                f"the posting asks for {check.asks_for}",
+                restriction.quotes,
+            )
+        )
+    elif check.outcome == "ask_user":
+        found.issues.append(
+            _Issue(
+                f"The posting asks for {check.asks_for}, and your profile does not say yet.",
+                restriction.quotes,
+                profile_question=check.question,
+            )
+        )
+    elif check.outcome == "unclear":
+        found.issues.append(
+            _Issue(
+                f"The posting asks for {check.asks_for}, which cannot be matched to your profile.",
+                restriction.quotes,
+                recruiter_question=check.question,
+            )
+        )
+
+
 def _not_eligible(found: _Findings, constraints: Constraints) -> EligibilityResult:
     country = _country_name(constraints.country or "")
-    parts = [
-        f'The posting is limited to {", ".join(r.places)} ("{_first_quote(r)}"), '
-        f"and your profile says {country}."
-        for r in found.unmet
-    ]
-    quotes = [quote for r in found.unmet for quote in r.quotes]
+    parts = [unmet.reason for unmet in found.unmet]
+    quotes = [quote for unmet in found.unmet for quote in unmet.quotes]
     if found.declared_no is not None:
         parts.append(f"{found.declared_no.reason}, and your profile says {country}.")
         quotes.append(found.declared_no.quote)
@@ -231,12 +292,11 @@ def _weigh_declared(signal: DeclaredSignal, found: _Findings, country: str) -> N
     """
     question = f"Is the role open to candidates living in {country}?"
     if signal.open:
-        for restriction in found.unmet:
+        for unmet in found.unmet:
             found.issues.append(
                 _Issue(
-                    f"{signal.reason}, but the posting limits it to "
-                    f"{', '.join(restriction.places)}.",
-                    [signal.quote, *restriction.quotes],
+                    f"{signal.reason}, but {unmet.conflict}.",
+                    [signal.quote, *unmet.quotes],
                     recruiter_question=question,
                 )
             )

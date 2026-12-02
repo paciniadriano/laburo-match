@@ -92,8 +92,12 @@ WORLDWIDE_WORDS = (
 # country, and "remote" says nothing about where. They can only mean `doubtful`.
 AMBIGUOUS_TERMS = ("americas", "emea", "apac", "remote", "remoto")
 
-# Payroll phrases that only make sense for someone who can be paid through the US system.
-# Ordinary contract types ("contractor", "prestacion de servicios") say nothing about where
-# you may live, but these do. Phase 4 maps them to work-authorization requirements.
-# Payroll phrases that need US tax status. Not "1099": a contractor abroad signs a W-8BEN.
+# Payroll phrases that only make sense for someone who can be paid through the US system, so
+# they ask for the right to work in the US. Ordinary contract types ("contractor", "prestacion
+# de servicios") say nothing about where you may live. Not "1099": a contractor abroad signs a
+# W-8BEN instead.
 US_PAYROLL_MARKERS = ("w2", "w 2", "ssn", "social security")
+
+# Words that make a citizenship or work-authorization quote a security-clearance requirement,
+# compared with the profile's `security_clearance`. Whole words, folded.
+CLEARANCE_MARKERS = ("clearance", "ts/sci", "top secret", "polygraph")

@@ -125,15 +125,15 @@ def test_a_contradiction_is_doubtful_and_shows_both_quotes():
     assert result.recruiter_questions
 
 
-@pytest.mark.parametrize("kind", ["visa", "citizenship", "work_authorization"])
-def test_an_explicit_requirement_the_code_cannot_compare_yet_keeps_the_job_doubtful(kind: str):
-    unchecked = make_restriction(kind=kind, quotes=["Must hold a US work permit"], places=[])
+def test_a_visa_requirement_is_not_compared_and_keeps_the_job_doubtful():
+    # The profile does not record which visas a person holds.
+    visa = make_restriction(kind="visa", quotes=["Must hold a valid B1/B2 visa"], places=[])
 
-    result = verdict([LATAM, unchecked])
+    result = verdict([LATAM, visa])
 
     assert result.verdict == "doubtful"
-    assert "not checked yet" in result.reason
-    assert result.quotes == ["Must hold a US work permit"]
+    assert "not checked" in result.reason
+    assert result.quotes == ["Must hold a valid B1/B2 visa"]
 
 
 def test_an_inferred_requirement_the_code_cannot_compare_is_only_a_warning():
@@ -205,13 +205,14 @@ def test_an_ordinary_contract_type_is_a_badge_and_does_not_change_the_verdict():
 
 
 @pytest.mark.parametrize("phrase", ["W2 employees only", "Valid SSN required"])
-def test_a_us_specific_payroll_phrase_keeps_the_job_doubtful(phrase: str):
+def test_a_us_specific_payroll_phrase_asks_for_the_right_to_work_in_the_us(phrase: str):
     us_payroll = make_restriction(kind="payroll", quotes=[phrase], places=[])
 
     result = verdict([LATAM, us_payroll])
 
-    assert result.verdict == "doubtful"
+    assert result.verdict == "not_eligible"
     assert result.quotes == [phrase]
+    assert "right to work in United States" in result.reason
 
 
 def test_a_1099_contractor_is_a_badge_because_a_contractor_abroad_signs_a_w8ben():
@@ -336,9 +337,12 @@ def test_fully_remote_against_a_clear_exclusion_in_the_text_is_doubtful_never_a_
 
 @pytest.mark.parametrize("kind", ["citizenship", "work_authorization", "visa"])
 def test_fully_remote_does_not_answer_what_no_one_abroad_can_meet(kind: str):
-    requirement = make_restriction(kind=kind, quotes=["US citizens only"], places=[])
+    requirement = make_restriction(kind=kind, quotes=["US citizens only"], places=["US"])
 
-    assert judged([requirement], FULLY_REMOTE).verdict == "doubtful"
+    result = judged([requirement], FULLY_REMOTE)
+
+    assert result.verdict == "doubtful"  # the source's "anyone" against the text's "US only"
+    assert "US citizens only" in result.quotes
 
 
 def test_fully_remote_still_doubts_w2_payroll():
@@ -509,3 +513,144 @@ def test_the_modality_the_source_declares_rules_the_job_out_too():
 
     assert result.verdict == "not_eligible"
     assert result.quotes == ["As listed on Get on Board: hybrid job in Argentina"]
+
+
+# --- citizenship, the right to work, a security clearance ------------------------------------
+US_CITIZENS = make_restriction(
+    kind="citizenship", quotes=["US citizens only"], places=["US"], place_scope="countries"
+)
+US_WORK = make_restriction(
+    kind="work_authorization",
+    quotes=["Must be authorized to work in the US"],
+    places=["US"],
+    place_scope="countries",
+)
+CLEARANCE = make_restriction(
+    kind="citizenship",
+    quotes=["requires an active TS/SCI clearance"],
+    places=[],
+    place_scope="not_applicable",
+)
+
+
+def test_a_citizenship_the_profile_does_not_hold_is_not_eligible():
+    result = verdict([LATAM, US_CITIZENS])
+
+    assert result.verdict == "not_eligible"
+    assert result.quotes == ["US citizens only"]
+    assert "United States citizenship" in result.reason
+
+
+def test_any_citizenship_of_the_ones_asked_meets_it_regions_included():
+    eu = make_restriction(
+        kind="citizenship", quotes=["EU citizenship required"], places=["EU"], place_scope="region"
+    )
+    italian_too = AR.model_copy(update={"citizenships": ["AR", "IT"]})
+
+    assert verdict([LATAM, eu], italian_too).verdict == "eligible"
+
+
+def test_unknown_citizenships_ask_the_user_instead_of_guessing():
+    never_asked = AR.model_copy(update={"citizenships": None})
+
+    result = verdict([LATAM, US_CITIZENS], never_asked)
+
+    assert result.verdict == "doubtful"
+    assert result.profile_questions == ["Which citizenships do you hold?"]
+
+
+def test_the_right_to_work_somewhere_the_profile_does_not_list_is_not_eligible():
+    result = verdict([LATAM, US_WORK])
+
+    assert result.verdict == "not_eligible"
+    assert "right to work in United States" in result.reason
+
+
+def test_a_citizen_may_always_work_in_their_own_country():
+    american = Constraints(country="AR", citizenships=["US"], work_authorizations=None)
+
+    assert verdict([LATAM, US_WORK], american).verdict == "eligible"
+
+
+def test_unknown_work_authorizations_ask_the_user():
+    never_asked = AR.model_copy(update={"work_authorizations": None})
+
+    result = verdict([LATAM, US_WORK], never_asked)
+
+    assert result.verdict == "doubtful"
+    assert result.profile_questions == ["Are you authorized to work in United States?"]
+
+
+def test_a_right_to_work_in_an_unnamed_country_asks_the_recruiter():
+    vague = make_restriction(
+        kind="work_authorization",
+        quotes=["Applicants must be currently authorized to work in the country of this job"],
+        places=["the country of this job"],
+        place_scope="countries",
+    )
+
+    result = verdict([LATAM, vague])
+
+    assert result.verdict == "doubtful"
+    assert result.recruiter_questions and not result.profile_questions
+
+
+def test_a_clearance_asks_the_user_when_the_profile_does_not_say():
+    result = verdict([LATAM, CLEARANCE])
+
+    assert result.verdict == "doubtful"
+    assert result.profile_questions == ["Do you hold an active security clearance?"]
+
+
+@pytest.mark.parametrize(("holds", "expected"), [(False, "not_eligible"), (True, "eligible")])
+def test_a_clearance_is_compared_once_the_profile_says(holds: bool, expected: str):
+    answered = AR.model_copy(update={"security_clearance": holds})
+
+    assert verdict([LATAM, CLEARANCE], answered).verdict == expected
+
+
+def test_a_met_requirement_is_not_a_place_the_user_may_work_from():
+    # "Authorized to work in Argentina" says who may be hired, not where the work is done.
+    ar_work = US_WORK.model_copy(
+        update={"quotes": ["Must be authorized to work in Argentina"], "places": ["Argentina"]}
+    )
+
+    assert verdict([ar_work]).verdict == "doubtful"
+
+
+def test_an_inferred_citizenship_is_only_a_warning():
+    hint = US_CITIZENS.model_copy(update={"evidence_kind": "inferred"})
+
+    assert verdict([LATAM, hint]).verdict == "eligible"
+
+
+def test_a_requirement_the_posting_contradicts_is_never_a_no():
+    open_to_all = US_CITIZENS.model_copy(
+        update={
+            "evidence_kind": "contradictory",
+            "quotes": ["US citizens only", "Open to all nationalities"],
+            "places": [],
+        }
+    )
+
+    assert verdict([LATAM, US_CITIZENS, open_to_all]).verdict == "doubtful"
+
+
+def test_a_requirement_that_leaves_places_out_is_doubtful_whoever_the_user_is():
+    # The places come back as "US" although the employer is excluding them.
+    not_us = US_CITIZENS.model_copy(update={"quotes": ["Not open to US citizens"]})
+
+    assert verdict([LATAM, not_us]).verdict == "doubtful"
+
+
+def test_unknown_citizenships_never_rule_out_the_right_to_work_somewhere():
+    # The authorizations list counts only permits besides citizenships, so the person might be
+    # a citizen there.
+    no_permits_unknown_citizenship = Constraints(
+        country="AR", citizenships=None, work_authorizations=[]
+    )
+
+    result = verdict([LATAM, US_WORK], no_permits_unknown_citizenship)
+
+    assert result.verdict == "doubtful"
+    assert result.profile_questions == ["Which citizenships do you hold?"]
