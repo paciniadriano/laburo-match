@@ -10,10 +10,9 @@ from pathlib import Path
 
 import psycopg
 import pytest
-from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.app.geo.load import load_snapshot, names_of
+from src.app.geo.load import load_snapshot
 from src.app.geo.places import find_places
 from src.app.geo.snapshot import (
     PLACES_FILE,
@@ -24,16 +23,18 @@ from src.app.geo.snapshot import (
     write_manifest,
     write_places,
 )
-from src.db.models import GeoPlace
 from src.db.startup import psycopg_url
-
-SUBSET = Path(__file__).resolve().parents[2] / "fixtures" / "geonames"
+from tests.integration.conftest import GEONAMES_SUBSET as SUBSET
 
 
 @pytest.fixture
 def connection(test_database_url: str, migrated_database: None) -> Iterator[psycopg.Connection]:
+    """An empty `geo_places`, inside a transaction that is rolled back. Startup tests commit a
+    snapshot to the test database, so each test here starts from none loaded."""
     with psycopg.connect(psycopg_url(test_database_url)) as connection:
         with connection.transaction(force_rollback=True):
+            connection.execute("DELETE FROM geo_snapshot")
+            connection.execute("DELETE FROM geo_places")
             yield connection
 
 
@@ -47,6 +48,14 @@ def test_the_snapshot_loads_once_and_an_unchanged_one_is_skipped(connection: psy
     assert _count(connection) == read_manifest(SUBSET).places
 
     assert load_snapshot(connection, SUBSET) is False  # same hash: a cold start costs one query
+
+
+def test_a_new_loader_version_loads_the_same_file_again(connection: psycopg.Connection):
+    load_snapshot(connection, SUBSET)
+    connection.execute("UPDATE geo_snapshot SET loader_version = loader_version - 1")
+
+    # What loading adds to the file (the folded names) changed, so the places must be rebuilt.
+    assert load_snapshot(connection, SUBSET) is True
 
 
 def test_a_new_snapshot_replaces_the_old_one(connection: psycopg.Connection, tmp_path: Path):
@@ -80,28 +89,6 @@ def test_a_file_that_does_not_match_its_manifest_is_never_loaded(
 
     with pytest.raises(ValueError, match="does not match"):
         load_snapshot(connection, tampered)
-
-
-@pytest.fixture
-async def places(session: AsyncSession) -> AsyncSession:
-    rows = [
-        {
-            "geonameid": row.geonameid,
-            "name": row.name,
-            "names": names_of(row),
-            "feature_code": row.feature_code,
-            "country_code": row.country_code,
-            "admin1": row.admin1,
-            "admin2": row.admin2,
-            "admin3": row.admin3,
-            "lat": row.lat,
-            "lon": row.lon,
-            "population": row.population,
-        }
-        for row in read_places(SUBSET / PLACES_FILE)
-    ]
-    await session.execute(insert(GeoPlace), rows)
-    return session
 
 
 async def test_a_name_is_found_ignoring_case_and_accents(places: AsyncSession):

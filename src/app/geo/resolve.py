@@ -1,0 +1,190 @@
+"""Turn a place as a person writes it ("Palermo, Buenos Aires", "Partido de Lanús") into one
+place of the snapshot, or into the choices they must pick from.
+
+Used where a person names the areas they accept, and confirms the result: a wrong guess here
+would decide every hybrid job they see, so anything unclear becomes a question. The rules, in
+order:
+
+1. Text after a comma is a hint: a country ("Argentina") narrows the search, anything else keeps
+   only candidates inside or near a place of that name ("Palermo, Buenos Aires" is not the
+   Palermo in Corrientes). A hint the snapshot does not know is ignored. A name the snapshot
+   lacks falls back to its hint, marked approximate ("Florida, Vicente López": GeoNames records
+   no population for Florida, so the snapshot does not keep it).
+2. Candidates within `TWIN_KM` of each other are one place: GeoNames lists many places twice
+   (Núñez as a neighbourhood point and as a CABA barrio area; Quilmes and Partido de Quilmes).
+3. The centre of a radius is a town or neighbourhood whenever one matches, an area only when
+   none does, and never a province: an area's centre can sit in open country (the province of
+   Buenos Aires is centred 280 km from the city).
+4. A name means a town or neighbourhood unless it says it is an area ("Partido de…"). An area
+   with no town of its name counts only when it is bigger than every such town: "Departamento
+   de Belgrano" (Santa Fe, 41k) must not turn the barrio Belgrano (139k) into a question, while
+   Partido de Almirante Brown must beat a CABA point of the same name with no population.
+5. A town and an area are never told apart by population, because an area adds up its towns
+   ("Mendoza": the city or the province?); that is a question. Among places of one kind, one
+   with `DOMINANCE` times the population of the next is the answer (Monterrey's city against
+   hamlets of a few hundred people); otherwise the person chooses.
+
+What comes back for a resolved name depends on what it is for. Around a point with a radius, a
+town or neighbourhood point when the place has one. For "only this place" (radius 0), the area
+of the same place when GeoNames has one, because an area contains everything inside it: CABA
+contains every barrio, Partido de Quilmes contains its towns.
+"""
+
+from dataclasses import dataclass
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.app.geo.places import contains, distance_km, find_places
+from src.config.data.countries import ISO_COUNTRY_CODES
+from src.config.data.locations import AREA_WORDS
+from src.core.places import resolve_places
+from src.core.text import fold
+from src.models.place import Place
+
+TWIN_KM = 10.0  # Las Condes' three entries lie within 8 km; distinct homonyms are far apart
+HINT_KM = 30.0  # "Las Condes, Santiago": a hint names the city around the place
+DOMINANCE = 10  # Monterrey 1.1M vs 1,086; San Martín 82k vs 30k stays a question
+MAX_CHOICES = 5
+
+_AREA_WORDS = frozenset(fold(word) for word in AREA_WORDS)
+
+
+@dataclass(frozen=True)
+class Resolution:
+    """`place` when the text names one place; else `choices` (empty when nothing matched).
+    `approximate`: the name itself was not found and its hint stands in for it."""
+
+    place: Place | None
+    choices: list[Place]
+    approximate: bool = False
+
+
+async def resolve_place(
+    session: AsyncSession, text: str, country_code: str = "", as_area: bool = False
+) -> Resolution:
+    """Resolve what a person wrote. `as_area`: the place is accepted whole ("only Palermo"),
+    not as the centre of a radius."""
+    name, hints = _split(text)
+    country, hints = _country_hint(hints, country_code)
+    candidates = await find_places(session, name, country)
+    if not candidates and hints:
+        fallback = await resolve_place(session, ", ".join(hints), country, as_area)
+        return Resolution(fallback.place, fallback.choices, approximate=True)
+    for hint in hints:
+        candidates = await _near_hint(session, candidates, hint, country)
+
+    groups = _usable(_group_twins(candidates), name, as_area)
+    if not groups:
+        return Resolution(place=None, choices=[])
+    if len(groups) == 1 or _leads(groups[0], groups[1], groups):
+        return Resolution(place=_pick(groups[0], as_area), choices=[])
+    return Resolution(place=None, choices=[_pick(group, as_area) for group in groups[:MAX_CHOICES]])
+
+
+def _split(text: str) -> tuple[str, list[str]]:
+    parts = [part.strip() for part in text.split(",") if part.strip()]
+    return (parts[0], parts[1:]) if parts else ("", [])
+
+
+def _country_hint(hints: list[str], country_code: str) -> tuple[str, list[str]]:
+    """A hint that is a country ("Argentina", "AR") sets the country; the profile's otherwise."""
+    country = country_code.upper()
+    rest: list[str] = []
+    for hint in hints:
+        found = _country_of(hint)
+        if found:
+            country = found
+        else:
+            rest.append(hint)
+    return country, rest
+
+
+def _country_of(hint: str) -> str:
+    if hint.strip().upper() in ISO_COUNTRY_CODES:
+        return hint.strip().upper()
+    resolved = resolve_places([hint])
+    if len(resolved.countries) == 1 and not resolved.unknown:
+        return next(iter(resolved.countries))
+    return ""
+
+
+async def _near_hint(
+    session: AsyncSession, candidates: list[Place], hint: str, country: str
+) -> list[Place]:
+    """The candidates inside, or within `HINT_KM` of, a place called `hint`."""
+    hinted = await find_places(session, hint, country)
+    if not hinted:
+        return candidates  # a hint the snapshot does not know cannot narrow anything
+    return [
+        candidate
+        for candidate in candidates
+        if any(
+            contains(place, candidate) or distance_km(place, candidate) <= HINT_KM
+            for place in hinted
+        )
+    ]
+
+
+def _group_twins(candidates: list[Place]) -> list[list[Place]]:
+    """Candidates within `TWIN_KM` of a group's first (most populous) member join that group.
+    Groups come most populous first, like the candidates."""
+    groups: list[list[Place]] = []
+    for candidate in candidates:
+        for group in groups:
+            if distance_km(group[0], candidate) <= TWIN_KM:
+                group.append(candidate)
+                break
+        else:
+            groups.append([candidate])
+    return groups
+
+
+def _points(group: list[Place]) -> list[Place]:
+    return [place for place in group if not place.is_area]
+
+
+def _usable(groups: list[list[Place]], name: str, as_area: bool) -> list[list[Place]]:
+    """Rules 3 and 4: drop the groups the text cannot mean."""
+    if not as_area:
+        towns = [group for group in groups if _points(group)]
+        return towns or [group for group in groups if not _only_provinces(group)]
+    if _names_an_area(name):
+        return [group for group in groups if len(_points(group)) < len(group)]
+    biggest_town = max((_population(group) for group in groups if _points(group)), default=-1)
+    return [group for group in groups if _points(group) or _population(group) > biggest_town]
+
+
+def _only_provinces(group: list[Place]) -> bool:
+    return all(place.feature_code == "ADM1" for place in group)
+
+
+def _names_an_area(name: str) -> bool:
+    return bool(_AREA_WORDS & set(fold(name).split()))
+
+
+def _population(group: list[Place]) -> int:
+    return max(place.population for place in group)
+
+
+def _leads(first: list[Place], second: list[Place], groups: list[list[Place]]) -> bool:
+    """Rule 5: a clear lead, and only among places of one kind (towns, or areas alone)."""
+    if len({bool(_points(group)) for group in groups}) > 1:
+        return False
+    top = _population(first)
+    return top > 0 and top >= DOMINANCE * _population(second)
+
+
+def _pick(group: list[Place], as_area: bool) -> Place:
+    """The member that serves the purpose: the area for "only this place", a point for a radius.
+    Members come most populous first.
+
+    For "only this place", the biggest area of the same place: CABA for Buenos Aires, Partido de
+    Quilmes, the barrio for a neighbourhood. For Santiago that is the whole Región
+    Metropolitana, generous (it has rural provinces) but never too strict: the comuna of the
+    centre alone would reject every office in Las Condes. A radius is the precise alternative.
+    """
+    areas = [place for place in group if place.is_area]
+    points = _points(group)
+    if as_area:
+        return areas[0] if areas else group[0]
+    return points[0] if points else group[0]

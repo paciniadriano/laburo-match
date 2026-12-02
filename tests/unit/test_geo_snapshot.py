@@ -82,3 +82,27 @@ def test_names_are_folded_and_deduplicated():
     )
 
     assert names_of(row) == ["barrio nunez", "nunez"]
+
+
+def test_an_area_also_answers_to_its_name_without_its_type():
+    row = PlaceRow(
+        geonameid=3434003,
+        name="Partido de Esteban Echeverría",
+        ascii_name="Partido de Esteban Echeverria",
+        alternates=("Mendoza Province",),
+        lat=0.0,
+        lon=0.0,
+        feature_code="ADM2",
+        country_code="AR",
+        admin1="01",
+        admin2="06260",
+        admin3="",
+        population=298814,
+    )
+
+    assert names_of(row) == [
+        "esteban echeverria",
+        "mendoza",
+        "mendoza province",
+        "partido de esteban echeverria",
+    ]

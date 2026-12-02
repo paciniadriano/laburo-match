@@ -41,10 +41,12 @@ class GeoPlace(Base):
 
 
 class GeoSnapshot(Base):
-    """Which snapshot `geo_places` holds: one row, the hash of the file it was loaded from."""
+    """Which snapshot `geo_places` holds: one row, the hash of the file it was loaded from and
+    the version of the loader that read it."""
 
     __tablename__ = "geo_snapshot"
 
     places_sha256: Mapped[str] = mapped_column(primary_key=True)
+    loader_version: Mapped[int] = mapped_column(default=1, server_default="1")
     places: Mapped[int]
     loaded_at: Mapped[datetime]

@@ -67,6 +67,15 @@ REGION_NAMES: dict[str, tuple[str, ...]] = {
     "SOUTH_AMERICA": ("South America", "Sudamerica", "America del Sur"),
 }
 
+# Words that say a name is an administrative area ("Partido de Lanús", "Provincia de Buenos
+# Aires"), not a city or neighbourhood. GeoNames lists areas under their towns' names too
+# ("Departamento de Belgrano" answers to "Belgrano"), so an area counts only when it is named
+# as one; otherwise "Belgrano" would be a question instead of the barrio.
+AREA_WORDS = (
+    "partido", "departamento", "provincia", "province", "comuna", "municipio", "municipality",
+    "region", "estado", "state", "county", "condado", "distrito", "district", "alcaldia",
+)  # fmt: skip
+
 # Places whose name contains a country's but are somewhere else ("Albuquerque, New Mexico" is in
 # the US). They resolve to unknown, never to the country inside their name.
 NOT_THE_COUNTRY = ("New Mexico", "Nuevo Mexico", "Panama City", "New Jersey")

@@ -30,6 +30,24 @@ async def find_places(session: AsyncSession, name: str, country_code: str = "") 
     return [_place(row) for row in rows]
 
 
+async def describe_place(session: AsyncSession, place: Place) -> str:
+    """How a person recognises a place: "Quilmes, Buenos Aires, AR". The first-level area
+    (province, state, región) tells homonyms apart; it is left out when the snapshot lacks it
+    or the place is that area itself."""
+    region = None
+    if place.feature_code != "ADM1" and place.admin1:
+        region = await session.scalar(
+            select(GeoPlace.name)
+            .where(
+                GeoPlace.feature_code == "ADM1",
+                GeoPlace.country_code == place.country_code,
+                GeoPlace.admin1 == place.admin1,
+            )
+            .limit(1)
+        )
+    return ", ".join(part for part in (place.name, region, place.country_code) if part)
+
+
 def _place(row: GeoPlace) -> Place:
     return Place(
         geonameid=row.geonameid,
