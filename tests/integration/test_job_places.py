@@ -4,6 +4,8 @@ restrictions of office jobs; whole country names."""
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.eligibility.job_places import locate_job
+from src.app.eligibility.rules import evaluate_eligibility
+from src.models.profile import Constraints
 from tests.factories import make_facts, make_restriction
 
 HYBRID = make_facts(work_modality="hybrid")
@@ -188,6 +190,24 @@ async def test_a_barrio_named_like_a_far_country_is_not_that_country(places: Asy
     )
 
     assert located.country_names == {}
+
+
+async def test_a_residence_restriction_naming_a_country_stays_that_country(places: AsyncSession):
+    # Costa Rica is also a city of Sinaloa, but where to live is named by country: the table
+    # reads it, and the rule that lets a local place win never sees it.
+    facts = make_facts(
+        restrictions=[
+            make_restriction(
+                quotes=["Debes vivir en Costa Rica"], places=["Costa Rica"], place_scope="countries"
+            )
+        ]
+    )
+    in_mexico = Constraints(country="MX", citizenships=["MX"], work_authorizations=["MX"])
+
+    located = await locate_job(places, facts, "Debes vivir en Costa Rica.", location_text="Mexico")
+
+    assert located.country_names == {} and located.offices == []
+    assert evaluate_eligibility(facts, in_mexico, None, located).verdict == "not_eligible"
 
 
 async def test_a_country_named_alone_is_its_country_never_a_village_of_its_name(

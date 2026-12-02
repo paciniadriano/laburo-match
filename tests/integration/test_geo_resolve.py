@@ -203,6 +203,19 @@ async def test_a_place_of_the_country_beats_a_far_country_of_its_name(places: As
     assert (await resolve_place(places, "Japan", "AR")).place is None  # no Japan in Argentina
 
 
+async def test_inside_a_country_a_place_beats_any_far_country_of_its_name(places: AsyncSession):
+    # Costa Rica is also a city of 25,000 in Sinaloa: from Mexico, that is what the name means.
+    # Only the name of the country being looked in stays that country (Colombia has a town
+    # called Colombia), and with no country to look in, a country's name is the country.
+    city = await _resolved(places, "Costa Rica", "MX")
+
+    assert (city.name, city.country_code) == ("Costa Rica", "MX")
+    assert (await resolve_place(places, "Colombia", "CO")).place is None
+    assert (await resolve_place(places, "Japan")).place is None
+    assert await country_of(places, "Costa Rica") == "CR"
+    assert await country_of(places, "Costa Rica", within="MX") == ""
+
+
 async def test_a_country_name_that_is_also_a_province_elsewhere_names_no_country(
     places: AsyncSession,
 ):

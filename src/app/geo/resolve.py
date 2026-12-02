@@ -142,10 +142,20 @@ async def country_of(session: AsyncSession, text: str, within: str = "") -> str:
     also knows regions and traps such as "New Mexico"), else a country GeoNames names that way
     in any language ("Japan", "Japón"). "" when it is not exactly one country.
 
-    `within`: the country being looked in (the person's, or the job's). A name only GeoNames'
-    country rows know is a place when that country's map has a place of that name: Monserrat is
-    a barrio of Buenos Aires before it is the Caribbean territory of Montserrat. The table's
-    countries are always the country: Colombia has a town called Colombia."""
+    `within`: the country being looked in (the person's, or the job's). Inside it, a place of
+    that name beats a far country: Monserrat is a barrio of Buenos Aires before it is the
+    Caribbean territory, Costa Rica a city of Sinaloa for someone in Mexico. The name of the
+    country being looked in stays that country (Colombia has a town called Colombia), and with
+    no country to look in, a country's name is the country (Japan is also a village in
+    Indonesia). Measured on 2026-12-02: 994 places of the market countries carry another
+    country's name, 169 of them a name of the table."""
+    found = await _country_named_whole(session, text)
+    if found and within and found != within and await find_places(session, text, within):
+        return ""
+    return found
+
+
+async def _country_named_whole(session: AsyncSession, text: str) -> str:
     if text.strip().upper() in ISO_COUNTRY_CODES:
         return text.strip().upper()
     resolved = resolve_places([text])
@@ -153,10 +163,7 @@ async def country_of(session: AsyncSession, text: str, within: str = "") -> str:
         if len(resolved.countries) == 1 and not resolved.unknown:
             return next(iter(resolved.countries))
         return ""
-    found = await find_country(session, text)
-    if found and within and found != within and await find_places(session, text, within):
-        return ""
-    return found
+    return await find_country(session, text)
 
 
 async def _near_hint(
