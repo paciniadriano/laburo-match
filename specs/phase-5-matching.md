@@ -1,0 +1,79 @@
+# Phase 5 — Matching
+
+## Goal
+Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. Today a card says *whether* the user can apply, not *how well they fit*: `run_jobs.fit_band`, `gaps`, `flags` exist but nothing fills them, the shortlist ranks by title relevance as a stand-in, and the review flow (`review_jobs`, `explain_match`, `ask_posting`, `analyze_posting`) does not exist. Phase 5 adds matching with the design validated in spike 1.7 (split into atoms → LLM links atoms to evidence `direct`/`related` → code computes levels; 0 false-`met`, 84–90 % accuracy, 93–94 % stable) and completes the review flow. It also carries the extraction change deferred from phase 4 (`excluded_places`, works-for-a-client flag).
+
+## Decisions taken with the plan (approved 2026-12-02)
+1. **Keep `requirement_split` as its own task** (spec design), cached with the job's extraction and shared by every user. Reason: the matching eval feeds hand-written requirements to split → link → level, exactly as in the spike; folding the split into extraction would force aligning extracted requirements with labels by fuzzy text. Cost: one extra small call per job, once, shared.
+2. **Linking runs per job inside the screening worker**, one call with that job's uncached atoms (typically 10–25 = the "chunk"). "Deduplicated across the run" comes from the atom cache (same `atom_key` → hit once linked); two workers may link the same atom twice in a round: accepted. No run-wide linking stage: it would fight the time-bounded worker pool of `screen_batch`.
+3. **Cache the links, compute levels at read time.** Levels depend on years, and an ongoing job's years grow daily; the cache stores what the LLM said (links + linked items' content hashes), code recomputes levels from today's evidence. `met`-only reuse after an evidence change stays as recorded in CLAUDE.md.
+4. **No fit delta in `update_profile` (defer).** After answering gaps, evidence changes → `screening_hash` changes → the next `search_jobs` treats those jobs as not seen and re-judges them (extraction/split cached, only changed atoms re-linked). The recipe says "search again to see updated fit". Saves a targeted-rematch path and its tests. (Spec §11.4 / §12.1 updated in the same commit.)
+5. **Seniority is a badge** (under / fit / over), never changes the band or the order. **Laundry-list flag**: measure required-requirement counts after the re-extraction, then decide (likely code-only or dropped).
+6. **Resources this phase**: `profile://me` and `jobs://{job_id}`; `pipeline://me` waits for decisions (phase 6), `system://status` for usage (phase 8).
+7. **Matching eval grows modestly**: dev 5 → 10 postings, test 2 → 5, from recorded fixtures (incl. Spanish and Google ones), labels written before any run, doubtful ones reviewed by the user (as in spike 1.7).
+
+## Tasks (each ends with its test passing and a small commit)
+
+### 5.1 Extraction change (job-level, shared)
+- [ ] `JobFacts` gains `requirements[]` (text normalized in English, quote, `type` ∈ skill/experience/language/education/credential/soft/condition, `required` ∈ required/nice_to_have/unspecified, `min_years`, `qualifier` ("advanced", "strong"; "" if none), `language` + `cefr` for language, `education_level` + `equivalent_experience_ok` for education), `seniority_words`, `flags` (`works_for_client` with quote), and `excluded_places[]` on location restrictions. Files: `src/models/job_facts.py`, `src/llm/prompts/job_extraction.py`, quote verification in `src/app/jobs/verify.py` (unverified requirement quote → requirement kept, quote dropped; unverified flag quote → flag dropped).
+- [ ] Eligibility: a verified `excluded_places` naming the user's country → `not_eligible`; not naming it → the exclusion-marker rule no longer forces `doubtful` for that restriction (`src/app/eligibility/rules.py`; CLAUDE.md line on exclusion markers updated).
+- [ ] Re-extract the eligibility eval set (user runs `make eval DATASET=eligibility`, ~$0.01); gate must still PASS. Measure required counts per job (laundry-list decision) and `works_for_client` hits on the recorded set if cheap.
+
+### 5.2 `requirement_split` task
+- [ ] New LLM task (`src/llm/prompts/requirement_split.py`, registry in `src/llm/tasks.py`), output per requirement `{combinator, atoms[]}`; port from spike `split.py` (orphan `spikes` branch). Stored next to the extraction (`job_extractions.split JSONB`, `split_version_hash`; Alembic migration), computed once per job. Only for skill/experience/credential types.
+
+### 5.3 Code-only types
+- [ ] `src/app/matching/code_types.py`: language (CEFR compare via `config/data/levels.py`; self-assessed noted), education (ordinal scale; "or equivalent experience" + enough years → met), soft → `not_assessable`, condition → shown apart. Unit tests from spike `levels.py` cases.
+
+### 5.4 Linking, levels, cache
+- [ ] `requirement_linking` task (port `link_atoms.py`): system prompt (stable) → user's evidence block (names + quotes, no dates/years/strength; stable per user, so provider-cached) → atoms last. One-line invented examples incl. "SQL" ← "MySQL": `direct`.
+- [ ] Levels in code (`src/app/matching/levels.py`, port spike `levels.py`): §11.4 table, union of intervals reusing `src/app/profile/periods.py`, weak never `met`, `all`/`any` combination.
+- [ ] `atom_links` table + `evidence_set_hash` (labels, names, quotes, strength, periods, `based_on`, active); a skill's "content hash" includes its `based_on` items, so a corrected job invalidates its skills' `met` reuse. Unknown evidence IDs dropped and flagged.
+- [ ] Integration tests: hit, miss, `met` reuse after an unrelated added item, no reuse after a linked item changed or deactivated.
+
+### 5.5 Matching eval (dev)
+- [ ] `evals/suites/matching.py` + `SUITES` line: hand requirements → split → link → level against labels; metrics: false-`met` (gate: 0 on non-excluded items), level accuracy, identical-level rate over 3 runs, split stability. Port the spike's `evaluate.py`.
+- [ ] Grow datasets (decision 7), labels before running; user reviews the doubtful ones. Qualifier rule ("advanced" lowers to `partial`?) decided here with the data, not before.
+
+### 5.6 Matching in screening: band, seniority, card
+- [ ] `screen_one` runs split + linking + levels for `eligible`/`doubtful` jobs; `run_jobs.fit_band`, `gaps`, `flags` filled.
+- [ ] Fit band (`src/app/matching/band.py`): credit met 1 / partial 0.5 / missing 0; weight required 2 / unspecified 1 / nice 0.5; soft and condition excluded; High ≥ 0.75, Medium ≥ 0.45, else Low; any missing required caps at Medium; no scoreable requirement → no band. Thresholds are constants, checked on the dev postings.
+- [ ] Seniority badge (job words + required years vs profile seniority + total experience years).
+- [ ] Card: fit band, one-line pro/con, badges (flags, qualifiers, seniority). Order: eligibility → band → age (title relevance only as tiebreak) in `report.py` and `listing.py`.
+- [ ] `screening_hash` adds `evidence_set_hash` + seniority preference.
+- [ ] Measure a round: jobs per 20 s before/after matching on the demo data.
+
+### 5.7 Review stop pieces
+- [ ] `common_gaps`: required atoms `missing` in ≥ 2 shortlisted jobs ("Kubernetes is missing in 4 of 10 jobs. Do you have it?"); answers go through `update_profile` as user evidence (already supported).
+- [ ] Header count "Since your last search: N new" counts only jobs seen for the first time (phase 4 note).
+
+### 5.8 Staleness and lazy re-screen
+- [ ] `src/app/screening/refresh.py`: latest done row with current `screening_hash`, else a `single` run that screens the one job (caches make it cheap). Used by `explain_match` (and `draft_application` in phase 6).
+
+### 5.9 Tools
+- [ ] `explain_match(job_id)`: eligibility + quotes + disclaimer, requirements table (evidence, relation, level, qualifier, "how to argue it" from `related` links), what the posting does not say, flags, apply route, verdict. `JOB_NOT_FOUND` on non-UUID.
+- [ ] `ask_posting(job_id, question)`: answer from stored facts when the question maps to a field (0 LLM calls), else `job_qa` task with verified quotes; statuses `answered`/`not_mentioned`/`ambiguous`/`contradictory`.
+- [ ] `analyze_posting(text, url="")`: sanitize + cap, reuse same user's same text, private job (`owner_user_id`), `NOT_A_JOB_POSTING`, `single` run, returns the card. Requires a complete profile.
+- [ ] Contract tests: names, annotations, no `anyOf`, error shapes.
+
+### 5.10 Workflow, resources, skill
+- [ ] `review_jobs` prompt + `get_workflow_instructions(workflow)` tool from the same functions in `src/prompts/` (single source); server instructions updated.
+- [ ] Resources `profile://me`, `jobs://{job_id}` (owner check for pasted jobs) in `src/resources/` + `routers/resources.py`.
+- [ ] `.claude/skills/laburo-match/SKILL.md`.
+
+### 5.11 Phase close
+- [ ] Test-split matching eval (user runs `make eval-test DATASET=matching`); dev eligibility eval still PASS.
+- [ ] Demo: review flow in the terminal client and in Claude Code (live Get on Board; SerpApi only with OK).
+- [ ] `system.md` / `CLAUDE.md` updated for every contract change (in the same commits); PR, CI green; Current phase → 6.
+
+## Definition of done
+Review flow complete in the client and Claude Code (search → screen with fit bands → explain → ask → paste a posting); matching eval on dev with 0 false-`met` on the gate items; eligibility dev eval still PASS after the re-extraction; `make test` and `make lint` green.
+
+## Verification
+- Each task: `make test-fast` / `make test` output shown; new unit tests for levels, bands, code-only types; integration tests for the atom cache and single-run re-screen; contract tests for the 3 new tools.
+- Evals: `make eval DATASET=matching` and `DATASET=eligibility` (user runs them; costs cents; output pasted).
+- End to end: `make db && make dev`, then `make client`: `/prompt review_jobs`, check cards show bands, `explain_match` on one, `ask_posting` a salary question, paste a posting into `analyze_posting`.
+
+## Reused code
+- Spike 1.7 on orphan branch `spikes`: `spikes/1.7-linking/{split,link_atoms,levels,evaluate}.py`, datasets already in `evals/datasets/{dev,test}/matching.json`.
+- `src/app/screening/screen.py` (`screen_one`), `src/app/screening/report.py`, `src/app/jobs/listing.py`, `src/app/screening/screening_hash.py`, `src/app/jobs/verify.py`, `src/app/profile/periods.py`, `config/data/levels.py`, `src/llm/tasks.py` + `runner.py`, `evals/run_eval.py` + `evals/suites/`.

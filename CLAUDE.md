@@ -219,6 +219,7 @@ alembic/                 # migrations
 - Drafts may frame and emphasize freely but never state false verifiable facts (years, titles, employers, authorizations, salary) → false facts are checked in interviews and cost the user the job.
 - Tone is never moralistic: describe the situation, give strategies → the tool works for the user.
 - Fit is shown as bands (High/Medium/Low), not percentages → percentages imply false precision.
+- `update_profile` returns no fit delta after an evidence change; the next search judges the affected jobs again and shows the new bands → the staleness rule and the caches already make that cheap, so a targeted rematch would be a second path to the same result (user decision, phase 5 plan).
 - Shortlist order: eligibility → fit band → job age → most useful first. Until matching gives a fit band (phase 5), the title's relevance to the target roles stands in for it, in the shortlist and in `list_jobs` → user decision: Oracle, VoIP and SAP titles were topping a frontend list.
 - The shortlist shows at most 10 cards, with totals for the rest → tool results enter the host's context on every later turn, and one review stop must stay something a person can judge in one pass; the others stay in `run_jobs` for `list_jobs`.
 - Best apply route: company/ATS link → `apply_email` (only if stated verbatim) → aggregator link → the most direct route first.
