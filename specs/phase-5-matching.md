@@ -77,3 +77,5 @@ Review flow complete in the client and Claude Code (search → screen with fit b
 ## Reused code
 - Spike 1.7 on orphan branch `spikes`: `spikes/1.7-linking/{split,link_atoms,levels,evaluate}.py`, datasets already in `evals/datasets/{dev,test}/matching.json`.
 - `src/app/screening/screen.py` (`screen_one`), `src/app/screening/report.py`, `src/app/jobs/listing.py`, `src/app/screening/screening_hash.py`, `src/app/jobs/verify.py`, `src/app/profile/periods.py`, `config/data/levels.py`, `src/llm/tasks.py` + `runner.py`, `evals/run_eval.py` + `evals/suites/`.
+
+Stopped at (2026-12-02): 5.1 schema + prompt (b911f6e) and the excluded-places rule (411c90a) committed; dev items `s-except-same-sentence` and `s-except-separate` relabelled (AR eligible, BR not_eligible). Next: the user runs `make eval DATASET=eligibility` (the prompt changed, so every item re-extracts, ~$0.01) and pastes the output; gate must PASS. Then 5.2.
