@@ -46,6 +46,16 @@ class JobNotFoundError(DomainError):
         super().__init__("Job not found. Pass the job_id from the card, not its position.")
 
 
+class JobNoLongerListedError(DomainError):
+    error_code = "JOB_NO_LONGER_LISTED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This job's source no longer lists it, or could not confirm it right now, so it "
+            "cannot be shown. A new search brings what is still open."
+        )
+
+
 class JobNotJudgedError(DomainError):
     error_code = "JOB_NOT_JUDGED"
 

@@ -1,0 +1,49 @@
+import re
+from pathlib import Path
+
+import pytest
+
+from src.app.matching.explain import REASON_TEXT, not_stated
+from src.db.models import Job
+from tests.factories import make_facts, make_requirement, make_restriction
+
+LEVEL_CODE = Path(__file__).resolve().parents[2] / "src" / "app" / "matching"
+
+
+def test_every_reason_the_level_code_can_give_has_words():
+    """A new reason code without words would show the code itself to the user."""
+    source = "".join((LEVEL_CODE / name).read_text() for name in ("levels.py", "code_types.py"))
+    codes = set(re.findall(r'"([a-z]+_[a-z_]+)"', source)) | set(
+        re.findall(r'reason="([a-z]+)"', source)
+    )
+
+    assert codes and codes <= set(REASON_TEXT), codes - set(REASON_TEXT)
+
+
+def _job(modality: str = "unknown", residence: str = "", office: str = "") -> Job:
+    return Job(modality=modality, residence_text=residence, office_text=office)
+
+
+@pytest.mark.parametrize(
+    ("facts", "job", "expected"),
+    [
+        (make_facts(work_modality="unknown"), _job(),
+         "Whether the job is remote, hybrid or on-site"),
+        (make_facts(), _job("remote"), "From which countries you may work"),
+        (make_facts(work_modality="hybrid"), _job(), "Where the office is"),
+        (make_facts(requirements=[make_requirement(required="unspecified")]), _job("remote"),
+         "Which requirements are mandatory"),
+    ],
+)  # fmt: skip
+def test_what_the_posting_leaves_unsaid(facts, job, expected):  # type: ignore[no-untyped-def]
+    assert expected in not_stated(facts, job)
+
+
+def test_what_the_source_declares_is_not_unsaid():
+    """Get on Board's own fields answer where to work from and where the office is."""
+    remote = not_stated(make_facts(), _job("remote", residence="anywhere"))
+    hybrid = not_stated(make_facts(work_modality="hybrid"), _job("hybrid", office="Santiago"))
+    restricted = not_stated(make_facts(restrictions=[make_restriction()]), _job("remote"))
+
+    assert "From which countries you may work" not in remote + restricted
+    assert "Where the office is" not in hybrid

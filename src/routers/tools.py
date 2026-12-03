@@ -11,6 +11,7 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.models.build_profile import BuildProfileResult
+from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
@@ -18,6 +19,7 @@ from src.models.update_profile import UpdateProfileResult
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
 from src.tools.build_profile import build_profile_tool
+from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
@@ -151,3 +153,28 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             return await list_jobs_tool(
                 session, state.sources, state.settings, user_id, status, limit, offset
             )
+
+    @tool(
+        name="explain_match",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # judges the job again when the profile changed since
+            destructiveHint=False,
+            idempotentHint=True,  # asking twice gives the same explanation
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def explain_match(ctx: Context, job_id: str) -> ExplainMatchResult:
+        """Explain one job in full: can the user apply, and how well do they fit, and why.
+
+        Call it when the user asks about a card ("why Medium?", "tell me about the third
+        one"). Pass the job_id from the card, never its position. Returns the verdict with its
+        quotes, a table of every requirement (met, partial or missing, the evidence behind it,
+        and similar experience worth naming), what the posting does not say, and how to apply.
+        If the profile changed since the job was judged, it is judged again first (a few
+        seconds). Eligibility is an estimate from the posting text, never legal advice.
+        """
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await explain_match_tool(
+            state.sessions, state.sources, state.settings, user_id, job_id
+        )

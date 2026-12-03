@@ -36,6 +36,35 @@ class JobMatch:
     usage: Usage = Usage()
 
 
+@dataclass(frozen=True)
+class Levelled:
+    levels: list[RequirementLevel]  # one per requirement, in the posting's order
+    llm_calls: int
+    usage: Usage
+
+
+async def level_job(
+    session: AsyncSession,
+    user_id: UUID,
+    job: Job,
+    extracted: Extracted,
+    evidence: Sequence[Evidence],
+    today: date,
+) -> Levelled:
+    """Split, link and level every requirement of the job. The card's band and the
+    `explain_match` table both come from here, so they can never disagree."""
+    requirements = extracted.facts.requirements
+    split = await split_requirements(session, job, extracted)
+    needs = atom_needs(requirements, split.groups)
+    linked = await link_atoms(session, user_id, needs, evidence, today) if needs else None
+    links = linked.links if linked else {}
+    return Levelled(
+        levels=level_requirements(requirements, split.groups, links, evidence, today),
+        llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
+        usage=split.usage + (linked.usage if linked else Usage()),
+    )
+
+
 async def match_job(
     session: AsyncSession,
     user_id: UUID,
@@ -47,11 +76,8 @@ async def match_job(
 ) -> JobMatch:
     """`evidence` is the user's active evidence; `seniority` the level they confirmed."""
     requirements = extracted.facts.requirements
-    split = await split_requirements(session, job, extracted)
-    needs = atom_needs(requirements, split.groups)
-    linked = await link_atoms(session, user_id, needs, evidence, today) if needs else None
-    links = linked.links if linked else {}
-    levels = level_requirements(requirements, split.groups, links, evidence, today)
+    levelled = await level_job(session, user_id, job, extracted, evidence, today)
+    levels = levelled.levels
 
     scored = [level for level in levels if level.level in CREDIT]
     badge = seniority_badge(
@@ -63,8 +89,8 @@ async def match_job(
         gaps=gap_entries(requirements, levels),
         met=sum(level.level == "met" for level in scored),
         scored=len(scored),
-        llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
-        usage=split.usage + (linked.usage if linked else Usage()),
+        llm_calls=levelled.llm_calls,
+        usage=levelled.usage,
     )
 
 

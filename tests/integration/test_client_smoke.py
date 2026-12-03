@@ -72,6 +72,7 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
                 "search_jobs",
                 "screen_batch",
                 "list_jobs",
+                "explain_match",
             }
             assert mcp.initialize_result is not None
             assert mcp.initialize_result.instructions == server_instructions()

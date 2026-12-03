@@ -10,7 +10,14 @@ from mcp.types import Tool
 from src.config.settings import Settings
 from src.server import create_mcp_server
 
-EXPECTED_TOOLS = {"build_profile", "update_profile", "search_jobs", "screen_batch", "list_jobs"}
+EXPECTED_TOOLS = {
+    "build_profile",
+    "update_profile",
+    "search_jobs",
+    "screen_batch",
+    "list_jobs",
+    "explain_match",
+}
 
 
 @pytest.fixture
@@ -46,6 +53,9 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     update = tools["update_profile"].annotations
     assert update is not None and update.readOnlyHint is False  # applying writes the profile
     assert update.idempotentHint is False  # a preview applies once
+    explain = tools["explain_match"].annotations
+    assert explain is not None and explain.readOnlyHint is False  # may judge a stale job again
+    assert explain.openWorldHint is True and not explain.destructiveHint
 
 
 async def test_update_profile_applies_only_by_change_id(tools: dict[str, Tool]):
