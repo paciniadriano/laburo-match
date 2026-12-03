@@ -59,7 +59,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 ### 5.10 Workflow, resources, skill
 - [x] `review_jobs` prompt + `get_workflow_instructions(workflow)` tool from the same functions in `src/prompts/` (single source); server instructions updated. The recipe names only tools that exist (decisions and drafts join in phase 6; a contract test checks it); the blocked sites come from `known_sites.py`; the round is ~25 s in the texts.
 - [x] Resources `profile://me`, `jobs://{job_id}` (owner check for pasted jobs) in `src/resources/` + `routers/resources.py`. Domain errors reach the host as `[CODE] message` (`ResourceError`, an `McpError` on the client); `jobs://` follows `job_to_show` and never calls the model (`cached_facts`).
-- [ ] `.claude/skills/laburo-match/SKILL.md`.
+- [x] `.claude/skills/laburo-match/SKILL.md`. A pointer to the workflow tool only: no rule or site list copied into it.
 
 ### 5.11 Phase close
 - [ ] Extraction with `reasoning_effort=none`: re-measure a round (scratch script, ~$0.05) and run the eligibility and matching evals in the same pass as the ones below; adopt only if both gates hold.

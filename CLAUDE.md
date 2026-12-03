@@ -332,7 +332,7 @@ alembic/                 # migrations
 - 12 tools, 2 prompts, 4 resources (see `specs/system.md`).
 - Domain errors become `ToolError("[CODE] message")` through a decorator applied by `register_mcp_tools`, not through middleware; the `tools/` functions end in `_tool` so the router's function can carry the public name → FastMCP masks every exception inside the tool call (`mask_error_details=True`), before any middleware runs, so a middleware only ever sees the generic message.
 - Workflow recipe lives in one Python function used by the MCP prompts, the `get_workflow_instructions` tool and the server `instructions`; the skill calls the tool → single source of truth.
-- Project skill `.claude/skills/laburo-match/SKILL.md` is the entry point ("find me jobs") → course lesson: abilities in MCP, procedures in skills, existing binaries via CLI.
+- Project skill `.claude/skills/laburo-match/SKILL.md` is the entry point ("find me jobs"); it only picks the workflow and fetches it with `get_workflow_instructions`, copying no rule or site list → course lesson: abilities in MCP, procedures in skills, existing binaries via CLI; a copied rule drifts from the server's.
 - Anything the model must read also exists as a tool, not only as a resource → resources are host-controlled and unevenly supported.
 
 ### LLM
