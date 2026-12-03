@@ -33,7 +33,7 @@ SENIORITY. The levels the posting asks for, from the title and the text: intern 
 FLAGS. `works_for_client` with its quote only when the person would work for a client of the poster (staff augmentation, a placement at a client, or a recruiter or agency hiring for another company). An employer talking about its own customers is not one. [] if none.
 
 Every quote MUST be copied verbatim from the posting (short, one sentence or less). Never paraphrase a quote.
-work_modality is what the posting says overall. office_locations lists "City, Country" for offices where the person must be present (empty if none named).
+work_modality is what the posting says overall. office_locations lists "City, Country" for offices where the person must be present (empty if none named). A workplace the posting names ("Zona de trabajo: Nuñez", "Lugar de trabajo: Palermo", "Work location: our Austin office") means the person goes there: list it in office_locations, and work_modality is hybrid if the posting says so, else onsite, never unknown or remote.
 
 First decide whether the text is a job posting at all. If it is not (an article, an advertisement, an empty page), set is_job_posting to false and return empty lists.
 language is the ISO 639-1 code of the posting's language (es, en, pt...). apply_email is an email address the posting gives for applying, copied exactly; use "" if there is none."""
