@@ -21,7 +21,9 @@
   "notes": [
     "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such",
     "phase 5: 5 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run",
-    "phase 5: the 11 doubtful dev labels were reviewed by the user on 2026-12-03 before any run; p02-r05, pflux-r05, pavalith-r02 and pavalith-r03 changed (see `reviewed`), the rest kept"
+    "phase 5: the 11 doubtful dev labels were reviewed by the user on 2026-12-03 before any run; p02-r05, pflux-r05, pavalith-r02 and pavalith-r03 changed (see `reviewed`), the rest kept",
+    "phase 5: p02-r01 relabelled partial -> met after the first 79-item run (see `reviewed`); recorded as such",
+    "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets"
   ],
   "items": [
     {
@@ -525,14 +527,15 @@
       "equivalent_experience_ok": false,
       "min_years": 4,
       "label": {
-        "level": "partial",
+        "level": "met",
         "strong": [
           "E1",
           "E2",
           "E3",
           "E4"
         ],
-        "doubt": "'the required technologies' are Java and Spring Boot, which the CV never shows; read as plain software development it is met"
+        "doubt": "'the required technologies' are Java and Spring Boot, which the CV never shows; read as plain software development it is met",
+        "reviewed": "relabelled partial -> met by the user after the first phase 5 run: Java and Spring Boot are p02-r02, so reading them here too would count their absence twice"
       }
     },
     {
@@ -1108,7 +1111,7 @@
       "job": "avalith",
       "type": "experience",
       "required": "required",
-      "text": "Solution architecture or engineering practice: reviewing customer requirements and proposing solution architectures",
+      "text": "Solution architecture or solution engineering as a field of practice: reviewing customer requirements and proposing solution architectures",
       "equivalent_experience_ok": false,
       "label": {
         "level": "missing",
