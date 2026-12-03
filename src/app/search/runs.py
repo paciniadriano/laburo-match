@@ -16,9 +16,9 @@ from src.db.models import RunJob, SearchRun
 
 def _unfinished(stale_before: datetime) -> ColumnElement[bool]:
     """Rows without a verdict that a new search takes over: `pending`, `processing` by a call
-    that died, or `failed`. A job fails after two attempts in one round, which usually means
-    the provider was down: retried by the next search, a daily user does not lose it for good,
-    and a job that always fails costs two cheap calls per search."""
+    that died, or `failed`. A job fails after two attempts, which usually means the provider
+    was down: retried by the next search, a daily user does not lose it for good, and a job
+    that always fails costs two cheap calls per search."""
     return RunJob.status.in_(("pending", "failed")) | (
         (RunJob.status == "processing") & (RunJob.claimed_at < stale_before)
     )
@@ -135,6 +135,24 @@ async def create_run(
                 screening_hash=judged_hash,
             )
         )
+    await session.flush()
+    return run
+
+
+async def create_single_run(
+    session: AsyncSession, user_id: UUID, job_id: UUID, now: datetime
+) -> SearchRun:
+    """A run of one job, judged now: how a job is judged again outside a search."""
+    run = SearchRun(
+        id=uuid4(),
+        user_id=user_id,
+        kind="single",
+        plan={"job_id": str(job_id)},
+        expires_at=now + timedelta(hours=RUN_TTL_HOURS),
+    )
+    session.add(run)
+    await session.flush()
+    session.add(RunJob(run_id=run.id, job_id=job_id, user_id=user_id, position=1))
     await session.flush()
     return run
 

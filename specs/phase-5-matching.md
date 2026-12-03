@@ -48,7 +48,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] Header count "Since your last search: N new" counts only jobs seen for the first time (phase 4 note). `new_since_last_search`: open jobs no other run of the user had judged (a job queued but never judged is new); null on the first search.
 
 ### 5.8 Staleness and lazy re-screen
-- [ ] `src/app/screening/refresh.py`: latest done row with current `screening_hash`, else a `single` run that screens the one job (caches make it cheap). Used by `explain_match` (and `draft_application` in phase 6).
+- [x] `src/app/screening/refresh.py`: latest done row with current `screening_hash`, else a `single` run that screens the one job (caches make it cheap). Used by `explain_match` (and `draft_application` in phase 6). Reuses `screen_round` with one worker (claims, deadline, failures, host cancel); `JOB_NOT_FOUND` for a position, an unknown id or another user's pasted job; `JOB_NOT_JUDGED` when the re-screen fails or is cut, and asking again makes a new run.
 
 ### 5.9 Tools
 - [ ] `explain_match(job_id)`: eligibility + quotes + disclaimer, requirements table (evidence, relation, level, qualifier, "how to argue it" from `related` links), what the posting does not say, flags, apply route, verdict. `JOB_NOT_FOUND` on non-UUID.

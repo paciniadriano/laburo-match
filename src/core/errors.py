@@ -39,6 +39,23 @@ class RunExpiredError(DomainError):
         super().__init__("This run expired. Call search_jobs again to start a new one.")
 
 
+class JobNotFoundError(DomainError):
+    error_code = "JOB_NOT_FOUND"
+
+    def __init__(self) -> None:
+        super().__init__("Job not found. Pass the job_id from the card, not its position.")
+
+
+class JobNotJudgedError(DomainError):
+    error_code = "JOB_NOT_JUDGED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This job could not be checked against the current profile right now. "
+            "Try again in a moment."
+        )
+
+
 class LLMOutputError(DomainError):
     error_code = "LLM_OUTPUT_INVALID"
 
