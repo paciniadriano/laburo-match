@@ -9,7 +9,7 @@ from src.app.search.plan import build_plan, source_query
 from src.app.search.prefilter import office_abroad, prefilter_reason, residence_abroad
 from src.app.search.relevance import rank
 from src.core.relevance import title_relevance
-from src.models.profile import Constraints, Preferences
+from src.models.profile import Constraints
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 ROLES = ("Frontend Engineer", "Full-Stack Developer")
@@ -165,14 +165,14 @@ def test_a_word_the_user_excluded_in_the_title_or_text_is_discarded(
 
 
 def test_the_plan_names_its_roles_and_serializes_for_audit():
-    plan = build_plan(Preferences(target_roles=["Frontend Engineer"]))
+    plan = build_plan(("Frontend Engineer",))
 
     assert "Frontend Engineer" in plan.summary()
     assert plan.to_json() == {"kind": "deterministic", "target_roles": ["Frontend Engineer"]}
 
 
 def test_a_plan_without_roles_still_searches():
-    plan = build_plan(Preferences(target_roles=None))
+    plan = build_plan(())
 
     assert plan.target_roles == ()
     assert "any role" in plan.summary()
@@ -182,7 +182,7 @@ def test_a_search_asks_for_the_first_five_roles_and_names_the_others():
     # Each role is a paid Google Jobs search (up to 3 pages): five at most, and never silently.
     roles = ["Frontend", "Backend", "Full-Stack", "Mobile", "QA", "AI Engineer", "Data"]
 
-    plan = build_plan(Preferences(target_roles=roles))
+    plan = build_plan(tuple(roles))
 
     assert plan.target_roles == ("Frontend", "Backend", "Full-Stack", "Mobile", "QA")
     assert plan.left_out == ("AI Engineer", "Data")
@@ -191,7 +191,7 @@ def test_a_search_asks_for_the_first_five_roles_and_names_the_others():
 
 
 def test_five_roles_or_fewer_leave_nothing_out():
-    plan = build_plan(Preferences(target_roles=["Frontend", "Backend"]))
+    plan = build_plan(("Frontend", "Backend"))
 
     assert (plan.left_out, plan.warning()) == ((), "")
 

@@ -40,7 +40,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [ ] Fit band (`src/app/matching/band.py`): credit met 1 / partial 0.5 / missing 0; weight required 2 / unspecified 1 / nice 0.5; soft and condition excluded; High ≥ 0.75, Medium ≥ 0.45, else Low; any missing required caps at Medium; no scoreable requirement → no band. Thresholds are constants, checked on the dev postings.
 - [ ] Seniority badge (job words + required years vs profile seniority + total experience years).
 - [ ] Card: fit band, one-line pro/con, badges (flags, qualifiers, seniority). Order: eligibility → band → age (title relevance only as tiebreak) in `report.py` and `listing.py`.
-- [ ] `screening_hash` adds `evidence_set_hash` + seniority preference.
+- [x] `screening_hash` adds `evidence_set_hash` + seniority preference.
 - [ ] Measure a round: jobs per 20 s before/after matching on the demo data.
 
 ### 5.7 Review stop pieces

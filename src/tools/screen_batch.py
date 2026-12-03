@@ -43,7 +43,7 @@ async def screen_batch_tool(
         query = source_query(judging.target_roles, judging.constraints)
         warnings = await refresh_before_showing(session, sources, query, now)
         await session.commit()
-    judged_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
+    judged_hash = screening_hash(judging)
 
     # 2. One round: workers take the next jobs, most relevant first, for about
     #    SCREEN_ROUND_SECONDS. Jobs left unfinished when the time is up, or when the host

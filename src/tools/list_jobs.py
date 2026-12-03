@@ -35,7 +35,7 @@ async def list_jobs_tool(
     # 1. The current profile tells which verdicts still apply, which jobs are too old to show
     #    and which titles go first.
     judging = await load_judging_profile(session, user_id)
-    current_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
+    current_hash = screening_hash(judging)
     target_roles = judging.target_roles
     now = clock.now()
 

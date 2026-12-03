@@ -70,6 +70,16 @@ def years_of(item: Evidence, by_label: Mapping[str, Evidence], today: date) -> f
     return union_years(periods) if periods else None
 
 
+def evidence_set_hash(items: Sequence[Evidence]) -> str:
+    """Fingerprint of the user's active evidence as a whole: any item added, edited or
+    deactivated changes it; the order items are read in does not.
+
+    It joins the fingerprint of the profile a job was judged with (`screening_hash`), so a
+    corrected CV makes the next search judge the jobs again with the new fit."""
+    pairs = sorted((item.label, item.content_hash) for item in items if item.active)
+    return hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
+
+
 def content_hash(
     *,
     kind: str,
