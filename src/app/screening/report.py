@@ -8,9 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import Cutoffs, still_listed
+from src.app.matching.card_text import fit_badges, fit_summary
 from src.config.constants import SHORTLIST_SIZE
 from src.core.job_order import most_useful_first
 from src.db.models import Job, RunJob
+from src.models.matching import Gap
 from src.models.screening import JobCard, ScreenBatchResult
 from src.sources.registry import source_label
 
@@ -115,22 +117,28 @@ async def _shortlist(
         if still_listed(job.source, job.last_seen_at, cutoffs)
     ]
     best = sorted(listed, key=order)
-    return [
-        JobCard(
-            job_id=str(job.id),
-            title=job.title,
-            company=job.company,
-            source=source_label(job.source),
-            eligibility="eligible" if run_job.eligibility == "eligible" else "doubtful",
-            reason=run_job.eligibility_reason,
-            quotes=run_job.eligibility_quotes,
-            recruiter_questions=run_job.recruiter_questions,
-            warnings=run_job.flags,
-            apply_url=job.apply_url or job.url,
-            posted_at=job.posted_at,
-        )
-        for run_job, job in best[:SHORTLIST_SIZE]
-    ]
+    return [_card(run_job, job) for run_job, job in best[:SHORTLIST_SIZE]]
+
+
+def _card(run_job: RunJob, job: Job) -> JobCard:
+    """The verdict's and the job's notes come first (office, hours, works for a client), then
+    the fit's (seniority, qualifiers)."""
+    gaps = [Gap.model_validate(gap) for gap in run_job.gaps]
+    return JobCard(
+        job_id=str(job.id),
+        title=job.title,
+        company=job.company,
+        source=source_label(job.source),
+        eligibility="eligible" if run_job.eligibility == "eligible" else "doubtful",
+        reason=run_job.eligibility_reason,
+        quotes=run_job.eligibility_quotes,
+        recruiter_questions=run_job.recruiter_questions,
+        fit_band=run_job.fit_band,  # pyright: ignore[reportArgumentType]
+        fit_summary=fit_summary(run_job.requirements_met, run_job.requirements_scored, gaps),
+        badges=[*run_job.flags, *fit_badges(run_job.seniority_fit, gaps)],
+        apply_url=job.apply_url or job.url,
+        posted_at=job.posted_at,
+    )
 
 
 async def _discarded(session: AsyncSession, run_id: UUID, not_eligible: int) -> dict[str, int]:

@@ -14,7 +14,7 @@ def _card(n: int) -> JobCard:
         reason="The posting says nothing about where you can work from.",
         quotes=[],
         recruiter_questions=[],
-        warnings=[],
+        badges=[],
         apply_url=f"https://example.com/{n}",
         posted_at=None,
     )

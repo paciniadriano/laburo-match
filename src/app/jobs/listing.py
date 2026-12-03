@@ -89,8 +89,8 @@ async def list_judged_jobs(
     ordered = sorted(listed, key=lambda r: _order(r[0], r[2], r[5], status, target_roles))
     page = ordered[offset : offset + limit]
     items = [
-        _listed(job, prefilter, verdict, reason, screened_at, now)
-        for job, prefilter, verdict, reason, screened_at, _ in page
+        _listed(job, prefilter, verdict, reason, screened_at, band, now)
+        for job, prefilter, verdict, reason, screened_at, band in page
     ]
     return JudgedPage(items, len(ordered), older_profile or 0, len(judged) - len(listed))
 
@@ -116,6 +116,7 @@ def _listed(
     eligibility: str,
     eligibility_reason: str,
     screened_at: datetime | None,
+    fit_band: str | None,
     now: datetime,
 ) -> ListedJob:
     prefiltered = bool(prefilter_reason)
@@ -128,6 +129,7 @@ def _listed(
         reason=PREFILTER_REASON_TEXT.get(prefilter_reason, prefilter_reason)
         if prefiltered
         else eligibility_reason,
+        fit_band=fit_band,  # pyright: ignore[reportArgumentType]
         apply_url=job.apply_url or job.url,
         posted_at=job.posted_at,
         days_since_update=(now - screened_at).days if screened_at else 0,

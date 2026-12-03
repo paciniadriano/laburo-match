@@ -44,9 +44,11 @@ def format_discards(discarded: dict[str, int]) -> str:
 def format_card(position: int, card: JobCard) -> str:
     lines = [f"{position:>2}. [{_BADGE[card.eligibility]}] {card.title} - {card.company}"]
     lines.append(f"    {card.reason}")
+    if card.fit_band:
+        lines.append(f"    Fit: {card.fit_band.capitalize()}. {card.fit_summary}")
     lines += [f'    "{quote}"' for quote in card.quotes]
     lines += [f"    Ask the recruiter: {question}" for question in card.recruiter_questions]
-    lines += [f"    Warning: {warning}" for warning in card.warnings]
+    lines += [f"    - {badge}" for badge in card.badges]
     lines.append(f"    Apply ({card.source}): {card.apply_url}")
     return "\n".join(lines)
 
@@ -69,12 +71,16 @@ def format_shortlist(result: ScreenBatchResult) -> str:
     return "\n\n".join([header, *([discards] if discards else []), *cards, *more, *footer])
 
 
+def _fit(band: str | None) -> str:
+    return f" [{band.upper()} FIT]" if band else ""
+
+
 def format_listing(result: ListJobsResult) -> str:
     """One line per job, enough to choose; the cards with quotes are the shortlist's job."""
     first, last = result.offset + 1, result.offset + len(result.items)
     header = f"Jobs ({result.status}): {first}-{last} of {result.total}"
     lines = [
-        f"{n:>3}. [{item.verdict.upper()}] {item.title} - {item.company}\n"
+        f"{n:>3}. [{item.verdict.upper()}]{_fit(item.fit_band)} {item.title} - {item.company}\n"
         f"     {item.reason}\n     Apply ({item.source}): {item.apply_url}"
         for n, item in enumerate(result.items, start=result.offset + 1)
     ]

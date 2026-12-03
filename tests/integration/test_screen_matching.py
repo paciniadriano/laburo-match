@@ -11,11 +11,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.profile.store import load_judging_profile
+from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.db.models import RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
+from src.models.job_facts import Flag
 from src.models.requirement_split import AtomGroup, RequirementSplit
 from tests.factories import make_facts, make_requirement, make_restriction, queue_run
 from tests.fakes.fake_llm import FakeLLM
@@ -123,3 +125,27 @@ async def test_a_job_the_user_cannot_apply_to_is_not_matched(committed_sessions:
         0,
     )
     assert stats.llm_calls == 1
+
+
+async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessions):
+    for_a_client = {"body": "[description]\nRemote within Latin America. For a bank, our client."}
+    user_id, run_id = await queue_run(committed_sessions, 1, lambda n: for_a_client)
+    fake = FakeLLM()
+    flag = Flag(kind="works_for_client", quote="For a bank, our client.")
+    fake.script("job_extraction", OPEN_JOB.model_copy(update={"flags": [flag]}))
+    fake.script("requirement_split", SPLIT)
+    fake.script("requirement_linking", LINKS)
+
+    with use_backend(fake):
+        await _round(committed_sessions, user_id, run_id)
+    async with committed_sessions() as session:
+        [card] = (await build_screen_result(session, run_id)).shortlist
+
+    assert (card.fit_band, card.fit_summary) == (
+        "medium",
+        "Meets 1 of 2 requirements; missing: Kubernetes (required)",
+    )
+    assert card.badges[-2:] == [
+        'Works for a client: "For a bank, our client."',
+        "Asks for a lower seniority than yours",
+    ]

@@ -15,7 +15,10 @@ class JobCard(BaseModel):
     reason: str
     quotes: list[str]  # verbatim from the posting
     recruiter_questions: list[str]  # what to ask the employer when the verdict is doubtful
-    warnings: list[str]
+    # None when the posting asks for nothing the code can score.
+    fit_band: Literal["high", "medium", "low"] | None = None
+    fit_summary: str = ""  # "Meets 7 of 9 requirements; missing: Kubernetes (required)"
+    badges: list[str] = []  # short notes that never change the verdict or the order
     apply_url: str  # the best route: the page where the user applies
     posted_at: datetime | None
 
