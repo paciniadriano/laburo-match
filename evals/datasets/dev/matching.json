@@ -8,13 +8,19 @@
     "04": "fixtures/postings/getonbrd/04.txt",
     "09": "fixtures/postings/getonbrd/09.txt",
     "11": "fixtures/postings/getonbrd/11.txt",
-    "14": "fixtures/postings/getonbrd/14.txt"
+    "14": "fixtures/postings/getonbrd/14.txt",
+    "02": "fixtures/postings/getonbrd/02.txt",
+    "07": "fixtures/postings/getonbrd/07.txt",
+    "13": "fixtures/postings/getonbrd/13.txt",
+    "flux": "fixtures/sources/google_jobs/search-1-page-2.json: React Developer Ssr. (Flux IT SA)",
+    "avalith": "fixtures/sources/google_jobs/search-1.json: Front end developer Vue.js (Avalith)"
   },
   "excluded_from_thresholds": [
     "p01-r04"
   ],
   "notes": [
-    "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such"
+    "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such",
+    "phase 5: 5 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run"
   ],
   "items": [
     {
@@ -504,6 +510,626 @@
       "type": "soft",
       "required": "required",
       "text": "Mentoring ability, effective communication and a collaborative attitude",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p02-r01",
+      "job": "02",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional software development experience using the required technologies",
+      "equivalent_experience_ok": false,
+      "min_years": 4,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "doubt": "'the required technologies' are Java and Spring Boot, which the CV never shows; read as plain software development it is met"
+      }
+    },
+    {
+      "key": "p02-r02",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Advanced Java 8 or later and Spring Boot",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p02-r03",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Microservices architecture and development, and RESTful APIs",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E9",
+          "E13"
+        ],
+        "also_ok": [
+          "partial"
+        ],
+        "doubt": "the Node.js backend-for-frontend (E9) likely served REST endpoints, but the CV does not say so"
+      }
+    },
+    {
+      "key": "p02-r04",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "SQL and NoSQL databases, especially PostgreSQL and MongoDB",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "p02-r05",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Software architecture, clean code and SOLID principles",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E19"
+        ],
+        "related": [
+          "E20"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "leading a migration with technical decisions (E19) is architecture work; clean code and SOLID have no evidence"
+      }
+    },
+    {
+      "key": "p02-r06",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Hands-on Docker and Kubernetes",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E22"
+        ]
+      }
+    },
+    {
+      "key": "p02-r07",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "AWS, especially API Gateway, Lambda, S3 and SQS",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "p02-r08",
+      "job": "02",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional experience in Telco, Retail or Fintech projects",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E2"
+        ]
+      }
+    },
+    {
+      "key": "p02-r09",
+      "job": "02",
+      "type": "soft",
+      "required": "required",
+      "text": "Communication, problem solving and collaborative work",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r01",
+      "job": "07",
+      "type": "experience",
+      "required": "required",
+      "text": "Software engineering or integration engineering experience",
+      "equivalent_experience_ok": false,
+      "min_years": 5,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "p07-r02",
+      "job": "07",
+      "type": "language",
+      "required": "required",
+      "text": "English C1 or higher",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "cefr": "C1",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p07-r03",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Building or deploying agentic AI systems that select tools, plan and execute multi-step tasks",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r04",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Model Context Protocol (MCP) or equivalent production tool-orchestration frameworks",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r05",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Enterprise integration patterns: APIs, ETL/ELT, data pipelines, middleware and event-driven architectures",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E9",
+          "E13"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "only 'APIs' has evidence (a Node.js backend-for-frontend, consuming GraphQL APIs); the rest has none"
+      }
+    },
+    {
+      "key": "p07-r06",
+      "job": "07",
+      "type": "experience",
+      "required": "required",
+      "text": "Navigating enterprise infosec reviews and data governance requirements",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r07",
+      "job": "07",
+      "type": "soft",
+      "required": "required",
+      "text": "Strong customer-facing communication",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r08",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "AI-first development practices: AI-assisted development, AI-generated testing, agent-based workflows",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r09",
+      "job": "07",
+      "type": "condition",
+      "required": "required",
+      "text": "Travel to the U.S. on short notice with a valid B1/B2 visa or ESTA eligibility",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r10",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Enterprise ERP or property management system integration",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r11",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Prior customer-facing engineering role (Solutions Architect, Implementation Engineer, Technical Account Manager)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r12",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Background in real estate operations, self-storage or PropTech",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r13",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Small teams of 1-4 people owning the full development lifecycle with AI agents",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r01",
+      "job": "13",
+      "type": "skill",
+      "required": "required",
+      "text": "Workflows built and running in n8n, Make or Zapier, connecting two or more platforms by API",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "doubt": "a trap: split as 'any' with an API atom, the GraphQL item could turn it into a false met"
+      }
+    },
+    {
+      "key": "p13-r02",
+      "job": "13",
+      "type": "skill",
+      "required": "required",
+      "text": "Reading, modifying and debugging code, including AI-generated code",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "also_ok": [
+          "partial"
+        ],
+        "doubt": "any working developer reads and debugs code; 'AI-generated code' may become an atom with no evidence"
+      }
+    },
+    {
+      "key": "p13-r03",
+      "job": "13",
+      "type": "condition",
+      "required": "required",
+      "text": "Full availability in Mexico City hours, 9:00 to 18:00",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p13-r04",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "GoHighLevel or another CRM",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r05",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Google Analytics 4, Meta Pixel and Google Tag Manager",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r06",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "SQL and databases",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "p13-r07",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "WordPress, Webflow, Lovable or similar",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E16"
+        ]
+      }
+    },
+    {
+      "key": "p13-r08",
+      "job": "13",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Sales funnels and conversion optimization",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r09",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Basic UX/UI knowledge",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E24"
+        ],
+        "also_ok": [
+          "met"
+        ],
+        "doubt": "Figma is only listed (E24); a direct link would make it met, related leaves it missing"
+      }
+    },
+    {
+      "key": "p13-r10",
+      "job": "13",
+      "type": "language",
+      "required": "nice_to_have",
+      "text": "Technical reading English",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p13-r11",
+      "job": "13",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Previous experience in e-commerce or info-products",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pflux-r01",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "React development",
+      "equivalent_experience_ok": false,
+      "min_years": 3,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r02",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "REST APIs",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E9"
+        ],
+        "related": [
+          "E13"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "building a Node.js/Express backend-for-frontend (E9) almost surely means REST, but the CV does not name it"
+      }
+    },
+    {
+      "key": "pflux-r03",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Application state management (Redux)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E8"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r04",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Working with UI components",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E1"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r05",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Projects using GitHub",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E21"
+        ],
+        "also_ok": [
+          "met"
+        ],
+        "doubt": "Git is listed (E21); GitHub is a different product, so related is the strict reading"
+      }
+    },
+    {
+      "key": "pavalith-r01",
+      "job": "avalith",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional experience",
+      "equivalent_experience_ok": false,
+      "min_years": 2,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "pavalith-r02",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Strong web development skills (HTML, CSS, JavaScript, web requests)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E17",
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "also_ok": [
+          "partial"
+        ],
+        "doubt": "'web requests' may become an atom the CV never names"
+      }
+    },
+    {
+      "key": "pavalith-r03",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Diagnosing issues in running web applications: browser and network behaviour, request/response cycles, headers, cookies, OAuth and JWT authentication, browser storage",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E4"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "bug fixes (E4) and years of front-end work show debugging, nothing shows OAuth, JWT or network internals"
+      }
+    },
+    {
+      "key": "pavalith-r04",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Browser developer tools (Chrome DevTools or equivalent)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pavalith-r05",
+      "job": "avalith",
+      "type": "experience",
+      "required": "required",
+      "text": "Solution architecture or engineering practice: reviewing customer requirements and proposing solution architectures",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E19"
+        ]
+      }
+    },
+    {
+      "key": "pavalith-r06",
+      "job": "avalith",
+      "type": "soft",
+      "required": "required",
+      "text": "Problem solving and analytical skills",
       "equivalent_experience_ok": false,
       "label": {
         "level": null
