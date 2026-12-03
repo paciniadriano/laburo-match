@@ -407,8 +407,8 @@ All parameters simple types with defaults; all results typed and compact with `n
 ### 12.2 Resources (4)
 | URI | Content | MIME |
 |---|---|---|
-| `profile://me` | Profile including writing style (no contact data in remote mode unless requested) | application/json |
-| `jobs://{job_id}` | Original job text + link + apply email + source (owner check for pasted jobs) | text/markdown |
+| `profile://me` | Profile including writing style, plus the CV summary `build_profile` shows (experiences, top skills, education, languages); no contact data (the profile stores none) | application/json |
+| `jobs://{job_id}` | Title, company, source, date, apply link, apply email (only if already extracted: a read never calls the model), what the source declares, and the original text fenced as untrusted (owner check for pasted jobs; not shown once its source stops listing it). A resource is attached by the user, like pasted text, so it may carry the posting's words, which no tool returns | text/markdown |
 | `pipeline://me` | Jobs by status | application/json |
 | `system://status` | Version, models, Opik on/off, sources and last success, SerpApi monthly usage vs cap, cache hit rates (24 h), cost of the last search | application/json |
 

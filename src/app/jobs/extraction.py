@@ -74,6 +74,16 @@ def valid_extraction(
     )
 
 
+async def cached_facts(session: AsyncSession, job: Job) -> JobFacts | None:
+    """The job's facts if a reusable extraction is stored; never calls the model."""
+    stored = await session.scalar(
+        select(JobExtraction.facts).where(
+            valid_extraction(job.id, job.content_hash, len(posting_text(job)), extraction_version())
+        )
+    )
+    return JobFacts.model_validate(stored) if stored is not None else None
+
+
 async def extract_job_facts(session: AsyncSession, job: Job) -> Extracted:
     """Cached facts if the text and the LLM setup are unchanged; otherwise one LLM call."""
     current_version = extraction_version()
