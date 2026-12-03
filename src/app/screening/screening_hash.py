@@ -18,8 +18,16 @@ from src.models.profile import Constraints, Exclusions
 
 
 def _canonical(value: Any) -> Any:
-    """Lists are sets for our purposes: ["AR", "ES"] and ["ES", "AR"] mean the same thing."""
-    return sorted(value) if isinstance(value, list) else value
+    """Lists are sets for our purposes: ["AR", "ES"] and ["ES", "AR"] mean the same thing.
+    Objects (office areas) cannot be compared, so they sort by their JSON; strings sort as
+    themselves, which keeps every fingerprint already stored."""
+    if not isinstance(value, list):
+        return value
+    return sorted(value, key=lambda item: item if isinstance(item, str) else _json(item))
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, default=str)
 
 
 def _block(model: Constraints | Exclusions) -> dict[str, Any]:

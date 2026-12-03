@@ -3,7 +3,8 @@ from dataclasses import replace
 from src.app.profile.store import JudgingProfile
 from src.app.screening.screening_hash import screening_hash
 from src.db.models import Evidence
-from src.models.profile import Constraints, Exclusions
+from src.models.place import Place
+from src.models.profile import Constraints, Exclusions, OfficeArea
 
 
 def _constraints(**changes) -> Constraints:
@@ -71,3 +72,28 @@ def test_an_inactive_item_counts_as_absent():
     with_inactive = (*PROFILE.evidence, _item("E3", "c", active=False))
 
     assert _hash(evidence=with_inactive) == _hash()
+
+
+def _area(name: str, radius_km: int) -> OfficeArea:
+    place = Place(
+        geonameid=sum(map(ord, name)),  # any stable id per name
+        name=name,
+        feature_code="PPLA2",
+        country_code="AR",
+        admin1="01",
+        admin2="",
+        admin3="",
+        lat=-34.7,
+        lon=-58.3,
+        population=0,
+    )
+    return OfficeArea(label=f"{name}, Buenos Aires, AR", place=place, radius_km=radius_km)
+
+
+def test_office_areas_hash_and_their_order_does_not_matter():
+    """A list of objects cannot be sorted as it is: a profile with office areas crashed."""
+    quilmes, lanus = _area("Quilmes", 30), _area("Lanús", 0)
+    first = _hash(constraints=_constraints(office_areas=[quilmes, lanus]))
+
+    assert first == _hash(constraints=_constraints(office_areas=[lanus, quilmes]))
+    assert first != _hash(constraints=_constraints(office_areas=[_area("Quilmes", 20), lanus]))
