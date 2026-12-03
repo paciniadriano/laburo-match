@@ -1,0 +1,156 @@
+"""The matching eval with a scripted model: no cost. It checks the suite wires the product's
+own split, linking and levels together, and that the metrics count what the spike counted."""
+
+import re
+
+from evals.metrics.matching import Outcome, score
+from evals.suites import matching
+from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
+from src.models.requirement_split import AtomGroup, RequirementSplit
+from tests.fakes.fake_llm import FakeLLM
+
+ITEMS = [
+    {
+        "key": "p1-r1",
+        "job": "p1",
+        "type": "skill",
+        "required": "required",
+        "text": "React or Vue",
+        "label": {"level": "met", "strong": ["E5", "E15"]},
+    },
+    {
+        "key": "p1-r2",
+        "job": "p1",
+        "type": "skill",
+        "required": "required",
+        "text": "Kubernetes",
+        "label": {"level": "missing", "related": ["E22"]},
+    },
+    {
+        "key": "p1-r3",
+        "job": "p1",
+        "type": "language",
+        "required": "required",
+        "text": "English B2",
+        "language": "english",
+        "cefr": "B2",
+        "label": {"level": "met"},
+    },
+    {
+        "key": "p1-r4",
+        "job": "p1",
+        "type": "soft",
+        "required": "required",
+        "text": "Teamwork",
+        "label": {"level": None},
+    },
+]
+DATASET = {"profile_evidence": "data/samples/sample_evidence.json", "items": ITEMS}
+
+SPLIT = RequirementSplit(
+    groups=[
+        AtomGroup(key="r0", combinator="any", atoms=["React", "Vue"]),
+        AtomGroup(key="r1", combinator="all", atoms=["Kubernetes"]),
+    ]
+)
+
+
+def _links(messages) -> AtomLinking:
+    """Answer by atom text, since the atoms' ids depend on their order in the call."""
+    ids = dict(re.findall(r"^(a\d+): (.+)$", messages[-1][1], flags=re.MULTILINE))
+    by_atom = {
+        "React": [("E5", "direct")],
+        "Vue": [("E15", "direct")],
+        "Kubernetes": [("E22", "related"), ("E99", "direct")],  # E99 does not exist
+    }
+    return AtomLinking(
+        results=[
+            AtomAnswer(
+                atom_id=atom_id,
+                links=[EvidenceLink(evidence_id=e, relation=r) for e, r in by_atom[atom]],  # type: ignore[arg-type]
+            )
+            for atom_id, atom in ids.items()
+        ]
+    )
+
+
+async def test_the_suite_scores_the_products_levels_against_the_labels(fake_llm: FakeLLM):
+    for _ in range(matching.RUNS):
+        fake_llm.script("requirement_split", SPLIT)
+        fake_llm.script("requirement_linking", _links)
+
+    result = await matching.run(DATASET, concurrency=2)
+
+    assert result.passed
+    assert result.payload["runs"][0] == {
+        "p1-r1": "met",
+        "p1-r2": "missing",  # related only, and the invented E99 was dropped
+        "p1-r3": "met",  # C1 certificate in the sample
+        "p1-r4": None,
+    }
+    assert result.payload["correct"] == [3, 3, 3]
+    assert "0 false met (gate):            PASS" in result.report
+    [split_call, *_] = fake_llm.calls_for("requirement_split")
+    assert (
+        "Teamwork" not in split_call.messages[-1][1] and "English" not in split_call.messages[-1][1]
+    )
+
+
+def test_the_sample_evidence_shows_the_model_no_dates():
+    import json
+
+    from evals.eligibility_run import REPO_ROOT
+    from src.app.matching.linking import evidence_block, linkable_evidence
+
+    sample = json.loads((REPO_ROOT / "data/samples/sample_evidence.json").read_text())
+    block = evidence_block(linkable_evidence(matching.sample_evidence(sample)))
+
+    assert not re.search(r"\b(19|20)\d\d\b", block)
+
+
+def _outcome(level: str | None, combinator: str = "all", atoms=("react",)) -> Outcome:
+    return Outcome(level, combinator=combinator, atoms=frozenset(atoms))
+
+
+def test_a_met_the_label_does_not_accept_is_a_false_met_and_fails_the_gate():
+    items = [{"key": "k", "type": "skill", "text": "React", "label": {"level": "partial"}}]
+
+    scores = score(items, [{"k": _outcome("met")}], conflicts=[])
+
+    assert scores.false_met == [["k"]] and not scores.passed
+
+
+def test_a_second_level_the_labeller_accepted_counts_as_right():
+    items = [
+        {
+            "key": "k",
+            "type": "skill",
+            "text": "SQL",
+            "label": {"level": "partial", "also_ok": ["met"]},
+        }
+    ]
+
+    scores = score(items, [{"k": _outcome("met")}], conflicts=[])
+
+    assert scores.passed and scores.correct == [1]
+
+
+def test_a_rule_conflict_is_left_out_of_the_thresholds():
+    items = [{"key": "k", "type": "skill", "text": "Advanced Node", "label": {"level": "partial"}}]
+
+    scores = score(items, [{"k": _outcome("met")}], conflicts=["k"])
+
+    assert scores.passed and scores.measured == [] and scores.conflicts == ["k"]
+
+
+def test_stability_counts_levels_and_splits_identical_in_every_run():
+    items = [{"key": "k", "type": "skill", "text": "React or Vue", "label": {"level": "met"}}]
+    runs = [
+        {"k": _outcome("met", "any", ("react", "vue"))},
+        {"k": _outcome("met", "all", ("reactorvue",))},
+        {"k": _outcome("partial", "any", ("react", "vue"))},
+    ]
+
+    scores = score(items, runs, conflicts=[])
+
+    assert (scores.same_level, scores.same_split, scores.unstable) == (0, 0, ["k"])

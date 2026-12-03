@@ -32,7 +32,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] Integration tests: hit, miss, `met` reuse after an unrelated added item, no reuse after a linked item changed or deactivated.
 
 ### 5.5 Matching eval (dev)
-- [ ] `evals/suites/matching.py` + `SUITES` line: hand requirements → split → link → level against labels; metrics: false-`met` (gate: 0 on non-excluded items), level accuracy, identical-level rate over 3 runs, split stability. Port the spike's `evaluate.py`.
+- [x] `evals/suites/matching.py` + `SUITES` line: hand requirements → split → link → level against labels; metrics: false-`met` (gate: 0 on non-excluded items), level accuracy, identical-level rate over 3 runs, split stability. Port the spike's `evaluate.py`.
 - [ ] Grow datasets (decision 7), labels before running; user reviews the doubtful ones. Qualifier rule ("advanced" lowers to `partial`?) decided here with the data, not before.
 
 ### 5.6 Matching in screening: band, seniority, card

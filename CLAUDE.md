@@ -77,7 +77,7 @@ Capstone project for the Agentic AI Engineering course (MCP server track). The f
 | `make test` | All tests (unit, integration, contract, e2e with fakes) on `laburo_test`. $0, no keys |
 | `make test-fast` | Unit + contract tests, no DB |
 | `make lint` | ruff + pyright |
-| `make eval DATASET=<name>` | One eval on the dev split (`eligibility` by default, `profile_build`; manual only; costs money; $0.50 per run by default, `--budget` overrides). `make eval-test` runs the held-out split at milestones |
+| `make eval DATASET=<name>` | One eval on the dev split (`eligibility` by default, `matching`, `profile_build`; manual only; costs money; $0.50 per run by default, `--budget` overrides). `make eval-test` runs the held-out split at milestones |
 | `make record-fixtures` | Record every Get on Board page, scrub contact data, save fixtures (free; manual only) |
 | `make record-google-jobs` | Record a few real Google Jobs searches the same way (SPENDS SerpApi searches through the quota check; skips searches already recorded; manual only) |
 | `make scrub-fixtures` | Scrub contact data from fixtures added by hand |
