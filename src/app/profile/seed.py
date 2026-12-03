@@ -39,9 +39,10 @@ class SeedResult:
     evidence_seeded: int
 
 
-def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[str, Any]:
-    """One sample item. Its ongoing job counts as confirmed (`counted_until` NULL): the sample
-    is a profile that has been through its review stop."""
+def sample_evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[str, Any]:
+    """One sample item as an `evidence` row. Its ongoing job counts as confirmed
+    (`counted_until` NULL): the sample is a profile that has been through its review stop. The
+    matching eval builds its evidence with this same function."""
     periods = item.get("periods", [])
     based_on = item.get("based_on", [])
     quote = item.get("note", "")
@@ -65,9 +66,13 @@ def _evidence_row(user_id: Any, cv_file_id: Any, item: dict[str, Any]) -> dict[s
             quote=quote,
             based_on=based_on,
             cefr=_language_fields(item).get("cefr"),
+            education_level=item.get("education_level"),
+            education_status=item.get("education_status"),
         ),
         "active": True,
         "cv_file_id": cv_file_id,
+        "education_level": item.get("education_level"),
+        "education_status": item.get("education_status"),
         **_language_fields(item),
     }
 
@@ -154,7 +159,7 @@ async def seed_sample_profile(
         )
     )
 
-    rows = [_evidence_row(user_id, cv.cv_file_id, item) for item in sample["evidence"]]
+    rows = [sample_evidence_row(user_id, cv.cv_file_id, item) for item in sample["evidence"]]
     evidence = insert(Evidence)
     await session.execute(
         evidence.on_conflict_do_update(

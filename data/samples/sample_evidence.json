@@ -14,7 +14,7 @@
           null
         ]
       ],
-      "note": "Mar 2022 - present; customer portal, shared component library used by 4 teams"
+      "note": "customer portal, shared component library used by 4 teams"
     },
     {
       "id": "E2",
@@ -27,7 +27,7 @@
           "2022-03-01"
         ]
       ],
-      "note": "Jun 2019 - Feb 2022; onboarding and payments flows"
+      "note": "onboarding and payments flows"
     },
     {
       "id": "E3",
@@ -40,7 +40,7 @@
           "2021-01-01"
         ]
       ],
-      "note": "Jan 2018 - Dec 2020; websites for small businesses"
+      "note": "websites for small businesses"
     },
     {
       "id": "E4",
@@ -53,7 +53,7 @@
           "2019-06-01"
         ]
       ],
-      "note": "Mar 2016 - May 2019; internal tools, bug fixes"
+      "note": "internal tools, bug fixes"
     },
     {
       "id": "E5",
@@ -269,7 +269,9 @@
           "2018-01-01"
         ]
       ],
-      "note": "bachelor"
+      "note": "",
+      "education_level": "bachelor",
+      "education_status": "completed"
     },
     {
       "id": "E29",
