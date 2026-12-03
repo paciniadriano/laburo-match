@@ -1,70 +1,93 @@
-from types import SimpleNamespace
+import json
+from typing import Any
 
+import respx
+from openai.lib._parsing._responses import type_to_text_format_param
 from pydantic import SecretStr
 
 from src.config.settings import Settings
-from src.llm.openai_backend import OpenAIBackend, response_from_langchain
-from src.llm.tasks import JOB_EXTRACTION
-from tests.factories import make_facts
+from src.llm.backend import BackendResponse
+from src.llm.openai_backend import OpenAIBackend, response_format
+from src.llm.tasks import JOB_EXTRACTION, LLM_TASKS, REQUIREMENT_SPLIT
+from src.models.requirement_split import AtomGroup, RequirementSplit
 
 SETTINGS = Settings.from_env_file(None).model_copy(update={"openai_api_key": SecretStr("sk-test")})
+RESPONSES_URL = "https://api.openai.com/v1/responses"
+SPLIT = RequirementSplit(groups=[AtomGroup(key="r0", combinator="any", atoms=["React", "Vue"])])
 
 
-def _raw(**usage: object) -> SimpleNamespace:
-    return SimpleNamespace(usage_metadata=usage)
+def _response(text: str, status: str = "completed", output_tokens: int = 257) -> dict[str, Any]:
+    """A Responses API body as OpenAI sends it, trimmed to what the SDK and LangChain read."""
+    return {
+        "id": "resp_1",
+        "object": "response",
+        "created_at": 1764720000,
+        "model": "gpt-6-luna",
+        "status": status,
+        "incomplete_details": {"reason": "max_output_tokens"} if status == "incomplete" else None,
+        "output": [
+            {
+                "type": "message",
+                "id": "msg_1",
+                "role": "assistant",
+                "status": status,
+                "content": [{"type": "output_text", "text": text, "annotations": []}],
+            }
+        ],
+        "usage": {
+            "input_tokens": 3269,
+            "input_tokens_details": {"cached_tokens": 3254},
+            "output_tokens": output_tokens,
+            "output_tokens_details": {"reasoning_tokens": 0},
+            "total_tokens": 3269 + output_tokens,
+        },
+        "parallel_tool_calls": True,
+        "tool_choice": "auto",
+        "tools": [],
+    }
 
 
-def test_tokens_and_cached_tokens_are_read_from_the_usage_metadata():
-    raw = _raw(input_tokens=3269, output_tokens=257, input_token_details={"cache_read": 3254})
+async def _complete(respx_mock: respx.MockRouter, body: dict[str, Any]) -> BackendResponse:
+    respx_mock.post(RESPONSES_URL).respond(json=body)
+    return await OpenAIBackend(SETTINGS).complete(
+        task=REQUIREMENT_SPLIT, model="gpt-6-luna", messages=[("user", "requirements")]
+    )
 
-    response = response_from_langchain({"raw": raw, "parsed": make_facts(), "parsing_error": None})
 
-    assert response.parsed is not None
+async def test_a_valid_answer_is_validated_here_with_its_usage(respx_mock: respx.MockRouter):
+    response = await _complete(respx_mock, _response(SPLIT.model_dump_json()))
+
+    assert response.parsed == SPLIT
     assert (response.usage.input_tokens, response.usage.output_tokens) == (3269, 257)
     assert response.usage.cached_tokens == 3254
+    sent = json.loads(respx_mock.calls.last.request.content)
+    assert sent["text"]["format"] == response_format(RequirementSplit)  # the strict schema
 
 
-def test_missing_usage_counts_as_zero():
-    response = response_from_langchain(
-        {"raw": _raw(), "parsed": make_facts(), "parsing_error": None}
-    )
-
-    assert (response.usage.input_tokens, response.usage.cached_tokens) == (0, 0)
-
-
-def test_a_parsing_error_becomes_an_invalid_response_with_its_message():
-    response = response_from_langchain(
-        {"raw": _raw(input_tokens=10), "parsed": None, "parsing_error": ValueError("bad field")}
-    )
-
-    assert response.parsed is None
-    assert "bad field" in response.error
-    assert response.usage.input_tokens == 10  # an invalid answer still cost tokens
-
-
-def test_an_answer_cut_at_the_output_cap_is_marked_truncated():
-    raw = SimpleNamespace(
-        usage_metadata={"output_tokens": 4000},
-        response_metadata={
-            "status": "incomplete",
-            "incomplete_details": {"reason": "max_output_tokens"},
-        },
-    )
-
-    response = response_from_langchain(
-        {"raw": raw, "parsed": None, "parsing_error": ValueError("unterminated string")}
+async def test_an_answer_cut_at_the_output_cap_is_truncated_and_keeps_its_usage(
+    respx_mock: respx.MockRouter,
+):
+    """The SDK's `parse` would raise here and the 1,500 tokens paid would go uncounted."""
+    response = await _complete(
+        respx_mock, _response('{"groups": [{"combin', status="incomplete", output_tokens=1500)
     )
 
     assert response.parsed is None and response.truncated
-    assert response.usage.output_tokens == 4000
+    assert response.usage.output_tokens == 1500
 
 
-def test_an_invalid_answer_that_was_not_cut_is_not_truncated():
-    response = response_from_langchain(
-        {"raw": _raw(), "parsed": None, "parsing_error": ValueError("bad field")}
-    )
+async def test_an_invalid_answer_reaches_the_runner_instead_of_raising(
+    respx_mock: respx.MockRouter,
+):
+    response = await _complete(respx_mock, _response('{"groups": "not a list"}'))
 
-    assert not response.truncated
+    assert response.parsed is None and not response.truncated
+    assert "groups" in response.error  # the runner shows this to the model on its retry
+
+
+def test_the_schema_sent_is_the_one_the_sdk_parse_would_send():
+    for task in LLM_TASKS.values():
+        assert response_format(task.output_schema) == type_to_text_format_param(task.output_schema)
 
 
 def test_the_client_uses_the_responses_api_with_the_task_settings():
