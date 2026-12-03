@@ -7,7 +7,7 @@ the text the model reads (`chars_read`) are the same as when it was computed.
 
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -39,19 +39,48 @@ def posting_text(job: Job) -> str:
     return f"{job.title}\n{job.raw_text}"[:JOB_TEXT_MAX_CHARS]
 
 
+def extraction_version() -> str:
+    """The version a stored extraction must carry to be reused (prompt, schema, model...)."""
+    return version_hash(JOB_EXTRACTION, get_settings())
+
+
+def chars_read_of_jobs() -> ColumnElement[int]:
+    """`len(posting_text(job))` computed by Postgres, for queries over many jobs at once.
+
+    Both count characters (code points), not bytes, so the two agree on any text; a test
+    checks it on accented text and on a posting longer than the cap.
+    """
+    full = func.char_length(Job.title) + 1 + func.char_length(Job.raw_text)
+    return func.least(full, JOB_TEXT_MAX_CHARS)
+
+
+def valid_extraction(
+    job_id: object, content_hash: object, chars_read: object, version: str
+) -> ColumnElement[bool]:
+    """The one definition of "this job's stored extraction can be reused".
+
+    The cache lookup passes one job's values; the screening claim passes `Job` columns to ask
+    it of every queued job. One definition, so the claim never believes a job is extracted
+    while the lookup would pay to extract it again. `chars_read` is what makes a changed size
+    cap re-extract only the postings it cut: the text is fixed by `content_hash`, so the same
+    length means the same text was read.
+    """
+    return and_(
+        JobExtraction.job_id == job_id,
+        JobExtraction.version_hash == version,
+        JobExtraction.content_hash == content_hash,
+        JobExtraction.chars_read == chars_read,
+        JobExtraction.status == "ok",
+    )
+
+
 async def extract_job_facts(session: AsyncSession, job: Job) -> Extracted:
     """Cached facts if the text and the LLM setup are unchanged; otherwise one LLM call."""
-    current_version = version_hash(JOB_EXTRACTION, get_settings())
+    current_version = extraction_version()
     text = posting_text(job)
-    # `chars_read` is what makes a changed size cap re-extract only the postings it cut: the
-    # text is fixed by `content_hash`, so the same length means the same text was read.
     cached = await session.scalar(
         select(JobExtraction.facts).where(
-            JobExtraction.job_id == job.id,
-            JobExtraction.version_hash == current_version,
-            JobExtraction.content_hash == job.content_hash,
-            JobExtraction.chars_read == len(text),
-            JobExtraction.status == "ok",
+            valid_extraction(job.id, job.content_hash, len(text), current_version)
         )
     )
     if cached is not None:

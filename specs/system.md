@@ -136,12 +136,12 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `PUBLIC_BASE_URL` | Base URL for upload links | `http://localhost:8000` |
 | `DESCOPE_*` | Auth (remote only) | empty |
 | `MAX_NEW_JOBS_PER_SEARCH` | Safety limit per search: a search queues every job that passes the filters, this only stops a runaway one | 300 |
-| `SCREEN_ROUND_SECONDS` | How long one `screen_batch` round keeps taking jobs: the user waits ~30 s for the first results | 20 |
+| `SCREEN_ROUND_SECONDS` | The deadline of one `screen_batch` round: the user waits ~30 s for the first results | 25 |
 | `SCREEN_MAX_JOBS_PER_CALL` | Safety limit on the jobs one round may take | 300 |
 | `CLAIM_STALE_SECONDS` | `processing` claims older than this are reset to `pending`; must exceed the longest `screen_batch` call | 300 (set from measurements) |
 | `DRAFT_LEASE_SECONDS` | Lease duration of a draft execution | 300 (set from measurements) |
 | `SLOW_TOOL_WARNING_SECONDS` | Log warning threshold (set from measurements) | 30 |
-| `LLM_CONCURRENCY` | Parallel LLM calls | 4 |
+| `LLM_CONCURRENCY` | Jobs screened at the same time in a round (workers) | 30 |
 | `EXTRACTION_BATCH_SIZE` / `LINKING_CHUNK_SIZE` | Set by experiments | 1 / 15 |
 | `JOB_MAX_AGE_DAYS` | Freshness filter (default for new profiles) | 60 |
 | `DEFAULT_MAX_COMMUTE_KM` | Radius of an office area around where the user lives when they name no distance | 30 |
@@ -273,7 +273,7 @@ All adapters share one protocol, normalize to the same `Job` model (including th
 9. Return: `run_id`, counts per source, discard counts by reason, `over_cap`, a one-line plan summary ("Searched: … Excluded: …").
 
 ### 11.2 `screen_batch(run_id)`
-Idempotent and safe under concurrency. One call is one **round bounded by time** (`SCREEN_ROUND_SECONDS`): `LLM_CONCURRENCY` workers each take the next job by relevance, judge it and save it at once, until the time is up; jobs still in flight at the deadline go back to `pending` without counting an attempt (their extraction, if finished, is cached). Every round returns the best jobs judged so far and `remaining`.
+Idempotent and safe under concurrency. One call is one **round bounded by time** (`SCREEN_ROUND_SECONDS`): it opens with one claim of the `LLM_CONCURRENCY` most relevant jobs, all started at once; after that a free worker takes the next job by relevance only if it is already extracted, or if at least `EXTRACTION_EXPECTED_SECONDS` (15 s, an extraction takes 8–13 s) of the round are left; each verdict is saved at once; the round ends at the deadline or when no worker finds a job it may take; jobs still in flight at the deadline go back to `pending` without counting an attempt (their extraction, if finished, is cached). Every round returns the best jobs judged so far and `remaining`.
 1. **Claim** the next `pending` job of the run (one per worker, in relevance order) with `SELECT … FOR UPDATE SKIP LOCKED`, set them to `processing`. A second concurrent call claims different jobs or none. `processing` rows older than `CLAIM_STALE_SECONDS` are reset to `pending` (crash recovery). If the call is cancelled (host timeout), its claims are released in a `finally`. Already `done` jobs are never reprocessed.
 2. **Extraction** (`job_extraction`): cache lookup; the round's first job runs alone to warm the prompt cache, then the workers run in parallel; malformed output → one retry with the validation error. Content is sanitized (HTML, scripts, zero-width/control chars) and capped (~30k chars).
 3. **Eligibility** (deterministic, §11.3).

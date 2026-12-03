@@ -28,6 +28,11 @@ SEARCH_FETCH_LIMIT = 500
 # every user. The others are named in the search's warnings and in the profile preview.
 MAX_SEARCHED_ROLES = 5
 
+# How long a round keeps for a job that still needs extraction: one is taken only while at least
+# this much of the round is left. Measured on 2026-12-03: an extraction takes 8-13 s (about
+# 1,800 output tokens); one started later would be cut at the deadline and its call wasted.
+EXTRACTION_EXPECTED_SECONDS = 15
+
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2
 

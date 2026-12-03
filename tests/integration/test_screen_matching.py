@@ -54,7 +54,7 @@ LINKS = AtomLinking(
 async def _round(sessions: Sessions, user_id: UUID, run_id: UUID) -> ScreenStats:
     async with sessions() as session:
         judging = await load_judging_profile(session, user_id)
-    limits = RoundLimits(seconds=30, workers=1, max_jobs=100, stale_after_seconds=300)
+    limits = RoundLimits(30, workers=1, max_jobs=100, stale_after_seconds=300, extraction_seconds=0)
     return await screen_round(sessions, run_id, user_id, judging, "judged", limits, NOW)
 
 

@@ -62,13 +62,13 @@ class Settings(BaseSettings):
 
     # --- Limits and tuning ---
     max_new_jobs_per_search: int = Field(default=300, gt=0)  # a safety limit, not a target
-    # A round of screen_batch stops taking jobs after this many seconds: the user waits ~30 s.
-    screen_round_seconds: float = Field(default=20, gt=0)
+    # A round of screen_batch ends after this many seconds: the user waits ~30 s.
+    screen_round_seconds: float = Field(default=25, gt=0)
     screen_max_jobs_per_call: int = Field(default=300, gt=0)  # a safety limit per round
     claim_stale_seconds: int = Field(default=300, gt=0)
     draft_lease_seconds: int = Field(default=300, gt=0)
     slow_tool_warning_seconds: int = Field(default=30, gt=0)
-    llm_concurrency: int = Field(default=4, gt=0)
+    llm_concurrency: int = Field(default=30, gt=0)  # jobs screened at once
     extraction_batch_size: int = Field(default=1, gt=0)
     linking_chunk_size: int = Field(default=15, gt=0)
     job_max_age_days: int = Field(default=60, gt=0)  # some sources keep postings open for months

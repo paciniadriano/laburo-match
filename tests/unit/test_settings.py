@@ -15,7 +15,7 @@ def test_sample_env_loads_and_applies_defaults_for_empty_values():
     assert settings.llm_client_model == ""  # empty in the sample -> default
     assert settings.live_sources == ""  # every source replays its fixtures
     assert settings.screen_max_jobs_per_call == 300
-    assert settings.screen_round_seconds == 20
+    assert settings.screen_round_seconds == 25
     assert settings.daily_cost_ceiling_usd is None
 
 

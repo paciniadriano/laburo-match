@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.profile.store import load_judging_profile
 from src.app.screening import screen as screen_module
+from src.app.screening.extract_batch import extract_one
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.db.models import Job, RunJob
@@ -40,10 +41,13 @@ async def _round(
     seconds: float = 30,
     workers: int = 2,
     max_jobs: int = 100,
+    extraction_seconds: float = 0,
 ) -> ScreenStats:
+    """`extraction_seconds` defaults to 0: a job needing extraction may start until the end,
+    so the tests about failures and deadlines need no real 15 s of slack."""
     async with sessions() as session:
         judging = await load_judging_profile(session, user_id)
-    limits = RoundLimits(seconds, workers, max_jobs, stale_after_seconds=300)
+    limits = RoundLimits(seconds, workers, max_jobs, 300, extraction_seconds)
     return await screen_round(sessions, run_id, user_id, judging, JUDGED, limits, NOW)
 
 
@@ -148,7 +152,7 @@ async def test_a_finished_job_is_never_screened_again(committed_sessions: Sessio
     assert await _round(committed_sessions, user_id, run_id) == ScreenStats()
 
 
-async def test_the_first_job_runs_alone_and_then_the_workers_share_the_rest(
+async def test_every_worker_starts_at_once_and_they_share_the_rest(
     committed_sessions: Sessions,
 ):
     user_id, run_id = await queue_run(committed_sessions, 10)
@@ -157,9 +161,38 @@ async def test_the_first_job_runs_alone_and_then_the_workers_share_the_rest(
     with use_backend(probe):
         stats = await _round(committed_sessions, user_id, run_id, workers=3)
 
-    assert probe.calls_started_while_first_waited == 1  # nobody else started until it answered
+    assert probe.calls_started_while_first_waited == 3  # the opening wave started together
     assert probe.max_in_flight == 3  # parallel, but never beyond the number of workers
     assert stats.screened == 10
+
+
+async def test_late_in_the_round_only_extracted_jobs_are_taken_and_it_ends_when_none_are_left(
+    committed_sessions: Sessions,
+):
+    """Jobs 3 and 4 were extracted before (in another search); the others were not. With one
+    worker and the time for extractions over once the first job is done, the round takes the
+    first job, then only 3 and 4, and stops instead of waiting for its deadline."""
+    user_id, run_id = await queue_run(committed_sessions, 6, lambda n: LATAM_BODY)
+    rows = await _rows(committed_sessions, run_id)
+    for title in ("Role 3", "Role 4"):
+        assert (await extract_one(committed_sessions, rows[title].job_id)).extracted
+
+    with use_backend(LatamLLM(delay=0.3)):
+        started = anyio.current_time()
+        stats = await _round(
+            committed_sessions, user_id, run_id, seconds=5, workers=1, extraction_seconds=4.9
+        )
+        elapsed = anyio.current_time() - started
+    rows = await _rows(committed_sessions, run_id)
+
+    assert {title for title, row in rows.items() if row.status == "done"} == {
+        "Role 0",
+        "Role 3",
+        "Role 4",
+    }
+    assert all(rows[title].attempts == 0 for title in ("Role 1", "Role 2", "Role 5"))
+    assert (stats.llm_calls, stats.cache_hits) == (1, 2)
+    assert elapsed < 2  # far from the 5 s deadline
 
 
 async def test_when_the_time_is_up_unfinished_jobs_go_back_to_the_queue_uncounted(

@@ -7,9 +7,14 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.jobs.extraction import extraction_version
 from src.app.screening.claims import claim_jobs, release_claims
+from src.app.screening.extract_batch import extract_one
+from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.db.models import RunJob
+from src.llm import use_backend
 from tests.factories import queue_run
+from tests.fakes.latam_llm import LatamLLM
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 STALE_SECONDS = 300
@@ -138,3 +143,38 @@ async def test_releasing_gives_the_jobs_back_without_counting_the_attempt(
     for job_id in claimed[1:]:
         assert (rows[job_id].status, rows[job_id].attempts) == ("pending", 0)
         assert rows[job_id].claimed_at is None
+
+
+async def test_only_jobs_the_extraction_cache_would_reuse_are_claimed_as_extracted(
+    committed_sessions: Sessions,
+):
+    """The claim and the cache lookup share one definition of "extracted": the claim counts
+    characters in SQL, the lookup in Python, and they must agree on accents, emoji and a
+    posting the size cap cuts. A job never extracted, or extracted under another version (a
+    new prompt or model), is not taken."""
+    bodies = {
+        0: "[description]\nOficina en Núñez 🚀, Ñuñoa y São Paulo.",
+        1: "[description]\n" + "Construí interfaces. " * (JOB_TEXT_MAX_CHARS // 10),
+        2: "[description]\nNever extracted.",
+    }
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: {"body": bodies[n]})
+    rows = await _rows(committed_sessions, run_id)
+    by_position = [row.job_id for row in sorted(rows.values(), key=lambda row: row.position)]
+    with use_backend(LatamLLM()):
+        for job_id in by_position[:2]:
+            assert (await extract_one(committed_sessions, job_id)).extracted is not None
+
+    other_version = await _claim_extracted(committed_sessions, user_id, run_id, "other-version")
+    claimed = await _claim_extracted(committed_sessions, user_id, run_id, extraction_version())
+
+    assert other_version == []
+    assert claimed == by_position[:2]
+
+
+async def _claim_extracted(sessions: Sessions, user_id: UUID, run_id: UUID, version: str):
+    async with sessions() as session:
+        claimed = await claim_jobs(
+            session, run_id, user_id, 10, NOW, STALE_SECONDS, extracted_with=version
+        )
+        await session.commit()
+        return claimed

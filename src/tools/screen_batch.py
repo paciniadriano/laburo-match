@@ -19,6 +19,7 @@ from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
 from src.app.search.plan import source_query
 from src.app.search.runs import add_screening_counters, load_run, mark_run_done
+from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
 from src.models.screening import ScreenBatchResult
@@ -45,14 +46,16 @@ async def screen_batch_tool(
         await session.commit()
     judged_hash = screening_hash(judging)
 
-    # 2. One round: workers take the next jobs, most relevant first, for about
-    #    SCREEN_ROUND_SECONDS. Jobs left unfinished when the time is up, or when the host
-    #    cancels the call, go back to the queue.
+    # 2. One round: workers take the next jobs, most relevant first, for at most
+    #    SCREEN_ROUND_SECONDS; jobs still needing extraction only while there is time to finish
+    #    them. Jobs left unfinished when the time is up, or when the host cancels the call, go
+    #    back to the queue.
     limits = RoundLimits(
         seconds=settings.screen_round_seconds,
         workers=settings.llm_concurrency,
         max_jobs=settings.screen_max_jobs_per_call,
         stale_after_seconds=settings.claim_stale_seconds,
+        extraction_seconds=EXTRACTION_EXPECTED_SECONDS,
     )
     started = anyio.current_time()
     stats = await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)

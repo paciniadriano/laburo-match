@@ -9,11 +9,12 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 import anyio
-from sqlalchemy import select, update
+from sqlalchemy import ColumnElement, exists, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.jobs.extraction import chars_read_of_jobs, valid_extraction
 from src.config.constants import MAX_SCREEN_ATTEMPTS
-from src.db.models import RunJob
+from src.db.models import Job, JobExtraction, RunJob
 
 
 async def claim_jobs(
@@ -23,8 +24,12 @@ async def claim_jobs(
     limit: int,
     now: datetime,
     stale_after_seconds: int,
+    extracted_with: str | None = None,
 ) -> list[UUID]:
     """Take up to `limit` jobs of the run, in display order, and mark them `processing`.
+
+    With `extracted_with` (an extraction version), only jobs whose extraction under that
+    version can be reused are taken: late in a round there is no time left to extract one.
 
     Jobs `processing` since before `now - stale_after_seconds` count as abandoned (the server
     that claimed them died) and are taken again. Each claim counts as an attempt, so a job that
@@ -51,6 +56,7 @@ async def claim_jobs(
             RunJob.user_id == user_id,
             (RunJob.status == "pending")
             | ((RunJob.status == "processing") & (RunJob.claimed_at < stale_before)),
+            _already_extracted(extracted_with),
         )
         .order_by(RunJob.position)
         .limit(limit)
@@ -65,6 +71,19 @@ async def claim_jobs(
     )
     # UPDATE ... RETURNING has no order; the display order is the one to work in.
     return [job_id for job_id, _ in sorted(claimed.all(), key=lambda row: row.position)]
+
+
+def _already_extracted(version: str | None) -> ColumnElement[bool]:
+    if version is None:
+        return true()
+    return exists(
+        select(JobExtraction.job_id)
+        .join(Job, Job.id == JobExtraction.job_id)
+        .where(
+            Job.id == RunJob.job_id,
+            valid_extraction(Job.id, Job.content_hash, chars_read_of_jobs(), version),
+        )
+    )
 
 
 async def release_claims(session: AsyncSession, run_id: UUID, job_ids: list[UUID]) -> None:

@@ -138,7 +138,7 @@ async def test_a_cancelled_call_gives_its_claims_back(committed_sessions: Sessio
             await call
 
     rows = await _rows(committed_sessions, run_id)
-    assert claimed_while_running == 1  # the first job runs alone, to warm the prompt cache
+    assert claimed_while_running == 2  # the opening wave: one job per worker
     assert {(row.status, row.attempts) for row in rows} == {("pending", 0)}
 
 
