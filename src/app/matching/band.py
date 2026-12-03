@@ -24,7 +24,10 @@ FitBand = Literal["high", "medium", "low"]
 CREDIT: dict[Level, float] = {"met": 1.0, "partial": 0.5, "missing": 0.0}
 WEIGHT: dict[Necessity, float] = {"required": 2.0, "unspecified": 1.0, "nice_to_have": 0.5}
 HIGH_FROM = 0.75
-MEDIUM_FROM = 0.45
+# Checked on the dev matching postings' hand labels: Highs scored 0.94 and 1.0, good Mediums
+# 0.64-0.67, and two jobs missing their core skill (Contentful, Java/Spring) 0.50, which a cut
+# at 0.45 had shown as Medium.
+MEDIUM_FROM = 0.55
 
 
 def fit_score(

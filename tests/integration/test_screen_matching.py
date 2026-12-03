@@ -75,9 +75,9 @@ async def test_an_open_job_gets_its_band_counts_seniority_and_gaps(committed_ses
 
     [row] = await _rows(committed_sessions, run_id)
     assert row.eligibility == "eligible"
-    # React met (required, 2) + Kubernetes missing (required, 2) = 2 of 4: medium; the soft
-    # skill does not count.
-    assert (row.fit_band, row.requirements_met, row.requirements_scored) == ("medium", 1, 2)
+    # React met (required, 2) + Kubernetes missing (required, 2) = 2 of 4, under the Medium
+    # cut: low; the soft skill does not count.
+    assert (row.fit_band, row.requirements_met, row.requirements_scored) == ("low", 1, 2)
     assert row.seniority_fit == "over"
     assert [(gap["text"], gap["level"], gap["required"]) for gap in row.gaps] == [
         ("Kubernetes", "missing", "required")
@@ -98,7 +98,7 @@ async def test_a_second_job_asking_the_same_atoms_is_not_linked_again(
         stats = await _round(committed_sessions, user_id, run_id)
 
     rows = await _rows(committed_sessions, run_id)
-    assert [row.fit_band for row in rows] == ["medium", "medium"]
+    assert [row.fit_band for row in rows] == ["low", "low"]
     assert len(fake.calls_for("requirement_linking")) == 1
     assert stats.llm_calls == 5
 
@@ -142,7 +142,7 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
         [card] = (await build_screen_result(session, run_id)).shortlist
 
     assert (card.fit_band, card.fit_summary) == (
-        "medium",
+        "low",
         "Meets 1 of 2 requirements; missing: Kubernetes (required)",
     )
     assert card.badges[-2:] == [

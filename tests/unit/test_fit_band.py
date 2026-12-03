@@ -37,7 +37,7 @@ def test_not_assessable_requirements_neither_help_nor_hurt():
         ((("required", "met"), ("required", "partial")), "high"),  # exactly 0.75
         ((("required", "met"), ("required", "missing"), ("unspecified", "met")), "medium"),
         ((("required", "partial"), ("required", "missing")), "low"),  # 0.25
-        ((("unspecified", "partial"),), "medium"),  # exactly 0.5
+        ((("unspecified", "partial"),), "low"),  # 0.5, just under the Medium cut (0.55)
     ],
 )
 def test_band_thresholds(pairs, band):
