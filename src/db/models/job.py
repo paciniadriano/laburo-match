@@ -94,4 +94,9 @@ class JobExtraction(Base):
     # How much of the posting the model read (the text is capped). Valid only while the text we
     # would send today has this same length: a changed cap re-extracts what it cut, nothing else.
     chars_read: Mapped[int] = mapped_column(default=0, server_default="0")
+    # The requirements of `facts` split into atoms (`RequirementSplit`), computed the first time
+    # a screening needs it. It lives on this row because it is valid exactly as long as these
+    # facts are: a new extraction is a new row, with no split yet.
+    split: Mapped[dict[str, Any] | None] = mapped_column(JSONB, default=None)
+    split_version_hash: Mapped[str] = mapped_column(default="", server_default="")
     created_at: Mapped[CreatedAt]

@@ -4,22 +4,42 @@ Only skills, experience and credentials are split: they are what the LLM later l
 CV. Languages and education are compared in code, soft skills cannot be assessed from a CV,
 and conditions (travel, own equipment) are shown apart.
 
+Like the extraction, the split describes the posting, not the user: it is computed once per
+job, stored on the extraction row it was made from, and shared by every user.
+
 The model's answer is trusted only for what it can be checked against: a group for a key that
 was never asked is dropped, and a requirement left without atoms becomes one atom of its own
 text, so nothing the posting asks for disappears from the fit.
 """
 
+import re
 from dataclasses import dataclass
 
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src import llm
+from src.app.jobs.extraction import Extracted, posting_text
+from src.config.settings import get_settings
+from src.db.models import Job, JobExtraction
+from src.llm.backend import Usage
+from src.llm.tasks import REQUIREMENT_SPLIT
+from src.llm.versioning import version_hash
 from src.models.job_facts import JobFacts, Requirement
 from src.models.requirement_split import AtomGroup, RequirementSplit
 
 SPLIT_TYPES = frozenset({"skill", "experience", "credential"})
 
 
+# Spacing, hyphens and dots change how a name is written, not what it names; "#" and "+" do
+# change it ("C#", "C++" and "C" are three languages), so they stay.
+_SPELLING = re.compile(r"[\s\-_.]+")
+
+
 def atom_key(atom: str) -> str:
-    """The form two atoms are compared in: "Type Script " and "type script" are one atom."""
-    return " ".join(atom.casefold().split())
+    """The form two atoms are compared in: "TypeScript", "typescript" and "Type Script" are one
+    atom, as are "Node.js" and "NodeJS"."""
+    return _SPELLING.sub("", atom.casefold())
 
 
 def requirements_to_split(facts: JobFacts) -> dict[str, Requirement]:
@@ -78,3 +98,51 @@ def _clean(atoms: list[str]) -> list[str]:
             seen.add(key)
             clean.append(" ".join(atom.split()))
     return clean
+
+
+@dataclass(frozen=True)
+class Split:
+    groups: dict[str, AtomGroup]  # key ("r3") -> atoms, for every requirement that is split
+    llm_called: bool
+    usage: Usage  # zero when nothing was asked of the model
+
+
+async def split_requirements(session: AsyncSession, job: Job, extracted: Extracted) -> Split:
+    """The job's requirements as atoms: stored if this extraction was already split with the
+    current prompt and model, else one LLM call whose checked answer is stored."""
+    requirements = requirements_to_split(extracted.facts)
+    if not requirements:  # nothing to link: no call, nothing to store
+        return Split({}, llm_called=False, usage=Usage())
+
+    row = _extraction_row(job, extracted)
+    current_version = version_hash(REQUIREMENT_SPLIT, get_settings())
+    stored = await session.scalar(
+        select(JobExtraction.split).where(*row, JobExtraction.split_version_hash == current_version)
+    )
+    if stored is not None:
+        groups = RequirementSplit.model_validate(stored).groups
+        return Split({group.key: group for group in groups}, llm_called=False, usage=Usage())
+
+    result = await llm.run(REQUIREMENT_SPLIT.name, split_input(requirements))
+    assert isinstance(result.output, RequirementSplit)
+    verified = verify_split(requirements, result.output)
+    # Two workers may split the same job at once: both answers are valid, the last one stays.
+    await session.execute(
+        update(JobExtraction)
+        .where(*row)
+        .values(
+            split=RequirementSplit(groups=list(verified.groups.values())).model_dump(mode="json"),
+            split_version_hash=result.version_hash,
+        )
+    )
+    return Split(verified.groups, llm_called=True, usage=result.usage)
+
+
+def _extraction_row(job: Job, extracted: Extracted) -> tuple:
+    """The conditions that name the stored extraction these facts came from."""
+    return (
+        JobExtraction.job_id == job.id,
+        JobExtraction.version_hash == extracted.version_hash,
+        JobExtraction.content_hash == job.content_hash,
+        JobExtraction.chars_read == len(posting_text(job)),
+    )

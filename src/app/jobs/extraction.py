@@ -27,6 +27,7 @@ class Extracted:
     facts: JobFacts  # already verified against the posting text
     from_cache: bool
     usage: Usage  # zero when it came from the cache
+    version_hash: str  # with the job's content hash and text length, names the stored row
 
 
 def posting_text(job: Job) -> str:
@@ -53,7 +54,12 @@ async def extract_job_facts(session: AsyncSession, job: Job) -> Extracted:
         )
     )
     if cached is not None:
-        return Extracted(JobFacts.model_validate(cached), from_cache=True, usage=Usage())
+        return Extracted(
+            JobFacts.model_validate(cached),
+            from_cache=True,
+            usage=Usage(),
+            version_hash=current_version,
+        )
 
     result = await llm.run(JOB_EXTRACTION.name, text)
     assert isinstance(result.output, JobFacts)
@@ -72,4 +78,4 @@ async def extract_job_facts(session: AsyncSession, job: Job) -> Extracted:
         )
         .on_conflict_do_nothing()
     )
-    return Extracted(facts, from_cache=False, usage=result.usage)
+    return Extracted(facts, from_cache=False, usage=result.usage, version_hash=result.version_hash)

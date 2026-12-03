@@ -20,7 +20,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] Re-extract the eligibility eval set (user runs `make eval DATASET=eligibility`, ~$0.01); gate must still PASS. Measure required counts per job (laundry-list decision) and `works_for_client` hits on the recorded set if cheap.
 
 ### 5.2 `requirement_split` task
-- [ ] New LLM task (`src/llm/prompts/requirement_split.py`, registry in `src/llm/tasks.py`), output per requirement `{combinator, atoms[]}`; port from spike `split.py` (orphan `spikes` branch). Stored next to the extraction (`job_extractions.split JSONB`, `split_version_hash`; Alembic migration), computed once per job. Only for skill/experience/credential types.
+- [x] New LLM task (`src/llm/prompts/requirement_split.py`, registry in `src/llm/tasks.py`), output per requirement `{combinator, atoms[]}`; port from spike `split.py` (orphan `spikes` branch). Stored next to the extraction (`job_extractions.split JSONB`, `split_version_hash`; Alembic migration), computed once per job. Only for skill/experience/credential types.
 
 ### 5.3 Code-only types
 - [ ] `src/app/matching/code_types.py`: language (CEFR compare via `config/data/levels.py`; self-assessed noted), education (ordinal scale; "or equivalent experience" + enough years → met), soft → `not_assessable`, condition → shown apart. Unit tests from spike `levels.py` cases.

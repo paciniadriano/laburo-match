@@ -82,5 +82,11 @@ def test_repeated_atoms_and_spacing_are_cleaned_and_a_repeated_key_keeps_its_fir
     assert verified.groups["r0"] == AtomGroup(key="r0", combinator="any", atoms=["React", "Vue 3"])
 
 
-def test_atoms_compare_ignoring_case_and_spacing():
-    assert atom_key("  Type   Script ") == atom_key("type script") == "type script"
+def test_atoms_compare_ignoring_case_spacing_hyphens_and_dots():
+    assert atom_key("TypeScript") == atom_key("typescript") == atom_key(" Type Script ")
+    assert atom_key("Node.js") == atom_key("NodeJS") == atom_key("node-js")
+    assert atom_key("CI/CD") != atom_key("CICD")  # a slash is not just spelling
+
+
+def test_symbols_that_name_a_different_language_are_kept():
+    assert len({atom_key("C#"), atom_key("C++"), atom_key("C")}) == 3
