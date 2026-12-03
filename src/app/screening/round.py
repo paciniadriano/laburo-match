@@ -16,10 +16,10 @@ from uuid import UUID
 import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.profile.store import JudgingProfile
 from src.app.screening.claims import claim_jobs, release_after_cancel
 from src.app.screening.results import record_failure
 from src.app.screening.screen import ScreenStats, screen_one
-from src.models.profile import Constraints
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ async def screen_round(
     sessions: async_sessionmaker[AsyncSession],
     run_id: UUID,
     user_id: UUID,
-    constraints: Constraints,
+    judging: JudgingProfile,
     judged_hash: str,
     limits: RoundLimits,
     now: datetime,
@@ -87,7 +87,7 @@ async def screen_round(
                     try:
                         results.append(
                             await screen_one(
-                                sessions, run_id, job_id, constraints, judged_hash, now
+                                sessions, run_id, user_id, job_id, judging, judged_hash, now
                             )
                         )
                     except Exception as error:

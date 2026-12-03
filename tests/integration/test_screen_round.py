@@ -10,12 +10,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.profile.store import load_judging_profile
 from src.app.screening import screen as screen_module
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.db.models import Job, Profile, RunJob
+from src.db.models import Job, RunJob
 from src.llm import use_backend
-from src.models.profile import Constraints
 from tests.factories import queue_run
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
 from tests.fakes.probe_llm import ProbeLLM
@@ -42,10 +42,9 @@ async def _round(
     max_jobs: int = 100,
 ) -> ScreenStats:
     async with sessions() as session:
-        profile = await session.get_one(Profile, user_id)
-    constraints = Constraints.model_validate(profile.constraints)
+        judging = await load_judging_profile(session, user_id)
     limits = RoundLimits(seconds, workers, max_jobs, stale_after_seconds=300)
-    return await screen_round(sessions, run_id, user_id, constraints, JUDGED, limits, NOW)
+    return await screen_round(sessions, run_id, user_id, judging, JUDGED, limits, NOW)
 
 
 async def _rows(sessions: Sessions, run_id: UUID) -> dict[str, RunJob]:

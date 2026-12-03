@@ -1,0 +1,95 @@
+"""Match one job against one user: split, link, level, then band, seniority and gaps.
+
+The two LLM steps are cached: the split once per job for every user, each atom's links once per
+user for every job. A job whose atoms were all seen before costs no call. Everything after the
+links is code, computed from today's evidence.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.app.jobs.extraction import Extracted
+from src.app.matching.atom_links import link_atoms
+from src.app.matching.band import CREDIT, FitBand, fit_band
+from src.app.matching.match import atom_needs, level_requirements, professional_years
+from src.app.matching.seniority import SeniorityBadge, seniority_badge
+from src.app.matching.split import split_requirements
+from src.db.models import Evidence, Job
+from src.llm.backend import Usage
+from src.models.job_facts import Requirement
+from src.models.matching import Gap, RequirementLevel
+from src.models.profile import Seniority
+
+
+@dataclass(frozen=True)
+class JobMatch:
+    band: FitBand | None
+    seniority: SeniorityBadge | None
+    gaps: list[Gap]
+    met: int  # scored requirements fully met
+    scored: int  # requirements that count for the band (not soft skills or conditions)
+    llm_calls: int = 0
+    usage: Usage = Usage()
+
+
+async def match_job(
+    session: AsyncSession,
+    user_id: UUID,
+    job: Job,
+    extracted: Extracted,
+    evidence: Sequence[Evidence],
+    seniority: Seniority | None,
+    today: date,
+) -> JobMatch:
+    """`evidence` is the user's active evidence; `seniority` the level they confirmed."""
+    requirements = extracted.facts.requirements
+    split = await split_requirements(session, job, extracted)
+    needs = atom_needs(requirements, split.groups)
+    linked = await link_atoms(session, user_id, needs, evidence, today) if needs else None
+    links = linked.links if linked else {}
+    levels = level_requirements(requirements, split.groups, links, evidence, today)
+
+    scored = [level for level in levels if level.level in CREDIT]
+    badge = seniority_badge(
+        extracted.facts.seniority, requirements, seniority, professional_years(evidence, today)
+    )
+    return JobMatch(
+        band=fit_band(requirements, levels),
+        seniority=badge,
+        gaps=gap_entries(requirements, levels),
+        met=sum(level.level == "met" for level in scored),
+        scored=len(scored),
+        llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
+        usage=split.usage + (linked.usage if linked else Usage()),
+    )
+
+
+_NECESSITY_ORDER = {"required": 0, "unspecified": 1, "nice_to_have": 2}
+_LEVEL_ORDER = {"missing": 0, "partial": 1}
+
+
+def gap_entries(
+    requirements: Sequence[Requirement], levels: Sequence[RequirementLevel]
+) -> list[Gap]:
+    """The requirements not fully met, the ones that matter most first: required before
+    unspecified before nice to have, missing before partial, then the posting's order."""
+    gaps = [
+        Gap(
+            text=requirement.text,
+            required=requirement.required,
+            level=level.level,
+            reason=level.reason,
+            gap_size=level.gap_size,
+            min_years=requirement.min_years,
+            years=level.years,
+            qualifier=requirement.qualifier,
+        )
+        for requirement, level in zip(requirements, levels, strict=True)
+        if level.level in ("partial", "missing")
+    ]
+    # sorted() is stable: within the same necessity and level, the posting's order stays.
+    return sorted(gaps, key=lambda gap: (_NECESSITY_ORDER[gap.required], _LEVEL_ORDER[gap.level]))

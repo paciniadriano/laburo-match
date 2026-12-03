@@ -1,0 +1,125 @@
+"""Matching inside a screening round: band, seniority, counts and gaps saved on `run_jobs`.
+
+The model is a strict `FakeLLM`: any call not scripted fails, so "this job was not matched" and
+"this atom was not linked again" are checked by omission. One worker keeps the calls in order.
+"""
+
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.app.profile.store import load_judging_profile
+from src.app.screening.round import RoundLimits, screen_round
+from src.app.screening.screen import ScreenStats
+from src.db.models import RunJob
+from src.llm import use_backend
+from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
+from src.models.requirement_split import AtomGroup, RequirementSplit
+from tests.factories import make_facts, make_requirement, make_restriction, queue_run
+from tests.fakes.fake_llm import FakeLLM
+from tests.fakes.latam_llm import LATAM_BODY
+
+NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
+Sessions = async_sessionmaker[AsyncSession]
+
+# Asks for React (the sample CV shows it in use since 2019: E5), Kubernetes (absent) and a
+# soft skill, which is never scored; and an intern, which every user with a level is above.
+OPEN_JOB = make_facts(
+    restrictions=[make_restriction()],
+    requirements=[
+        make_requirement(text="React", min_years=3),
+        make_requirement(text="Kubernetes"),
+        make_requirement(text="Teamwork", type="soft"),
+    ],
+    seniority=["intern"],
+)
+SPLIT = RequirementSplit(
+    groups=[
+        AtomGroup(key="r0", combinator="all", atoms=["React"]),
+        AtomGroup(key="r1", combinator="all", atoms=["Kubernetes"]),
+    ]
+)
+LINKS = AtomLinking(
+    results=[
+        AtomAnswer(atom_id="a1", links=[EvidenceLink(evidence_id="E5", relation="direct")]),
+        AtomAnswer(atom_id="a2", links=[]),
+    ]
+)
+
+
+async def _round(sessions: Sessions, user_id: UUID, run_id: UUID) -> ScreenStats:
+    async with sessions() as session:
+        judging = await load_judging_profile(session, user_id)
+    limits = RoundLimits(seconds=30, workers=1, max_jobs=100, stale_after_seconds=300)
+    return await screen_round(sessions, run_id, user_id, judging, "judged", limits, NOW)
+
+
+async def _rows(sessions: Sessions, run_id: UUID) -> list[RunJob]:
+    async with sessions() as session:
+        return list(await session.scalars(select(RunJob).where(RunJob.run_id == run_id)))
+
+
+async def test_an_open_job_gets_its_band_counts_seniority_and_gaps(committed_sessions: Sessions):
+    user_id, run_id = await queue_run(committed_sessions, 1, lambda n: LATAM_BODY)
+    fake = FakeLLM()
+    fake.script("job_extraction", OPEN_JOB)
+    fake.script("requirement_split", SPLIT)
+    fake.script("requirement_linking", LINKS)
+
+    with use_backend(fake):
+        stats = await _round(committed_sessions, user_id, run_id)
+
+    [row] = await _rows(committed_sessions, run_id)
+    assert row.eligibility == "eligible"
+    # React met (required, 2) + Kubernetes missing (required, 2) = 2 of 4: medium; the soft
+    # skill does not count.
+    assert (row.fit_band, row.requirements_met, row.requirements_scored) == ("medium", 1, 2)
+    assert row.seniority_fit == "over"
+    assert [(gap["text"], gap["level"], gap["required"]) for gap in row.gaps] == [
+        ("Kubernetes", "missing", "required")
+    ]
+    assert stats.llm_calls == 3  # extraction, split, linking
+
+
+async def test_a_second_job_asking_the_same_atoms_is_not_linked_again(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    fake = FakeLLM()
+    fake.script("job_extraction", OPEN_JOB, OPEN_JOB)
+    fake.script("requirement_split", SPLIT, SPLIT)  # the split is per job
+    fake.script("requirement_linking", LINKS)  # the links are per user: one call for both
+
+    with use_backend(fake):
+        stats = await _round(committed_sessions, user_id, run_id)
+
+    rows = await _rows(committed_sessions, run_id)
+    assert [row.fit_band for row in rows] == ["medium", "medium"]
+    assert len(fake.calls_for("requirement_linking")) == 1
+    assert stats.llm_calls == 5
+
+
+async def test_a_job_the_user_cannot_apply_to_is_not_matched(committed_sessions: Sessions):
+    us_only = {"body": "[description]\nRemote, US residents only. Build user interfaces."}
+    user_id, run_id = await queue_run(committed_sessions, 1, lambda n: us_only)
+    fake = FakeLLM()
+    restriction = make_restriction(
+        quotes=["Remote, US residents only"], places=["United States"], place_scope="countries"
+    )
+    # Unscripted split or linking calls would fail the round's job.
+    fake.script("job_extraction", OPEN_JOB.model_copy(update={"restrictions": [restriction]}))
+
+    with use_backend(fake):
+        stats = await _round(committed_sessions, user_id, run_id)
+
+    [row] = await _rows(committed_sessions, run_id)
+    assert (row.status, row.eligibility) == ("done", "not_eligible")
+    assert (row.fit_band, row.seniority_fit, row.gaps, row.requirements_scored) == (
+        None,
+        None,
+        [],
+        0,
+    )
+    assert stats.llm_calls == 1

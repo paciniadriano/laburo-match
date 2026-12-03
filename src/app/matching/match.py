@@ -8,6 +8,7 @@ measures exactly what the cards show.
 from collections.abc import Mapping, Sequence
 from datetime import date
 
+from src.app.matching.atom_links import AtomNeed
 from src.app.matching.code_types import CODE_TYPES, code_level
 from src.app.matching.levels import atom_level, requirement_level
 from src.app.matching.split import atom_key, requirement_key
@@ -39,8 +40,7 @@ def level_requirements(
         if requirement.type in CODE_TYPES:
             levels.append(code_level(requirement, active, work_years))
             continue
-        key = requirement_key(index)
-        group = groups.get(key) or AtomGroup(key=key, combinator="all", atoms=[requirement.text])
+        group = group_of(index, requirement, groups)
         atoms = [
             atom_level(
                 links.get(atom_key(atom), []),
@@ -53,6 +53,29 @@ def level_requirements(
         ]
         levels.append(requirement_level(group.combinator, atoms))
     return levels
+
+
+def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:
+    """The atoms of one requirement; one atom of its own text when the split lacks it."""
+    key = requirement_key(index)
+    return groups.get(key) or AtomGroup(key=key, combinator="all", atoms=[requirement.text])
+
+
+def atom_needs(
+    requirements: Sequence[Requirement], groups: Mapping[str, AtomGroup]
+) -> dict[str, AtomNeed]:
+    """Every atom the job's linked requirements use, once, with the most years any of them
+    asks with it: a `met` reused from the cache must hold for the most demanding one."""
+    needs: dict[str, AtomNeed] = {}
+    for index, requirement in enumerate(requirements):
+        if requirement.type in CODE_TYPES:
+            continue
+        for atom in group_of(index, requirement, groups).atoms:
+            key = atom_key(atom)
+            known = needs.get(key)
+            years = max(requirement.min_years, known.min_years if known else 0.0)
+            needs[key] = AtomNeed(text=known.text if known else atom, min_years=years)
+    return needs
 
 
 def professional_years(evidence: Sequence[Evidence], today: date) -> float:

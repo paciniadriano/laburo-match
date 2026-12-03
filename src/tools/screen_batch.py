@@ -55,9 +55,7 @@ async def screen_batch_tool(
         stale_after_seconds=settings.claim_stale_seconds,
     )
     started = anyio.current_time()
-    stats = await screen_round(
-        sessions, run.id, user_id, judging.constraints, judged_hash, limits, now
-    )
+    stats = await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
     # 3. Record what this call did and report the best jobs judged so far.

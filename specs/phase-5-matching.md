@@ -36,7 +36,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] Grow datasets (decision 7), labels before running; user reviews the doubtful ones. Qualifier rule ("advanced" lowers to `partial`?) decided here with the data, not before. Decided: a qualifier lowers only a `mention` to `partial` (4f772ff). Dev result after four prompt rounds (5a96fc4, run 20261203-035950): accuracy 93–96 %, identical level 90 %, gate FAIL by 1 false `met` in 1 of 3 runs (p07-r11, a nice-to-have whose generic "customer-facing engineering role" atom flipped 1/3, 3/3, 0/3, 1/3 across rounds). Prompt tuning on dev stopped there (user decision): the gate is not lowered and is judged again at 5.11.
 
 ### 5.6 Matching in screening: band, seniority, card
-- [ ] `screen_one` runs split + linking + levels for `eligible`/`doubtful` jobs; `run_jobs.fit_band`, `gaps`, `flags` filled.
+- [x] `screen_one` runs split + linking + levels for `eligible`/`doubtful` jobs; `run_jobs.fit_band`, `gaps`, `seniority_fit`, `requirements_met`/`requirements_scored` filled (migration c3e7a9d1f5b8).
 - [ ] Fit band (`src/app/matching/band.py`): credit met 1 / partial 0.5 / missing 0; weight required 2 / unspecified 1 / nice 0.5; soft and condition excluded; High ≥ 0.75, Medium ≥ 0.45, else Low; any missing required caps at Medium; no scoreable requirement → no band. Thresholds are constants, checked on the dev postings.
 - [ ] Seniority badge (job words + required years vs profile seniority + total experience years).
 - [ ] Card: fit band, one-line pro/con, badges (flags, qualifiers, seniority). Order: eligibility → band → age (title relevance only as tiebreak) in `report.py` and `listing.py`.

@@ -20,3 +20,17 @@ class RequirementLevel(BaseModel):
     # Labels of similar but different items: an argument the user can make, never coverage.
     related: list[str] = []
     self_assessed: bool = False  # a language level the user stated, not a certificate
+
+
+class Gap(BaseModel):
+    """A scored requirement the user does not fully meet, as stored on `run_jobs.gaps` and
+    shown on the card; `explain_match` recomputes the full table from today's evidence."""
+
+    text: str  # the requirement in English, as extracted
+    required: Literal["required", "nice_to_have", "unspecified"]
+    level: Literal["partial", "missing"]
+    reason: str  # the level's reason code ("years_short", "no_evidence"...)
+    gap_size: GapSize = ""
+    min_years: float = 0  # years the posting asks; 0 = none
+    years: float | None = None  # years counted for the user, when years were compared
+    qualifier: str = ""  # "advanced", "strong"...: shown as a badge

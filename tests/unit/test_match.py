@@ -1,9 +1,11 @@
 from datetime import date
 from typing import Any
 
-from src.app.matching.match import level_requirements, professional_years
+from src.app.matching.job_match import gap_entries
+from src.app.matching.match import atom_needs, level_requirements, professional_years
 from src.db.models import Evidence
 from src.models.atom_linking import EvidenceLink
+from src.models.matching import RequirementLevel
 from src.models.requirement_split import AtomGroup
 from tests.factories import make_requirement
 
@@ -85,3 +87,47 @@ def test_the_requirement_qualifier_reaches_the_atoms():
     )
 
     assert (plain.level, strong.level) == ("met", "partial")
+
+
+def test_atom_needs_lists_each_atom_once_with_the_most_years_asked():
+    requirements = [
+        make_requirement(text="React or Vue", min_years=2),
+        make_requirement(text="Senior React", min_years=5),
+        make_requirement(text="English", type="language", language="en"),  # compared in code
+        make_requirement(text="GraphQL"),  # the split lacks it: its own text is the atom
+    ]
+    groups = {
+        "r0": AtomGroup(key="r0", combinator="any", atoms=["React", "Vue"]),
+        "r1": AtomGroup(key="r1", combinator="all", atoms=["react"]),
+    }
+
+    needs = atom_needs(requirements, groups)
+
+    assert {key: (need.text, need.min_years) for key, need in needs.items()} == {
+        "react": ("React", 5),  # first spelling seen, most years of the two requirements
+        "vue": ("Vue", 2),
+        "graphql": ("GraphQL", 0),
+    }
+
+
+def test_gaps_put_what_matters_most_first():
+    requirements = [
+        make_requirement(text="Figma", required="nice_to_have"),
+        make_requirement(text="Docker", required="required"),
+        make_requirement(text="React", required="required"),
+        make_requirement(text="Kubernetes", required="required"),
+        make_requirement(text="AWS", required="unspecified"),
+        make_requirement(text="Teamwork", type="soft"),
+    ]
+    levels = [
+        RequirementLevel(level="missing", reason="no_evidence"),
+        RequirementLevel(level="partial", reason="weak_mention"),
+        RequirementLevel(level="met", reason="shown_in_use"),  # met: not a gap
+        RequirementLevel(level="missing", reason="no_evidence"),
+        RequirementLevel(level="missing", reason="no_evidence"),
+        RequirementLevel(level="not_assessable", reason="soft_skill"),  # never a gap
+    ]
+
+    gaps = gap_entries(requirements, levels)
+
+    assert [gap.text for gap in gaps] == ["Kubernetes", "Docker", "AWS", "Figma"]
