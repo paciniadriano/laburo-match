@@ -40,6 +40,7 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 - Remotive and other sources whose API terms do not fit a multi-user server.
 - Multiple profiles per user (e.g. frontend vs AI CVs).
 - Short per-user job numbers ("#47") instead of run-scoped positions.
+- An apply link written inside a posting's text (a company form or ATS URL) as an extraction field, verified verbatim like `apply_email`; today only the email is extracted, so such a job's route is the source's link. Add it with the next extraction change, since changing the schema re-extracts every job.
 - Interview preparation from job + gaps.
 - OCR / vision for scanned CVs; DOCX CVs.
 - FastMCP 4 upgrade.
