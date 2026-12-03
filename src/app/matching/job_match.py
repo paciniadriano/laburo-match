@@ -87,6 +87,7 @@ def gap_entries(
             min_years=requirement.min_years,
             years=level.years,
             qualifier=requirement.qualifier,
+            missing=level.missing,
         )
         for requirement, level in zip(requirements, levels, strict=True)
         if level.level in ("partial", "missing")

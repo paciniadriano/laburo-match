@@ -3,15 +3,17 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.app.matching.card_text import fit_badges, fit_summary
+from src.app.matching.common_gaps import common_gaps
 from src.config.constants import SHORTLIST_SIZE
 from src.core.job_order import most_useful_first
-from src.db.models import Job, RunJob
+from src.db.models import Job, RunJob, SearchRun
 from src.models.matching import Gap
 from src.models.screening import JobCard, ScreenBatchResult
 from src.sources.registry import source_label
@@ -70,7 +72,16 @@ async def build_screen_result(
         ),
         RunJob.eligibility,
     )
+    open_jobs = await _open_jobs(session, run_id, target_roles, cutoffs or {})
+    gaps = common_gaps(
+        [Gap.model_validate(gap) for gap in run_job.gaps] for run_job, _ in open_jobs
+    )
     hint = _hint_partial(remaining) if remaining else _HINT_DONE
+    if gaps:
+        hint += (
+            " Ask the common_gaps questions once, together with the profile questions; what the "
+            "user has goes to update_profile as evidence, and the next search judges again."
+        )
     if source_warnings:  # the jobs it could not confirm are left out of the shortlist
         hint += (
             f" Some jobs could not be confirmed with their source: {'; '.join(source_warnings)}."
@@ -81,19 +92,23 @@ async def build_screen_result(
         failed=failed,
         remaining=remaining,
         next_step_hint=hint,
-        shortlist=await _shortlist(session, run_id, target_roles, cutoffs or {}),
+        shortlist=[_card(run_job, job) for run_job, job in open_jobs[:SHORTLIST_SIZE]],
         eligible_total=totals.get("eligible", 0),
         doubtful_total=totals.get("doubtful", 0),
         discarded=await _discarded(session, run_id, totals.get("not_eligible", 0)),
         profile_questions=await _profile_questions(session, run_id),
+        common_gaps=gaps,
+        new_since_last_search=await _new_since_last_search(session, run_id),
         disclaimer=DISCLAIMER,
     )
 
 
-async def _shortlist(
+async def _open_jobs(
     session: AsyncSession, run_id: UUID, target_roles: tuple[str, ...], cutoffs: Cutoffs
-) -> list[JobCard]:
-    """In the order of `core.job_order`; the search's own order settles a last tie."""
+) -> list[tuple[RunJob, Job]]:
+    """The judged jobs the user may apply to and their source still lists, in the order of
+    `core.job_order`; the search's own order settles a last tie. The shortlist is the head of
+    this list; the common gaps count over all of it."""
     rows = await session.execute(
         select(RunJob, Job)
         .join(Job, Job.id == RunJob.job_id)
@@ -116,8 +131,7 @@ async def _shortlist(
         for run_job, job in rows.all()
         if still_listed(job.source, job.last_seen_at, cutoffs)
     ]
-    best = sorted(listed, key=order)
-    return [_card(run_job, job) for run_job, job in best[:SHORTLIST_SIZE]]
+    return sorted(listed, key=order)
 
 
 def _card(run_job: RunJob, job: Job) -> JobCard:
@@ -153,6 +167,39 @@ async def _discarded(session: AsyncSession, run_id: UUID, not_eligible: int) -> 
     if not_eligible:
         counts["not_eligible"] = not_eligible
     return counts
+
+
+async def _new_since_last_search(session: AsyncSession, run_id: UUID) -> int | None:
+    """Open jobs of this run that no other run of the user had judged; None when the user has
+    no earlier search to compare with. A job judged again because the profile changed is not
+    new, and one an earlier search left in its queue unjudged is: the user never saw it."""
+    run = await session.get_one(SearchRun, run_id)
+    earlier_search = await session.scalar(
+        select(
+            exists().where(
+                SearchRun.user_id == run.user_id,
+                SearchRun.kind == "search",
+                SearchRun.id != run_id,
+            )
+        )
+    )
+    if not earlier_search:
+        return None
+    other = aliased(RunJob)
+    judged_before = exists().where(
+        other.user_id == run.user_id,
+        other.job_id == RunJob.job_id,
+        other.run_id != run_id,
+        other.status == "done",
+    )
+    return await session.scalar(
+        select(func.count()).where(
+            RunJob.run_id == run_id,
+            RunJob.status == "done",
+            RunJob.eligibility.in_(("eligible", "doubtful")),
+            ~judged_before,
+        )
+    )
 
 
 async def _profile_questions(session: AsyncSession, run_id: UUID) -> list[str]:

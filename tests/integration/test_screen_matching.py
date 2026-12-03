@@ -82,6 +82,7 @@ async def test_an_open_job_gets_its_band_counts_seniority_and_gaps(committed_ses
     assert [(gap["text"], gap["level"], gap["required"]) for gap in row.gaps] == [
         ("Kubernetes", "missing", "required")
     ]
+    assert row.gaps[0]["missing"] == ["Kubernetes"]  # the part a review question can ask about
     assert stats.llm_calls == 3  # extraction, split, linking
 
 
@@ -101,6 +102,24 @@ async def test_a_second_job_asking_the_same_atoms_is_not_linked_again(
     assert [row.fit_band for row in rows] == ["low", "low"]
     assert len(fake.calls_for("requirement_linking")) == 1
     assert stats.llm_calls == 5
+
+
+async def test_a_part_missing_in_two_open_jobs_is_asked_once_at_the_review(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    fake = FakeLLM()
+    fake.script("job_extraction", OPEN_JOB, OPEN_JOB)
+    fake.script("requirement_split", SPLIT, SPLIT)
+    fake.script("requirement_linking", LINKS)
+
+    with use_backend(fake):
+        await _round(committed_sessions, user_id, run_id)
+    async with committed_sessions() as session:
+        result = await build_screen_result(session, run_id)
+
+    assert [(gap.item, gap.missing_in) for gap in result.common_gaps] == [("Kubernetes", 2)]
+    assert "common_gaps" in result.next_step_hint
 
 
 async def test_a_job_the_user_cannot_apply_to_is_not_matched(committed_sessions: Sessions):

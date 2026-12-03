@@ -3,6 +3,11 @@
 # Cards in the shortlist returned by the call that finishes a run.
 SHORTLIST_SIZE = 10
 
+# A part the CV does not show becomes a question when at least this many of the user's open jobs
+# ask for it; at most this many such questions per review, the most common first.
+COMMON_GAP_MIN_JOBS = 2
+MAX_COMMON_GAPS = 5
+
 # Posting text is cut here before it reaches the LLM (cost and prompt-injection surface).
 JOB_TEXT_MAX_CHARS = 30_000
 

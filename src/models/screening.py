@@ -23,6 +23,14 @@ class JobCard(BaseModel):
     posted_at: datetime | None
 
 
+class CommonGap(BaseModel):
+    """Something several of the user's open jobs ask for and the CV does not show."""
+
+    item: str  # "Kubernetes", or alternatives together: "React or Vue"
+    missing_in: int  # open jobs of this search that ask for it
+    question: str  # ready to ask; the answer goes to `update_profile` as evidence
+
+
 class ScreenBatchResult(BaseModel):
     """Every call returns the best jobs judged so far; `partial` while some are not checked yet.
 
@@ -40,4 +48,7 @@ class ScreenBatchResult(BaseModel):
     doubtful_total: int = 0
     discarded: dict[str, int] = {}  # by reason, including "not_eligible"
     profile_questions: list[str] = []  # aggregated: asked once, not job by job
+    common_gaps: list[CommonGap] = []  # asked once, with the profile questions
+    # Open jobs no earlier search of this user had judged; None on the user's first search.
+    new_since_last_search: int | None = None
     disclaimer: str = ""

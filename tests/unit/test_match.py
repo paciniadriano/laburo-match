@@ -60,6 +60,31 @@ def test_a_requirement_without_a_split_is_one_atom_and_an_unlinked_atom_is_missi
     assert level.level == "missing"
 
 
+def test_the_parts_without_evidence_are_what_the_user_can_be_asked_about():
+    """In `all` each uncovered atom counts alone; in `any` the alternatives are missing only
+    together, as one part; a partly covered `any` asks nothing; a code type has no atoms."""
+    requirements = [
+        make_requirement(text="React, Kubernetes and Terraform"),
+        make_requirement(text="Vue or Angular"),
+        make_requirement(text="React or Svelte"),
+        make_requirement(text="English", type="language", language="en", cefr="C1"),
+    ]
+    groups = {
+        "r0": AtomGroup(key="r0", combinator="all", atoms=["React", "Kubernetes", "Terraform"]),
+        "r1": AtomGroup(key="r1", combinator="any", atoms=["Vue", "Angular"]),
+        "r2": AtomGroup(key="r2", combinator="any", atoms=["React", "Svelte"]),
+    }
+
+    levels = level_requirements(requirements, groups, {"react": DIRECT_REACT}, EVIDENCE, TODAY)
+
+    assert [level.missing for level in levels] == [
+        ["Kubernetes", "Terraform"],
+        ["Vue or Angular"],
+        [],
+        [],
+    ]
+
+
 def test_equivalent_experience_weighs_every_paid_job_once():
     # 2018-12 to today with the overlap counted once: 8 years.
     assert round(professional_years(EVIDENCE, TODAY)) == 8

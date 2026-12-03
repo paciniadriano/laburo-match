@@ -51,8 +51,21 @@ def level_requirements(
             )
             for atom in group.atoms
         ]
-        levels.append(requirement_level(group.combinator, atoms))
+        level = requirement_level(group.combinator, atoms)
+        levels.append(level.model_copy(update={"missing": missing_parts(group, atoms)}))
     return levels
+
+
+def missing_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[str]:
+    """The atoms of one requirement that have no evidence at all. In an `any` requirement one
+    covered alternative is enough, so its parts are missing only together, as one question
+    ("React or Vue"): asking for React alone would ask for more than the posting does."""
+    missing = [
+        atom for atom, level in zip(group.atoms, atoms, strict=True) if level.level == "missing"
+    ]
+    if group.combinator == "any":
+        return [" or ".join(group.atoms)] if len(missing) == len(group.atoms) else []
+    return missing
 
 
 def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:
