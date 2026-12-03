@@ -26,10 +26,10 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] `src/app/matching/code_types.py`: language (CEFR compare via `config/data/levels.py`; self-assessed noted), education (ordinal scale; "or equivalent experience" + enough years → met), soft → `not_assessable`, condition → shown apart. Unit tests from spike `levels.py` cases.
 
 ### 5.4 Linking, levels, cache
-- [ ] `requirement_linking` task (port `link_atoms.py`): system prompt (stable) → user's evidence block (names + quotes, no dates/years/strength; stable per user, so provider-cached) → atoms last. One-line invented examples incl. "SQL" ← "MySQL": `direct`.
-- [ ] Levels in code (`src/app/matching/levels.py`, port spike `levels.py`): §11.4 table, union of intervals reusing `src/app/profile/periods.py`, weak never `met`, `all`/`any` combination.
-- [ ] `atom_links` table + `evidence_set_hash` (labels, names, quotes, strength, periods, `based_on`, active); a skill's "content hash" includes its `based_on` items, so a corrected job invalidates its skills' `met` reuse. Unknown evidence IDs dropped and flagged.
-- [ ] Integration tests: hit, miss, `met` reuse after an unrelated added item, no reuse after a linked item changed or deactivated.
+- [x] `requirement_linking` task (port `link_atoms.py`): system prompt (stable) → user's evidence block (names + quotes, no dates/years/strength; stable per user, so provider-cached) → atoms last. One-line invented examples incl. "SQL" ← "MySQL": `direct`.
+- [x] Levels in code (`src/app/matching/levels.py`, port spike `levels.py`): §11.4 table, union of intervals reusing `src/app/profile/periods.py`, weak never `met`, `all`/`any` combination.
+- [x] `atom_links` table keyed by the hash of the evidence as the model sees it (no years in `atom_key`, levels never cached: a corrected job changes its skills' levels without a call). Unknown evidence IDs dropped and counted.
+- [x] Integration tests: hit, miss, `met` reuse after an unrelated added item, no reuse after a linked item changed or deactivated.
 
 ### 5.5 Matching eval (dev)
 - [ ] `evals/suites/matching.py` + `SUITES` line: hand requirements → split → link → level against labels; metrics: false-`met` (gate: 0 on non-excluded items), level accuracy, identical-level rate over 3 runs, split stability. Port the spike's `evaluate.py`.
