@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from src.core.job_order import most_useful_first
@@ -7,7 +8,7 @@ NEW = datetime(2026, 12, 2, tzinfo=UTC)
 OLD = datetime(2026, 11, 20, tzinfo=UTC)
 
 
-def _sorted(jobs: list[tuple[str, str, str | None, datetime | None, str]]) -> list[str]:
+def _sorted(jobs: Sequence[tuple[str, str, str | None, datetime | None, str]]) -> list[str]:
     """Each job is (name, eligibility, band, posted_at, title); returns the names in order."""
     ordered = sorted(jobs, key=lambda j: most_useful_first(j[1], j[2], j[3], j[4], ROLES))
     return [name for name, *_ in ordered]
