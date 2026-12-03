@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from src.config.settings import get_settings
-from src.core.errors import LLMOutputError
+from src.core.errors import LLMOutputError, LLMOutputTruncatedError
 from src.llm.backend import LLMBackend, Usage
 from src.llm.messages import build_messages
 from src.llm.tasks import get_task
@@ -50,7 +50,8 @@ class LLMResult:
 async def run(task_name: str, variable_input: str) -> LLMResult:
     """Run one registered task on one piece of (untrusted) input.
 
-    If the model's output does not validate, it gets exactly one more try, shown what was wrong.
+    If the model's output does not validate, it gets exactly one more try, shown what was wrong,
+    unless it was cut at the task's output cap: then it fails at once.
     """
     task = get_task(task_name)
     settings = get_settings()
@@ -71,6 +72,8 @@ async def run(task_name: str, variable_input: str) -> LLMResult:
                 model=model,
                 version_hash=version_hash(task, settings),
             )
+        if response.truncated:
+            raise LLMOutputTruncatedError(task_name)
         error = response.error
         messages = [
             *messages,

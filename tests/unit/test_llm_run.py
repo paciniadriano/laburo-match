@@ -1,10 +1,10 @@
 import pytest
 
 from src import llm
-from src.core.errors import LLMOutputError
+from src.core.errors import LLMOutputError, LLMOutputTruncatedError
 from src.models.job_facts import JobFacts
 from tests.factories import make_facts
-from tests.fakes.fake_llm import FakeLLM, InvalidOutput, UnscriptedLLMCall
+from tests.fakes.fake_llm import FakeLLM, InvalidOutput, TruncatedOutput, UnscriptedLLMCall
 
 
 async def test_run_returns_the_scripted_output_with_usage_and_version(fake_llm: FakeLLM):
@@ -46,6 +46,15 @@ async def test_two_invalid_answers_stop_after_two_calls(fake_llm: FakeLLM):
 
     assert raised.value.error_code == "LLM_OUTPUT_INVALID"
     assert len(fake_llm.calls) == 2  # never loops; the third scripted answer is not used
+
+
+async def test_an_answer_cut_at_the_output_cap_is_not_retried(fake_llm: FakeLLM):
+    fake_llm.script("job_extraction", TruncatedOutput(), make_facts())
+
+    with pytest.raises(LLMOutputTruncatedError):
+        await llm.run("job_extraction", "a very long posting")
+
+    assert len(fake_llm.calls) == 1  # the same input would be cut again
 
 
 async def test_a_provider_error_propagates_untouched(fake_llm: FakeLLM):

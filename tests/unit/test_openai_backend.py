@@ -42,6 +42,31 @@ def test_a_parsing_error_becomes_an_invalid_response_with_its_message():
     assert response.usage.input_tokens == 10  # an invalid answer still cost tokens
 
 
+def test_an_answer_cut_at_the_output_cap_is_marked_truncated():
+    raw = SimpleNamespace(
+        usage_metadata={"output_tokens": 4000},
+        response_metadata={
+            "status": "incomplete",
+            "incomplete_details": {"reason": "max_output_tokens"},
+        },
+    )
+
+    response = response_from_langchain(
+        {"raw": raw, "parsed": None, "parsing_error": ValueError("unterminated string")}
+    )
+
+    assert response.parsed is None and response.truncated
+    assert response.usage.output_tokens == 4000
+
+
+def test_an_invalid_answer_that_was_not_cut_is_not_truncated():
+    response = response_from_langchain(
+        {"raw": _raw(), "parsed": None, "parsing_error": ValueError("bad field")}
+    )
+
+    assert not response.truncated
+
+
 def test_the_client_uses_the_responses_api_with_the_task_settings():
     client = OpenAIBackend(SETTINGS).client_for(JOB_EXTRACTION, "gpt-6-luna")
 
@@ -50,6 +75,14 @@ def test_the_client_uses_the_responses_api_with_the_task_settings():
     assert client.reasoning == {"effort": "low"}
     assert client.model_kwargs == {"prompt_cache_key": "job_extraction"}
     assert client.max_retries == 2
+
+
+def test_the_task_output_cap_reaches_the_request():
+    client = OpenAIBackend(SETTINGS).client_for(JOB_EXTRACTION, "gpt-6-luna")
+
+    payload = client._get_request_payload([("user", "a posting")])  # pyright: ignore[reportPrivateUsage]
+
+    assert payload["max_output_tokens"] == JOB_EXTRACTION.max_output_tokens == 4000
 
 
 def test_the_same_client_is_reused_and_a_different_model_gets_its_own():

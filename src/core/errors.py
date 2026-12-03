@@ -49,6 +49,11 @@ class LLMOutputError(DomainError):
         )
 
 
+class LLMOutputTruncatedError(LLMOutputError):
+    """The answer reached the task's output cap. Not retried: the same input would be cut again,
+    and paying twice for it is what the cap exists to prevent."""
+
+
 class BudgetExceededError(DomainError):
     error_code = "BUDGET_EXCEEDED"
 

@@ -24,6 +24,7 @@ class ScreenStats:
 
     screened: int = 0  # jobs that got a verdict
     errors: int = 0  # jobs that failed, in extraction or after it (see `record_failure`)
+    cuts: int = 0  # jobs the round's deadline cut, whether the cut counted as an attempt or not
     cache_hits: int = 0
     llm_calls: int = 0
     input_tokens: int = 0

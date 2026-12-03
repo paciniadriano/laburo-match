@@ -26,8 +26,16 @@ def response_from_langchain(result: dict[str, Any]) -> BackendResponse:
     parsed = result.get("parsed")
     if parsed is None:
         error = result.get("parsing_error")
-        return BackendResponse(None, usage, str(error) if error else "the model returned no output")
+        message = str(error) if error else "the model returned no output"
+        return BackendResponse(None, usage, message, truncated=_hit_token_cap(result.get("raw")))
     return BackendResponse(parsed, usage)
+
+
+def _hit_token_cap(raw: Any) -> bool:
+    """The Responses API marks an answer cut at `max_output_tokens` as incomplete."""
+    metadata = getattr(raw, "response_metadata", None) or {}
+    details = metadata.get("incomplete_details") or {}
+    return isinstance(details, dict) and details.get("reason") == "max_output_tokens"
 
 
 class OpenAIBackend:

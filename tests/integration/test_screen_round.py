@@ -186,11 +186,14 @@ async def test_a_job_the_deadline_cuts_after_its_fair_time_spends_an_attempt(
     user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
 
     with use_backend(LatamLLM(delay=5)):
-        await _round(committed_sessions, user_id, run_id, seconds=0.3, extraction_seconds=0.2)
+        first = await _round(
+            committed_sessions, user_id, run_id, seconds=0.3, extraction_seconds=0.2
+        )
         after_first = list((await _rows(committed_sessions, run_id)).values())
         await _round(committed_sessions, user_id, run_id, seconds=0.3, extraction_seconds=0.2)
     rows = (await _rows(committed_sessions, run_id)).values()
 
+    assert first.cuts == 2  # counted in the funnel, to spot a provider slower than a round
     assert {(row.status, row.attempts) for row in after_first} == {("pending", 1)}
     assert {(row.status, row.attempts, row.last_error) for row in rows} == {
         ("failed", 2, "RoundDeadline")

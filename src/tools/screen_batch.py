@@ -78,6 +78,7 @@ def _funnel_counters(stats: ScreenStats, elapsed_ms: int) -> dict[str, int]:
         "screen_ms": elapsed_ms,  # summed over rounds: the time to tune the round and concurrency
         "screened": stats.screened,
         "screen_errors": stats.errors,
+        "deadline_cuts": stats.cuts,  # many of them: the provider is slower than a round allows
         "extraction_cache_hits": stats.cache_hits,
         "llm_calls": stats.llm_calls,
         "input_tokens": stats.input_tokens,

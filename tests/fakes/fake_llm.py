@@ -18,9 +18,16 @@ class InvalidOutput:
     error: str = "output does not match the schema"
 
 
-# A response is a ready answer, an invalid answer, an exception to raise, or a function that
-# builds the answer from the messages (needed when parallel calls arrive in any order).
-Scripted = BaseModel | InvalidOutput | Exception | Callable[[list[Message]], BaseModel]
+@dataclass(frozen=True)
+class TruncatedOutput:
+    """Script this to simulate an answer cut at the task's `max_output_tokens`."""
+
+
+# A response is a ready answer, a truncated or invalid one, an exception to raise, or a function
+# that builds the answer from the messages (needed when parallel calls arrive in any order).
+Scripted = (
+    BaseModel | InvalidOutput | TruncatedOutput | Exception | Callable[[list[Message]], BaseModel]
+)
 
 
 @dataclass(frozen=True)
@@ -62,6 +69,8 @@ class FakeLLM:
         response = queue.popleft()
         if isinstance(response, Exception):
             raise response
+        if isinstance(response, TruncatedOutput):
+            return BackendResponse(None, self._usage, "unterminated string", truncated=True)
         if isinstance(response, InvalidOutput):
             return BackendResponse(parsed=None, usage=self._usage, error=response.error)
         parsed = response(messages) if callable(response) else response

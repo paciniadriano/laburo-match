@@ -34,6 +34,8 @@ class LLMTask:
     model: str = ""  # "" = use LLM_BASE_MODEL
     # `minimal` is rejected by the base model; `none` and `low` work.
     reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
+    # Includes reasoning tokens. Set on the tasks that run inside a screening round, from their
+    # largest real answers: a runaway answer then fails fast instead of using the whole round.
     max_output_tokens: int | None = None
 
 
@@ -42,6 +44,10 @@ JOB_EXTRACTION = LLMTask(
     system_prompt=JOB_EXTRACTION_PROMPT,
     output_schema=JobFacts,
     input_tag="posting",
+    # Visible JSON of 66 real postings: p50 943, max 1,685 tokens (21 requirements); about as
+    # many again go to reasoning (~1,800 output tokens in all measured on 2026-12-03). 4,000 is
+    # also about what a 25 s round can generate (~170 tokens/s).
+    max_output_tokens=4000,
 )
 
 PROFILE_BUILD = LLMTask(
@@ -64,6 +70,7 @@ REQUIREMENT_SPLIT = LLMTask(
     system_prompt=REQUIREMENT_SPLIT_PROMPT,
     output_schema=RequirementSplit,
     input_tag="requirements",
+    max_output_tokens=1500,  # visible answer of 93 real splits: p90 224, max 308 tokens
 )
 
 REQUIREMENT_LINKING = LLMTask(
@@ -71,6 +78,7 @@ REQUIREMENT_LINKING = LLMTask(
     system_prompt=REQUIREMENT_LINKING_PROMPT,
     output_schema=AtomLinking,
     input_tag="linking",
+    max_output_tokens=2000,  # visible answer of 138 real linkings: p90 323, max 397 tokens
 )
 
 LLM_TASKS: dict[str, LLMTask] = {

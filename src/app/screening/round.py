@@ -136,6 +136,8 @@ async def screen_round(
                 # host cancelling the call is never the job's fault.
                 had_its_time = time_left >= limits.extraction_seconds
                 await _give_back(sessions, run_id, job_id, cut.cancelled_caught and had_its_time)
+                if cut.cancelled_caught:
+                    results.append(ScreenStats(cuts=1))
 
     async def work(first: UUID) -> None:
         job_id: UUID | None = first
