@@ -570,6 +570,7 @@ Each phase starts by writing `specs/phase-N-<name>.md` in plan mode (goal, tasks
 - `gpt-6-luna` and judge candidates (e.g. `gpt-6-sol`, `gpt-6.1-sol`): current names and prices; Responses API function calling with reasoning effort; temperature support; strict structured output constraints; `prompt_cache_key`; cache-write pricing.
 - `ChatOpenAI` with `use_responses_api=True`; Opik integration with LangChain/LangGraph; LangGraph Postgres checkpointer on psycopg 3: `setup()` under the advisory lock, resume with `invoke(None)`, thread deletion.
 - Host tool timeouts (Cursor, Claude Code, Claude Desktop, from Windows to WSL2/Docker) and real screening and draft latency → set `SCREEN_ROUND_SECONDS` so a call stays under half the smallest timeout (the funnel stores `screen_ms` per run), `CLAIM_STALE_SECONDS`, `DRAFT_LEASE_SECONDS`, and whether drafts need bounded steps.
+- Azure (phase 8): jobs per screening round with `LLM_CONCURRENCY` on the container's CPU (0.5 vCPU on small tiers): 45 workers were measured on a desktop; validating answers, checking quotes and GeoNames lookups are CPU work in one process. Tune the env var there.
 - FastMCP with `stateless_http=True`: progress notifications reach the client; `ctx.session_id` behaviour.
 - SerpApi Google Jobs response fields in Argentina (`via`, description length, apply links); free plan limits.
 - ~~Get on Board current API endpoints, fields and terms~~ (verified in phase 2, see §10).
