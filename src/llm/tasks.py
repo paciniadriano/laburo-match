@@ -13,7 +13,9 @@ from pydantic import BaseModel
 from src.llm.prompts import profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
+from src.llm.prompts.requirement_linking import SYSTEM_PROMPT as REQUIREMENT_LINKING_PROMPT
 from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT_PROMPT
+from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
 from src.models.job_facts import JobFacts
 from src.models.profile_update import ProfileDiff
@@ -64,9 +66,22 @@ REQUIREMENT_SPLIT = LLMTask(
     input_tag="requirements",
 )
 
+REQUIREMENT_LINKING = LLMTask(
+    name="requirement_linking",
+    system_prompt=REQUIREMENT_LINKING_PROMPT,
+    output_schema=AtomLinking,
+    input_tag="linking",
+)
+
 LLM_TASKS: dict[str, LLMTask] = {
     task.name: task
-    for task in (JOB_EXTRACTION, PROFILE_BUILD, PROFILE_UPDATE_PARSE, REQUIREMENT_SPLIT)
+    for task in (
+        JOB_EXTRACTION,
+        PROFILE_BUILD,
+        PROFILE_UPDATE_PARSE,
+        REQUIREMENT_SPLIT,
+        REQUIREMENT_LINKING,
+    )
 }
 
 
