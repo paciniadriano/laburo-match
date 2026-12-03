@@ -71,7 +71,11 @@ class Settings(BaseSettings):
     claim_stale_seconds: int = Field(default=300, gt=0)
     draft_lease_seconds: int = Field(default=300, gt=0)
     slow_tool_warning_seconds: int = Field(default=30, gt=0)
-    llm_concurrency: int = Field(default=30, gt=0)  # jobs screened at once
+    # Jobs screened at once by one screen_batch call; a first round judges about this many. One
+    # worker uses ~19k tokens per minute (measured 2026-12-03), so 45 keeps two users screening
+    # at the same time under the OpenAI organization's 2M tokens per minute. Raise it when the
+    # organization's limit grows.
+    llm_concurrency: int = Field(default=45, gt=0)
     extraction_batch_size: int = Field(default=1, gt=0)
     linking_chunk_size: int = Field(default=15, gt=0)
     job_max_age_days: int = Field(default=60, gt=0)  # some sources keep postings open for months

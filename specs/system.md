@@ -142,7 +142,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `CLAIM_STALE_SECONDS` | `processing` claims older than this are reset to `pending`; must exceed the longest `screen_batch` call | 300 (set from measurements) |
 | `DRAFT_LEASE_SECONDS` | Lease duration of a draft execution | 300 (set from measurements) |
 | `SLOW_TOOL_WARNING_SECONDS` | Log warning threshold (set from measurements) | 30 |
-| `LLM_CONCURRENCY` | Jobs screened at the same time in a round (workers) | 30 |
+| `LLM_CONCURRENCY` | Jobs screened at the same time in a round (workers); ~19k tokens/min each, so 45 keeps two simultaneous users under the organization's 2M TPM | 45 |
 | `EXTRACTION_BATCH_SIZE` / `LINKING_CHUNK_SIZE` | Set by experiments | 1 / 15 |
 | `JOB_MAX_AGE_DAYS` | Freshness filter (default for new profiles) | 60 |
 | `DEFAULT_MAX_COMMUTE_KM` | Radius of an office area around where the user lives when they name no distance | 30 |
