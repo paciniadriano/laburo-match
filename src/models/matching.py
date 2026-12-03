@@ -17,4 +17,6 @@ class RequirementLevel(BaseModel):
     gap_size: GapSize = ""  # partial only
     years: float | None = None  # the years counted, when years were compared
     evidence: list[str] = []  # labels of the evidence the level rests on ("E4")
+    # Labels of similar but different items: an argument the user can make, never coverage.
+    related: list[str] = []
     self_assessed: bool = False  # a language level the user stated, not a certificate

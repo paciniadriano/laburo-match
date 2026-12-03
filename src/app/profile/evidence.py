@@ -49,17 +49,24 @@ def union_years(intervals: Sequence[tuple[date, date]]) -> float:
     return round(days / 365.25, 2)
 
 
-def years_of(item: Evidence, by_label: Mapping[str, Evidence], today: date) -> float | None:
-    """Years of an item: its own periods plus those of the active jobs it rests on.
+def intervals_of(
+    item: Evidence, by_label: Mapping[str, Evidence], today: date
+) -> list[tuple[date, date]]:
+    """An item's own periods plus those of the active jobs it rests on.
 
     Only paid jobs add years: a study or project in `based_on` proves the skill, not years of
-    professional experience. None when there is no dated period at all.
-    """
+    professional experience."""
     periods = resolve_periods(item.periods, item.counted_until, today)
     for label in item.based_on:
         source = by_label.get(label)
         if source is not None and source.active and source.kind == "experience":
             periods += resolve_periods(source.periods, source.counted_until, today)
+    return periods
+
+
+def years_of(item: Evidence, by_label: Mapping[str, Evidence], today: date) -> float | None:
+    """Years of an item (see `intervals_of`); None when there is no dated period at all."""
+    periods = intervals_of(item, by_label, today)
     return union_years(periods) if periods else None
 
 
