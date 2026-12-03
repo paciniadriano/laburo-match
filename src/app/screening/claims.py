@@ -5,6 +5,7 @@ transaction holds a lock on the rows it picked until it commits, and `SKIP LOCKE
 other call pass over them instead of waiting. Nothing is kept in memory between requests.
 """
 
+from collections.abc import Collection
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -25,11 +26,14 @@ async def claim_jobs(
     now: datetime,
     stale_after_seconds: int,
     extracted_with: str | None = None,
+    skip: Collection[UUID] = (),
 ) -> list[UUID]:
     """Take up to `limit` jobs of the run, in display order, and mark them `processing`.
 
     With `extracted_with` (an extraction version), only jobs whose extraction under that
     version can be reused are taken: late in a round there is no time left to extract one.
+    `skip` names jobs the caller already took: a round never takes a job twice, so a job that
+    failed waits for the next round instead of being retried at once.
 
     Jobs `processing` since before `now - stale_after_seconds` count as abandoned (the server
     that claimed them died) and are taken again. Each claim counts as an attempt, so a job that
@@ -57,6 +61,7 @@ async def claim_jobs(
             (RunJob.status == "pending")
             | ((RunJob.status == "processing") & (RunJob.claimed_at < stale_before)),
             _already_extracted(extracted_with),
+            RunJob.job_id.not_in(skip) if skip else true(),
         )
         .order_by(RunJob.position)
         .limit(limit)

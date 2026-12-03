@@ -9,8 +9,12 @@ extraction only while there is time left to finish it (`extraction_seconds`), an
 only jobs already extracted. A job that could not finish would be cut at the deadline and its
 call paid for nothing.
 
-Each verdict is saved the moment it exists. When the time is up, the jobs still in flight go
-back to the queue. The round ends early when no worker finds anything it may take.
+Each verdict is saved the moment it exists. A round takes a job once: one that fails waits for
+the next round, where it gets its second and last attempt. When the time is up, the jobs still
+in flight go back to the queue, and the cut counts as an attempt only for a job that had its
+fair time (`extraction_seconds`): one that cannot finish in a whole round would otherwise be
+paid for and cut in every round, while one started near the deadline was not at fault. The
+round ends early when no worker finds anything it may take.
 """
 
 import logging
@@ -54,6 +58,21 @@ async def _record_crash(
         await session.commit()
 
 
+async def _give_back(
+    sessions: async_sessionmaker[AsyncSession], run_id: UUID, job_id: UUID, counted: bool
+) -> None:
+    """Return an unfinished job to the queue; `counted` keeps the attempt (and ends the job
+    `failed` once it has used them all). Shielded like `release_after_cancel`: a host that
+    cancels meanwhile must not leave the job claimed until its claim goes stale."""
+    if not counted:
+        await release_after_cancel(sessions, run_id, [job_id])
+        return
+    with anyio.CancelScope(shield=True):
+        async with sessions() as session:
+            await record_failure(session, run_id, job_id, "RoundDeadline")
+            await session.commit()
+
+
 async def screen_round(
     sessions: async_sessionmaker[AsyncSession],
     run_id: UUID,
@@ -68,6 +87,7 @@ async def screen_round(
     last_extraction_start = deadline - limits.extraction_seconds
     version = extraction_version()  # what "already extracted" means for this round
     room = [limits.max_jobs]  # jobs the round may still take, shared by every worker
+    taken: set[UUID] = set()  # every job this round claimed, so none is taken twice
     results: list[ScreenStats] = []
 
     async def claim(limit: int, any_kind: bool) -> list[UUID]:
@@ -78,16 +98,26 @@ async def screen_round(
         extracted_with = None if any_kind else version
         async with sessions() as session:
             claimed = await claim_jobs(
-                session, run_id, user_id, limit, now, limits.stale_after_seconds, extracted_with
+                session,
+                run_id,
+                user_id,
+                limit,
+                now,
+                limits.stale_after_seconds,
+                extracted_with,
+                skip=frozenset(taken),
             )
             await session.commit()  # visible to other calls before the slow work begins
         room[0] += limit - len(claimed)
+        taken.update(claimed)
         return claimed
 
     async def screen(job_id: UUID) -> None:
+        time_left = deadline - anyio.current_time()
+        cut = anyio.move_on_after(time_left)
         finished = False
         try:
-            with anyio.move_on_after(deadline - anyio.current_time()):
+            with cut:
                 try:
                     results.append(
                         await screen_one(
@@ -101,15 +131,17 @@ async def screen_round(
                     results.append(ScreenStats(errors=1))
                 finished = True
         finally:
-            if not finished:  # time ran out, or the host cancelled the call
-                await release_after_cancel(sessions, run_id, [job_id])
+            if not finished:
+                # `cancelled_caught` is set only when the round's own deadline cut the job; a
+                # host cancelling the call is never the job's fault.
+                had_its_time = time_left >= limits.extraction_seconds
+                await _give_back(sessions, run_id, job_id, cut.cancelled_caught and had_its_time)
 
     async def work(first: UUID) -> None:
         job_id: UUID | None = first
         while job_id is not None:
             await screen(job_id)
-            # Only this worker stops when it finds nothing: a job in flight elsewhere may fail
-            # and go back to the queue for its retry.
+            # Finding nothing stops only this worker; the round ends when every worker has.
             next_jobs = await claim(1, any_kind=anyio.current_time() <= last_extraction_start)
             job_id = next_jobs[0] if next_jobs else None
 

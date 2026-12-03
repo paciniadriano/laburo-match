@@ -175,9 +175,11 @@ async def test_a_job_failing_twice_ends_failed_and_the_run_still_finishes(
     settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 10})
 
     with use_backend(LatamLLM(failing_titles=("Role 1",))), clock.freeze(NOW):
+        first = await screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
         last = await screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
 
-    # The retry happens inside the same round, so one call is enough to settle it.
+    # A round never retries a job: the failed one waits for the next call, which settles it.
+    assert (first.status, first.processed, first.failed, first.remaining) == ("partial", 2, 0, 1)
     assert (last.status, last.processed, last.failed, last.remaining) == ("done", 2, 1, 0)
     assert len(last.shortlist) == 2
 

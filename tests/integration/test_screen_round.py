@@ -78,16 +78,22 @@ async def test_screened_jobs_are_done_with_their_verdict_and_the_profile_fingerp
         assert row.eligibility_quotes == ["Remote within Latin America"]
 
 
-async def test_a_failing_job_gets_one_more_try_and_then_ends_failed(
+async def test_a_failing_job_waits_for_the_next_round_and_then_ends_failed(
     committed_sessions: Sessions,
 ):
+    """Retrying at once would most likely meet the same provider trouble and hold a worker
+    another job could use; the next round is the retry."""
     user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
 
     with use_backend(LatamLLM(failing_titles=("Role 1",))):
-        stats = await _round(committed_sessions, user_id, run_id)
+        first = await _round(committed_sessions, user_id, run_id)
+        after_first = (await _rows(committed_sessions, run_id))["Role 1"]
+        second = await _round(committed_sessions, user_id, run_id)
     rows = await _rows(committed_sessions, run_id)
 
-    assert (stats.screened, stats.errors) == (2, 2)  # the others were not affected
+    assert (first.screened, first.errors) == (2, 1)  # the others were not affected
+    assert (after_first.status, after_first.attempts) == ("pending", 1)
+    assert (second.screened, second.errors) == (0, 1)
     assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
     assert rows["Role 1"].last_error == "TimeoutError"
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
@@ -115,34 +121,11 @@ async def test_a_job_that_breaks_after_extraction_fails_alone_and_the_round_goes
     rows = await _rows(committed_sessions, run_id)
 
     assert stats.screened == 2  # the round finished instead of raising
-    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("pending", 1)
     assert rows["Role 1"].last_error == "RuntimeError"
     assert rows["Role 0"].status == rows["Role 2"].status == "done"
     crashes = [r for r in caplog.records if r.getMessage() == "screening crashed"]
-    assert len(crashes) == 2 and crashes[0].exc_info  # one per attempt, with the traceback
-
-
-async def test_a_job_that_fails_after_the_others_finish_is_still_retried(
-    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
-):
-    """The other worker finds the queue empty while the failing job is still in flight; the job
-    goes back to the queue afterwards and must still get its retry in this round."""
-    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
-    poison = (await _rows(committed_sessions, run_id))["Role 1"].job_id
-    real_save = screen_module.save_verdict
-
-    async def slow_crash(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
-        if job_id == poison:
-            await anyio.sleep(0.3)  # long enough for the other worker to run dry
-            raise RuntimeError("boom")
-        await real_save(session, run_id, job_id, *args)
-
-    monkeypatch.setattr(screen_module, "save_verdict", slow_crash)
-
-    await _round(committed_sessions, user_id, run_id)
-    rows = await _rows(committed_sessions, run_id)
-
-    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("failed", 2)
+    assert len(crashes) == 1 and crashes[0].exc_info  # logged with the traceback
 
 
 async def test_a_finished_job_is_never_screened_again(committed_sessions: Sessions):
@@ -195,24 +178,50 @@ async def test_late_in_the_round_only_extracted_jobs_are_taken_and_it_ends_when_
     assert elapsed < 2  # far from the 5 s deadline
 
 
-async def test_when_the_time_is_up_unfinished_jobs_go_back_to_the_queue_uncounted(
+async def test_a_job_the_deadline_cuts_after_its_fair_time_spends_an_attempt(
     committed_sessions: Sessions,
 ):
-    user_id, run_id = await queue_run(committed_sessions, 10, lambda n: LATAM_BODY)
+    """An extraction that does not fit in a round would be paid for and cut in every round:
+    the cut counts, and the second one ends the job `failed`."""
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
 
-    # 10 jobs at 0.3 s each on 2 workers need 1.5 s: with a 1 s deadline some are judged and
-    # some are not, with 0.7 s of slack before the first one and 0.5 s before the last would
-    # fit. The margins are wide because a loaded machine delays a wall-clock test.
-    with use_backend(LatamLLM(delay=0.3)):
-        stats = await _round(committed_sessions, user_id, run_id, seconds=1.0, workers=2)
+    with use_backend(LatamLLM(delay=5)):
+        await _round(committed_sessions, user_id, run_id, seconds=0.3, extraction_seconds=0.2)
+        after_first = list((await _rows(committed_sessions, run_id)).values())
+        await _round(committed_sessions, user_id, run_id, seconds=0.3, extraction_seconds=0.2)
     rows = (await _rows(committed_sessions, run_id)).values()
 
-    assert 0 < stats.screened < 10  # some were judged, the round did not wait for the rest
-    assert not [row for row in rows if row.status == "processing"]  # nothing left claimed
-    waiting = [row for row in rows if row.status == "pending"]
-    assert waiting and all(
-        row.attempts == 0 for row in waiting
-    )  # running out of time is no failure
+    assert {(row.status, row.attempts) for row in after_first} == {("pending", 1)}
+    assert {(row.status, row.attempts, row.last_error) for row in rows} == {
+        ("failed", 2, "RoundDeadline")
+    }
+
+
+async def test_a_job_started_too_close_to_the_deadline_goes_back_uncounted(
+    committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
+):
+    """Role 1 was extracted before, so a worker may take it late; it starts with 0.7 s left,
+    less than the fair time of 0.9 s, and saving it hangs: the cut is not its fault."""
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    late = (await _rows(committed_sessions, run_id))["Role 1"].job_id
+    assert (await extract_one(committed_sessions, late)).extracted
+    real_save = screen_module.save_verdict
+
+    async def hang(session: AsyncSession, run_id: UUID, job_id: UUID, *args: Any) -> None:
+        if job_id == late:
+            await anyio.sleep(30)
+        await real_save(session, run_id, job_id, *args)
+
+    monkeypatch.setattr(screen_module, "save_verdict", hang)
+
+    with use_backend(LatamLLM(delay=0.3)):
+        await _round(
+            committed_sessions, user_id, run_id, seconds=1, workers=1, extraction_seconds=0.9
+        )
+    rows = await _rows(committed_sessions, run_id)
+
+    assert rows["Role 0"].status == "done"
+    assert (rows["Role 1"].status, rows["Role 1"].attempts) == ("pending", 0)
 
 
 async def test_jobs_already_extracted_all_fit_in_one_round_even_with_a_slow_model(
