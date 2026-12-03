@@ -18,6 +18,7 @@ EXPECTED_TOOLS = {
     "list_jobs",
     "explain_match",
     "ask_posting",
+    "analyze_posting",
 }
 
 
@@ -59,6 +60,10 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     assert explain.openWorldHint is True and not explain.destructiveHint
     ask = tools["ask_posting"].annotations
     assert ask is not None and ask.readOnlyHint is True  # it answers, it changes nothing
+    assert "Computrabajo" in (tools["analyze_posting"].description or "")  # the single list
+    paste = tools["analyze_posting"].annotations
+    assert paste is not None and paste.openWorldHint is False  # it never opens the link
+    assert paste.idempotentHint is True  # the same text is the same job
 
 
 async def test_update_profile_applies_only_by_change_id(tools: dict[str, Tool]):

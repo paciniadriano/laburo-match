@@ -1,5 +1,10 @@
 """Server-side constants: thresholds and limits that are not user settings."""
 
+# A pasted job's title is its first line, cut to this length (extraction reads no title).
+PASTED_TITLE_MAX_CHARS = 120
+# A reference link longer than this is not a link someone copied from a browser.
+PASTED_URL_MAX_CHARS = 2000
+
 # A question to `ask_posting` is cut to this length: a question, not a second posting.
 QUESTION_MAX_CHARS = 500
 

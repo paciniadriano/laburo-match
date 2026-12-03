@@ -8,8 +8,20 @@ portal's.
 from urllib.parse import urlsplit
 
 # The brand as a whole label of the host, so `ar.indeed.com` and `indeed.com.ar` both match and
-# `notlinkedin.com` does not.
-BLOCKED_BRANDS = frozenset({"linkedin", "bumeran", "zonajobs", "computrabajo", "indeed"})
+# `notlinkedin.com` does not; the value is how people write the name.
+BLOCKED_SITES: dict[str, str] = {
+    "linkedin": "LinkedIn",
+    "bumeran": "Bumeran",
+    "zonajobs": "ZonaJobs",
+    "computrabajo": "Computrabajo",
+    "indeed": "Indeed",
+}
+BLOCKED_BRANDS = frozenset(BLOCKED_SITES)
+
+
+def blocked_site_names() -> str:
+    """ "LinkedIn, Bumeran, ..." for texts the host reads."""
+    return ", ".join(BLOCKED_SITES.values())
 
 
 def is_known_site(url: str) -> bool:

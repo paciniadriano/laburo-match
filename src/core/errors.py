@@ -46,6 +46,20 @@ class JobNotFoundError(DomainError):
         super().__init__("Job not found. Pass the job_id from the card, not its position.")
 
 
+class InvalidInputError(DomainError):
+    error_code = "INVALID_INPUT"
+
+
+class NotAJobPostingError(DomainError):
+    error_code = "NOT_A_JOB_POSTING"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The text does not look like a job posting. Paste the posting itself: title, "
+            "description and requirements."
+        )
+
+
 class QuestionRequiredError(DomainError):
     error_code = "QUESTION_REQUIRED"
 

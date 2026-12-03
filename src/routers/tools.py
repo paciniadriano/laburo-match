@@ -10,6 +10,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
+from src.config.data.known_sites import blocked_site_names
 from src.models.build_profile import BuildProfileResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
@@ -19,6 +20,7 @@ from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.tools.analyze_posting import analyze_posting_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
 from src.tools.explain_match import explain_match_tool
@@ -26,6 +28,19 @@ from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
 from src.tools.update_profile import update_profile_tool
+
+
+def _analyze_posting_description() -> str:
+    """Built from `known_sites.py`, the single list of sites the server never reads."""
+    return (
+        "Judge a job posting the user pastes: can they apply from where they live, and how "
+        "well do they fit?\n\n"
+        "Pass the posting's full text in `text`. The server never opens links: if the user "
+        "shares a link, read the page with your own web tools when you have them and pass its "
+        f"text, except for {blocked_site_names()}, where you ask the user to paste it. `url` "
+        "is kept only as the link to apply. The job stays private to the user. Returns the "
+        "same full explanation as explain_match."
+    )
 
 
 def register_mcp_tools(mcp: FastMCP) -> None:
@@ -202,3 +217,18 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await ask_posting_tool(session, state.sources, user_id, job_id, question)
+
+    @tool(
+        name="analyze_posting",
+        description=_analyze_posting_description(),
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # stores the posting privately and judges it
+            destructiveHint=False,
+            idempotentHint=True,  # the same text again is the same job and the same verdict
+            openWorldHint=False,  # the server never opens the link
+        ),
+    )
+    async def analyze_posting(ctx: Context, text: str, url: str = "") -> ExplainMatchResult:
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)

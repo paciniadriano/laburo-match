@@ -12,13 +12,16 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.extraction import extract_job_facts
-from src.app.matching.card_text import fit_summary
+from src.app.matching.card_text import fit_badges, fit_summary
 from src.app.matching.job_match import level_job
+from src.config.constants import PREFILTER_REASON_TEXT
 from src.db.models import Evidence, Job, RunJob
-from src.models.explain import RequirementRow
+from src.models.explain import ExplainMatchResult, RequirementRow
 from src.models.job_facts import JobFacts, Requirement
 from src.models.matching import Gap, RequirementLevel
+from src.sources.registry import source_label
 
 # The reason codes the level code produces, in words. A code missing here shows as itself:
 # ugly but true, and a test checks that every code the level code uses is listed.
@@ -59,6 +62,7 @@ class Details:
     requirements: list[RequirementRow] = field(default_factory=list)
     not_stated: list[str] = field(default_factory=list)
     apply_email: str = ""  # verified verbatim against the posting at extraction
+    is_job_posting: bool = True  # what the extraction said; a pasted text may be anything
 
 
 async def details_of(
@@ -85,6 +89,35 @@ async def details_of(
         requirements=requirement_rows(facts.requirements, levels, evidence) if levels else [],
         not_stated=not_stated(facts, job),
         apply_email=facts.apply_email,
+        is_job_posting=facts.is_job_posting,
+    )
+
+
+def explanation(row: RunJob, job: Job, details: Details, hint: str) -> ExplainMatchResult:
+    """The card's own words, then everything behind them."""
+    gaps = [Gap.model_validate(gap) for gap in row.gaps]
+    filtered_text = PREFILTER_REASON_TEXT.get(row.prefilter_reason, row.prefilter_reason)
+    return ExplainMatchResult(
+        job_id=str(job.id),
+        title=job.title,
+        company=job.company,
+        source=source_label(job.source),
+        apply_url=job.apply_url or job.url,
+        apply_email=details.apply_email,
+        posted_at=job.posted_at,
+        verdict=verdict_line(row, filtered_text),
+        eligibility="filtered" if row.prefilter_reason else row.eligibility,  # pyright: ignore[reportArgumentType]
+        eligibility_reason=filtered_text if row.prefilter_reason else row.eligibility_reason,
+        quotes=row.eligibility_quotes,
+        recruiter_questions=row.recruiter_questions,
+        profile_questions=row.profile_questions,
+        fit_band=row.fit_band,  # pyright: ignore[reportArgumentType]
+        fit_summary=fit_summary(row.requirements_met, row.requirements_scored, gaps),
+        badges=[*row.flags, *fit_badges(row.seniority_fit, gaps)],
+        requirements=details.requirements,
+        not_stated=details.not_stated,
+        disclaimer=DISCLAIMER,
+        next_step_hint=hint,
     )
 
 

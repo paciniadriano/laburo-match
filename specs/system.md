@@ -351,15 +351,16 @@ The LLM **links**; code **decides**.
 
 ### 11.6 `analyze_posting(text, url="")`
 Input contract:
-- `text` empty → `INVALID_INPUT` ("Paste the posting text; the server does not fetch URLs.").
-- `url` is optional and stored only as the reference link; **nothing is fetched**.
+- `text` empty, or only a link → `INVALID_INPUT` ("Paste the posting text; the server does not open links.").
+- `url` is optional, must be an http(s) link (≤ 2,000 characters) and is stored only as the link to apply; **nothing is fetched**.
+- A complete profile is required (`PROFILE_REQUIRED`, checked before anything is stored).
 
-Flow:
-1. Sanitize and cap the text (same rules as §11.2); compute its content hash.
-2. Same user already pasted the same text → reuse that job.
-3. Create a private job (`source = pasted`, `owner_user_id` = user); it never takes part in cross-user dedupe.
-4. `is_job_posting` false → `NOT_A_JOB_POSTING`.
-5. Same pipeline as screening in a `single` run; returns the card.
+Flow (`app/jobs/pasted.py`):
+1. Clean the text: HTML (a copied page source) becomes plain text without scripts, format and control characters (zero-width, bidi overrides; they can hide text from a person) are removed, blank runs tidied, capped at 30,000 characters. The first line is the title (≤ 120 characters; extraction reads no title), and title + body is exactly the pasted text.
+2. Store a private job (`source = pasted`, `owner_user_id` = user, `external_id` = content hash); the same user pasting the same text gets the same job (a link given now fills in a missing one). It never takes part in cross-user dedupe.
+3. Judge it with `refresh.py` (a `single` run, or the stored verdict when text and profile are unchanged: no call).
+4. `is_job_posting` false → `NOT_A_JOB_POSTING` (the job stays, so pasting it again costs nothing).
+5. Returns the same result as `explain_match`: whoever pastes a posting asks "can I apply and how well do I fit", and a card cannot hold a `not_eligible` verdict.
 
 ### 11.7 Draft workflow (`draft_application`)
 Requires a saved decision for the job (`APPROVAL_REQUIRED` otherwise). If the job's latest `run_jobs` row is stale or missing, the job is re-screened first (`single` run). LangGraph functional API, Postgres checkpointer (psycopg 3), `RetryPolicy` per task, progress events. Every non-deterministic operation (LLM calls, clock reads) is inside a `@task`.
@@ -394,7 +395,7 @@ All parameters simple types with defaults; all results typed and compact with `n
 | `update_profile` | `change: str = ""`, `apply: bool = False`, `change_id: str = ""` | Preview (`change_id`, before → after per field, evidence edits (language levels, ongoing or ended jobs, the outcome of a study, the user's own evidence), `office_areas` (what each area covers, and what was adjusted), `not_applied` with reasons (unclear or unknown places as questions), `not_understood`, `notes` (what the user should know about the change, e.g. that only the first 5 target roles are searched); the request is read next to the user's pending preview, so a short correction keeps what was already shown) or `no_changes`; applied result (`is_complete`, `missing_required_fields`, `earlier_results_stale`; no fit delta: searching again shows the new bands) | write | `NO_PENDING_CHANGE` (unknown, superseded or expired change), `PROFILE_CHANGED` (stale preview) |
 | `search_jobs` | `max_new: int = 300` (capped by `MAX_NEW_JOBS_PER_SEARCH`; a search queues every job that passes the filters) | `run_id`, counts (incl. `already_seen`, `carried_over`), discard reasons, `over_cap`, plan summary | write, open-world | `PROFILE_REQUIRED`, per-source warnings (incl. SerpApi monthly cap reached) |
 | `screen_batch` | `run_id: str` | One time-boxed round (~25 s). Every round: status `partial`/`done`, `remaining`, shortlist of the best judged so far, doubtful + recruiter questions, profile questions, discards by reason, `common_gaps`, `new_since_last_search`, `failed` | write, idempotent | `RUN_NOT_FOUND`, `RUN_EXPIRED` |
-| `analyze_posting` | `text: str`, `url: str = ""` | One card | write | `INVALID_INPUT`, `NOT_A_JOB_POSTING` |
+| `analyze_posting` | `text: str`, `url: str = ""` | The `explain_match` result for the pasted job | write, idempotent (same text = same job), closed world (never opens the link) | `INVALID_INPUT`, `NOT_A_JOB_POSTING`, `PROFILE_REQUIRED` |
 | `explain_match` | `job_id: str` | Full card: one-line verdict, eligibility (`eligible`/`doubtful`/`not_eligible`/`filtered`) + quotes + recruiter and profile questions + disclaimer, fit band and summary, badges, requirements table (necessity, level, reason in words, evidence names, years counted of asked, qualifier, `argue_with`: related items that do not count but are worth naming), `not_stated` (only from extracted fields: modality, where to work from, office, seniority, which requirements are mandatory; never salary, which nothing extracts), apply URL and verified email. No table for a job the user cannot apply to (never matched). Levels come from the same `level_job` as the card's band, from cached answers | write (may re-screen a stale job), open world (confirms the job with Get on Board first) | `JOB_NOT_FOUND`, `JOB_NO_LONGER_LISTED` (its source stopped listing it or could not confirm it; checked before any re-screen), `JOB_NOT_JUDGED` (the re-screen failed or ran out of time; asking again retries) |
 | `ask_posting` | `job_id: str`, `question: str` | Status (`answered`/`not_mentioned`/`ambiguous`/`contradictory`) + answer + quotes | read-only, open world (confirms the job with Get on Board) | `JOB_NOT_FOUND`, `JOB_NO_LONGER_LISTED`, `QUESTION_REQUIRED` |
 | `record_decision` | `job_id: str`, `status: Literal["saved","discarded","applied","interviewing","rejected","offer"]`, `reason: str = ""`, `eligibility_wrong: bool = False` | Saved decision; suggested exclusion if a pattern repeats | write, idempotent | `JOB_NOT_FOUND` |
