@@ -58,13 +58,14 @@ def level_requirements(
 
 def missing_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[str]:
     """The atoms of one requirement that have no evidence at all. In an `any` requirement one
-    covered alternative is enough, so its parts are missing only together, as one question
-    ("React or Vue"): asking for React alone would ask for more than the posting does."""
+    covered alternative is enough, so it asks nothing unless every alternative is missing, and
+    then each one is a part of its own: "React or Vue" in two jobs and "React" in two more give
+    "React" (4) and "Vue" (2), never two questions that overlap."""
     missing = [
         atom for atom, level in zip(group.atoms, atoms, strict=True) if level.level == "missing"
     ]
-    if group.combinator == "any":
-        return [" or ".join(group.atoms)] if len(missing) == len(group.atoms) else []
+    if group.combinator == "any" and len(missing) < len(group.atoms):
+        return []
     return missing
 
 

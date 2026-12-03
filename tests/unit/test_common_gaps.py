@@ -32,6 +32,13 @@ def test_spellings_that_are_the_same_atom_are_one_question():
     assert gap.missing_in == 2
 
 
+def test_alternatives_add_to_the_questions_of_jobs_asking_for_one_of_them():
+    """Two jobs accept React or Vue (stored as both parts), two ask for React alone."""
+    jobs = [[_gap("React", "Vue")], [_gap("React", "Vue")], [_gap("React")], [_gap("React")]]
+
+    assert [(gap.item, gap.missing_in) for gap in common_gaps(jobs)] == [("React", 4), ("Vue", 2)]
+
+
 def test_nice_to_have_parts_ask_nothing_but_unspecified_ones_do():
     """Half the postings mark nothing as required (measured on 2026-12-03), so `unspecified`
     must count; a nice-to-have question would ask for more than the postings do."""

@@ -61,8 +61,9 @@ def test_a_requirement_without_a_split_is_one_atom_and_an_unlinked_atom_is_missi
 
 
 def test_the_parts_without_evidence_are_what_the_user_can_be_asked_about():
-    """In `all` each uncovered atom counts alone; in `any` the alternatives are missing only
-    together, as one part; a partly covered `any` asks nothing; a code type has no atoms."""
+    """In `all` each uncovered atom counts alone; an `any` missing whole lists each alternative,
+    so it adds to the same questions as jobs asking for one of them; a partly covered `any` asks
+    nothing; a code type has no atoms."""
     requirements = [
         make_requirement(text="React, Kubernetes and Terraform"),
         make_requirement(text="Vue or Angular"),
@@ -79,7 +80,7 @@ def test_the_parts_without_evidence_are_what_the_user_can_be_asked_about():
 
     assert [level.missing for level in levels] == [
         ["Kubernetes", "Terraform"],
-        ["Vue or Angular"],
+        ["Vue", "Angular"],
         [],
         [],
     ]

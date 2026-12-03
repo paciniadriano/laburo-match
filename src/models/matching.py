@@ -21,7 +21,7 @@ class RequirementLevel(BaseModel):
     related: list[str] = []
     self_assessed: bool = False  # a language level the user stated, not a certificate
     # Parts with no evidence at all, as the split wrote them: what the user can be asked about.
-    # An `any` requirement missing whole is one part, its alternatives joined ("React or Vue").
+    # An `any` requirement lists its alternatives only when every one of them is missing.
     missing: list[str] = []
 
 
