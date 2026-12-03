@@ -7,8 +7,8 @@ The model is a strict `FakeLLM`: any call not scripted fails, so "this job was n
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy import event, select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
@@ -149,3 +149,40 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
         'Works for a client: "For a bank, our client."',
         "Asks for a lower seniority than yours",
     ]
+
+
+class ConnectionCountingLLM(FakeLLM):
+    """Records how many database connections are taken at the moment of each model call."""
+
+    def __init__(self, engine: AsyncEngine) -> None:
+        super().__init__()
+        self.taken = 0
+        self.taken_during_calls: list[int] = []
+        event.listen(engine.sync_engine, "checkout", lambda *_: self._count(+1))
+        event.listen(engine.sync_engine, "checkin", lambda *_: self._count(-1))
+
+    def _count(self, change: int) -> None:
+        self.taken += change
+
+    async def complete(self, **kwargs):  # type: ignore[override]
+        self.taken_during_calls.append(self.taken)
+        return await super().complete(**kwargs)
+
+
+async def test_no_connection_is_held_while_the_model_answers(
+    committed_sessions: Sessions, engine: AsyncEngine
+):
+    """A model call takes seconds; a connection held meanwhile is one fewer for every other
+    worker and user, and an idle transaction Postgres keeps open for nothing."""
+    user_id, run_id = await queue_run(committed_sessions, 1, lambda n: LATAM_BODY)
+    fake = ConnectionCountingLLM(engine)
+    fake.script("job_extraction", OPEN_JOB)
+    fake.script("requirement_split", SPLIT)
+    fake.script("requirement_linking", LINKS)
+
+    with use_backend(fake):
+        await _round(committed_sessions, user_id, run_id)
+
+    [row] = await _rows(committed_sessions, run_id)
+    assert row.status == "done"
+    assert fake.taken_during_calls == [0, 0, 0]  # extraction, split, linking

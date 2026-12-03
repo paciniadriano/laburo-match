@@ -16,6 +16,7 @@ from src.app.jobs.verify import verify_facts
 from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.config.settings import get_settings
 from src.db.models import Job, JobExtraction
+from src.db.session import release_connection
 from src.llm.backend import Usage
 from src.llm.tasks import JOB_EXTRACTION
 from src.llm.versioning import version_hash
@@ -61,6 +62,7 @@ async def extract_job_facts(session: AsyncSession, job: Job) -> Extracted:
             version_hash=current_version,
         )
 
+    await release_connection(session)
     result = await llm.run(JOB_EXTRACTION.name, text)
     assert isinstance(result.output, JobFacts)
     facts = verify_facts(result.output, text).facts  # quotes the model made up are dropped here

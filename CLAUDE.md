@@ -132,6 +132,7 @@ alembic/                 # migrations
 - Prompts are built **stable prefix first, variable content last** (prompt caching). No dates, IDs or user data in the prefix.
 - **No server-side state in memory between requests.** Runs, drafts, pending changes and leases live in Postgres.
 - All time through `core.clock.now()`, also in SQL: pass `:now` as a parameter, never the database `now()`. All HTTP through the shared client. One DB session per concurrent task (never share a session inside `asyncio.gather`).
+- No DB connection is held while the model answers: read the cache, `release_connection(session)`, call `llm.run`, then write (a test counts the connections taken during each call) → a call takes seconds, and 30 screening workers holding a connection each would exhaust the pool and Azure's ~50-connection tiers for nothing; measured on 2026-12-03, every extraction, split and linking held one.
 - Writes that depend on a version use optimistic concurrency (`UPDATE … WHERE version = :expected`).
 - Long-running tools (`screen_batch`, `draft_application`) release their claims or expire their lease in a `finally` when the call is cancelled, inside an `anyio.CancelScope(shield=True)` → FastMCP cancels with anyio scopes, where every `await` in a cancelled scope raises again, so an unshielded cleanup never runs; a test cancels through a scope, because `Task.cancel()` would pass without the shield.
 - `user_id` always comes from the auth context (`get_current_user_id()`, `"local"` without auth), never from a tool argument.

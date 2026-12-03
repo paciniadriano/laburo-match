@@ -26,6 +26,7 @@ from src.app.matching.levels import atom_level
 from src.app.matching.linking import evidence_block, linkable_evidence, linking_input, verify_links
 from src.config.settings import get_settings
 from src.db.models import AtomLink, Evidence
+from src.db.session import release_connection
 from src.llm.backend import Usage
 from src.llm.tasks import REQUIREMENT_LINKING
 from src.llm.versioning import version_hash
@@ -74,6 +75,7 @@ async def link_atoms(
 
     to_ask = [key for key in needs if key not in found]
     shown = {item.label for item in items}  # a link to anything else is invented
+    await release_connection(session)
     asked = await ask_links(block, [needs[key].text for key in to_ask], shown)
     new = {key: asked.links[index] for index, key in enumerate(to_ask) if index in asked.links}
     await _store(session, current, new, by_label)

@@ -23,6 +23,7 @@ from src import llm
 from src.app.jobs.extraction import Extracted, posting_text
 from src.config.settings import get_settings
 from src.db.models import Job, JobExtraction
+from src.db.session import release_connection
 from src.llm.backend import Usage
 from src.llm.tasks import REQUIREMENT_SPLIT
 from src.llm.versioning import version_hash
@@ -129,6 +130,7 @@ async def split_requirements(session: AsyncSession, job: Job, extracted: Extract
         groups = RequirementSplit.model_validate(stored).groups
         return Split({group.key: group for group in groups}, llm_called=False, usage=Usage())
 
+    await release_connection(session)
     verified, usage, asked_with = await ask_split(requirements)
     # Two workers may split the same job at once: both answers are valid, the last one stays.
     await session.execute(
