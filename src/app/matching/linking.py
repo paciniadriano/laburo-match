@@ -23,14 +23,21 @@ def linkable_evidence(evidence: Sequence[Evidence]) -> list[Evidence]:
     return sorted(items, key=lambda e: _label_number(e.label))
 
 
+# The kind as the prompt names it: an activity atom ("software development") is met by the
+# jobs whose work it was, so the model must know which items are jobs. Without it, it linked
+# achievements inside a job ("Mentored 3 developers") instead of the jobs (spike 1.7 and the
+# first matching eval).
+_KIND_SHOWN = {"experience": "job"}
+
+
 def evidence_block(items: Sequence[Evidence]) -> str:
-    """One line per item: `E5 | React | Built the customer portal in React`."""
+    """One line per item: `E5 | skill | React | Built the customer portal in React`."""
     lines = []
     for item in items:
-        quote = " ".join(item.quote.split())
-        lines.append(
-            f"{item.label} | {item.name} | {quote}" if quote else f"{item.label} | {item.name}"
-        )
+        fields = [item.label, _KIND_SHOWN.get(item.kind, item.kind), item.name]
+        if quote := " ".join(item.quote.split()):
+            fields.append(quote)
+        lines.append(" | ".join(fields))
     return "\n".join(lines)
 
 
@@ -38,7 +45,7 @@ def linking_input(block: str, atoms: Sequence[str]) -> tuple[str, dict[str, str]
     """The variable part of the prompt, and the call's atom ids ("a1") -> atom text."""
     ids = {f"a{index}": atom for index, atom in enumerate(atoms, 1)}
     listed = "\n".join(f"{atom_id}: {atom}" for atom_id, atom in ids.items())
-    return f"EVIDENCE (ID | name | words from the CV):\n{block}\n\nATOMS:\n{listed}", ids
+    return f"EVIDENCE (ID | kind | name | words from the CV):\n{block}\n\nATOMS:\n{listed}", ids
 
 
 @dataclass(frozen=True)

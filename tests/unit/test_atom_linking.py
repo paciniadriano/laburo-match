@@ -29,13 +29,14 @@ def test_the_model_sees_active_items_except_languages_and_studies_in_label_order
     assert [item.label for item in items] == ["E1", "E5", "E10"]
 
 
-def test_an_item_shows_its_label_name_and_cv_words_but_no_dates_or_strength():
+def test_an_item_shows_its_label_kind_name_and_cv_words_but_no_dates_or_strength():
     block = evidence_block([JOB, REACT, DOCKER])
 
+    # "basic" is the CV's own word; the strength is not shown.
     assert block.splitlines() == [
-        "E1 | Frontend Engineer at Nimbus",
-        "E5 | React | Built the customer portal in React",
-        "E10 | Docker | Docker (basic)",  # "basic" is the CV's own word; strength is not shown
+        "E1 | job | Frontend Engineer at Nimbus",
+        "E5 | skill | React | Built the customer portal in React",
+        "E10 | skill | Docker | Docker (basic)",
     ]
 
 

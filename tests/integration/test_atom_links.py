@@ -73,7 +73,7 @@ async def test_the_first_time_atoms_are_asked_and_stored(
     assert linked.links["kubernetes"] == [EvidenceLink(evidence_id="E3", relation="related")]
     [call] = fake_llm.calls_for("requirement_linking")
     message = call.messages[-1][1]
-    assert "E2 | React | Built the portal in React" in message and "2020" not in message
+    assert "E2 | skill | React | Built the portal in React" in message and "2020" not in message
 
 
 async def test_an_atom_already_linked_costs_zero_calls_whatever_years_another_job_asks(
