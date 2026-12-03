@@ -41,6 +41,11 @@ def _in_text(quote: str, haystack: str) -> bool:
     return bool(_squash(quote)) and _squash(quote) in haystack
 
 
+def quote_in(quote: str, text: str) -> bool:
+    """The quote appears verbatim in the text, whitespace aside."""
+    return _in_text(quote, _squash(text))
+
+
 def _named_in(place: str, quotes: list[str]) -> bool:
     """Whole words, accents and case aside: "Brasil" is named by "No se aceptan de Brasil"."""
     folded = fold(place)

@@ -46,6 +46,13 @@ class JobNotFoundError(DomainError):
         super().__init__("Job not found. Pass the job_id from the card, not its position.")
 
 
+class QuestionRequiredError(DomainError):
+    error_code = "QUESTION_REQUIRED"
+
+    def __init__(self) -> None:
+        super().__init__("Pass the user's question about the posting in `question`.")
+
+
 class JobNoLongerListedError(DomainError):
     error_code = "JOB_NO_LONGER_LISTED"
 

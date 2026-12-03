@@ -9,17 +9,15 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.eligibility.result import DISCLAIMER
-from src.app.jobs.freshness import still_listed, unseen_cutoffs
+from src.app.jobs.showing import job_to_show
 from src.app.matching.card_text import fit_badges, fit_summary
 from src.app.matching.explain import details_of, verdict_line
 from src.app.profile.store import load_judging_profile
-from src.app.screening.refresh import judge_with_current_profile, visible_job
-from src.app.search.fetch import refresh_before_showing
+from src.app.screening.refresh import judge_with_current_profile
 from src.app.search.plan import source_query
 from src.config.constants import PREFILTER_REASON_TEXT
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import JobNoLongerListedError
 from src.models.explain import ExplainMatchResult
 from src.models.matching import Gap
 from src.sources.base import JobSource
@@ -45,14 +43,10 @@ async def explain_match_tool(
     # 1. Its source must still list it (Get on Board's terms), checked before paying to judge
     #    it again. The refresh asks nothing when a search did it recently.
     async with sessions() as session:
-        job = await visible_job(session, user_id, job_id)
         judging = await load_judging_profile(session, user_id)
         query = source_query(judging.target_roles, judging.constraints)
-        await refresh_before_showing(session, sources, query, now)
+        job = await job_to_show(session, sources, query, user_id, job_id, now)
         await session.commit()
-        await session.refresh(job)  # the refresh may have moved its `last_seen_at`
-    if not still_listed(job.source, job.last_seen_at, unseen_cutoffs(sources, now)):
-        raise JobNoLongerListedError()
 
     # 2. The verdict made with today's profile: the stored one, or the job judged again now.
     judgement = await judge_with_current_profile(sessions, settings, user_id, job_id, now)

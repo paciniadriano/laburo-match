@@ -52,7 +52,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 
 ### 5.9 Tools
 - [x] `explain_match(job_id)`: eligibility + quotes + disclaimer, requirements table (evidence, relation, level, qualifier, "how to argue it" from `related` links), what the posting does not say, flags, apply route, verdict. `JOB_NOT_FOUND` on non-UUID. Also `JOB_NO_LONGER_LISTED` (Get on Board's 24 h rule, checked before re-screening); `level_job` split out of `match_job` so the table and the band share one computation; reason codes in words with a test that every code has them.
-- [ ] `ask_posting(job_id, question)`: answer from stored facts when the question maps to a field (0 LLM calls), else `job_qa` task with verified quotes; statuses `answered`/`not_mentioned`/`ambiguous`/`contradictory`.
+- [x] `ask_posting(job_id, question)`: answer from stored facts when the question maps to a field (0 LLM calls), else `job_qa` task with verified quotes; statuses `answered`/`not_mentioned`/`ambiguous`/`contradictory`. Changed with the user: every question goes to `job_qa` (no keyword routing), with the source's declared fields as a quotable block of their own; showing a job (visible + still listed) moved to `app/jobs/showing.py` for both tools.
 - [ ] `analyze_posting(text, url="")`: sanitize + cap, reuse same user's same text, private job (`owner_user_id`), `NOT_A_JOB_POSTING`, `single` run, returns the card. Requires a complete profile.
 - [ ] Contract tests: names, annotations, no `anyOf`, error shapes.
 

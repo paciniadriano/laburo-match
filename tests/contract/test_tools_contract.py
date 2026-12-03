@@ -17,6 +17,7 @@ EXPECTED_TOOLS = {
     "screen_batch",
     "list_jobs",
     "explain_match",
+    "ask_posting",
 }
 
 
@@ -56,6 +57,8 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     explain = tools["explain_match"].annotations
     assert explain is not None and explain.readOnlyHint is False  # may judge a stale job again
     assert explain.openWorldHint is True and not explain.destructiveHint
+    ask = tools["ask_posting"].annotations
+    assert ask is not None and ask.readOnlyHint is True  # it answers, it changes nothing
 
 
 async def test_update_profile_applies_only_by_change_id(tools: dict[str, Tool]):

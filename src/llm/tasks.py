@@ -12,12 +12,14 @@ from pydantic import BaseModel
 
 from src.llm.prompts import profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
+from src.llm.prompts.job_qa import SYSTEM_PROMPT as JOB_QA_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
 from src.llm.prompts.requirement_linking import SYSTEM_PROMPT as REQUIREMENT_LINKING_PROMPT
 from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT_PROMPT
 from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
 from src.models.job_facts import JobFacts
+from src.models.posting_qa import PostingAnswer
 from src.models.profile_update import ProfileDiff
 from src.models.requirement_split import RequirementSplit
 
@@ -81,6 +83,14 @@ REQUIREMENT_LINKING = LLMTask(
     max_output_tokens=2000,  # visible answer of 138 real linkings: p90 323, max 397 tokens
 )
 
+JOB_QA = LLMTask(
+    name="job_qa",
+    system_prompt=JOB_QA_PROMPT,
+    output_schema=PostingAnswer,
+    input_tag="job_question",
+    max_output_tokens=1500,  # a short answer and up to 3 quotes; the rest is reasoning
+)
+
 LLM_TASKS: dict[str, LLMTask] = {
     task.name: task
     for task in (
@@ -89,6 +99,7 @@ LLM_TASKS: dict[str, LLMTask] = {
         PROFILE_UPDATE_PARSE,
         REQUIREMENT_SPLIT,
         REQUIREMENT_LINKING,
+        JOB_QA,
     )
 }
 

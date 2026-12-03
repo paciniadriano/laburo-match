@@ -13,11 +13,13 @@ from mcp.types import ToolAnnotations
 from src.models.build_profile import BuildProfileResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
+from src.models.posting_qa import AskPostingResult
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
 from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
@@ -178,3 +180,25 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         return await explain_match_tool(
             state.sessions, state.sources, state.settings, user_id, job_id
         )
+
+    @tool(
+        name="ask_posting",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,  # answers from the job's text, changes nothing
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def ask_posting(ctx: Context, job_id: str, question: str) -> AskPostingResult:
+        """Answer a question about one job from what the posting says ("do they pay in
+        dollars?", "how many office days?").
+
+        Pass the job_id from the card, never its position, and the user's question as they
+        asked it. The status says whether the posting answers it, does not mention it, leaves
+        it unclear or contradicts itself; quotes are verbatim from the posting (or marked as
+        what the job board lists). It never guesses what the posting does not say.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return await ask_posting_tool(session, state.sources, user_id, job_id, question)

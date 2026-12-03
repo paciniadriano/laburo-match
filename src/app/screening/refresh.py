@@ -14,13 +14,14 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.jobs.showing import visible_job
 from src.app.profile.store import JudgingProfile, load_judging_profile
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.runs import create_single_run
 from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
-from src.core.errors import JobNotFoundError, JobNotJudgedError
+from src.core.errors import JobNotJudgedError
 from src.db.models import Job, RunJob
 
 
@@ -30,20 +31,6 @@ class Judgement:
     job: Job
     judging: JudgingProfile  # the profile it was made with: the caller's evidence and rules
     judged_now: bool  # False when a stored verdict was still current
-
-
-async def visible_job(session: AsyncSession, user_id: UUID, job_id: str) -> Job:
-    """A job from a source (shared by everyone) or one this user pasted. Anything else, and an
-    id that is not a UUID (a card position, say), is reported as not found: someone else's
-    pasted job is private, and its existence is not the caller's business."""
-    try:
-        parsed = UUID(job_id)
-    except ValueError:
-        raise JobNotFoundError() from None
-    job = await session.get(Job, parsed)
-    if job is None or job.owner_user_id not in (None, user_id):
-        raise JobNotFoundError()
-    return job
 
 
 async def judge_with_current_profile(

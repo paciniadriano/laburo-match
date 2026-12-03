@@ -1,5 +1,8 @@
 """Server-side constants: thresholds and limits that are not user settings."""
 
+# A question to `ask_posting` is cut to this length: a question, not a second posting.
+QUESTION_MAX_CHARS = 500
+
 # Cards in the shortlist returned by the call that finishes a run.
 SHORTLIST_SIZE = 10
 
