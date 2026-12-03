@@ -13,6 +13,7 @@ text, so nothing the posting asks for disappears from the fit.
 """
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import select, update
@@ -25,7 +26,7 @@ from src.db.models import Job, JobExtraction
 from src.llm.backend import Usage
 from src.llm.tasks import REQUIREMENT_SPLIT
 from src.llm.versioning import version_hash
-from src.models.job_facts import JobFacts, Requirement
+from src.models.job_facts import Requirement
 from src.models.requirement_split import AtomGroup, RequirementSplit
 
 SPLIT_TYPES = frozenset({"skill", "experience", "credential"})
@@ -42,14 +43,19 @@ def atom_key(atom: str) -> str:
     return _SPELLING.sub("", atom.casefold())
 
 
-def requirements_to_split(facts: JobFacts) -> dict[str, Requirement]:
-    """The requirements the LLM splits, keyed by their position in the extraction ("r3").
+def requirement_key(index: int) -> str:
+    """A requirement's key inside its job: its position in the extraction ("r3").
 
-    The position is the key because it is what the stored facts keep in order; the text is
-    not unique (a posting can ask for "React" twice)."""
+    The position, because it is what the stored facts keep in order; the text is not unique (a
+    posting can ask for "React" twice)."""
+    return f"r{index}"
+
+
+def requirements_to_split(requirements: Sequence[Requirement]) -> dict[str, Requirement]:
+    """The requirements the LLM splits, by key."""
     return {
-        f"r{index}": requirement
-        for index, requirement in enumerate(facts.requirements)
+        requirement_key(index): requirement
+        for index, requirement in enumerate(requirements)
         if requirement.type in SPLIT_TYPES
     }
 
@@ -110,7 +116,7 @@ class Split:
 async def split_requirements(session: AsyncSession, job: Job, extracted: Extracted) -> Split:
     """The job's requirements as atoms: stored if this extraction was already split with the
     current prompt and model, else one LLM call whose checked answer is stored."""
-    requirements = requirements_to_split(extracted.facts)
+    requirements = requirements_to_split(extracted.facts.requirements)
     if not requirements:  # nothing to link: no call, nothing to store
         return Split({}, llm_called=False, usage=Usage())
 
@@ -123,19 +129,25 @@ async def split_requirements(session: AsyncSession, job: Job, extracted: Extract
         groups = RequirementSplit.model_validate(stored).groups
         return Split({group.key: group for group in groups}, llm_called=False, usage=Usage())
 
-    result = await llm.run(REQUIREMENT_SPLIT.name, split_input(requirements))
-    assert isinstance(result.output, RequirementSplit)
-    verified = verify_split(requirements, result.output)
+    verified, usage, asked_with = await ask_split(requirements)
     # Two workers may split the same job at once: both answers are valid, the last one stays.
     await session.execute(
         update(JobExtraction)
         .where(*row)
         .values(
             split=RequirementSplit(groups=list(verified.groups.values())).model_dump(mode="json"),
-            split_version_hash=result.version_hash,
+            split_version_hash=asked_with,
         )
     )
-    return Split(verified.groups, llm_called=True, usage=result.usage)
+    return Split(verified.groups, llm_called=True, usage=usage)
+
+
+async def ask_split(requirements: dict[str, Requirement]) -> tuple[VerifiedSplit, Usage, str]:
+    """One LLM call and its checked answer, with no cache: the stored path above and the
+    matching eval both go through here. Returns the version hash the answer was made with."""
+    result = await llm.run(REQUIREMENT_SPLIT.name, split_input(requirements))
+    assert isinstance(result.output, RequirementSplit)
+    return verify_split(requirements, result.output), result.usage, result.version_hash
 
 
 def _extraction_row(job: Job, extracted: Extracted) -> tuple:

@@ -1,0 +1,74 @@
+from datetime import date
+from typing import Any
+
+from src.app.matching.match import level_requirements, professional_years
+from src.db.models import Evidence
+from src.models.atom_linking import EvidenceLink
+from src.models.requirement_split import AtomGroup
+from tests.factories import make_requirement
+
+TODAY = date(2026, 12, 3)
+
+
+def _evidence(label: str, kind: str = "skill", **columns: Any) -> Evidence:
+    defaults = {"strength": "detailed", "active": True, "quote": "", "periods": [], "based_on": []}
+    return Evidence(label=label, kind=kind, name=label, **(defaults | columns))
+
+
+JOB = _evidence("E1", "experience", periods=[["2020-12-03", None]])  # 6 years
+OLD_JOB = _evidence("E2", "experience", periods=[["2018-12-03", "2021-12-03"]])  # overlaps 1 year
+REACT = _evidence("E5", based_on=["E1"])
+ENGLISH = _evidence("L1", "language", language="en", cefr="B2", level_source="self_assessed")
+EVIDENCE = [JOB, OLD_JOB, REACT, ENGLISH]
+DIRECT_REACT = [EvidenceLink(evidence_id="E5", relation="direct")]
+
+
+def test_each_requirement_gets_a_level_in_the_posting_order():
+    requirements = [
+        make_requirement(text="React or Vue", min_years=3),
+        make_requirement(text="English", type="language", language="en", cefr="C1"),
+        make_requirement(text="Teamwork", type="soft"),
+    ]
+    groups = {"r0": AtomGroup(key="r0", combinator="any", atoms=["React", "Vue"])}
+
+    levels = level_requirements(requirements, groups, {"react": DIRECT_REACT}, EVIDENCE, TODAY)
+
+    assert [(level.level, level.reason) for level in levels] == [
+        ("met", "years_enough"),
+        ("partial", "cefr_lower"),
+        ("not_assessable", "soft_skill"),
+    ]
+
+
+def test_atoms_are_found_by_their_key_whatever_the_spelling():
+    groups = {"r0": AtomGroup(key="r0", combinator="all", atoms=["re-act"])}
+
+    [level] = level_requirements(
+        [make_requirement()], groups, {"react": DIRECT_REACT}, EVIDENCE, TODAY
+    )
+
+    assert level.level == "met"
+
+
+def test_a_requirement_without_a_split_is_one_atom_and_an_unlinked_atom_is_missing():
+    [level] = level_requirements(
+        [make_requirement(text="Kubernetes")], {}, {"react": DIRECT_REACT}, EVIDENCE, TODAY
+    )
+
+    assert level.level == "missing"
+
+
+def test_equivalent_experience_weighs_every_paid_job_once():
+    # 2018-12 to today with the overlap counted once: 8 years.
+    assert round(professional_years(EVIDENCE, TODAY)) == 8
+    degree = make_requirement(
+        text="Bachelor's degree",
+        type="education",
+        education_level="bachelor",
+        equivalent_experience_ok=True,
+        min_years=6,
+    )
+
+    [level] = level_requirements([degree], {}, {}, EVIDENCE, TODAY)
+
+    assert (level.level, level.reason) == ("met", "equivalent_experience")

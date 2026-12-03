@@ -1,0 +1,57 @@
+"""The level of every requirement of one job for one user, from its split and its atom links.
+
+Pure: the caller brings the split (job level, stored), the links (user level, stored) and the
+user's evidence. Screening and the matching eval both compute levels here, so the eval
+measures exactly what the cards show.
+"""
+
+from collections.abc import Mapping, Sequence
+from datetime import date
+
+from src.app.matching.code_types import CODE_TYPES, code_level
+from src.app.matching.levels import atom_level, requirement_level
+from src.app.matching.split import atom_key, requirement_key
+from src.app.profile.evidence import intervals_of, union_years
+from src.db.models import Evidence
+from src.models.atom_linking import EvidenceLink
+from src.models.job_facts import Requirement
+from src.models.matching import RequirementLevel
+from src.models.requirement_split import AtomGroup
+
+
+def level_requirements(
+    requirements: Sequence[Requirement],
+    groups: Mapping[str, AtomGroup],
+    links: Mapping[str, list[EvidenceLink]],
+    evidence: Sequence[Evidence],
+    today: date,
+) -> list[RequirementLevel]:
+    """One level per requirement, in the posting's order.
+
+    `groups` holds the split by requirement key; `links` the links by atom key. A requirement
+    the split lacks counts as one atom of its own text, and an atom without links (the model
+    skipped it) as missing: both err on the side of a lower fit, never a higher one."""
+    active = [item for item in evidence if item.active]
+    by_label = {item.label: item for item in evidence}
+    work_years = professional_years(evidence, today)
+    levels: list[RequirementLevel] = []
+    for index, requirement in enumerate(requirements):
+        if requirement.type in CODE_TYPES:
+            levels.append(code_level(requirement, active, work_years))
+            continue
+        key = requirement_key(index)
+        group = groups.get(key) or AtomGroup(key=key, combinator="all", atoms=[requirement.text])
+        atoms = [
+            atom_level(links.get(atom_key(atom), []), by_label, requirement.min_years, today)
+            for atom in group.atoms
+        ]
+        levels.append(requirement_level(group.combinator, atoms))
+    return levels
+
+
+def professional_years(evidence: Sequence[Evidence], today: date) -> float:
+    """Years of paid work, overlaps counted once: what "or equivalent experience" weighs."""
+    jobs = [item for item in evidence if item.active and item.kind == "experience"]
+    by_label = {item.label: item for item in evidence}
+    intervals = [span for job in jobs for span in intervals_of(job, by_label, today)]
+    return union_years(intervals) if intervals else 0.0

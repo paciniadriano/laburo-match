@@ -73,21 +73,33 @@ async def link_atoms(
     found |= await _still_met(session, current, unanswered, by_label, today)
 
     to_ask = [key for key in needs if key not in found]
-    chunks = [
-        to_ask[start : start + LINKING_CHUNK_SIZE]
-        for start in range(0, len(to_ask), LINKING_CHUNK_SIZE)
-    ]
+    asked = await ask_links(block, [needs[key].text for key in to_ask], set(by_label))
+    new = {key: asked.links[index] for index, key in enumerate(to_ask) if index in asked.links}
+    await _store(session, current, new, by_label)
+    return LinkedAtoms(found | new, llm_calls=asked.llm_calls, usage=asked.usage)
+
+
+@dataclass(frozen=True)
+class AskedLinks:
+    links: dict[int, list[EvidenceLink]]  # by the atom's position; a skipped atom is absent
+    llm_calls: int
+    usage: Usage
+
+
+async def ask_links(block: str, atoms: Sequence[str], labels: set[str]) -> AskedLinks:
+    """Ask the model for every atom, in chunks, with no cache: the stored path above and the
+    matching eval both go through here."""
+    starts = range(0, len(atoms), LINKING_CHUNK_SIZE)
     # The calls touch no database session, so they can run at once.
     answers = await asyncio.gather(
-        *(_ask(block, [needs[key].text for key in chunk], set(by_label)) for chunk in chunks)
+        *(_ask(block, list(atoms[start : start + LINKING_CHUNK_SIZE]), labels) for start in starts)
     )
+    links: dict[int, list[EvidenceLink]] = {}
     usage = Usage()
-    for chunk, (asked, call_usage) in zip(chunks, answers, strict=True):
+    for start, (chunk_links, call_usage) in zip(starts, answers, strict=True):
         usage += call_usage
-        new = {key: asked[index] for index, key in enumerate(chunk) if index in asked}
-        await _store(session, current, new, by_label)
-        found |= new
-    return LinkedAtoms(found, llm_calls=len(chunks), usage=usage)
+        links |= {start + index: found for index, found in chunk_links.items()}
+    return AskedLinks(links, llm_calls=len(answers), usage=usage)
 
 
 @dataclass(frozen=True)

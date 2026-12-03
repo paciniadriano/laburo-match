@@ -17,7 +17,7 @@ AWS_CERT = make_requirement(text="AWS Solutions Architect certification", type="
 def test_only_skills_experience_and_credentials_are_split_keyed_by_position():
     facts = make_facts(requirements=[REACT_OR_VUE, ENGLISH, YEARS, TEAMWORK, AWS_CERT])
 
-    to_split = requirements_to_split(facts)
+    to_split = requirements_to_split(facts.requirements)
 
     # Languages and education are compared in code; soft skills and conditions are not linked.
     assert list(to_split) == ["r0", "r2", "r4"]
