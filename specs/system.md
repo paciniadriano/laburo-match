@@ -122,6 +122,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `APP_ENV` | `local` / `production` | `local` |
 | `DATABASE_URL` | Postgres URL (`postgresql+psycopg://…`) | compose service |
 | `TEST_DATABASE_URL` | Test database; its name must end in `_test` | compose `laburo_test` |
+| `DB_POOL_SIZE` | Connections per server process, never exceeded; independent of `LLM_CONCURRENCY` (a worker holds one for milliseconds) | 10 |
 | `LLM_BASE_MODEL` | Model for every task unless a task overrides it | `gpt-6-luna` **[verify]** |
 | `LLM_CLIENT_MODEL` | Terminal client ReAct loop | empty → base model |
 | `LLM_JUDGE_MODEL` | Eval judge | empty → base model (a larger model such as Sol is a candidate, decided by experiment) |

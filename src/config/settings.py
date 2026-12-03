@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # --- Database ---
     database_url: str = _LOCAL_DB
     test_database_url: str = _LOCAL_TEST_DB
+    # Connections this process may open, whatever the number of workers: each one holds a
+    # connection for milliseconds, never while a model answers (see `release_connection`).
+    db_pool_size: int = Field(default=10, gt=0)
 
     # --- LLM ---
     openai_api_key: SecretStr = SecretStr("")

@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from src.config.settings import Settings
 from src.core.http import make_http_client
 from src.core.usage import reserve
-from src.db.session import make_engine, make_session_factory
+from src.db.session import make_server_engine, make_session_factory
 from src.prompts.workflow import server_instructions
 from src.routers.context import AppState
 from src.routers.health import register_health_routes
@@ -54,7 +54,7 @@ def create_mcp_server(
 
     @asynccontextmanager
     async def lifespan(server: FastMCP) -> AsyncIterator[dict[str, AppState]]:
-        own_engine = engine or make_engine(settings.database_url)
+        own_engine = engine or make_server_engine(settings.database_url, settings.db_pool_size)
         sessions = make_session_factory(own_engine)
         if sources is None:
             http_client = make_http_client()

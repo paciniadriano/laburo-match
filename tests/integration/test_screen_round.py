@@ -16,6 +16,7 @@ from src.app.screening.extract_batch import extract_one
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.db.models import Job, RunJob
+from src.db.session import make_server_engine, make_session_factory
 from src.llm import use_backend
 from tests.factories import queue_run
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
@@ -264,3 +265,25 @@ async def test_what_the_source_declares_reaches_the_verdict(committed_sessions: 
     assert rows["Role 0"].eligibility == "eligible"
     assert rows["Role 1"].eligibility == "not_eligible"
     assert rows["Role 2"].eligibility == "not_eligible"
+
+
+async def test_more_workers_than_connections_still_screen_every_job(
+    committed_sessions: Sessions, test_database_url: str
+):
+    """Workers hold a connection for milliseconds, so ten of them share two: the ones that find
+    the pool busy wait their turn instead of failing."""
+    user_id, run_id = await queue_run(committed_sessions, 20, lambda n: LATAM_BODY)
+    engine = make_server_engine(test_database_url, pool_size=2)
+    try:
+        with use_backend(LatamLLM(delay=0.1)):
+            stats = await _round(make_session_factory(engine), user_id, run_id, workers=10)
+    finally:
+        await engine.dispose()
+
+    assert (stats.screened, stats.errors) == (20, 0)
+
+
+def test_the_server_pool_never_opens_more_connections_than_its_size(test_database_url: str):
+    engine = make_server_engine(test_database_url, pool_size=7)
+
+    assert (engine.pool.size(), engine.pool._max_overflow) == (7, 0)  # pyright: ignore[reportAttributeAccessIssue]
