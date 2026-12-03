@@ -20,7 +20,8 @@
   ],
   "notes": [
     "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such",
-    "phase 5: 5 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run"
+    "phase 5: 5 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run",
+    "phase 5: the 11 doubtful dev labels were reviewed by the user on 2026-12-03 before any run; p02-r05, pflux-r05, pavalith-r02 and pavalith-r03 changed (see `reviewed`), the rest kept"
   ],
   "items": [
     {
@@ -593,10 +594,8 @@
         "related": [
           "E20"
         ],
-        "also_ok": [
-          "missing"
-        ],
-        "doubt": "leading a migration with technical decisions (E19) is architecture work; clean code and SOLID have no evidence"
+        "doubt": "leading a migration with technical decisions (E19) is architecture work; clean code and SOLID have no evidence",
+        "reviewed": "by the user before any run (was partial)"
       }
     },
     {
@@ -1031,14 +1030,15 @@
       "text": "Projects using GitHub",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "missing",
-        "related": [
+        "level": "met",
+        "strong": [
           "E21"
         ],
         "also_ok": [
-          "met"
+          "missing"
         ],
-        "doubt": "Git is listed (E21); GitHub is a different product, so related is the strict reading"
+        "doubt": "Git is listed (E21); GitHub is a different product, so related is the strict reading",
+        "reviewed": "by the user before any run (was missing): a Git user very likely works on GitHub"
       }
     },
     {
@@ -1067,7 +1067,7 @@
       "text": "Strong web development skills (HTML, CSS, JavaScript, web requests)",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "met",
+        "level": "partial",
         "strong": [
           "E17",
           "E1",
@@ -1075,10 +1075,8 @@
           "E3",
           "E4"
         ],
-        "also_ok": [
-          "partial"
-        ],
-        "doubt": "'web requests' may become an atom the CV never names"
+        "doubt": "'web requests' may become an atom the CV never names",
+        "reviewed": "by the user before any run (was met): nothing in the CV shows 'web requests'"
       }
     },
     {
@@ -1089,14 +1087,9 @@
       "text": "Diagnosing issues in running web applications: browser and network behaviour, request/response cycles, headers, cookies, OAuth and JWT authentication, browser storage",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "partial",
-        "strong": [
-          "E4"
-        ],
-        "also_ok": [
-          "missing"
-        ],
-        "doubt": "bug fixes (E4) and years of front-end work show debugging, nothing shows OAuth, JWT or network internals"
+        "level": "missing",
+        "doubt": "bug fixes (E4) and years of front-end work show debugging, nothing shows OAuth, JWT or network internals",
+        "reviewed": "by the user before any run (was partial): bug fixes are not the browser and network diagnosis asked"
       }
     },
     {

@@ -13,7 +13,8 @@
   "excluded_from_thresholds": [],
   "notes": [
     "held out: never used while designing or tuning the linking",
-    "phase 5: 3 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run"
+    "phase 5: 3 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run",
+    "phase 5: the 4 doubtful test labels were reviewed by the user on 2026-12-03 before any run and kept"
   ],
   "items": [
     {
