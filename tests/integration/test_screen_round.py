@@ -201,11 +201,12 @@ async def test_a_job_the_deadline_cuts_after_its_fair_time_spends_an_attempt(
     }
 
 
-async def test_a_job_started_too_close_to_the_deadline_goes_back_uncounted(
+async def test_a_job_taken_after_the_opening_wave_and_cut_goes_back_uncounted(
     committed_sessions: Sessions, monkeypatch: pytest.MonkeyPatch
 ):
-    """Role 1 was extracted before, so a worker may take it late; it starts with 0.7 s left,
-    less than the fair time of 0.9 s, and saving it hangs: the cut is not its fault."""
+    """Role 1 was extracted before, so the one worker takes it once Role 0 is done; saving it
+    hangs past the deadline. It never had the whole round, so the cut is not its fault: the
+    next round's opening wave gives it one."""
     user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
     late = (await _rows(committed_sessions, run_id))["Role 1"].job_id
     assert (await extract_one(committed_sessions, late)).extracted
