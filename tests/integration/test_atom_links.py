@@ -209,3 +209,15 @@ async def test_links_are_private_to_each_user(
     theirs = await _link(session, other.id)
 
     assert theirs.llm_calls == 1
+
+
+async def test_a_link_to_an_item_the_model_was_never_shown_is_dropped(
+    session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
+):
+    # Languages and studies are compared in code and never reach the model.
+    english = _item("E9", "English", kind="language", cefr="C1")
+    fake_llm.script("requirement_linking", _answer([("E9", "direct"), ("E2", "direct")], []))
+
+    linked = await _link(session, user_id, evidence=[*EVIDENCE, english])
+
+    assert linked.links["react"] == [EvidenceLink(evidence_id="E2", relation="direct")]

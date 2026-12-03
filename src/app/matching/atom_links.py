@@ -73,7 +73,8 @@ async def link_atoms(
     found |= await _still_met(session, current, unanswered, by_label, today)
 
     to_ask = [key for key in needs if key not in found]
-    asked = await ask_links(block, [needs[key].text for key in to_ask], set(by_label))
+    shown = {item.label for item in items}  # a link to anything else is invented
+    asked = await ask_links(block, [needs[key].text for key in to_ask], shown)
     new = {key: asked.links[index] for index, key in enumerate(to_ask) if index in asked.links}
     await _store(session, current, new, by_label)
     return LinkedAtoms(found | new, llm_calls=asked.llm_calls, usage=asked.usage)
