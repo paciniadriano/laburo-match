@@ -18,6 +18,8 @@ from src.models.posting_qa import AskPostingResult
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
+from src.models.workflow import WorkflowInstructions
+from src.prompts.workflow import Workflow, workflow_text
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
 from src.tools.analyze_posting import analyze_posting_tool
@@ -232,3 +234,23 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         user_id = await current_user_id(state)
         return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+
+    @tool(
+        name="get_workflow_instructions",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
+    async def get_workflow_instructions(
+        workflow: Workflow = "review_jobs",
+    ) -> WorkflowInstructions:
+        """The full steps of a workflow, for hosts that do not show MCP prompts.
+
+        'setup_profile': build the profile from the CV. 'review_jobs': search, see which jobs
+        the user can apply to and how well they fit, explain and answer questions. Follow the
+        steps in order and stop where they say STOP.
+        """
+        return WorkflowInstructions(workflow=workflow, instructions=workflow_text(workflow))

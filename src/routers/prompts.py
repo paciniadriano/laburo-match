@@ -6,7 +6,7 @@ places where it must stop for the user. The texts live in `src/prompts`; nothing
 
 from fastmcp import FastMCP
 
-from src.prompts.workflow import setup_profile_prompt
+from src.prompts.workflow import review_jobs_prompt, setup_profile_prompt
 
 
 def register_mcp_prompts(mcp: FastMCP) -> None:
@@ -17,3 +17,11 @@ def register_mcp_prompts(mcp: FastMCP) -> None:
     )
     def setup_profile() -> str:
         return setup_profile_prompt()
+
+    @mcp.prompt(
+        name="review_jobs",
+        title="Find and review jobs",
+        description="Search, see which jobs you can apply to and how well you fit, and ask.",
+    )
+    def review_jobs() -> str:
+        return review_jobs_prompt()

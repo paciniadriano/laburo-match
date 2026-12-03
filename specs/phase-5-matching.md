@@ -57,7 +57,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] Contract tests: names, annotations, no `anyOf`, error shapes. Error shapes checked through a real MCP client (`[CODE] message`) for the three job tools.
 
 ### 5.10 Workflow, resources, skill
-- [ ] `review_jobs` prompt + `get_workflow_instructions(workflow)` tool from the same functions in `src/prompts/` (single source); server instructions updated.
+- [x] `review_jobs` prompt + `get_workflow_instructions(workflow)` tool from the same functions in `src/prompts/` (single source); server instructions updated. The recipe names only tools that exist (decisions and drafts join in phase 6; a contract test checks it); the blocked sites come from `known_sites.py`; the round is ~25 s in the texts.
 - [ ] Resources `profile://me`, `jobs://{job_id}` (owner check for pasted jobs) in `src/resources/` + `routers/resources.py`.
 - [ ] `.claude/skills/laburo-match/SKILL.md`.
 

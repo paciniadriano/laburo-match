@@ -75,6 +75,7 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
                 "explain_match",
                 "ask_posting",
                 "analyze_posting",
+                "get_workflow_instructions",
             }
             assert mcp.initialize_result is not None
             assert mcp.initialize_result.instructions == server_instructions()

@@ -19,6 +19,7 @@ EXPECTED_TOOLS = {
     "explain_match",
     "ask_posting",
     "analyze_posting",
+    "get_workflow_instructions",
 }
 
 
