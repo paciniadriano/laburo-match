@@ -225,27 +225,48 @@ async def _rename(sessions: Sessions, run_id: UUID, titles: dict[int, str]) -> N
         await session.commit()
 
 
-async def test_among_eligible_jobs_the_closest_title_comes_before_the_newest(
-    committed_sessions: Sessions,
-):
+async def _set_bands(sessions: Sessions, run_id: UUID, bands: dict[int, str | None]) -> None:
+    """Give the run's screened jobs a fit band (by position), as matching would."""
+    async with sessions() as session:
+        for position, band in bands.items():
+            await session.execute(
+                update(RunJob)
+                .where(RunJob.run_id == run_id, RunJob.position == position)
+                .values(fit_band=band)
+            )
+        await session.commit()
+
+
+async def test_among_eligible_jobs_the_band_comes_before_the_newest(committed_sessions: Sessions):
     newest_first = lambda n: {**LATAM_BODY, "posted_at": NOW - timedelta(days=n)}  # noqa: E731
     user_id, run_id = await queue_run(committed_sessions, 3, newest_first)
-    await _rename(
-        committed_sessions,
-        run_id,
-        {1: "Desarrollador Oracle", 2: "Lead VoIP Engineer", 3: "Full-Stack Developer"},
-    )
+    await _rename(committed_sessions, run_id, {1: "Newest", 2: "Middle", 3: "Oldest"})
     with use_backend(LatamLLM()):
         await _call(committed_sessions, user_id, run_id)
         await _call(committed_sessions, user_id, run_id)  # this file's rounds take 2 jobs
+    await _set_bands(committed_sessions, run_id, {1: "low", 2: None, 3: "high"})
+
+    async with committed_sessions() as session:
+        result = await build_screen_result(session, run_id)
+
+    # High first, then no band (no evidence either way), then Low, whatever their age.
+    assert [card.title for card in result.shortlist] == ["Oldest", "Middle", "Newest"]
+
+
+async def test_the_closest_title_only_breaks_a_tie(committed_sessions: Sessions):
+    same_day = lambda n: {**LATAM_BODY, "posted_at": NOW - timedelta(days=1)}  # noqa: E731
+    user_id, run_id = await queue_run(committed_sessions, 2, same_day)
+    await _rename(
+        committed_sessions, run_id, {1: "Desarrollador Oracle", 2: "Full-Stack Developer"}
+    )
+    with use_backend(LatamLLM()):
+        await _call(committed_sessions, user_id, run_id)
+    await _set_bands(committed_sessions, run_id, {1: "medium", 2: "medium"})
 
     async with committed_sessions() as session:
         result = await build_screen_result(session, run_id, ("Full-Stack Developer",))
 
-    # Full-Stack shares 3 words with the role; the other two share only "developer/engineer",
-    # so between them the newer one goes first.
     assert [card.title for card in result.shortlist] == [
         "Full-Stack Developer",
         "Desarrollador Oracle",
-        "Lead VoIP Engineer",
     ]

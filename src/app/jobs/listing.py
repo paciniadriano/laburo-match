@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.config.constants import PREFILTER_REASON_TEXT
 from src.core.job_age import too_old
-from src.core.relevance import title_relevance
+from src.core.job_order import most_useful_first
 from src.db.models import Job, RunJob
 from src.models.listing import ListedJob, ListStatus
 from src.sources.registry import source_label
@@ -46,8 +46,8 @@ async def list_judged_jobs(
 ) -> JudgedPage:
     """One page of jobs in `status`, with what was left out and why.
 
-    `all`: eligible first, then the title closest to `target_roles`, then the newest posting.
-    `filtered`: the newest first.
+    `all`: most useful first, as in the shortlist (`core.job_order`). `filtered`: the newest
+    first.
     """
     latest = (
         select(RunJob)
@@ -67,6 +67,7 @@ async def list_judged_jobs(
             row.eligibility,
             row.eligibility_reason,
             row.screened_at,
+            row.fit_band,
         )  # fmt: skip
         .join(Job, Job.id == row.job_id)
         .where(in_status, row.screening_hash == current_hash)
@@ -76,8 +77,8 @@ async def list_judged_jobs(
         .select_from(latest)
         .where(in_status, row.screening_hash != current_hash)
     )
-    # Ordered in Python: title relevance is not something SQL can compute. A user has at most a
-    # few hundred judged jobs, so reading them all to sort one page is cheap.
+    # Ordered in Python: title relevance (the last tiebreak) is not something SQL can compute.
+    # A user has at most a few hundred judged jobs, so reading them all to sort one page is cheap.
     judged = [
         r
         for r in rows.all()
@@ -85,23 +86,28 @@ async def list_judged_jobs(
         or not too_old(r[0].posted_at, r[0].first_seen_at, now, max_age_days)
     ]
     listed = [r for r in judged if still_listed(r[0].source, r[0].last_seen_at, cutoffs or {})]
-    ordered = sorted(listed, key=lambda r: _order(r[0], r[2], status, target_roles))
+    ordered = sorted(listed, key=lambda r: _order(r[0], r[2], r[5], status, target_roles))
     page = ordered[offset : offset + limit]
     items = [
         _listed(job, prefilter, verdict, reason, screened_at, now)
-        for job, prefilter, verdict, reason, screened_at in page
+        for job, prefilter, verdict, reason, screened_at, _ in page
     ]
     return JudgedPage(items, len(ordered), older_profile or 0, len(judged) - len(listed))
 
 
 def _order(
-    job: Job, eligibility: str | None, status: ListStatus, target_roles: tuple[str, ...]
-) -> tuple[int, int, float, str, str]:
-    newest = -(job.posted_at.timestamp() if job.posted_at else 0.0)
+    job: Job,
+    eligibility: str | None,
+    fit_band: str | None,
+    status: ListStatus,
+    target_roles: tuple[str, ...],
+) -> tuple[tuple[int, int, float, int], str, str]:
+    """`filtered`: the newest first. `all`: as in the shortlist (`core.job_order`)."""
     if status == "filtered":
-        return (0, 0, newest, job.title, str(job.id))
-    relevance = -title_relevance(job.title, target_roles)
-    return (0 if eligibility == "eligible" else 1, relevance, newest, job.title, str(job.id))
+        newest = -(job.posted_at.timestamp() if job.posted_at else 0.0)
+        return (0, 0, newest, 0), job.title, str(job.id)
+    key = most_useful_first(eligibility, fit_band, job.posted_at, job.title, target_roles)
+    return key, job.title, str(job.id)
 
 
 def _listed(

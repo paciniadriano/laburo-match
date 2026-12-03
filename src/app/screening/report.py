@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.config.constants import SHORTLIST_SIZE
-from src.core.relevance import title_relevance
+from src.core.job_order import most_useful_first
 from src.db.models import Job, RunJob
 from src.models.screening import JobCard, ScreenBatchResult
 from src.sources.registry import source_label
@@ -91,8 +91,7 @@ async def build_screen_result(
 async def _shortlist(
     session: AsyncSession, run_id: UUID, target_roles: tuple[str, ...], cutoffs: Cutoffs
 ) -> list[JobCard]:
-    """Eligible before doubtful, then the title closest to the roles searched (a stand-in for
-    the fit band until matching exists, phase 5), then the newest posting."""
+    """In the order of `core.job_order`; the search's own order settles a last tie."""
     rows = await session.execute(
         select(RunJob, Job)
         .join(Job, Job.id == RunJob.job_id)
@@ -103,21 +102,19 @@ async def _shortlist(
         )
     )
 
-    def most_useful_first(pair: tuple[RunJob, Job]) -> tuple[int, int, float, int]:
+    def order(pair: tuple[RunJob, Job]) -> tuple[tuple[int, int, float, int], int]:
         run_job, job = pair
-        return (
-            0 if run_job.eligibility == "eligible" else 1,
-            -title_relevance(job.title, target_roles),
-            -(job.posted_at.timestamp() if job.posted_at else 0.0),
-            run_job.position,
+        key = most_useful_first(
+            run_job.eligibility, run_job.fit_band, job.posted_at, job.title, target_roles
         )
+        return key, run_job.position
 
     listed = [
         (run_job, job)
         for run_job, job in rows.all()
         if still_listed(job.source, job.last_seen_at, cutoffs)
     ]
-    best = sorted(listed, key=most_useful_first)
+    best = sorted(listed, key=order)
     return [
         JobCard(
             job_id=str(job.id),
