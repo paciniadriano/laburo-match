@@ -23,7 +23,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] New LLM task (`src/llm/prompts/requirement_split.py`, registry in `src/llm/tasks.py`), output per requirement `{combinator, atoms[]}`; port from spike `split.py` (orphan `spikes` branch). Stored next to the extraction (`job_extractions.split JSONB`, `split_version_hash`; Alembic migration), computed once per job. Only for skill/experience/credential types.
 
 ### 5.3 Code-only types
-- [ ] `src/app/matching/code_types.py`: language (CEFR compare via `config/data/levels.py`; self-assessed noted), education (ordinal scale; "or equivalent experience" + enough years → met), soft → `not_assessable`, condition → shown apart. Unit tests from spike `levels.py` cases.
+- [x] `src/app/matching/code_types.py`: language (CEFR compare via `config/data/levels.py`; self-assessed noted), education (ordinal scale; "or equivalent experience" + enough years → met), soft → `not_assessable`, condition → shown apart. Unit tests from spike `levels.py` cases.
 
 ### 5.4 Linking, levels, cache
 - [ ] `requirement_linking` task (port `link_atoms.py`): system prompt (stable) → user's evidence block (names + quotes, no dates/years/strength; stable per user, so provider-cached) → atoms last. One-line invented examples incl. "SQL" ← "MySQL": `direct`.
