@@ -33,7 +33,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 
 ### 5.5 Matching eval (dev)
 - [x] `evals/suites/matching.py` + `SUITES` line: hand requirements → split → link → level against labels; metrics: false-`met` (gate: 0 on non-excluded items), level accuracy, identical-level rate over 3 runs, split stability. Port the spike's `evaluate.py`.
-- [ ] Grow datasets (decision 7), labels before running; user reviews the doubtful ones. Qualifier rule ("advanced" lowers to `partial`?) decided here with the data, not before.
+- [x] Grow datasets (decision 7), labels before running; user reviews the doubtful ones. Qualifier rule ("advanced" lowers to `partial`?) decided here with the data, not before. Decided: a qualifier lowers only a `mention` to `partial` (4f772ff). Dev result after four prompt rounds (5a96fc4, run 20261203-035950): accuracy 93–96 %, identical level 90 %, gate FAIL by 1 false `met` in 1 of 3 runs (p07-r11, a nice-to-have whose generic "customer-facing engineering role" atom flipped 1/3, 3/3, 0/3, 1/3 across rounds). Prompt tuning on dev stopped there (user decision): the gate is not lowered and is judged again at 5.11.
 
 ### 5.6 Matching in screening: band, seniority, card
 - [ ] `screen_one` runs split + linking + levels for `eligible`/`doubtful` jobs; `run_jobs.fit_band`, `gaps`, `flags` filled.
@@ -62,7 +62,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [ ] `.claude/skills/laburo-match/SKILL.md`.
 
 ### 5.11 Phase close
-- [ ] Test-split matching eval (user runs `make eval-test DATASET=matching`); dev eligibility eval still PASS.
+- [ ] Test-split matching eval (user runs `make eval-test DATASET=matching`); dev eligibility eval still PASS. The dev matching gate failed by one flipping item (see 5.5): 0 false `met` on test → the problem is local; false `met` on test too → a structural fix (a `direct` link counts only when two independent linkings agree), not more prompt rules.
 - [ ] Demo: review flow in the terminal client and in Claude Code (live Get on Board; SerpApi only with OK).
 - [ ] `system.md` / `CLAUDE.md` updated for every contract change (in the same commits); PR, CI green; Current phase → 6.
 
@@ -79,3 +79,5 @@ Review flow complete in the client and Claude Code (search → screen with fit b
 - `src/app/screening/screen.py` (`screen_one`), `src/app/screening/report.py`, `src/app/jobs/listing.py`, `src/app/screening/screening_hash.py`, `src/app/jobs/verify.py`, `src/app/profile/periods.py`, `config/data/levels.py`, `src/llm/tasks.py` + `runner.py`, `evals/run_eval.py` + `evals/suites/`.
 
 Stopped at (2026-12-03, second note): 5.1–5.4 done and the 5.5 suite built. Eligibility dev eval after the workplace-names-an-office fix (03b66cf): 97 %, PASS. First matching dev eval on the 35 spike items: 0 false `met` in 3 runs, accuracy 90–94 %, identical level 88 % (target 90 %), identical split 69 %; the one firm-label miss (achievements linked instead of jobs for "software engineering") led to showing each item's kind to the linker (93b83bf). Datasets grown to dev 10 postings / 79 items and test 5 / 51, labels committed before any run (9ce0fc2) and the doubtful ones reviewed by the user (648aad3). Dev database still lacks the two phase 5 migrations (`make migrate`). Next: the user runs `make eval DATASET=matching` on dev and pastes the output; read every disagreement, decide the qualifier rule with that data, tick the dataset box; then 5.6.
+
+Stopped at (2026-12-03, third note): 5.5 closed. Qualifier rule decided and built (4f772ff); split and linking prompt fixes from four dev rounds, p02-r01 relabelled met by the user, pavalith-r05 text corrected (5a96fc4). Dev gate still FAIL by p07-r11 flipping 1 of 3 runs; no more tuning on dev, judged again with the test split at 5.11. Next: 5.6 (matching in screening: band, seniority, card).
