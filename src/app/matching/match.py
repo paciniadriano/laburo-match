@@ -42,7 +42,13 @@ def level_requirements(
         key = requirement_key(index)
         group = groups.get(key) or AtomGroup(key=key, combinator="all", atoms=[requirement.text])
         atoms = [
-            atom_level(links.get(atom_key(atom), []), by_label, requirement.min_years, today)
+            atom_level(
+                links.get(atom_key(atom), []),
+                by_label,
+                requirement.min_years,
+                today,
+                requirement.qualifier,
+            )
             for atom in group.atoms
         ]
         levels.append(requirement_level(group.combinator, atoms))

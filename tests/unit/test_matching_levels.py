@@ -74,6 +74,17 @@ def test_a_mention_meets_only_when_no_years_are_asked():
     assert _level(2, ("E21", "direct")).reason == "listed_without_years"
 
 
+def test_a_qualifier_lowers_a_mention_but_not_detailed_use():
+    git = [EvidenceLink(evidence_id="E21", relation="direct")]
+    react = [EvidenceLink(evidence_id="E5", relation="direct")]
+
+    listed = atom_level(git, BY_LABEL, 0, TODAY, qualifier="advanced")
+    shown = atom_level(react, BY_LABEL, 0, TODAY, qualifier="advanced")
+
+    assert (listed.level, listed.reason) == ("partial", "listed_without_level")
+    assert (shown.level, shown.reason) == ("met", "shown_in_use")
+
+
 def test_weak_evidence_is_never_met():
     assert (_level(0, ("E22", "direct")).level, _level(0, ("E22", "direct")).reason) == (
         "partial",

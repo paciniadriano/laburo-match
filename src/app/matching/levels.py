@@ -9,8 +9,8 @@ Per atom:
 - only `related` links -> missing, with those items as an argument the user can make;
 - a `direct` detailed item -> met when its years (the union of the periods of every direct
   detailed item, overlaps counted once) reach the years asked, else partial with a gap size;
-- only `direct` mentions (listed, never shown in use) -> met if no years are asked, else
-  partial;
+- only `direct` mentions (listed, never shown in use) -> met if neither years nor a qualifier
+  ("advanced", "strong") are asked, else partial: a line under "Tools" shows neither;
 - only `direct` weak items (the CV itself says "basic") -> partial, never met.
 
 Per requirement: `all` is met only if every atom is, missing if no atom has coverage, else
@@ -36,8 +36,12 @@ def atom_level(
     by_label: Mapping[str, Evidence],
     min_years: float,
     today: date,
+    qualifier: str = "",
 ) -> RequirementLevel:
-    """The level of one atom from its links; `by_label` holds the user's evidence."""
+    """The level of one atom from its links; `by_label` holds the user's evidence.
+
+    The requirement's qualifier lowers only a mention: whether detailed use is "advanced" is
+    something a CV cannot show, so code does not guess and the card shows the qualifier."""
     direct = _active(links, by_label, "direct")
     related = [item.label for item in _active(links, by_label, "related")]
     if not direct:
@@ -66,11 +70,10 @@ def atom_level(
 
     mentions = [item.label for item in direct if item.strength == "mention"]
     if mentions:
-        if not min_years:
+        if not min_years and not qualifier:
             return RequirementLevel(level="met", reason="listed", evidence=mentions)
-        return RequirementLevel(
-            level="partial", reason="listed_without_years", evidence=mentions, related=related
-        )
+        reason = "listed_without_years" if min_years else "listed_without_level"
+        return RequirementLevel(level="partial", reason=reason, evidence=mentions, related=related)
     weak = [item.label for item in direct]
     return RequirementLevel(level="partial", reason="weak_mention", evidence=weak, related=related)
 

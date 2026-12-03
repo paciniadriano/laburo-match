@@ -72,3 +72,16 @@ def test_equivalent_experience_weighs_every_paid_job_once():
     [level] = level_requirements([degree], {}, {}, EVIDENCE, TODAY)
 
     assert (level.level, level.reason) == ("met", "equivalent_experience")
+
+
+def test_the_requirement_qualifier_reaches_the_atoms():
+    listed_git = _evidence("E21", strength="mention")
+    requirements = [make_requirement(text="Git"), make_requirement(text="Git", qualifier="strong")]
+    groups = {key: AtomGroup(key=key, combinator="all", atoms=["Git"]) for key in ("r0", "r1")}
+    links = {"git": [EvidenceLink(evidence_id="E21", relation="direct")]}
+
+    [plain, strong] = level_requirements(
+        requirements, groups, links, [*EVIDENCE, listed_git], TODAY
+    )
+
+    assert (plain.level, strong.level) == ("met", "partial")
