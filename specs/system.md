@@ -333,7 +333,7 @@ The LLM **links**; code **decides**.
 
 - **Fit band**: required requirements weigh more; any `missing` required requirement caps the band at Medium; `unspecified` weighs in between.
 - **Seniority fit** (code): job seniority words + required years vs user seniority and years → under / fit / over.
-- Each card: one-line pro/con, badges (payment currency, contract type, working hours, distance for hybrid/on-site, age, flags: works for a client, laundry-list), best apply route (company/ATS link → `apply_email` → aggregator link).
+- Each card: one-line pro/con, badges (payment currency, contract type, working hours, distance for hybrid/on-site, age, flags: works for a client), best apply route (company/ATS link → `apply_email` → aggregator link).
 - **Profile corrections**: new or edited evidence → new `evidence_set_hash` → the `screening_hash` changes, so the next search judges those jobs again (extraction and split cached, only atoms whose cached links cannot be reused are re-linked) and `explain_match` re-screens one job lazily. `update_profile` returns no fit delta (deferred: searching again shows the new bands).
 
 **To validate and tune in phase 5** (open from spike 1.7; measure on the larger eval set with dev/test split, then decide):
