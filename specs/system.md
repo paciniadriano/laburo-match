@@ -40,6 +40,7 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 - Remotive and other sources whose API terms do not fit a multi-user server.
 - Multiple profiles per user (e.g. frontend vs AI CVs).
 - Short per-user job numbers ("#47") instead of run-scoped positions.
+- Two independent requirement splits per job, keeping the lower level of each requirement, only if real use shows splits that drop a qualifier (measured at ~0.3 % of requirement readings in phase 5, see §18).
 - An apply link written inside a posting's text (a company form or ATS URL) as an extraction field, verified verbatim like `apply_email`; today only the email is extracted, so such a job's route is the source's link. Add it with the next extraction change, since changing the schema re-extracts every job.
 - Interview preparation from job + gaps.
 - OCR / vision for scanned CVs; DOCX CVs.
@@ -376,7 +377,7 @@ Requires a saved decision for the job (`APPROVAL_REQUIRED` otherwise). If the jo
 
 **Steps:**
 1. **Write**: cover letter (≤ 180 words), 5–7 tailored CV bullets, screening answers if the job lists questions; job language; rules from `src/prompts/application_guidelines.md` + user writing style (rules > user style > default style).
-2. **Deterministic checks**: every claim maps to evidence IDs; length; language; banned phrases; never states unsupported authorizations, citizenship, years or salary.
+2. **Deterministic checks**: every claim maps to evidence IDs and is checked against those items' own words, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18); length; language; banned phrases; never states unsupported authorizations, citizenship, years or salary.
 3. **LLM review** → list of `Review` items (rule, problem, fix).
 4. **Edit** with the reviews; loop until no major issues, max iterations, or no improvement.
 5. **Safety net**: if the cap is reached with unsupported claims, remove those sentences.
@@ -518,7 +519,9 @@ Evaluation starts in phase 1 (idea validation with 15 real postings, contact dat
 | Drafts | ~20–30 drafts | Binary rubric: `grounded`, `addresses_location_terms`, `covers_top_requirements`, `turns_gaps_into_arguments`, `job_language` (code), `within_length` (code), `no_cliches`, `follows_user_style` |
 | Explanations | Sample of `explain_match` outputs | Binary: names every missing required requirement, every `met` cites evidence, disclaimer present |
 
-Design experiments (Opik experiments, dev split): extraction batch size {1, 5, 25}; linking chunk size {1, 15, all}; few-shots on/off in extraction; base model alternatives; per-task model overrides (e.g. drafts); judge agreement with hand labels for the base model vs a larger candidate (e.g. Sol). Judge: `LLM_JUDGE_MODEL` (base model by default), 1–2 pass/fail examples per criterion; known limitation documented when judge and base share a model family.
+Matching gate and split quality (decided in phase 7, before running): the phase 5 gate is 0 false `met` in every run; as datasets grow, a rare random error makes that gate flaky, so phase 7 decides its final form (e.g. 0 on `required` requirements, a maximum rate on the rest). Known limit: a split can drop a qualifier from a list ("Hands-on HubSpot API, integrations or migration projects" → "integration projects"), which lets generic evidence meet it; 3 of 10 splits of that requirement with reasoning `low`, 1 of 10 with `medium` (+50 % time).
+
+Design experiments (Opik experiments, dev split): split reasoning effort `low` vs `medium` on the whole matching dataset (identical split, level accuracy, false `met`, round time); extraction batch size {1, 5, 25}; linking chunk size {1, 15, all}; few-shots on/off in extraction; base model alternatives; per-task model overrides (e.g. drafts); judge agreement with hand labels for the base model vs a larger candidate (e.g. Sol). Judge: `LLM_JUDGE_MODEL` (base model by default), 1–2 pass/fail examples per criterion; known limitation documented when judge and base share a model family.
 
 ---
 

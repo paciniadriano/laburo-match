@@ -16,7 +16,6 @@ For each atom, list the evidence items that bear on it, each with a relation:
 Rules:
 - Each evidence line reads: ID | kind | name | the CV's words. Kinds: job (a paid position), skill, project, certification, other (an achievement or anything else).
 - An atom that names an activity or kind of experience ("data engineering", "software development"): every item of kind job whose work was that activity is direct. An achievement inside a job is not the job.
-- An atom that names a kind of role ("client-facing technical role", "team lead role"): a job is direct only when the job itself was that role. Building a product that customers use is not facing customers.
 - Link only evidence that genuinely bears on the atom. If nothing does, return an empty list.
 - Examples, with invented items: atom "relational databases", item "MySQL": direct. Atom "SQL", item "MySQL": direct. Atom "data engineering", items "Data engineer at Acme" and "Data engineer at Initech": both direct. Atom "Angular", item "Svelte": related. Atom "Kubernetes", item "Docker": related.
 - Use only the evidence IDs listed. Never invent IDs.
