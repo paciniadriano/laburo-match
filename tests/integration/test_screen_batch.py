@@ -16,6 +16,7 @@ from src.llm import use_backend
 from src.models.screening import ScreenBatchResult
 from src.tools.screen_batch import screen_batch_tool
 from tests.factories import queue_run
+from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -303,3 +304,41 @@ async def test_new_since_last_search_counts_only_jobs_no_earlier_search_judged(
     assert first_result.new_since_last_search is None  # nothing to compare with
     assert second_result.processed == 5
     assert second_result.new_since_last_search == 2  # jobs 3 and 4
+
+
+async def test_a_common_gap_is_asked_by_one_search_only_and_stays_through_its_rounds(
+    committed_sessions: Sessions,
+):
+    """ "Spring Boot: no" came back in the next search: whatever the answer, a later search
+    never asks again what an earlier one asked."""
+    from tests.integration.test_screen_matching import LINKS, OPEN_JOB, SPLIT
+
+    one_worker = SETTINGS.model_copy(update={"llm_concurrency": 1})
+    user_id, monday = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    fake = FakeLLM()
+    fake.script("job_extraction", OPEN_JOB, OPEN_JOB)
+    fake.script("requirement_split", SPLIT, SPLIT)
+    fake.script("requirement_linking", LINKS)
+    async with committed_sessions() as session:
+        tuesday = SearchRun(user_id=user_id, kind="search", expires_at=NOW + timedelta(hours=24))
+        session.add(tuesday)
+        await session.flush()
+        job_ids = await session.scalars(select(RunJob.job_id).where(RunJob.run_id == monday))
+        for position, job_id in enumerate(job_ids, start=1):
+            session.add(
+                RunJob(run_id=tuesday.id, job_id=job_id, user_id=user_id, position=position)
+            )
+        await session.commit()
+
+    with use_backend(fake), clock.freeze(NOW):
+        first = await screen_batch_tool(committed_sessions, [], one_worker, user_id, str(monday))
+        again = await screen_batch_tool(committed_sessions, [], one_worker, user_id, str(monday))
+        later = await screen_batch_tool(
+            committed_sessions, [], one_worker, user_id, str(tuesday.id)
+        )
+
+    assert [gap.item for gap in first.common_gaps] == ["Kubernetes"]
+    assert [gap.item for gap in again.common_gaps] == ["Kubernetes"]  # same search: same ones
+    assert later.common_gaps == [] and later.eligible_total == 2  # judged, not asked again
+    async with committed_sessions() as session:
+        assert (await session.get_one(SearchRun, monday)).asked_gaps == ["kubernetes"]

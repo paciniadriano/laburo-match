@@ -51,9 +51,11 @@ async def build_screen_result(
     target_roles: tuple[str, ...] = (),
     cutoffs: Cutoffs | None = None,
     source_warnings: tuple[str, ...] | list[str] = (),
+    asked_before: set[str] | None = None,
 ) -> ScreenBatchResult:
     """`target_roles` are the roles the search looked for: closer titles go first. A job its
-    source no longer confirms (`cutoffs`) never becomes a card."""
+    source no longer confirms (`cutoffs`) never becomes a card. `asked_before` holds the
+    common gaps earlier searches asked, never asked again."""
     # Rows a prefilter already discarded are `done` too, but nobody screened them.
     screening_rows = RunJob.prefilter_reason == ""
     by_status = await _counts(
@@ -74,7 +76,8 @@ async def build_screen_result(
     )
     open_jobs = await _open_jobs(session, run_id, target_roles, cutoffs or {})
     gaps = common_gaps(
-        [Gap.model_validate(gap) for gap in run_job.gaps] for run_job, _ in open_jobs
+        ([Gap.model_validate(gap) for gap in run_job.gaps] for run_job, _ in open_jobs),
+        asked_before or set(),
     )
     hint = _hint_partial(remaining) if remaining else _HINT_DONE
     if gaps:

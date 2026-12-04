@@ -11,7 +11,7 @@ question would ask for more than the postings do.
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 
 from src.app.matching.split import atom_key
 from src.config.constants import COMMON_GAP_MIN_JOBS, COMMON_GAP_MIN_SHARE, MAX_COMMON_GAPS
@@ -19,8 +19,12 @@ from src.models.matching import Gap
 from src.models.screening import CommonGap, GapKind
 
 
-def common_gaps(gaps_by_job: Iterable[Sequence[Gap]]) -> list[CommonGap]:
-    """`gaps_by_job` holds the gaps of each open job; a part counts once per job and kind."""
+def common_gaps(
+    gaps_by_job: Iterable[Sequence[Gap]], asked_before: Collection[str] = ()
+) -> list[CommonGap]:
+    """`gaps_by_job` holds the gaps of each open job; a part counts once per job and kind.
+    Parts in `asked_before` (atom keys an earlier search asked) are never asked again: the
+    answer, whatever it was, is already given, and their place goes to the next part."""
     jobs_asking: Counter[tuple[GapKind, str]] = Counter()
     spellings: dict[tuple[GapKind, str], Counter[str]] = {}
     qualifiers: dict[str, Counter[str]] = {}
@@ -41,7 +45,11 @@ def common_gaps(gaps_by_job: Iterable[Sequence[Gap]]) -> list[CommonGap]:
             qualifiers.setdefault(key, Counter())[qualifier] += 1
 
     least = max(COMMON_GAP_MIN_JOBS, math.ceil(COMMON_GAP_MIN_SHARE * total))
-    common = [(kind_key, n) for kind_key, n in jobs_asking.items() if n >= least]
+    common = [
+        (kind_key, n)
+        for kind_key, n in jobs_asking.items()
+        if n >= least and kind_key[1] not in asked_before
+    ]
     # Counter keeps first-seen order among equals, so ties follow the jobs' own order.
     common.sort(key=lambda pair: -pair[1])
     return [
@@ -69,3 +77,8 @@ def _question(
             "met. Where did you use it (a job, a project, a course), and how much?"
         )
     return CommonGap(item=item, kind=kind, asked_in=asked_in, question=question)
+
+
+def asked_keys(gaps: Sequence[CommonGap]) -> list[str]:
+    """The atom keys of the questions asked, as a later search compares them."""
+    return [atom_key(gap.item) for gap in gaps]

@@ -34,6 +34,9 @@ class SearchRun(Base):
     # Funnel counters (found, after prefilter, over cap, extracted, cache hits, LLM calls,
     # tokens, cost...). One JSONB object so a new counter never needs a migration.
     funnel: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # The common gaps this search asked the user, as atom keys ("springboot"): a later search
+    # never asks them again, whatever the answer was ("no", "ok" or nothing).
+    asked_gaps: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
 
 
 class RunJob(Base):

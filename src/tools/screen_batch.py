@@ -11,6 +11,7 @@ import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.jobs.freshness import unseen_cutoffs
+from src.app.matching.common_gaps import asked_keys
 from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
@@ -18,7 +19,13 @@ from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
 from src.app.search.plan import source_query
-from src.app.search.runs import add_screening_counters, load_run, mark_run_done
+from src.app.search.runs import (
+    add_screening_counters,
+    gaps_asked_before,
+    load_run,
+    mark_run_done,
+    record_asked_gaps,
+)
 from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
@@ -61,12 +68,17 @@ async def screen_batch_tool(
     stats = await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
-    # 3. Record what this call did and report the best jobs judged so far.
+    # 3. Record what this call did and report the best jobs judged so far, with the common
+    #    gaps no earlier search asked; remember the ones asked now.
     async with sessions() as session:
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         target_roles = tuple(run.plan.get("target_roles") or ())  # what this search looked for
         cutoffs = unseen_cutoffs(sources, now)
-        result = await build_screen_result(session, run.id, target_roles, cutoffs, warnings)
+        asked = await gaps_asked_before(session, user_id, run.id)
+        result = await build_screen_result(
+            session, run.id, target_roles, cutoffs, warnings, asked_before=asked
+        )
+        await record_asked_gaps(session, run.id, asked_keys(result.common_gaps))
         if result.status == "done":
             await mark_run_done(session, run.id)
         await session.commit()

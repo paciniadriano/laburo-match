@@ -109,3 +109,11 @@ def test_with_many_open_jobs_a_part_must_be_asked_by_a_twentieth_of_them():
     jobs = [[_gap("AWS")] if n < 5 else [_gap("Spring Boot")] if n < 9 else [] for n in range(87)]
 
     assert [(gap.item, gap.asked_in) for gap in common_gaps(jobs)] == [("AWS", 5)]
+
+
+def test_a_part_an_earlier_search_asked_is_not_asked_again_and_frees_its_place():
+    jobs = [[_gap("Spring Boot", "AWS"), _listed("Git")] for _ in range(3)]
+
+    gaps = common_gaps(jobs, asked_before={"springboot", "git"})
+
+    assert [gap.item for gap in gaps] == ["AWS"]
