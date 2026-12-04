@@ -9,11 +9,12 @@ posting and "Node.js" in another are one question. Nice-to-have requirements ask
 question would ask for more than the postings do.
 """
 
+import math
 from collections import Counter
 from collections.abc import Iterable, Sequence
 
 from src.app.matching.split import atom_key
-from src.config.constants import COMMON_GAP_MIN_JOBS, MAX_COMMON_GAPS
+from src.config.constants import COMMON_GAP_MIN_JOBS, COMMON_GAP_MIN_SHARE, MAX_COMMON_GAPS
 from src.models.matching import Gap
 from src.models.screening import CommonGap, GapKind
 
@@ -39,7 +40,8 @@ def common_gaps(gaps_by_job: Iterable[Sequence[Gap]]) -> list[CommonGap]:
             spellings.setdefault(("listed_only", key), Counter())[part] += 1
             qualifiers.setdefault(key, Counter())[qualifier] += 1
 
-    common = [(kind_key, n) for kind_key, n in jobs_asking.items() if n >= COMMON_GAP_MIN_JOBS]
+    least = max(COMMON_GAP_MIN_JOBS, math.ceil(COMMON_GAP_MIN_SHARE * total))
+    common = [(kind_key, n) for kind_key, n in jobs_asking.items() if n >= least]
     # Counter keeps first-seen order among equals, so ties follow the jobs' own order.
     common.sort(key=lambda pair: -pair[1])
     return [

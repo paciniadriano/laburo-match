@@ -12,8 +12,11 @@ QUESTION_MAX_CHARS = 500
 SHORTLIST_SIZE = 10
 
 # A part the CV does not show becomes a question when at least this many of the user's open jobs
-# ask for it; at most this many such questions per review, the most common first.
+# ask for it, and at least this share of them; at most this many such questions per review, the
+# most common first. Measured on 2026-12-04: of a search with 87 open jobs, 134 parts were asked
+# by 2 jobs or more and 1 by 5 or more, so a fixed 2 kept asking about what 2 of 87 jobs want.
 COMMON_GAP_MIN_JOBS = 2
+COMMON_GAP_MIN_SHARE = 0.05
 MAX_COMMON_GAPS = 5
 
 # Posting text is cut here before it reaches the LLM (cost and prompt-injection surface).

@@ -102,3 +102,10 @@ def test_missing_and_listed_parts_share_the_five_questions_the_most_common_first
         ("C", "missing"),
         ("D", "listed_only"),
     ]
+
+
+def test_with_many_open_jobs_a_part_must_be_asked_by_a_twentieth_of_them():
+    """87 open jobs: 5 is the least (5 % rounded up); a part 2 of 87 jobs want is not common."""
+    jobs = [[_gap("AWS")] if n < 5 else [_gap("Spring Boot")] if n < 9 else [] for n in range(87)]
+
+    assert [(gap.item, gap.asked_in) for gap in common_gaps(jobs)] == [("AWS", 5)]
