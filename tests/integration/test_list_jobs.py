@@ -103,7 +103,7 @@ async def test_verdicts_from_an_older_profile_are_hidden_until_a_search_judges_t
 
     assert (listed.total, listed.items) == (0, [])
     assert "2 jobs were judged with your previous profile" in listed.next_step_hint
-    assert "search_jobs" in listed.next_step_hint
+    assert "the next search judges again the ones it still finds" in listed.next_step_hint
 
 
 async def test_a_page_never_exceeds_the_limit_the_host_can_take(committed_sessions: Sessions):

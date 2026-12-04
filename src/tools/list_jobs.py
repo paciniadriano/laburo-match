@@ -99,6 +99,7 @@ def _hint(status: ListStatus, has_more: bool, next_offset: int, older_profile: i
     if older_profile:
         hint += (
             f" {older_profile} jobs were judged with your previous profile and are not shown; "
-            "call search_jobs to judge again the ones that still match."
+            "the next search judges again the ones it still finds (a job of a role the user "
+            "dropped is not searched any more)."
         )
     return hint
