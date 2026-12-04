@@ -26,7 +26,7 @@
     "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets",
     "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
     "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such",
-    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful and reviewed by the user before the run"
+    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run"
   ],
   "items": [
     {
@@ -1181,7 +1181,8 @@
           "E5",
           "E8"
         ],
-        "doubt": "the libraries are examples of the React ecosystem; Redux (E8) is a React state library like Zustand, so read as 'React libraries' it is met; read as those four libraries it is missing"
+        "doubt": "the libraries are examples of the React ecosystem; Redux (E8) is a React state library like Zustand, so read as 'React libraries' it is met; read as those four libraries it is missing",
+        "reviewed": "by the user before any run (kept)"
       }
     },
     {
@@ -1196,7 +1197,8 @@
         "related": [
           "E14"
         ],
-        "doubt": "the category is AWS serverless, not any AWS service: S3 and CloudFront (E14) are AWS but not serverless compute or data; a split that keeps only 'AWS services' would make this a false met"
+        "doubt": "the category is AWS serverless, not any AWS service: S3 and CloudFront (E14) are AWS but not serverless compute or data; a split that keeps only 'AWS services' would make this a false met",
+        "reviewed": "by the user before any run (kept)"
       }
     },
     {
@@ -1243,7 +1245,8 @@
         "related": [
           "E11"
         ],
-        "doubt": "Vitest is named as the tool, not an example: Jest (E11) is related; unit and end-to-end testing are met (E11, E12); API testing has no evidence"
+        "doubt": "Vitest is named as the tool, not an example: Jest (E11) is related; unit and end-to-end testing are met (E11, E12); API testing has no evidence",
+        "reviewed": "by the user before any run (kept)"
       }
     },
     {
