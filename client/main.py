@@ -23,9 +23,10 @@ CLIENT_RULES = (
     "the program prints the results itself, with totals, links, quotes and the disclaimer: "
     "never list the cards, jobs or totals again, even when instructions say to present them. "
     "Reply with what the printout lacks: after screen_batch, the profile questions and common "
-    "gaps as one numbered list when there are any; after list_jobs, one sentence that sums it "
-    "up (how many are new) and the offers. When the user asks for jobs, call search_jobs right "
-    "away: review the profile only if they ask. Answer in the user's language."
+    "gaps as one numbered list when there are any; after list_jobs, only the offers (next page, "
+    "explain a card, a question about one), never its counts again. When the user asks for "
+    "jobs, call search_jobs right away: review the profile only if they ask. Answer in the "
+    "user's language."
 )
 
 
