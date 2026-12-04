@@ -50,7 +50,15 @@ SPLIT = RequirementSplit(
 )
 LINKS = AtomLinking(
     results=[
-        AtomAnswer(atom_id="a1", links=[EvidenceLink(evidence_id="E5", relation="direct")]),
+        # React (E5) and the front-end job built with it (E1, since 2022-03): the years come
+        # from the job, never from the skill.
+        AtomAnswer(
+            atom_id="a1",
+            links=[
+                EvidenceLink(evidence_id="E5", relation="direct"),
+                EvidenceLink(evidence_id="E1", relation="direct"),
+            ],
+        ),
         AtomAnswer(atom_id="a2", links=[]),
     ]
 )
@@ -100,7 +108,7 @@ async def test_the_table_behind_a_card_costs_no_llm_call(committed_sessions: Ses
     react, kubernetes, teamwork = result.requirements
     assert (react.level, react.evidence, react.why) == (
         "met",
-        ["React"],
+        ["React", "Senior Frontend Engineer at Nimbus Logistics"],
         "Enough years in the jobs where you used it",
     )
     assert react.years.endswith("of 3 years")

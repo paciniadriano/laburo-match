@@ -31,6 +31,7 @@ REASON_TEXT: dict[str, str] = {
     "listed": "Your CV lists it",
     "years_enough": "Enough years in the jobs where you used it",
     "years_short": "Fewer years than asked, in the jobs where you used it",
+    "years_not_shown": "Your CV shows it in use, but not for how many years",
     "listed_without_years": "Your CV lists it but shows no job where you used it",
     "listed_without_level": "Your CV lists it but cannot show the level asked",
     "weak_mention": "Your CV mentions it only as basic or coursework",
@@ -180,5 +181,6 @@ def verdict_line(row: RunJob, filtered_text: str) -> str:
 def _years(counted: float | None, asked: float) -> str:
     if not asked:
         return ""
-    have = f"{round(counted, 1):g}" if counted is not None else "0"
-    return f"{have} of {asked:g} years"
+    if counted is None:
+        return f"asks for {asked:g} years; your CV does not show how many"
+    return f"{round(counted, 1):g} of {asked:g} years"

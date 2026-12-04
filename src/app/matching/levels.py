@@ -7,8 +7,10 @@ job keeps adding years, and a corrected date must change them at once.
 Per atom:
 - no link -> missing;
 - only `related` links -> missing, with those items as an argument the user can make;
-- a `direct` detailed item -> met when its years (the union of the periods of every direct
-  detailed item, overlaps counted once) reach the years asked, else partial with a gap size;
+- a `direct` detailed item -> met when no years are asked; when they are, the years are the
+  union of the periods of the direct jobs (overlaps counted once): met when they reach the
+  years asked, else partial with a gap size, and partial "years not shown" when no job is
+  linked (a skill's `based_on` says where it was used, never for how long);
 - only `direct` mentions (listed, never shown in use) -> met if neither years nor a qualifier
   ("advanced", "strong") are asked, else partial: a line under "Tools" shows neither;
 - only `direct` weak items (the CV itself says "basic") -> partial, never met.
@@ -53,8 +55,14 @@ def atom_level(
         labels = [item.label for item in detailed]
         if not min_years:
             return RequirementLevel(level="met", reason="shown_in_use", evidence=labels)
-        intervals = [span for item in detailed for span in intervals_of(item, by_label, today)]
-        years = union_years(intervals) if intervals else 0.0
+        intervals = [span for item in detailed for span in intervals_of(item, today)]
+        if not intervals:
+            # Shown in use (a skill used at a job, a study, a project) but no linked job whose
+            # own work was this: how long is unknown, so neither a "0 years" nor a met.
+            return RequirementLevel(
+                level="partial", reason="years_not_shown", evidence=labels, related=related
+            )
+        years = union_years(intervals)
         if years >= min_years:
             return RequirementLevel(
                 level="met", reason="years_enough", years=years, evidence=labels

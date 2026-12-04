@@ -28,6 +28,13 @@ def test_short_years_show_what_was_counted_against_what_was_asked():
     assert fit_summary(4, 5, [gap]) == "Meets 4 of 5 requirements; React: 2.7 of 5 years"
 
 
+def test_years_the_cv_does_not_show_are_never_shown_as_zero():
+    gap = _gap("Python", level="partial", reason="years_not_shown", min_years=3)
+    assert fit_summary(4, 5, [gap]) == (
+        "Meets 4 of 5 requirements; Python: your CV does not show how many years"
+    )
+
+
 def test_no_gap_is_only_the_pro():
     assert fit_summary(5, 5, []) == "Meets 5 of 5 requirements"
 

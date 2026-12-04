@@ -95,6 +95,5 @@ def atom_needs(
 def professional_years(evidence: Sequence[Evidence], today: date) -> float:
     """Years of paid work, overlaps counted once: what "or equivalent experience" weighs."""
     jobs = [item for item in evidence if item.active and item.kind == "experience"]
-    by_label = {item.label: item for item in evidence}
-    intervals = [span for job in jobs for span in intervals_of(job, by_label, today)]
+    intervals = [span for job in jobs for span in intervals_of(job, today)]
     return union_years(intervals) if intervals else 0.0

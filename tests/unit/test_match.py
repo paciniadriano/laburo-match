@@ -35,8 +35,9 @@ def test_each_requirement_gets_a_level_in_the_posting_order():
 
     levels = level_requirements(requirements, groups, {"react": DIRECT_REACT}, EVIDENCE, TODAY)
 
+    # React rests on a job but is linked alone: used there, for how long the CV does not say.
     assert [(level.level, level.reason) for level in levels] == [
-        ("met", "years_enough"),
+        ("partial", "years_not_shown"),
         ("partial", "cefr_lower"),
         ("not_assessable", "soft_skill"),
     ]

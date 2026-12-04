@@ -103,7 +103,9 @@ async def test_a_corrected_date_needs_no_call_since_the_model_never_sees_dates(
 async def test_a_new_item_re_asks_only_the_atoms_that_were_not_met(
     session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
 ):
-    fake_llm.script("requirement_linking", _answer([("E2", "direct")], [("E3", "related")]))
+    # React is met for the 3 years asked through the job linked with it (a skill adds no years).
+    met = [("E1", "direct"), ("E2", "direct")]
+    fake_llm.script("requirement_linking", _answer(met, [("E3", "related")]))
     await _link(session, user_id)
     kubernetes = _item("E4", "Kubernetes", quote="Kubernetes in production")
     fake_llm.script("requirement_linking", _answer([("E4", "direct")]))
@@ -117,13 +119,16 @@ async def test_a_new_item_re_asks_only_the_atoms_that_were_not_met(
         and "React" not in second.messages[-1][1].split("ATOMS:")[1]
     )
     assert again.links["kubernetes"] == [EvidenceLink(evidence_id="E4", relation="direct")]
-    assert again.links["react"] == [EvidenceLink(evidence_id="E2", relation="direct")]
+    assert again.links["react"] == [
+        EvidenceLink(evidence_id="E1", relation="direct"),
+        EvidenceLink(evidence_id="E2", relation="direct"),
+    ]
 
 
 async def test_a_met_atom_is_asked_again_when_an_item_it_links_changed_or_was_removed(
     session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
 ):
-    fake_llm.script("requirement_linking", _answer([("E2", "direct")], []))
+    fake_llm.script("requirement_linking", _answer([("E1", "direct"), ("E2", "direct")], []))
     await _link(session, user_id, needs={"react": NEEDS["react"]})
     renamed = _item("E2", "React Native", based_on=["E1"], quote="Built the app in React Native")
     fake_llm.script("requirement_linking", _answer([("E2", "related")]))
@@ -143,10 +148,10 @@ async def test_a_met_atom_is_asked_again_when_an_item_it_links_changed_or_was_re
 async def test_a_met_atom_is_asked_again_when_it_is_no_longer_met_for_the_years_asked(
     session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
 ):
-    fake_llm.script("requirement_linking", _answer([("E2", "direct")]))
+    fake_llm.script("requirement_linking", _answer([("E1", "direct"), ("E2", "direct")]))
     await _link(session, user_id, needs={"react": AtomNeed("React", 3)})
     vue = _item("E4", "Vue")
-    fake_llm.script("requirement_linking", _answer([("E2", "direct")]))
+    fake_llm.script("requirement_linking", _answer([("E1", "direct"), ("E2", "direct")]))
 
     again = await _link(
         session,

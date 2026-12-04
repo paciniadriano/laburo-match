@@ -192,7 +192,7 @@ Required for `is_complete`: **country, work authorizations, accepted modalities,
 | Hard constraints | country; citizenships (ISO list); work authorizations (countries/regions, e.g. `AR`, `EU`); security clearance (bool); visa sponsorship needed; accepted modalities (`remote`, `hybrid`, `onsite`); office areas (a list of `{label, place, radius_km}`: a GeoNames place and the kilometres accepted around it, 0 = only that place); accepted contract types (`employee_local`, `contractor`, `eor`) with preference order; accepted payment currencies | Eligibility (filter) |
 | Soft preferences | target roles, seniority, preferred stack, avoided stack, company types, min salary (amount, currency, period), full/part time, notice period | Ranking, drafts |
 | Exclusions | companies, keywords, agencies flag, max job age | Prefilter |
-| Evidence | items with id + label (E1…), kind (experience/skill/project/education/certification/language/other), normalized name, dates (an ongoing job is an open period, counted until `counted_until` until the user confirms it is still going on), `based_on` (the jobs, studies and projects a skill rests on), years (computed in code when needed, never stored: a skill's come from the active jobs in `based_on`), quote, strength (`detailed` = used in a job bullet, dated by the jobs that use it / `mention` = only listed / `weak` = the CV itself qualifies it as basic or vague: "basic", "coursework", "familiar with"), source (`cv` / `user`), content hash, active flag; language items carry language, CEFR level and level source (`certificate` / `self_assessed` / `user_confirmed`) | Matching, drafts |
+| Evidence | items with id + label (E1…), kind (experience/skill/project/education/certification/language/other), normalized name, dates (an ongoing job is an open period, counted until `counted_until` until the user confirms it is still going on), `based_on` (the jobs, studies and projects a skill rests on), years (a job's, computed in code when needed, never stored; a skill has none: `based_on` says where it was used, never for how long), quote, strength (`detailed` = used at a job, study or project / `mention` = only listed / `weak` = the CV itself qualifies it as basic or vague: "basic", "coursework", "familiar with"), source (`cv` / `user`), content hash, active flag; language items carry language, CEFR level and level source (`certificate` / `self_assessed` / `user_confirmed`) | Matching, drafts |
 | Writing style | tone (`formal`/`neutral`/`casual`), length (`short`/`standard`), phrases to avoid, signature, notes (≤ 500 chars) | Drafts |
 | Meta | `schema_version`, `profile_version`, `is_complete` | |
 
@@ -320,12 +320,13 @@ The LLM **links**; code **decides**.
 | Level | Code | Per atom, then per requirement: rules below |
 | Store | Code | Cache row with the links and the content hash of each linked item; never the level |
 
-**Level rules** (code). Years are the union of the date intervals of the `direct` detailed evidence linked to the atom, so overlapping experiences are not counted twice.
+**Level rules** (code). Years are the union of the date intervals of the jobs linked `direct` to the atom (jobs whose own work was that thing), so overlapping experiences are not counted twice; a skill item adds no years, whatever jobs it rests on.
 
 | Links of the atom | Condition | Level |
 |---|---|---|
 | `direct`, detailed evidence | Years ≥ `min_years`, or no years requested | `met` |
 | `direct`, detailed evidence | Years < `min_years` | `partial` with `gap_size` (`small` ≤ 50% short, else `large`) and an argument hint |
+| `direct`, detailed evidence, no job linked | Requirement asks for years | `partial` ("years not shown"): used, but the CV does not say for how long |
 | `direct`, mention-only evidence | Requirement asks for years | `partial` ("mentioned without detail") |
 | `direct`, mention-only evidence | No years requested | `met` |
 | `direct`, only `weak` evidence | — | `partial` ("weak mention"), never `met` |
@@ -342,7 +343,7 @@ The LLM **links**; code **decides**.
 **To validate and tune in phase 5** (open from spike 1.7; measure on the larger eval set with dev/test split, then decide):
 - **Requirement qualifiers** ("advanced", "strong", "solid"): the extraction stores the qualifier per requirement and the split drops it from the atoms; the level comes from the evidence, except that a skill the CV only lists (`mention`) becomes `partial` when a qualifier is asked, as when years are; detailed use stays `met`, and the card shows the qualifier next to the evidence ("the posting asks for advanced Node.js; your CV shows 2.7 years detailed: confirm it or prepare to argue it").
 - **Implied relations** (`SQL` ← `PostgreSQL`, judged `related` in every run of spike 1.7): add one-line invented examples to `requirement_linking` ("SQL" ← "MySQL": `direct`), never a general "A implies B" rule (it would turn Next.js into Node.js backend experience). Re-validate on postings not used for tuning.
-- **A skill's years come from the experiences in its `based_on`**, computed when needed: settled in phase 5 by never caching levels (only links), so a corrected job changes every level that counts it at once.
+- **Years come only from jobs linked `direct`**, computed when needed (levels are never cached, only links), so a corrected job changes every level that counts it at once. A skill's `based_on` gives no years: a skill listed under a 14-year job counted all 14 in the first phase 5 demo.
 - Fix `LINKING_CHUNK_SIZE` with the experiment {1, 15, all} (spike 1.7 used 15 only), and measure the stability of `requirement_split` across calls.
 
 ### 11.5 `ask_posting(job_id, question)`

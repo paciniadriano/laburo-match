@@ -19,7 +19,7 @@ def _evidence(label: str, kind: str = "skill", **columns: Any) -> Evidence:
 NIMBUS = _evidence("E1", "experience", periods=[["2022-03-01", None]])  # ongoing: 4.75 years
 PAMPA = _evidence("E2", "experience", periods=[["2019-06-01", "2022-03-01"]])  # 2.75 years
 FREELANCE = _evidence("E3", "experience", periods=[["2018-01-01", "2021-01-01"]])
-REACT = _evidence("E5", based_on=["E1", "E2"])  # 2019-06 to today, one block
+REACT = _evidence("E5", based_on=["E1", "E2"])  # used at both jobs; no years of its own
 VUE = _evidence("E15", based_on=["E3"])  # 3 years, overlapping Pampa
 REDUX = _evidence("E8", based_on=["E2"])
 GIT = _evidence("E21", strength="mention")
@@ -47,24 +47,39 @@ def test_a_detailed_item_meets_a_requirement_without_years():
     assert _level(0, ("E5", "direct")).reason == "shown_in_use"
 
 
-def test_years_are_the_union_of_the_jobs_of_the_linked_items_not_their_sum():
-    # React (2019-06 to today) and Vue (2018-01 to 2021-01) overlap: one block from 2018-01.
-    result = _level(8.5, ("E5", "direct"), ("E15", "direct"))
+def test_years_are_the_union_of_the_linked_jobs_not_their_sum():
+    # Pampa (2019-06 to 2022-03) and Freelance (2018-01 to 2021-01) overlap: 2018-01 to 2022-03.
+    result = _level(4, ("E2", "direct"), ("E3", "direct"))
 
     assert result.level == "met"
-    assert result.years is not None and 8.9 < result.years < 9.0
+    assert result.years is not None and 4.1 < result.years < 4.2
+
+
+def test_a_skill_never_borrows_the_years_of_the_jobs_it_rests_on():
+    # React rests on Nimbus and Pampa (7 years together), but how long it was used there is
+    # not in the CV: a 14-year job with a skill listed once would otherwise count 14 years.
+    result = _level(3, ("E5", "direct"))
+
+    assert (result.level, result.reason, result.years) == ("partial", "years_not_shown", None)
+
+
+def test_the_jobs_linked_with_a_skill_give_the_years():
+    result = _level(4, ("E5", "direct"), ("E1", "direct"))  # React and Nimbus (4.75 years)
+
+    assert (result.level, result.reason) == ("met", "years_enough")
+    assert result.evidence == ["E5", "E1"]
 
 
 def test_short_years_are_partial_and_the_gap_is_small_up_to_half_short():
-    small = _level(4, ("E8", "direct"))  # Redux: 2.75 of 4 -> 31 % short
-    large = _level(7, ("E8", "direct"))  # 2.75 of 7 -> 61 % short
+    small = _level(4, ("E2", "direct"))  # Pampa: 2.75 of 4 -> 31 % short
+    large = _level(7, ("E2", "direct"))  # 2.75 of 7 -> 61 % short
 
     assert (small.level, small.gap_size) == ("partial", "small")
     assert (large.level, large.gap_size) == ("partial", "large")
 
 
 def test_related_links_add_no_years():
-    result = _level(4, ("E8", "direct"), ("E1", "related"))
+    result = _level(4, ("E2", "direct"), ("E1", "related"))
 
     assert (result.level, result.years, result.related) == ("partial", 2.75, ["E1"])
 
@@ -95,7 +110,7 @@ def test_weak_evidence_is_never_met():
 def test_a_skill_shown_only_in_studies_has_no_years_of_work():
     result = _level(1, ("E40", "direct"))
 
-    assert (result.level, result.years, result.gap_size) == ("partial", 0.0, "large")
+    assert (result.level, result.reason, result.years) == ("partial", "years_not_shown", None)
 
 
 def test_a_job_linked_to_an_activity_counts_its_own_years():

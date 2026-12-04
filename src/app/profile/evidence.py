@@ -8,7 +8,7 @@ copy would go stale on both counts.
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from datetime import date
 
 from src.db.models import Evidence
@@ -49,24 +49,18 @@ def union_years(intervals: Sequence[tuple[date, date]]) -> float:
     return round(days / 365.25, 2)
 
 
-def intervals_of(
-    item: Evidence, by_label: Mapping[str, Evidence], today: date
-) -> list[tuple[date, date]]:
-    """An item's own periods plus those of the active jobs it rests on.
+def intervals_of(item: Evidence, today: date) -> list[tuple[date, date]]:
+    """An item's own periods: a job's dates. A skill has none of its own.
 
-    Only paid jobs add years: a study or project in `based_on` proves the skill, not years of
-    professional experience."""
-    periods = resolve_periods(item.periods, item.counted_until, today)
-    for label in item.based_on:
-        source = by_label.get(label)
-        if source is not None and source.active and source.kind == "experience":
-            periods += resolve_periods(source.periods, source.counted_until, today)
-    return periods
+    `based_on` says where a skill was used, never for how long: a skill listed under a
+    14-year front-end job may have been used for two of them, so its years come only from the
+    jobs whose own work was that thing (the matching links those jobs directly)."""
+    return resolve_periods(item.periods, item.counted_until, today)
 
 
-def years_of(item: Evidence, by_label: Mapping[str, Evidence], today: date) -> float | None:
+def years_of(item: Evidence, today: date) -> float | None:
     """Years of an item (see `intervals_of`); None when there is no dated period at all."""
-    periods = intervals_of(item, by_label, today)
+    periods = intervals_of(item, today)
     return union_years(periods) if periods else None
 
 

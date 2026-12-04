@@ -49,10 +49,9 @@ async def test_a_cv_becomes_verified_evidence(session: AsyncSession, fake_llm: F
     assert sorted(row.label for row in rows) == ["E1", "E2", "E3", "E4", "E5"]
     assert "Identity" not in by_name
     assert built.inferred.dropped_personal == 1
-    # React rests on both jobs; its years come from them: Jun 2019 to today.
+    # React rests on both jobs, which says where it was used, not for how long.
     assert by_name["React"].based_on == ["E1", "E2"]
-    react_years = years_of(by_name["React"], {row.label: row for row in rows}, clock.now().date())
-    assert react_years is not None and react_years > 7
+    assert years_of(by_name["React"], clock.now().date()) is None
     assert by_name["Docker"].strength == "weak"
     english = by_name["English"]
     assert (english.language, english.cefr, english.level_source) == ("en", "C1", "certificate")

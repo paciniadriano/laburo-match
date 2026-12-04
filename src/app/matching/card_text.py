@@ -52,6 +52,8 @@ def _gap_text(gap: Gap) -> str:
         return f"missing: {gap.text}" + (" (required)" if gap.required == "required" else "")
     if gap.reason == "years_short" and gap.years is not None:
         return f"{gap.text}: {_years(gap.years)} of {_years(gap.min_years)} years"
+    if gap.reason == "years_not_shown":
+        return f"{gap.text}: your CV does not show how many years"
     if _only_the_qualifier(gap):
         return f'{gap.text}: asks for "{gap.qualifier}", your CV only lists it'
     return f"partly: {gap.text}"
