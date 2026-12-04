@@ -50,6 +50,7 @@ def test_what_the_source_declares_is_not_unsaid():
 
 
 def test_years_column_says_when_the_cv_shows_no_years():
-    assert _years(2.6667, 5) == "2.7 of 5 years"
-    assert _years(None, 3) == "asks for 3 years; your CV does not show how many"
-    assert _years(None, 0) == ""
+    assert _years(2.6667, 5, "partial") == "2.7 of 5 years"
+    assert _years(None, 3, "partial") == "asks for 3 years; your CV does not show how many"
+    assert _years(None, 3, "missing") == "asks for 3 years"
+    assert _years(None, 0, "missing") == ""

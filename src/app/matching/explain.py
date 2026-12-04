@@ -138,7 +138,7 @@ def requirement_rows(
             why=REASON_TEXT.get(level.reason, level.reason),
             evidence=[names.get(label, label) for label in level.evidence],
             argue_with=[names.get(label, label) for label in level.related],
-            years=_years(level.years, requirement.min_years),
+            years=_years(level.years, requirement.min_years, level.level),
             qualifier=requirement.qualifier,
         )
         for requirement, level in zip(requirements, levels, strict=True)
@@ -178,9 +178,12 @@ def verdict_line(row: RunJob, filtered_text: str) -> str:
     return f"{may}; {row.fit_band} fit. {summary}."
 
 
-def _years(counted: float | None, asked: float) -> str:
+def _years(counted: float | None, asked: float, level: str) -> str:
+    """Years counted of years asked. With none counted, "your CV does not show how many" only
+    for a skill the CV does show: for a missing one it would suggest the user has it."""
     if not asked:
         return ""
     if counted is None:
-        return f"asks for {asked:g} years; your CV does not show how many"
+        shown = "" if level == "missing" else "; your CV does not show how many"
+        return f"asks for {asked:g} years{shown}"
     return f"{round(counted, 1):g} of {asked:g} years"
