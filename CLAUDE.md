@@ -328,6 +328,7 @@ alembic/                 # migrations
 - Alembic runs on a synchronous engine (same psycopg 3 driver) while the app is async → startup scripts and test fixtures call it where an event loop may already be running, and `asyncio.run` inside it would fail.
 - `read_cv_pages` (PDF → cleaned text → readability check) is the one path to a CV's text, used by the upload and by the profile eval → what the eval measures is exactly what the model reads in production.
 - The terminal client prints the upload link itself from `build_profile`'s structured result, and `/prompt NAME` runs a server prompt as the user's message → the link carries a signed token in its fragment that a retyped copy could break; prompts are chosen by the user, like a host's slash command, never by the model.
+- The terminal client reads messages with `prompt_toolkit` (dev dependency group, never in the server): Enter sends, Alt+Enter breaks a line, a paste stays one message, in-memory history only → `input()` sent each line of a pasted posting as its own message and printed arrow keys as escape codes (second phase 5 demo); terminals send the same keys for Enter and Shift+Enter, so Shift+Enter needs an editor keybinding (README); a history file would keep profile answers on disk.
 
 ### MCP interface
 - 12 tools, 2 prompts, 4 resources (see `specs/system.md`).

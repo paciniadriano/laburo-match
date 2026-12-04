@@ -9,6 +9,7 @@ from langchain_core.messages import BaseMessage, SystemMessage
 
 from client.agent import ChatModel, run_turn
 from client.display import show_tool_result
+from client.input import make_session, read_message
 from client.prompts import prompt_names, prompt_text
 from client.tools import to_model_tools
 from src.config.settings import Settings, get_settings
@@ -50,11 +51,14 @@ async def resolve_prompt_command(mcp: Client, line: str) -> str:
 
 async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
     history: list[BaseMessage] = [SystemMessage(system_prompt)]
-    print("laburo-match. /prompt setup_profile sets up your profile. /quit leaves.")
+    session = make_session()
+    print(
+        "laburo-match. /prompt setup_profile sets up your profile. Enter sends, Alt+Enter adds "
+        "a line break. /quit leaves."
+    )
     while True:
-        try:
-            line = (await asyncio.to_thread(input, "you> ")).strip()
-        except EOFError:
+        line = await read_message(session)
+        if line is None:
             break
         if line in {"/quit", "/exit"}:
             break
