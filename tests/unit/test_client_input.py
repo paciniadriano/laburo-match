@@ -4,7 +4,7 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from client.input import echo, make_session, read_message
+from client.input import InputBox
 
 ENTER = "\r"
 ALT_ENTER = "\x1b\r"
@@ -14,7 +14,7 @@ PASTE_START, PASTE_END = "\x1b[200~", "\x1b[201~"
 async def _read(keys: str) -> str | None:
     with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
         pipe.send_text(keys)
-        return await read_message(make_session())
+        return await InputBox().read()
 
 
 async def test_enter_sends_the_message():
@@ -37,15 +37,24 @@ async def test_ctrl_d_leaves():
     assert await _read("\x04") is None
 
 
-def test_a_short_message_is_echoed_whole_under_the_prompt():
-    assert echo("1- Docker: yes\n2- AWS: no") == "you> 1- Docker: yes\n     2- AWS: no"
-
-
-def test_a_long_paste_is_echoed_by_its_first_lines_and_its_size():
-    """The editor shows at most a screenful: a tall paste looked cut although it was sent whole."""
+async def test_a_long_paste_shows_a_marker_and_is_sent_whole_with_what_was_typed_around_it():
+    """The editor shows at most a screenful: a tall paste looked cut although it was sent
+    whole, so it is held aside behind a marker until Enter."""
     posting = "\n".join(f"line {n}" for n in range(1, 63))
 
-    assert echo(posting) == (
-        "you> line 1\n     line 2\n     line 3\n"
-        f"     … (62 lines, {len(posting):,} characters sent)"
-    )
+    sent = await _read(f"check this: {PASTE_START}{posting}{PASTE_END} can I apply?{ENTER}")
+
+    assert sent == f"check this: {posting} can I apply?"
+
+
+def test_the_marker_says_how_much_was_pasted_and_only_a_whole_marker_expands():
+    box = InputBox()
+    marker = box.hold("a\nb\nc")
+
+    assert marker == "[Pasted text #1: 3 lines, 5 characters]"
+    assert box.expand(f"see {marker}") == "see a\nb\nc"
+    assert box.expand(f"see {marker[:-1]}") == f"see {marker[:-1]}"  # partly deleted: as typed
+
+
+async def test_a_pasted_windows_line_ending_becomes_a_line_break():
+    assert await _read(f"{PASTE_START}React\r\nRemote{PASTE_END}{ENTER}") == "React\nRemote"

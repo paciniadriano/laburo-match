@@ -8,7 +8,7 @@ Work in progress. See `specs/system.md` for the system specification.
 
 ## Terminal client
 
-`make client` opens a chat with the server (it must be running: `make up`, or `make db` + `make dev`). Enter sends; Alt+Enter adds a line break; a pasted posting stays one message; `/prompt review_jobs` runs the review workflow.
+`make client` opens a chat with the server (it must be running: `make up`, or `make db` + `make dev`). Enter sends; Alt+Enter adds a line break; a pasted posting stays one message, shown as `[Pasted text #1: 62 lines, …]` until it is sent; `/prompt review_jobs` runs the review workflow.
 
 Terminals send the same keys for Enter and Shift+Enter. To break lines with Shift+Enter in VS Code or Cursor, add this to the editor's `keybindings.json`:
 
