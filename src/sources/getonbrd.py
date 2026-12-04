@@ -140,6 +140,27 @@ def declared_residence(attributes: dict[str, Any]) -> str:
     return ", ".join(name for name in names if isinstance(name, str) and name)
 
 
+def declared_salary(attributes: dict[str, Any]) -> str:
+    """The pay range the employer declared, or "".
+
+    Get on Board asks for gross pay in USD ("Get on Board uses gross salary (before legal
+    deductions) in USD", its help pages); the API returns it per month: the 247 ranges of the
+    721 recorded jobs run from 100 to 9,600 (median top 2,500), never an annual figure.
+    """
+    low, high = (attributes.get(key) for key in ("min_salary", "max_salary"))
+    low = low if isinstance(low, int) and low > 0 else None
+    high = high if isinstance(high, int) and high > 0 else None
+    if low and high:
+        amount = f"USD {low:,}" if low == high else f"USD {low:,}–{high:,}"
+    elif low:
+        amount = f"from USD {low:,}"
+    elif high:
+        amount = f"up to USD {high:,}"
+    else:
+        return ""
+    return f"{amount} gross per month"
+
+
 def declared_offices(attributes: dict[str, Any]) -> str:
     """Where the office of a hybrid or on-site job is, as the employer declared it: "Santiago,
     Chile; Valparaíso, Chile" (any of them). "" for remote jobs, or when no city was expanded.
@@ -189,6 +210,7 @@ def parse_job(item: Any) -> SourceJob | None:
         modality=normalize_modality(attributes.get("remote_modality")),
         residence_text=declared_residence(attributes),
         office_text=declared_offices(attributes),
+        salary_text=declared_salary(attributes),
     )
 
 

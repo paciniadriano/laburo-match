@@ -27,15 +27,20 @@ _MODALITY_WORDS = {"remote": "remote", "hybrid": "hybrid", "onsite": "on-site"}
 
 
 def board_lines(job: Job) -> list[str]:
-    """The source's own fields, as lines the model may quote; none when it declares nothing."""
-    if job.modality not in _MODALITY_WORDS:
-        return []
-    lines = [f"Work modality: {_MODALITY_WORDS[job.modality]}"]
-    if job.residence_text:
-        where = "any country" if job.residence_text == "anywhere" else job.residence_text
-        lines.append(f"Candidates may live in: {where}")
-    if job.office_text:
-        lines.append(f"Office: {job.office_text}")
+    """The source's own fields, as lines the model may quote; none when it declares nothing.
+
+    Where to work from is read only under a declared modality; the pay stands on its own
+    (Google Jobs states it for postings whose modality it does not know)."""
+    lines: list[str] = []
+    if job.modality in _MODALITY_WORDS:
+        lines.append(f"Work modality: {_MODALITY_WORDS[job.modality]}")
+        if job.residence_text:
+            where = "any country" if job.residence_text == "anywhere" else job.residence_text
+            lines.append(f"Candidates may live in: {where}")
+        if job.office_text:
+            lines.append(f"Office: {job.office_text}")
+    if job.salary_text:
+        lines.append(f"Salary: {job.salary_text}")
     return lines
 
 

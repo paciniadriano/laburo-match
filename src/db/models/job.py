@@ -63,6 +63,9 @@ class Job(Base):
     # Where the office of a hybrid or on-site job is, as the source declares it: "Santiago,
     # Chile; Valparaíso, Chile" (any of them), or "".
     office_text: Mapped[str] = mapped_column(default="", server_default="")
+    # The pay, as the source declares it in its own fields: "USD 1500–2000 gross per month",
+    # "105K–120K a year", or "". Shown and quoted, never compared.
+    salary_text: Mapped[str] = mapped_column(default="", server_default="")
     raw_text: Mapped[str]
     content_hash: Mapped[str]
     language: Mapped[str] = mapped_column(default="")

@@ -41,6 +41,8 @@ class SourceJob:
     # Where the office of a hybrid or on-site job is, as the source declares it: "Santiago,
     # Chile; Valparaíso, Chile" (any of them), or "" when it does not say. Code resolves it.
     office_text: str = ""
+    # The pay, as the source declares it in its own fields (never read from the text), or "".
+    salary_text: str = ""
 
 
 @dataclass(frozen=True)

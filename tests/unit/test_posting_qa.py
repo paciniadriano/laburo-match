@@ -7,9 +7,10 @@ from src.models.posting_qa import PostingAnswer
 TEXT = "[description]\nSalary: USD 4,000 per month.\nWe work 100% remote.\nOffice 3 days a week."
 
 
-def _job(modality: str = "unknown", residence: str = "", office: str = "") -> Job:
+def _job(modality: str = "unknown", residence: str = "", office: str = "", salary: str = "") -> Job:
     return Job(
         source="getonbrd",
+        salary_text=salary,
         title="Frontend Engineer",
         raw_text=TEXT,
         modality=modality,
@@ -75,3 +76,12 @@ def test_the_question_goes_last_and_the_source_block_only_when_it_declares_somet
     assert declared.endswith("[Question]\nHow many office days?")
     assert "Office: Santiago, Chile" in declared
     assert "As listed on" not in silent and board_lines(_job()) == []
+
+
+def test_the_declared_pay_is_in_the_source_block_even_when_the_modality_is_unknown():
+    job = _job(salary="105K–120K a year")
+
+    assert board_lines(job) == ["Salary: 105K–120K a year"]
+    assert "[As listed on Get on Board]\nSalary: 105K–120K a year" in qa_input(job, "How much?")
+    result = verify_answer(_answer("answered", "Salary: 105K–120K a year"), job)
+    assert result.quotes == ["As listed on Get on Board: Salary: 105K–120K a year"]
