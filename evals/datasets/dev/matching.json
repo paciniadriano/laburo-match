@@ -25,7 +25,8 @@
     "phase 5: p02-r01 relabelled partial -> met after the first 79-item run (see `reviewed`); recorded as such",
     "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets",
     "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
-    "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such"
+    "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such",
+    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful and reviewed by the user before the run"
   ],
   "items": [
     {
@@ -1136,6 +1137,128 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": null
+      }
+    },
+    {
+      "key": "pex1-r01",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Experience with testing frameworks (e.g., pytest, Jest, JUnit, xUnit, Go testing)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E11"
+        ]
+      }
+    },
+    {
+      "key": "pex1-r02",
+      "job": "ex1",
+      "type": "skill",
+      "required": "required",
+      "text": "Experience with frontend frameworks such as React, Next.js, or Angular.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E7"
+        ]
+      }
+    },
+    {
+      "key": "pex1-r03",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Strong experience developing modern web applications using React, preferably React 19, and libraries such as TanStack Router, TanStack Query, Mantine, or Zustand",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E8"
+        ],
+        "doubt": "the libraries are examples of the React ecosystem; Redux (E8) is a React state library like Zustand, so read as 'React libraries' it is met; read as those four libraries it is missing"
+      }
+    },
+    {
+      "key": "pex1-r04",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Hands-on experience with AWS services such as Lambda, API Gateway, DynamoDB, and related serverless tools",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E14"
+        ],
+        "doubt": "the category is AWS serverless, not any AWS service: S3 and CloudFront (E14) are AWS but not serverless compute or data; a split that keeps only 'AWS services' would make this a false met"
+      }
+    },
+    {
+      "key": "pex2-r01",
+      "job": "ex2",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Knowledge of cloud platforms such as AWS, Azure, or Google Cloud.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "pex2-r02",
+      "job": "ex2",
+      "type": "skill",
+      "required": "required",
+      "text": "Familiarity with databases (SQL and NoSQL) such as PostgreSQL, MongoDB, etc.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "pex2-r03",
+      "job": "ex2",
+      "type": "experience",
+      "required": "required",
+      "text": "Experience developing unit tests using Vitest and supporting automated API and end-to-end testing with tools such as Playwright and Postman",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E11",
+          "E12"
+        ],
+        "related": [
+          "E11"
+        ],
+        "doubt": "Vitest is named as the tool, not an example: Jest (E11) is related; unit and end-to-end testing are met (E11, E12); API testing has no evidence"
+      }
+    },
+    {
+      "key": "pex2-r04",
+      "job": "ex2",
+      "type": "skill",
+      "required": "required",
+      "text": "Familiarity with version control and CI/CD practices (e.g., Git, GitHub Actions, Azure DevOps)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E21",
+          "E27"
+        ]
       }
     }
   ]
