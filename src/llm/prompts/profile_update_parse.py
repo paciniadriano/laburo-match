@@ -26,7 +26,7 @@ Background items are named only by the labels listed in the input; never invent 
 - ongoing_confirmed: labels of ongoing jobs they say they still work at.
 - jobs_ended: an ongoing job they say is over, with the last month they worked there as "YYYY-MM".
 - education_status: a study whose outcome they state, by the label of the education item: "completed" (graduated, degree obtained, finished), "in_progress" (still studying) or "incomplete" (left it unfinished). Only studies they talk about; the input shows which ones have no known status.
-- evidence_added: something they did that supports a skill or project, in their own words ("I used Docker at Nimbus to ship every service"). statement = their words, never extended; strength "detailed" if they say what they did with it, "weak" if they call it basic or a little, "mention" otherwise; based_on = labels of the jobs, studies or projects where they say they used it, [] if they name none.
+- evidence_added: something they did that supports a skill or project, in their own words ("I used Docker at Nimbus to ship every service"). statement = their words, never extended; strength "weak" if they rate their own level as basic ("a little", "beginner"), "detailed" if they used it at a job, learned it in a course or study, used it in a project, or say what they did with it, "mention" if they only say they have it; how long or how much they used it at a job is not their level. based_on = labels of the jobs, studies or projects where they say they used or learned it, [] if they name none.
 
 not_understood: every part of the request that fits no field, in the user's words, so they can rephrase it. Never drop a part silently and never squeeze it into a field it does not belong to."""
 

@@ -5,6 +5,11 @@ The model only sees active labels, so a wrong one is its mistake or an injected 
 with its reason, and the rest of the answer still goes to the preview: the user answered every
 review question in one message and should not have to repeat the parts that were fine.
 
+A skill or project the user adds that rests on a job, study or project of theirs is `detailed`
+(shown in use) unless they rate it basic: the common-gaps question asks where they used it, and
+"I used Python at Publicis" answers it. Its years still come only from jobs linked to the
+requirement, never from `based_on`.
+
 Pure function: the caller passes the active rows, so the rules are testable without a database.
 """
 
@@ -12,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from src.db.models import Evidence
-from src.models.profile_update import LanguageLevelEdit, ProfileDiff
+from src.models.profile_update import LanguageLevelEdit, ProfileDiff, UserEvidenceItem
 
 # What a skill or project the user adds may rest on: where they could have used it.
 _SUPPORT_KINDS = frozenset({"experience", "education", "project", "certification", "other"})
@@ -66,7 +71,7 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
                 f"{item.name}: {', '.join(wrong)} is not a job, study or project of yours."
             )
         else:
-            evidence_added.append(item)
+            evidence_added.append(_shown_in_use(item))
 
     cleaned = diff.model_copy(
         update={
@@ -78,6 +83,13 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
         }
     )
     return LabelCheck(diff=cleaned, not_applied=rejected)
+
+
+def _shown_in_use(item: UserEvidenceItem) -> UserEvidenceItem:
+    """Where they used it makes it detailed; a level they call basic stays weak."""
+    if item.based_on and item.strength == "mention":
+        return item.model_copy(update={"strength": "detailed"})
+    return item
 
 
 def _language_edit(

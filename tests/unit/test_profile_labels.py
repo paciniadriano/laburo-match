@@ -20,13 +20,15 @@ ACTIVE = [
 ]
 
 
-def _evidence(based_on: list[str]) -> UserEvidenceItem:
-    return UserEvidenceItem(
-        kind="skill",
-        name="Docker",
-        statement="I shipped every service with Docker",
-        strength="detailed",
-        based_on=based_on,
+def _evidence(based_on: list[str], strength: str = "detailed") -> UserEvidenceItem:
+    return UserEvidenceItem.model_validate(
+        {
+            "kind": "skill",
+            "name": "Docker",
+            "statement": "I shipped every service with Docker",
+            "strength": strength,
+            "based_on": based_on,
+        }
     )
 
 
@@ -105,3 +107,20 @@ def test_added_evidence_rests_only_on_jobs_studies_or_projects():
         "Docker: E4 is not a job, study or project of yours.",
         "Docker: E8 is not a job, study or project of yours.",
     ]
+
+
+def test_where_they_used_it_makes_an_added_skill_shown_in_use():
+    # "Python lo usé en Publicis" answers the common-gaps question "where did you use it?".
+    diff = make_diff(evidence_added=[_evidence(["E1"], "mention")])
+
+    check = check_labels(diff, ACTIVE)
+
+    assert check.diff.evidence_added == [_evidence(["E1"], "detailed")]
+
+
+def test_a_level_they_call_basic_stays_weak_and_nothing_to_rest_on_stays_a_mention():
+    diff = make_diff(evidence_added=[_evidence(["E1"], "weak"), _evidence([], "mention")])
+
+    check = check_labels(diff, ACTIVE)
+
+    assert check.diff.evidence_added == [_evidence(["E1"], "weak"), _evidence([], "mention")]
