@@ -148,18 +148,20 @@ def test_atom_needs_lists_each_atom_once_with_the_most_years_asked():
         make_requirement(text="Senior React", min_years=5),
         make_requirement(text="English", type="language", language="en"),  # compared in code
         make_requirement(text="GraphQL"),  # the split lacks it: its own text is the atom
+        make_requirement(text="Strong GraphQL", qualifier="strong"),
     ]
     groups = {
         "r0": AtomGroup(key="r0", combinator="any", atoms=["React", "Vue"]),
         "r1": AtomGroup(key="r1", combinator="all", atoms=["react"]),
+        "r4": AtomGroup(key="r4", combinator="all", atoms=["GraphQL"]),
     }
 
     needs = atom_needs(requirements, groups)
 
-    assert {key: (need.text, need.min_years) for key, need in needs.items()} == {
-        "react": ("React", 5),  # first spelling seen, most years of the two requirements
-        "vue": ("Vue", 2),
-        "graphql": ("GraphQL", 0),
+    assert {k: (n.text, n.min_years, n.qualified) for k, n in needs.items()} == {
+        "react": ("React", 5, False),  # first spelling seen, most years of the two requirements
+        "vue": ("Vue", 2, False),
+        "graphql": ("GraphQL", 0, True),  # one requirement asks a level of it
     }
 
 

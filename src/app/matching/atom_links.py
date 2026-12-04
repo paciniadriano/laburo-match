@@ -5,9 +5,11 @@ years each job asks: the model never sees years, so its answer does not depend o
 
 A stored answer is valid as is while the linking setup and the evidence as the model sees it
 are unchanged (`evidence_hash`). After an evidence change, the latest answer for an atom is
-still reused when, computed with today's evidence, it is `met` for the years asked and every
-item it links is unchanged and active: a new item cannot improve a `met`, while a `partial` or
-`missing` atom is asked again, since the new item may be what it lacked.
+still reused when, computed with today's evidence, it is `met` for the years and the qualifier
+asked and every item it links is unchanged and active: a new item cannot improve a `met`, while
+a `partial` or `missing` atom is asked again, since the new item may be what it lacked. Without
+the qualifier, a skill the CV only lists counted as met, so "advanced SQL" never saw the
+user's own "SQL at Publicis" and asked them again (phase 5 demo).
 """
 
 import asyncio
@@ -40,6 +42,7 @@ LINKING_CHUNK_SIZE = 15
 class AtomNeed:
     text: str  # the spelling sent to the model
     min_years: float  # the most years any requirement of the job asks with this atom
+    qualified: bool = False  # some requirement of the job asks a level of it ("advanced")
 
 
 @dataclass(frozen=True)
@@ -159,12 +162,18 @@ async def _still_met(
             for link in stored
         )
         links = _parse(stored)
-        if (
-            unchanged
-            and atom_level(links, by_label, needs[atom_key].min_years, today).level == "met"
-        ):
+        if unchanged and _met_as_asked(links, by_label, needs[atom_key], today):
             reused[atom_key] = links
     return reused
+
+
+def _met_as_asked(
+    links: list[EvidenceLink], by_label: Mapping[str, Evidence], need: AtomNeed, today: date
+) -> bool:
+    """Met for the most demanding requirement of the job: its years and, if any asks one, a
+    qualifier (any one: they all lower a mention alike)."""
+    qualifier = "asked" if need.qualified else ""
+    return atom_level(links, by_label, need.min_years, today, qualifier).level == "met"
 
 
 async def _ask(

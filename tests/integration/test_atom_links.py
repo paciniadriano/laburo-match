@@ -169,6 +169,28 @@ async def test_a_met_atom_is_asked_again_when_it_is_no_longer_met_for_the_years_
     assert again.llm_calls == 1
 
 
+async def test_a_listed_skill_met_without_a_level_is_asked_again_when_a_job_asks_a_level(
+    session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
+):
+    """ "SQL" was linked to a skill the CV only lists, met while no job asked a level; the user
+    then said where they used it, and "advanced SQL" kept the old answer and asked them again."""
+    listed_sql = _item("E5", "SQL", strength="mention")
+    fake_llm.script("requirement_linking", _answer([("E5", "direct")]))
+    await _link(session, user_id, needs={"sql": AtomNeed("SQL", 0)}, evidence=[JOB, listed_sql])
+    used_sql = _item("E6", "SQL", based_on=["E1"], quote="SQL: at Nimbus, very good level")
+    later = [JOB, listed_sql, used_sql]
+    fake_llm.script("requirement_linking", _answer([("E5", "direct"), ("E6", "direct")]))
+
+    plain = await _link(session, user_id, needs={"sql": AtomNeed("SQL", 0)}, evidence=later, at=NOW)
+    advanced = await _link(
+        session, user_id, needs={"sql": AtomNeed("SQL", 0, qualified=True)}, evidence=later, at=NOW
+    )
+
+    assert plain.llm_calls == 0  # met as asked: a new item cannot improve it
+    assert advanced.llm_calls == 1
+    assert EvidenceLink(evidence_id="E6", relation="direct") in advanced.links["sql"]
+
+
 async def test_a_skipped_atom_is_not_stored_and_is_asked_again(
     session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM
 ):

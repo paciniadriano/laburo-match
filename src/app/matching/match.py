@@ -98,7 +98,8 @@ def atom_needs(
     requirements: Sequence[Requirement], groups: Mapping[str, AtomGroup]
 ) -> dict[str, AtomNeed]:
     """Every atom the job's linked requirements use, once, with the most years any of them
-    asks with it: a `met` reused from the cache must hold for the most demanding one."""
+    asks with it and whether any asks a level: a `met` reused from the cache must hold for the
+    most demanding one."""
     needs: dict[str, AtomNeed] = {}
     for index, requirement in enumerate(requirements):
         if requirement.type in CODE_TYPES:
@@ -106,8 +107,11 @@ def atom_needs(
         for atom in group_of(index, requirement, groups).atoms:
             key = atom_key(atom)
             known = needs.get(key)
-            years = max(requirement.min_years, known.min_years if known else 0.0)
-            needs[key] = AtomNeed(text=known.text if known else atom, min_years=years)
+            needs[key] = AtomNeed(
+                text=known.text if known else atom,
+                min_years=max(requirement.min_years, known.min_years if known else 0.0),
+                qualified=bool(requirement.qualifier) or (known is not None and known.qualified),
+            )
     return needs
 
 
