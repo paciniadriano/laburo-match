@@ -52,7 +52,11 @@ def level_requirements(
             for atom in group.atoms
         ]
         level = requirement_level(group.combinator, atoms)
-        levels.append(level.model_copy(update={"missing": missing_parts(group, atoms)}))
+        parts = {
+            "missing": missing_parts(group, atoms),
+            "listed_only": listed_only_parts(group, atoms),
+        }
+        levels.append(level.model_copy(update=parts))
     return levels
 
 
@@ -67,6 +71,21 @@ def missing_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[s
     if group.combinator == "any" and len(missing) < len(group.atoms):
         return []
     return missing
+
+
+def listed_only_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[str]:
+    """The atoms the CV only lists while the posting asks a level of them ("solid HTML").
+
+    Asking where the user used them can make them met. Parts that ask for years are not here:
+    the answer would not show for how long, so the level would stay as it is. In an `any`
+    requirement one met alternative is enough, so then it asks nothing."""
+    if group.combinator == "any" and any(level.level == "met" for level in atoms):
+        return []
+    return [
+        atom
+        for atom, level in zip(group.atoms, atoms, strict=True)
+        if level.reason == "listed_without_level"
+    ]
 
 
 def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:

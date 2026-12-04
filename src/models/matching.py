@@ -23,6 +23,9 @@ class RequirementLevel(BaseModel):
     # Parts with no evidence at all, as the split wrote them: what the user can be asked about.
     # An `any` requirement lists its alternatives only when every one of them is missing.
     missing: list[str] = []
+    # Parts the CV only lists while the posting asks a level of them ("solid HTML"): where the
+    # user used them is what they can be asked, and the answer can make them met.
+    listed_only: list[str] = []
 
 
 class Gap(BaseModel):
@@ -38,3 +41,4 @@ class Gap(BaseModel):
     years: float | None = None  # years counted for the user, when years were compared
     qualifier: str = ""  # "advanced", "strong"...: shown as a badge
     missing: list[str] = []  # parts with no evidence (`RequirementLevel.missing`)
+    listed_only: list[str] = []  # parts the CV only lists (`RequirementLevel.listed_only`)

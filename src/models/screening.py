@@ -23,11 +23,16 @@ class JobCard(BaseModel):
     posted_at: datetime | None
 
 
-class CommonGap(BaseModel):
-    """Something several of the user's open jobs ask for and the CV does not show."""
+GapKind = Literal["missing", "listed_only"]
 
-    item: str  # "Kubernetes", or alternatives together: "React or Vue"
-    missing_in: int  # open jobs of this search that ask for it
+
+class CommonGap(BaseModel):
+    """Something several of the user's open jobs ask for that the CV does not show, or only
+    lists while the jobs ask a level of it."""
+
+    item: str  # "Kubernetes"
+    kind: GapKind  # not in the CV at all, or only listed
+    asked_in: int  # open jobs of this search that ask for it
     question: str  # ready to ask; the answer goes to `update_profile` as evidence
 
 

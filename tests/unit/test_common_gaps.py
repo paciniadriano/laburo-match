@@ -11,12 +11,21 @@ def _gap(
                missing=list(missing))  # fmt: skip
 
 
-def test_a_part_missing_in_several_jobs_becomes_one_question_with_its_count():
+def _listed(
+    *parts: str,
+    qualifier: str = "solid",
+    required: Literal["required", "nice_to_have", "unspecified"] = "unspecified",
+) -> Gap:
+    return Gap(text="t", required=required, level="partial", reason="some_parts_short",
+               qualifier=qualifier, listed_only=list(parts))  # fmt: skip
+
+
+def test_a_part_asked_in_several_jobs_becomes_one_question_with_its_count():
     jobs = [[_gap("Kubernetes")], [_gap("kubernetes", "Terraform")], [_gap("Kubernetes")], []]
 
     [gap] = common_gaps(jobs)
 
-    assert (gap.item, gap.missing_in) == ("Kubernetes", 3)  # the most common spelling
+    assert (gap.item, gap.asked_in) == ("Kubernetes", 3)  # the most common spelling
     assert gap.question.startswith("Kubernetes: 3 of the 4 jobs you may apply to ask for it")
 
 
@@ -29,14 +38,14 @@ def test_a_part_counts_once_per_job_and_a_single_job_asks_nothing():
 def test_spellings_that_are_the_same_atom_are_one_question():
     [gap] = common_gaps([[_gap("Node.js")], [_gap("NodeJS")]])
 
-    assert gap.missing_in == 2
+    assert gap.asked_in == 2
 
 
 def test_alternatives_add_to_the_questions_of_jobs_asking_for_one_of_them():
     """Two jobs accept React or Vue (stored as both parts), two ask for React alone."""
     jobs = [[_gap("React", "Vue")], [_gap("React", "Vue")], [_gap("React")], [_gap("React")]]
 
-    assert [(gap.item, gap.missing_in) for gap in common_gaps(jobs)] == [("React", 4), ("Vue", 2)]
+    assert [(gap.item, gap.asked_in) for gap in common_gaps(jobs)] == [("React", 4), ("Vue", 2)]
 
 
 def test_nice_to_have_parts_ask_nothing_but_unspecified_ones_do():
@@ -57,3 +66,39 @@ def test_at_most_five_questions_the_most_common_first():
     gaps = common_gaps(jobs)
 
     assert [gap.item for gap in gaps] == ["F", "A", "B", "C", "D"]
+
+
+def test_a_part_the_cv_only_lists_asks_where_it_was_used_with_the_level_most_jobs_ask():
+    jobs = [
+        [_listed("HTML", "CSS")],
+        [_listed("HTML", qualifier="strong")],
+        [_listed("html", "CSS")],
+        [_listed("HTML", required="nice_to_have")],  # asks nothing, as for missing parts
+    ]
+
+    [html, css] = common_gaps(jobs)
+
+    assert (html.item, html.kind, html.asked_in) == ("HTML", "listed_only", 3)
+    assert html.question.startswith(
+        'HTML: 3 of the 4 jobs you may apply to ask for a "solid" level of it, and your CV only '
+        "lists it"
+    )
+    assert html.question.endswith(
+        "Where did you use it (a job, a project, a course), and how much?"
+    )
+    assert (css.item, css.asked_in) == ("CSS", 2)
+
+
+def test_missing_and_listed_parts_share_the_five_questions_the_most_common_first():
+    jobs = [[_gap("A", "B", "C"), _listed("D", "E", "F")] for _ in range(2)]
+    jobs.append([_listed("F")])
+
+    gaps = common_gaps(jobs)
+
+    assert [(gap.item, gap.kind) for gap in gaps] == [
+        ("F", "listed_only"),
+        ("A", "missing"),
+        ("B", "missing"),
+        ("C", "missing"),
+        ("D", "listed_only"),
+    ]

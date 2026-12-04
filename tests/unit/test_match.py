@@ -116,6 +116,32 @@ def test_the_requirement_qualifier_reaches_the_atoms():
     assert (plain.level, strong.level) == ("met", "partial")
 
 
+def test_parts_the_cv_only_lists_at_a_level_asked_are_what_the_user_can_be_asked_where():
+    """ "Solid HTML, CSS and REST" with HTML and CSS only listed asks about those two; a listed
+    part asking for years asks nothing (the answer would not show years); an `any` with a met
+    alternative asks nothing."""
+    listed = [_evidence(name, strength="mention") for name in ("HTML", "CSS", "Git")]
+    requirements = [
+        make_requirement(text="HTML, CSS and React", qualifier="solid"),
+        make_requirement(text="Git", qualifier="strong", min_years=3),
+        make_requirement(text="HTML or React", qualifier="solid"),
+    ]
+    groups = {
+        "r0": AtomGroup(key="r0", combinator="all", atoms=["HTML", "CSS", "React"]),
+        "r1": AtomGroup(key="r1", combinator="all", atoms=["Git"]),
+        "r2": AtomGroup(key="r2", combinator="any", atoms=["HTML", "React"]),
+    }
+    links = {
+        name.lower(): [EvidenceLink(evidence_id=name, relation="direct")]
+        for name in ("HTML", "CSS", "Git")
+    } | {"react": DIRECT_REACT}
+
+    levels = level_requirements(requirements, groups, links, [*EVIDENCE, *listed], TODAY)
+
+    assert [level.listed_only for level in levels] == [["HTML", "CSS"], [], []]
+    assert levels[0].level == "partial" and levels[0].missing == []
+
+
 def test_atom_needs_lists_each_atom_once_with_the_most_years_asked():
     requirements = [
         make_requirement(text="React or Vue", min_years=2),

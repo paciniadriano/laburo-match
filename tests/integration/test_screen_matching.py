@@ -126,7 +126,7 @@ async def test_a_part_missing_in_two_open_jobs_is_asked_once_at_the_review(
     async with committed_sessions() as session:
         result = await build_screen_result(session, run_id)
 
-    assert [(gap.item, gap.missing_in) for gap in result.common_gaps] == [("Kubernetes", 2)]
+    assert [(gap.item, gap.asked_in) for gap in result.common_gaps] == [("Kubernetes", 2)]
     assert "common_gaps" in result.next_step_hint
 
 
