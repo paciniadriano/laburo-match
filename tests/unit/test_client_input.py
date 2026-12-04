@@ -4,7 +4,7 @@ from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
-from client.input import make_session, read_message
+from client.input import echo, make_session, read_message
 
 ENTER = "\r"
 ALT_ENTER = "\x1b\r"
@@ -35,3 +35,17 @@ async def test_a_pasted_posting_stays_one_message():
 
 async def test_ctrl_d_leaves():
     assert await _read("\x04") is None
+
+
+def test_a_short_message_is_echoed_whole_under_the_prompt():
+    assert echo("1- Docker: yes\n2- AWS: no") == "you> 1- Docker: yes\n     2- AWS: no"
+
+
+def test_a_long_paste_is_echoed_by_its_first_lines_and_its_size():
+    """The editor shows at most a screenful: a tall paste looked cut although it was sent whole."""
+    posting = "\n".join(f"line {n}" for n in range(1, 63))
+
+    assert echo(posting) == (
+        "you> line 1\n     line 2\n     line 3\n"
+        f"     … (62 lines, {len(posting):,} characters sent)"
+    )
