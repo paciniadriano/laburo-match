@@ -24,7 +24,8 @@
     "phase 5: the 11 doubtful dev labels were reviewed by the user on 2026-12-03 before any run; p02-r05, pflux-r05, pavalith-r02 and pavalith-r03 changed (see `reviewed`), the rest kept",
     "phase 5: p02-r01 relabelled partial -> met after the first 79-item run (see `reviewed`); recorded as such",
     "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets",
-    "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such"
+    "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
+    "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such"
   ],
   "items": [
     {
@@ -217,10 +218,11 @@
       "min_years": 2,
       "equivalent_experience_ok": false,
       "label": {
-        "level": "met",
+        "level": "partial",
         "strong": [
           "E6"
-        ]
+        ],
+        "reviewed": "relabelled met -> partial after the 2026-12-04 rule that a skill takes no years from the jobs it rests on: the CV says TypeScript was used at Nimbus, not for how long"
       }
     },
     {
