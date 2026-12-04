@@ -95,7 +95,7 @@ def test_the_client_uses_the_responses_api_with_the_task_settings():
 
     assert client.model_name == "gpt-6-luna"
     assert client.use_responses_api is True
-    assert client.reasoning == {"effort": "low"}
+    assert client.reasoning == {"effort": JOB_EXTRACTION.reasoning_effort} == {"effort": "none"}
     assert client.model_kwargs == {"prompt_cache_key": "job_extraction"}
     assert client.max_retries == 2
 

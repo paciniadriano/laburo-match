@@ -62,7 +62,7 @@ Phase 4 closed (PR #4 merged, b67b488): search + eligibility work end to end. To
 - [x] `.claude/skills/laburo-match/SKILL.md`. A pointer to the workflow tool only: no rule or site list copied into it.
 
 ### 5.11 Phase close
-- [ ] Extraction with `reasoning_effort=none`: re-measure a round (scratch script, ~$0.05) and run the eligibility and matching evals in the same pass as the ones below; adopt only if both gates hold.
+- [x] Extraction with `reasoning_effort=none`: re-measure a round (scratch script, ~$0.05) and run the eligibility and matching evals in the same pass as the ones below; adopt only if both gates hold. The matching eval never runs extraction (its requirements are given), so requirements were compared instead on the 45 dev postings, `low` against `none` and both against the 10 matching postings' labels: `required` 52/61 vs 53/61, type 42 both, coverage 61/79 both. Eligibility dev 97 % PASS with either effort, same two misses. Round 1×30: 39 jobs (was 30), extraction p50 6.4 s (was 9–11). Adopted. One extraction got a 400 `invalid_prompt` (usage policy) that did not repeat on the second try; a round already counts it as one failed attempt.
 - [ ] Test-split matching eval (user runs `make eval-test DATASET=matching`); dev eligibility eval still PASS. The dev matching gate failed by one flipping item (see 5.5): 0 false `met` on test → the problem is local; false `met` on test too → a structural fix (a `direct` link counts only when two independent linkings agree), not more prompt rules.
 - [ ] Demo: review flow in the terminal client and in Claude Code (live Get on Board; SerpApi only with OK).
 - [ ] `system.md` / `CLAUDE.md` updated for every contract change (in the same commits); PR, CI green; Current phase → 6.

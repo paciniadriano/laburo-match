@@ -46,9 +46,13 @@ JOB_EXTRACTION = LLMTask(
     system_prompt=JOB_EXTRACTION_PROMPT,
     output_schema=JobFacts,
     input_tag="posting",
-    # Visible JSON of 66 real postings: p50 943, max 1,685 tokens (21 requirements); about as
-    # many again go to reasoning (~1,800 output tokens in all measured on 2026-12-03). 4,000 is
-    # also about what a 25 s round can generate (~170 tokens/s).
+    # Without reasoning the eligibility eval scored the same as with `low` and requirements
+    # agreed as often with the matching labels, while an extraction took ~6 s instead of ~10 s,
+    # so a screening round judges more jobs.
+    reasoning_effort="none",
+    # Visible JSON of 66 real postings: p50 943, max 1,685 tokens (21 requirements); the
+    # longest answer measured without reasoning was 3,656. 4,000 is also about what a 25 s
+    # round can generate (~170 tokens/s).
     max_output_tokens=4000,
 )
 
