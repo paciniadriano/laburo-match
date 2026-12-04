@@ -6,12 +6,17 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.matching import atom_links
 from src.app.matching.atom_links import LINKING_CHUNK_SIZE, AtomNeed, link_atoms
 from src.app.profile.evidence import content_hash
+from src.config.settings import get_settings
 from src.core import clock
 from src.db.models import AtomLink, Evidence, User
+from src.llm.tasks import REQUIREMENT_LINKING
+from src.llm.versioning import version_hash
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from tests.fakes.fake_llm import FakeLLM
 
@@ -226,3 +231,31 @@ async def test_a_link_to_an_item_the_model_was_never_shown_is_dropped(
     linked = await _link(session, user_id, evidence=[*EVIDENCE, english])
 
     assert linked.links["react"] == [EvidenceLink(evidence_id="E2", relation="direct")]
+
+
+async def test_when_another_worker_stored_its_answer_first_that_answer_is_the_one_used(
+    session: AsyncSession, user_id: uuid.UUID, fake_llm: FakeLLM, monkeypatch
+):
+    """Two workers linked "fintech experience" at once and got different answers: the card used
+    its own while the cache kept the other, so the explanation contradicted the card."""
+    fake_llm.script("requirement_linking", _answer([("E2", "direct")]))
+    ask = atom_links.ask_links
+
+    async def asked_while_another_worker_stored_first(block, atoms, labels):
+        answer = await ask(block, atoms, labels)
+        await session.execute(
+            insert(AtomLink).values(
+                user_id=user_id,
+                atom_key="react",
+                version_hash=version_hash(REQUIREMENT_LINKING, get_settings()),
+                evidence_hash=atom_links.evidence_hash(block),
+                links=[],
+            )
+        )
+        return answer
+
+    monkeypatch.setattr(atom_links, "ask_links", asked_while_another_worker_stored_first)
+
+    linked = await _link(session, user_id, needs={"react": AtomNeed("React", 0)})
+
+    assert linked.links["react"] == []  # the stored answer, not this worker's

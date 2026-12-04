@@ -79,7 +79,11 @@ async def link_atoms(
     asked = await ask_links(block, [needs[key].text for key in to_ask], shown)
     new = {key: asked.links[index] for index, key in enumerate(to_ask) if index in asked.links}
     await _store(session, current, new, by_label)
-    return LinkedAtoms(found | new, llm_calls=asked.llm_calls, usage=asked.usage)
+    # Another worker may have stored its own answer for the same atom first, and the model does
+    # not always answer alike: the stored answer is the one used, or this verdict could say what
+    # an explanation read from the cache does not.
+    kept = await _stored(session, current, list(new)) if new else {}
+    return LinkedAtoms(found | kept, llm_calls=asked.llm_calls, usage=asked.usage)
 
 
 @dataclass(frozen=True)
