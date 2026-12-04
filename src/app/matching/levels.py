@@ -99,12 +99,21 @@ def requirement_level(
 
     evidence = _union(atom.evidence for atom in atoms)
     related = _union(atom.related for atom in atoms)
+    # The years shown are those of the part that limits the requirement: the lowest level,
+    # then the fewest years ("1 of 5 years" when one part has 18 and another 1).
+    limiting = min(atoms, key=lambda atom: (_RANK[atom.level], atom.years or 0.0))
     if all(atom.level == "met" for atom in atoms):
-        return RequirementLevel(level="met", reason="every_part_met", evidence=evidence)
+        return RequirementLevel(
+            level="met", reason="every_part_met", evidence=evidence, years=limiting.years
+        )
     if all(atom.level == "missing" for atom in atoms):
         return RequirementLevel(level="missing", reason="no_part_covered", related=related)
     return RequirementLevel(
-        level="partial", reason="some_parts_short", evidence=evidence, related=related
+        level="partial",
+        reason="some_parts_short",
+        evidence=evidence,
+        related=related,
+        years=limiting.years,
     )
 
 

@@ -141,3 +141,15 @@ def test_any_takes_the_best_atom():
 
 def test_a_single_atom_is_its_own_level():
     assert requirement_level("all", [PARTIAL]) is PARTIAL
+
+
+def test_a_requirement_of_several_parts_shows_the_years_of_the_part_that_limits_it():
+    # "5+ years of software development, including senior roles": 18 years for one part and
+    # 1 for the other is "1 of 5", never the "0 of 5" a combined level without years showed.
+    development = RequirementLevel(level="met", reason="years_enough", years=18.0, evidence=["E1"])
+    senior = RequirementLevel(level="partial", reason="years_short", years=1.0, evidence=["E2"])
+    not_shown = RequirementLevel(level="partial", reason="years_not_shown", evidence=["E5"])
+
+    assert requirement_level("all", [development, senior]).years == 1.0
+    assert requirement_level("all", [development, development]).years == 18.0
+    assert requirement_level("all", [development, not_shown]).years is None
