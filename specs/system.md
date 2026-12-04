@@ -40,6 +40,10 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 - Remotive and other sources whose API terms do not fit a multi-user server.
 - Multiple profiles per user (e.g. frontend vs AI CVs).
 - Short per-user job numbers ("#47") instead of run-scoped positions.
+- Nested years ("5+ years, including at least 3 in a senior role"): the extraction has one `min_years` per requirement, so every atom is asked for the outer number; a per-atom number would change the extraction schema (re-extracting every job).
+- Years the user states for a skill ("I have used React for 8 years"), with one aggregated question at the review stop, only if real use shows technology years under-counted: since phase 5 a skill takes no years from the jobs it rests on, and ~12 of 1,265 stored requirements ask years of a technology.
+- Replacing or withdrawing what the user said before about a skill (today `update_profile` only adds user evidence), and editing or unlinking a CV item.
+- A job linked `direct` to a technology that one of its bullets mentions once still lends that technology the job's whole length; seen as rare, revisit with real profiles.
 - Two independent requirement splits per job, keeping the lower level of each requirement, only if real use shows splits that drop a qualifier (measured at ~0.3 % of requirement readings in phase 5, see §18).
 - An apply link written inside a posting's text (a company form or ATS URL) as an extraction field, verified verbatim like `apply_email`; today only the email is extracted, so such a job's route is the source's link. Add it with the next extraction change, since changing the schema re-extracts every job.
 - Interview preparation from job + gaps.
