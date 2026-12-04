@@ -61,6 +61,12 @@ async def test_review_jobs_stops_after_the_shortlist_and_before_applying_a_chang
     assert text.index("update_profile") < second_stop < text.index("apply=true")
 
 
+async def test_both_workflows_ask_to_spell_out_numbered_answers():
+    # The server never sees the host's numbered list: "1-Yes" reached it as is.
+    for name in ("setup_profile", "review_jobs"):
+        assert fragments.NUMBERED_ANSWERS in await _prompt_text(name)
+
+
 async def test_the_workflow_tool_returns_exactly_the_prompt():
     """Hosts without prompts get the same recipe, word for word."""
     async with Client(_server()) as client:

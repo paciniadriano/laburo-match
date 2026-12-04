@@ -92,7 +92,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """Change the user's profile in two steps, with their confirmation in between.
 
         1. Pass the user's answer in `change`, in their own words, whole (all their answers to
-        the review questions at once). Nothing is saved: you get a preview and a change_id.
+        the review questions at once), each numbered answer next to what it answers
+        ("Python: yes, in my last job", never "1-Yes": the server never sees your list).
+        Nothing is saved: you get a preview and a change_id.
         Show it, including anything not applied or not understood.
         2. Only after the user confirms, call again with `apply=true` and that `change_id`.
         A correction is a new preview, never an apply: send the correction together with

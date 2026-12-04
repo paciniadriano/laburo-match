@@ -13,6 +13,13 @@ PURPOSE = (
     "apply from where they live, with the evidence from their own CV."
 )
 
+# The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
+# not be read (first phase 5 demo).
+NUMBERED_ANSWERS = (
+    'the server never sees your numbered list, so write "Python: yes, in my last job", '
+    'never "1-Yes"'
+)
+
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.
 PROFILE_SETUP_STEPS = (
     "1. Call build_profile. If it returns an upload link, give it to the user, say it works "
@@ -22,7 +29,8 @@ PROFILE_SETUP_STEPS = (
     "what it suggests (target roles, location, citizenships), then ask every question from "
     "`questions` in ONE message, numbered. Say that 'ok' accepts the suggestions.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
-    "3. Call update_profile with their whole answer in `change`, in their words. Show the "
+    "3. Call update_profile with their whole answer in `change`, in their words, each "
+    f"numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the "
     "preview in plain words: every change as before -> after, the evidence edits, and anything "
     "not applied or not understood, then ask them to confirm.",
     "STOP. Wait for the user to confirm or correct.",
@@ -83,7 +91,8 @@ REVIEW_STEPS = (
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
     "- Answers to the profile questions or the gaps: update_profile with all of them in "
-    "`change`, in their words (for a skill they have, where they used it). Show the preview. "
+    "`change`, in their words (for a skill they have, where they used it or learned it), "
+    f"each numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the preview. "
     "STOP. Wait for the user to confirm, then apply with apply=true and the change_id. Tell "
     "them the next search judges the jobs again with what they added.",
     f"- A posting or a link they share: {READ_A_LINK}.",
