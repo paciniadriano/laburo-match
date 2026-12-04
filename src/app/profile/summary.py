@@ -111,7 +111,17 @@ def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
 
 
 def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
-    weak = [row for row in rows if row.strength == "weak"]
+    """What the CV itself calls basic, unless the user has said something about it since.
+
+    The user's own "Docker: basic" is an answer, not a claim to strengthen: asking it again
+    after every search made them repeat themselves and stored the answer twice (phase 5 demo).
+    """
+    answered = {row.normalized_name for row in rows if row.source == "user"}
+    weak = [
+        row
+        for row in rows
+        if row.strength == "weak" and row.source == "cv" and row.normalized_name not in answered
+    ]
     return [
         VagueMention(label=row.label, name=row.name, quote=row.quote)
         for row in weak[:MAX_VAGUE_MENTIONS]

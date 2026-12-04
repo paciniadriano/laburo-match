@@ -210,3 +210,15 @@ def test_missing_office_areas_are_asked_with_the_cv_location():
 
     assert question.startswith("Where can you go to an office for hybrid or on-site work?")
     assert question.endswith("The CV says: Example City, Argentina.")
+
+
+def test_only_what_the_cv_calls_basic_is_asked_and_never_after_the_user_answered():
+    rows = [
+        _row("E4", "skill", "Docker", strength="weak", source="cv", normalized_name="docker"),
+        _row("E5", "skill", "Kafka", strength="weak", source="cv", normalized_name="kafka"),
+        # The user's own answers: "Docker: basic" and a weak skill they added.
+        _row("E9", "skill", "Docker", strength="weak", source="user", normalized_name="docker"),
+        _row("E10", "skill", "Rust", strength="weak", source="user", normalized_name="rust"),
+    ]
+
+    assert [vague.name for vague in summary.vague_mentions(rows)] == ["Kafka"]
