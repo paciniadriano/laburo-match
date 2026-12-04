@@ -13,7 +13,9 @@ from src.core import clock
 from src.core.errors import RunExpiredError, RunNotFoundError
 from src.db.models import RunJob, SearchRun
 from src.llm import use_backend
+from src.models.job_card import JobCard
 from src.models.screening import ScreenBatchResult
+from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from tests.factories import queue_run
 from tests.fakes.fake_llm import FakeLLM
@@ -30,6 +32,13 @@ Sessions = async_sessionmaker[AsyncSession]
 async def _call(sessions: Sessions, user_id: UUID, run_id: UUID) -> ScreenBatchResult:
     with clock.freeze(NOW):
         return await screen_batch_tool(sessions, [], SETTINGS, user_id, str(run_id))
+
+
+async def _listed(sessions: Sessions, user_id: UUID, limit: int = 10) -> list[JobCard]:
+    """The cards the user sees: `screen_batch` judges, `list_jobs` shows."""
+    with clock.freeze(NOW):
+        async with sessions() as session:
+            return (await list_jobs_tool(session, [], SETTINGS, user_id, limit=limit)).items
 
 
 async def _rows(sessions: Sessions, run_id: UUID) -> list[RunJob]:
@@ -52,12 +61,11 @@ async def test_every_call_shows_the_best_jobs_so_far_and_the_last_one_says_it_is
     # The safety limit of 2 jobs per round stands in for the time budget here.
     assert (first.status, first.processed, first.remaining) == ("partial", 2, 3)
     assert (second.status, second.processed, second.remaining) == ("partial", 4, 1)
-    assert (len(first.shortlist), len(second.shortlist)) == (2, 4)  # results every round
     assert "3 jobs are not checked yet" in first.next_step_hint
     assert first.disclaimer  # an estimate, also when partial
     assert (last.status, last.processed, last.remaining, last.failed) == ("done", 5, 0, 0)
-    assert "no more to check" in last.next_step_hint  # the host can tell the user it is over
-    assert len(last.shortlist) == 5 and last.eligible_total == 5
+    assert "Every job of this search is checked" in last.next_step_hint  # the host says so
+    assert last.eligible_total == 5 and len(await _listed(committed_sessions, user_id)) == 5
     assert "not legal advice" in last.disclaimer
     assert model.calls == 5  # each job was extracted once, whichever call screened it
     async with committed_sessions() as session:
@@ -68,7 +76,9 @@ async def test_every_call_shows_the_best_jobs_so_far_and_the_last_one_says_it_is
     assert run.funnel["screen_ms"] >= 0  # measured, to tune the round and the concurrency
 
 
-async def test_the_shortlist_puts_eligible_first_and_is_capped(committed_sessions: Sessions):
+async def test_a_round_shows_no_jobs_and_list_jobs_shows_them_eligible_first_ten_a_page(
+    committed_sessions: Sessions,
+):
     # Even jobs quote their restriction (eligible); odd ones do not, so it is only inferred.
     user_id, run_id = await queue_run(
         committed_sessions, 12, lambda n: LATAM_BODY if n % 2 == 0 else {}
@@ -80,10 +90,10 @@ async def test_the_shortlist_puts_eligible_first_and_is_capped(committed_session
 
     assert result.status == "done"
     assert (result.eligible_total, result.doubtful_total) == (6, 6)
-    assert len(result.shortlist) == 10  # SHORTLIST_SIZE
-    kinds = [card.eligibility for card in result.shortlist]
-    assert kinds == ["eligible"] * 6 + ["doubtful"] * 4
-    card = result.shortlist[0]
+    assert "list_jobs" in result.next_step_hint  # no questions: show the jobs now
+    cards = await _listed(committed_sessions, user_id)
+    assert [card.eligibility for card in cards] == ["eligible"] * 6 + ["doubtful"] * 4
+    card = cards[0]
     assert card.source == "Get on Board" and card.apply_url.startswith("https://")
     assert card.quotes == ["Remote within Latin America"]
 
@@ -104,7 +114,7 @@ async def test_discards_and_not_eligible_jobs_are_counted_by_reason(committed_se
     assert result.discarded == {"too_old": 1, "not_eligible": 1}
     assert result.processed == 2  # the prefilter discard was never screened
     assert result.profile_questions == ["Do you have US work authorization?"]
-    assert [card.eligibility for card in result.shortlist] == ["doubtful"]
+    assert "Do not show jobs yet" in result.next_step_hint  # questions come first
 
 
 async def test_two_simultaneous_calls_never_process_the_same_job(committed_sessions: Sessions):
@@ -182,7 +192,7 @@ async def test_a_job_failing_twice_ends_failed_and_the_run_still_finishes(
     # A round never retries a job: the failed one waits for the next call, which settles it.
     assert (first.status, first.processed, first.failed, first.remaining) == ("partial", 2, 0, 1)
     assert (last.status, last.processed, last.failed, last.remaining) == ("done", 2, 1, 0)
-    assert len(last.shortlist) == 2
+    assert len(await _listed(committed_sessions, user_id)) == 2
 
 
 async def test_a_finished_run_can_be_asked_again_without_new_work(committed_sessions: Sessions):
@@ -193,7 +203,7 @@ async def test_a_finished_run_can_be_asked_again_without_new_work(committed_sess
         again = await _call(committed_sessions, user_id, run_id)
 
     assert first.status == again.status == "done"
-    assert first.shortlist == again.shortlist
+    assert first == again
     assert model.calls == 2
 
 
@@ -249,11 +259,9 @@ async def test_among_eligible_jobs_the_band_comes_before_the_newest(committed_se
         await _call(committed_sessions, user_id, run_id)  # this file's rounds take 2 jobs
     await _set_bands(committed_sessions, run_id, {1: "low", 2: None, 3: "high"})
 
-    async with committed_sessions() as session:
-        result = await build_screen_result(session, run_id)
-
     # High first, then no band (no evidence either way), then Low, whatever their age.
-    assert [card.title for card in result.shortlist] == ["Oldest", "Middle", "Newest"]
+    cards = await _listed(committed_sessions, user_id)
+    assert [card.title for card in cards] == ["Oldest", "Middle", "Newest"]
 
 
 async def test_the_closest_title_only_breaks_a_tie(committed_sessions: Sessions):
@@ -266,10 +274,8 @@ async def test_the_closest_title_only_breaks_a_tie(committed_sessions: Sessions)
         await _call(committed_sessions, user_id, run_id)
     await _set_bands(committed_sessions, run_id, {1: "medium", 2: "medium"})
 
-    async with committed_sessions() as session:
-        result = await build_screen_result(session, run_id, ("Full-Stack Developer",))
-
-    assert [card.title for card in result.shortlist] == [
+    # The sample profile looks for a Full-Stack Developer.
+    assert [card.title for card in await _listed(committed_sessions, user_id)] == [
         "Full-Stack Developer",
         "Desarrollador Oracle",
     ]

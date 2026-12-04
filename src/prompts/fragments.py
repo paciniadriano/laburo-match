@@ -46,11 +46,11 @@ PROFILE_SETUP_SUMMARY = (
 )
 
 SEARCH_SUMMARY = (
-    "Searching: search_jobs, then screen_batch with the returned run_id. Each screen_batch "
-    "call takes about 25 seconds and returns the best jobs judged so far: show them right "
-    "away. If jobs remain, offer to check more and call screen_batch again only when the user "
-    "asks. list_jobs shows every judged job beyond the 10 cards; status='filtered' shows what "
-    "was left out and why."
+    "Searching: search_jobs, then screen_batch with the returned run_id, which judges the jobs "
+    "in rounds of about 25 seconds and returns totals and questions, never jobs. Ask its "
+    "questions before showing any job; list_jobs shows the jobs as cards (status='filtered': "
+    "what was left out and why). If jobs remain, offer to check more and call screen_batch "
+    "again only when the user asks."
 )
 
 READ_A_LINK = (
@@ -74,29 +74,34 @@ REVIEW_STEPS = (
     "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
     "line what it found, with its warnings.",
-    "2. Call screen_batch with the run_id and present the shortlist. If "
-    "new_since_last_search is a number, start with 'Since your last search: N new'. For each "
-    "card: title, company, source, whether they may apply with its quote, fit band and "
-    "fit_summary, badges, apply link. Then the totals (eligible, doubtful, discarded) and the "
-    "disclaimer.",
-    "3. In the same message, ask once, numbered, the profile_questions and the common_gaps "
-    "questions. Then offer: check more jobs (only if remaining > 0), explain any card, or "
-    "answer a question about one. Say that 'ok' keeps everything as it is.",
+    "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
+    "discarded by reason) and, if new_since_last_search is a number, 'Since your last search: "
+    "N new'.",
+    "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
+    "answers change them. Ask them once, numbered, and say that 'ok' skips them. STOP. Wait "
+    "for the user's answer. Then:",
+    "- Answers: update_profile with all of them in `change`, in their words (for a skill they "
+    "have, where they used it or learned it), each numbered answer next to what it answers: "
+    f"{NUMBERED_ANSWERS}. Show the preview. STOP. Wait for the user to confirm, then apply "
+    "with apply=true and the change_id, and call search_jobs and screen_batch again to judge "
+    "the jobs with what they added. Its new questions, if any, go after the jobs this time. If "
+    "the preview changes nothing, skip the apply.",
+    "- 'ok', no answers, or 'show me the jobs': go on to step 4.",
+    "4. Call list_jobs and present each card: title, company, source, 'new' when new is true, "
+    "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
+    "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
+    "said remaining > 0), explain any card, or answer a question about one.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
-    "4. Act on everything they said, in one go:",
-    "- More jobs: screen_batch again with the same run_id; present it as in step 2.",
+    "5. Act on everything they said, in one go:",
+    "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
     "- 'Why?' or 'tell me about' a card: explain_match with that card's job_id. Give the "
     "verdict, then what they meet, what is missing, and the argue_with items they can name in "
     "a letter or an interview.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
-    "- Answers to the profile questions or the gaps: update_profile with all of them in "
-    "`change`, in their words (for a skill they have, where they used it or learned it), "
-    f"each numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the preview. "
-    "STOP. Wait for the user to confirm, then apply with apply=true and the change_id. Tell "
-    "them the next search judges the jobs again with what they added.",
+    "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
-    "5. 'The third one' means the job_id of the third card: never pass a position as job_id.",
+    "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",
 )
 
 HOST_RULES = (

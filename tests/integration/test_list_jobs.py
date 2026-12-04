@@ -45,7 +45,7 @@ async def test_every_judged_job_can_be_listed_page_by_page(committed_sessions: S
     assert "offset=2" in first.next_step_hint
     assert (len(last.items), last.has_more) == (1, False)
     assert "no more jobs" in last.next_step_hint
-    assert all(item.verdict == "eligible" and item.apply_url for item in first.items)
+    assert all(item.eligibility == "eligible" and item.apply_url for item in first.items)
     assert first.items[0].source == "Get on Board"  # attribution the source requires
     assert "not legal advice" in first.disclaimer
 
@@ -85,7 +85,7 @@ async def test_what_the_prefilter_left_out_is_listed_apart_with_its_reason(
     left_out = await _list(committed_sessions, user_id, status="filtered")
 
     assert kept.total == 2
-    assert [(i.verdict, i.reason) for i in left_out.items] == [
+    assert [(i.eligibility, i.reason) for i in left_out.items] == [
         ("filtered", "Hybrid or on-site, and every office is in another country.")
     ]
 
@@ -144,3 +144,23 @@ async def test_the_list_puts_titles_closest_to_the_profile_roles_first(
     listed = await _list(committed_sessions, user_id)
 
     assert [item.title for item in listed.items] == ["Frontend Engineer", "Desarrollador Oracle"]
+
+
+async def test_new_marks_what_the_latest_search_with_new_jobs_brought_and_survives_a_rejudge(
+    committed_sessions: Sessions,
+):
+    """Monday's first search marks nothing (everything would be new). Tuesday brings jobs 2 and
+    3. Wednesday judges all four again, as after the user answers the questions, and must not
+    take the mark away from jobs the user has not seen yet."""
+    user_id, _ = await _screened_run(committed_sessions, 2)
+    monday = await _list(committed_sessions, user_id)
+    await _screened_run(committed_sessions, 4)
+    tuesday = await _list(committed_sessions, user_id)
+    await _screened_run(committed_sessions, 4)
+    wednesday = await _list(committed_sessions, user_id)
+
+    assert monday.new_total == 0 and not any(card.new for card in monday.items)
+    for listed in (tuesday, wednesday):
+        assert listed.new_total == 2
+        assert sorted(card.title for card in listed.items if card.new) == ["Role 2", "Role 3"]
+    assert "2 are new" in wednesday.next_step_hint

@@ -15,16 +15,17 @@ from client.tools import to_model_tools
 from src.config.settings import Settings, get_settings
 from src.llm.factory import build_chat_model
 
-# The program prints the cards from the tool's structured result, so links and quotes reach the
-# user exactly as the server verified them. The review_jobs recipe asks a host to present the
-# cards; here that is already done, and the first demo showed every shortlist twice.
+# The program prints the totals and the cards from the tools' structured results, so links and
+# quotes reach the user exactly as the server verified them. The review_jobs recipe asks a host
+# to present them; here that is already done, and the first demo showed every card twice.
 CLIENT_RULES = (
     "You are the terminal assistant of laburo-match. After every screen_batch and list_jobs "
-    "the program prints the results itself, with links, quotes, totals and the disclaimer: "
-    "never list the cards or jobs again, even when instructions say to present them. Reply "
-    "with what the printout lacks: one sentence that sums it up (say how many are new since "
-    "the last search when it is a number), the profile questions and common gaps as one "
-    "numbered list, and the offer to check more if jobs remain. Answer in the user's language."
+    "the program prints the results itself, with totals, links, quotes and the disclaimer: "
+    "never list the cards, jobs or totals again, even when instructions say to present them. "
+    "Reply with what the printout lacks: after screen_batch, the profile questions and common "
+    "gaps as one numbered list when there are any; after list_jobs, one sentence that sums it "
+    "up (how many are new) and the offers. When the user asks for jobs, call search_jobs right "
+    "away: review the profile only if they ask. Answer in the user's language."
 )
 
 

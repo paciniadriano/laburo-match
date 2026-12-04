@@ -1,5 +1,5 @@
 """The terminal client against the real server in memory: it lists the tools and runs one
-scripted turn (search, screen until done, answer) on the test database."""
+scripted turn (search, screen until done, list the jobs, answer) on the test database."""
 
 import json
 from typing import Any
@@ -34,16 +34,18 @@ def _last_tool_data(history: list[BaseMessage]) -> dict[str, Any]:
 
 
 def _policy(history: list[BaseMessage]) -> AIMessage:
-    """What a sensible model does: search, screen until done, then sum up."""
+    """What a sensible model does: search, screen until done, list the jobs, then sum up."""
     last = history[-1]
     if not isinstance(last, ToolMessage):
         return call("search_jobs", "c1")
     data = _last_tool_data(history)
     if last.name == "search_jobs":
         return call("screen_batch", "c2", run_id=data["run_id"])
+    if last.name == "list_jobs":
+        return AIMessage(content="Found 3 jobs you can look at.")
     if data["status"] == "partial":  # this user wants every job checked
         return call("screen_batch", "c3", run_id=_run_id(history))
-    return AIMessage(content="Found 3 jobs you can look at.")
+    return call("list_jobs", "c4")  # no questions: show the jobs
 
 
 def _run_id(history: list[BaseMessage]) -> str:
@@ -89,8 +91,9 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
             )
 
     assert answer == "Found 3 jobs you can look at."
-    assert model.calls == 4  # search, screen (in progress), screen (done), answer
-    shortlist = printed[-1]
-    assert shortlist.startswith("Shortlist: 3 eligible")
-    assert shortlist.count("Apply (") == 3  # every card carries its apply link
-    assert any("not checked yet" in line for line in printed)  # a partial list came first
+    assert model.calls == 5  # search, screen (in progress), screen (done), list, answer
+    listing = printed[-1]
+    assert listing.startswith("Jobs (all): 1-3 of 3")
+    assert listing.count("Apply (") == 3  # every card carries its apply link
+    assert any("not checked yet" in line for line in printed)  # a partial round came first
+    assert not any("Apply (" in line for line in printed[:-1])  # rounds print no jobs

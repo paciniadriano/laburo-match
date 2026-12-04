@@ -49,13 +49,15 @@ PREVIEW_HINT = (
     "replaces this one."
 )
 APPLIED_HINT = (
-    "Saved. Tell the user in one line. If earlier_results_stale is true, say that earlier job "
-    "verdicts used the old profile and the next search uses the new one. If "
-    "missing_required_fields is not empty, ask for those fields in one message."
+    "Saved. Tell the user in one line. If earlier_results_stale is true and they are reviewing "
+    "jobs, call search_jobs and screen_batch now to judge them with the new profile, then "
+    "list_jobs; outside a review, say the next search uses it. If missing_required_fields is "
+    "not empty, ask for those fields in one message."
 )
 NO_CHANGES_HINT = (
-    "Nothing in the answer changes the profile. Tell the user what was not understood or not "
-    "applied, and ask them to say it another way."
+    "Nothing in the answer changes the profile. If parts were not understood or not applied, "
+    "tell the user and ask them to say it another way. If they only said they do not have what "
+    "was asked, there is nothing to save: in a job review, call list_jobs."
 )
 
 

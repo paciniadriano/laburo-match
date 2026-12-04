@@ -10,7 +10,7 @@ def search_next_step(to_screen: int, over_cap: int, carried_over: int = 0) -> st
     if over_cap:
         # They were not discarded: a later search picks them up, which the user cannot guess.
         hint += (
-            f" {over_cap} more new jobs did not fit in this batch; after the shortlist, "
+            f" {over_cap} more new jobs did not fit in this batch; after the jobs, "
             "offer to call search_jobs again to screen them."
         )
     return hint

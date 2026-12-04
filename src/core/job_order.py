@@ -1,4 +1,4 @@
-"""The order judged jobs are shown in, the same in the shortlist and in `list_jobs`.
+"""The order judged jobs are shown in by `list_jobs`.
 
 Most useful first: the verdict (eligible before doubtful), then the fit band, then the newest
 posting; the title's closeness to the target roles only breaks ties.

@@ -51,14 +51,16 @@ async def test_prompt_and_instructions_share_the_same_rules():
         assert rule in instructions
 
 
-async def test_review_jobs_stops_after_the_shortlist_and_before_applying_a_change():
+async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_change():
+    """Questions before any job (their answers change the cards), a stop before applying a
+    change, and one after the jobs are shown."""
     text = await _prompt_text("review_jobs")
 
-    assert text.count("STOP.") == 2
-    first_stop = text.index("STOP.")
-    second_stop = text.index("STOP.", first_stop + 1)
-    assert text.index("screen_batch") < first_stop < text.index("explain_match")
-    assert text.index("update_profile") < second_stop < text.index("apply=true")
+    assert text.count("STOP.") == 3
+    questions, preview, jobs = (i for i, _ in enumerate(text) if text.startswith("STOP.", i))
+    assert text.index("screen_batch") < questions < text.index("update_profile") < preview
+    assert preview < text.index("apply=true") < text.index("Call list_jobs") < jobs
+    assert jobs < text.index("explain_match")
 
 
 async def test_both_workflows_ask_to_spell_out_numbered_answers():

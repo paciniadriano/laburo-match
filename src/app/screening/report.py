@@ -9,30 +9,37 @@ from sqlalchemy.orm import aliased
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import Cutoffs, still_listed
-from src.app.matching.card_text import fit_badges, fit_summary
 from src.app.matching.common_gaps import common_gaps
-from src.config.constants import SHORTLIST_SIZE
 from src.core.job_order import most_useful_first
 from src.db.models import Job, RunJob, SearchRun
 from src.models.matching import Gap
-from src.models.screening import JobCard, ScreenBatchResult
-from src.sources.registry import source_label
+from src.models.screening import ScreenBatchResult
 
 
-def _hint_partial(remaining: int) -> str:
-    return (
-        f"Show these results to the user now. {remaining} jobs are not checked yet: offer to "
-        "check more, and call screen_batch again with the same run_id only if the user wants "
-        "it. Use the job_id of each card."
+def _hint(remaining: int, failed: int, has_questions: bool) -> str:
+    """What the host does next. With questions, no jobs yet: the answers change the cards, so
+    showing them first would only show cards about to change."""
+    totals = (
+        "Tell the user the totals: eligible, doubtful and discarded by reason, and "
+        "new_since_last_search when it is a number."
     )
-
-
-_HINT_DONE = (
-    "Every job of this search is checked: there are no more to check. Present the shortlist "
-    "with its quotes and the disclaimer, ask the profile questions once, and tell the user how "
-    "many jobs could not be processed, if any. Use the job_id of each card. If the user asks "
-    "for more: list_jobs shows every judged job; new postings need a new search later."
-)
+    if has_questions:
+        then = (
+            " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered, "
+            "and say that 'ok' skips them. If the user answers: update_profile; once they "
+            "confirm, search_jobs and screen_batch again, then list_jobs. If they skip them or "
+            "ask to see the jobs: list_jobs."
+        )
+    else:
+        then = " Then call list_jobs to show the jobs."
+    more = (
+        f" {remaining} jobs are not checked yet: offer to check more, and call screen_batch "
+        "again with the same run_id only if the user wants it."
+        if remaining
+        else " Every job of this search is checked."
+    )
+    lost = f" Tell the user {failed} jobs could not be processed." if failed else ""
+    return totals + then + more + lost
 
 
 async def _counts(session: AsyncSession, query: Select[Any, int], group_by: Any) -> dict[Any, int]:
@@ -79,13 +86,9 @@ async def build_screen_result(
         ([Gap.model_validate(gap) for gap in run_job.gaps] for run_job, _ in open_jobs),
         asked_before or set(),
     )
-    hint = _hint_partial(remaining) if remaining else _HINT_DONE
-    if gaps:
-        hint += (
-            " Ask the common_gaps questions once, together with the profile questions; what the "
-            "user has goes to update_profile as evidence, and the next search judges again."
-        )
-    if source_warnings:  # the jobs it could not confirm are left out of the shortlist
+    profile_questions = await _profile_questions(session, run_id)
+    hint = _hint(remaining, failed, bool(gaps or profile_questions))
+    if source_warnings:  # the jobs it could not confirm are left out of the counts
         hint += (
             f" Some jobs could not be confirmed with their source: {'; '.join(source_warnings)}."
         )
@@ -95,11 +98,10 @@ async def build_screen_result(
         failed=failed,
         remaining=remaining,
         next_step_hint=hint,
-        shortlist=[_card(run_job, job) for run_job, job in open_jobs[:SHORTLIST_SIZE]],
         eligible_total=totals.get("eligible", 0),
         doubtful_total=totals.get("doubtful", 0),
         discarded=await _discarded(session, run_id, totals.get("not_eligible", 0)),
-        profile_questions=await _profile_questions(session, run_id),
+        profile_questions=profile_questions,
         common_gaps=gaps,
         new_since_last_search=await _new_since_last_search(session, run_id),
         disclaimer=DISCLAIMER,
@@ -110,8 +112,8 @@ async def _open_jobs(
     session: AsyncSession, run_id: UUID, target_roles: tuple[str, ...], cutoffs: Cutoffs
 ) -> list[tuple[RunJob, Job]]:
     """The judged jobs the user may apply to and their source still lists, in the order of
-    `core.job_order`; the search's own order settles a last tie. The shortlist is the head of
-    this list; the common gaps count over all of it."""
+    `core.job_order`; the search's own order settles a last tie. The common gaps count over
+    all of them, and their ties follow this order."""
     rows = await session.execute(
         select(RunJob, Job)
         .join(Job, Job.id == RunJob.job_id)
@@ -135,27 +137,6 @@ async def _open_jobs(
         if still_listed(job.source, job.last_seen_at, cutoffs)
     ]
     return sorted(listed, key=order)
-
-
-def _card(run_job: RunJob, job: Job) -> JobCard:
-    """The verdict's and the job's notes come first (office, hours, works for a client), then
-    the fit's (seniority, qualifiers)."""
-    gaps = [Gap.model_validate(gap) for gap in run_job.gaps]
-    return JobCard(
-        job_id=str(job.id),
-        title=job.title,
-        company=job.company,
-        source=source_label(job.source),
-        eligibility="eligible" if run_job.eligibility == "eligible" else "doubtful",
-        reason=run_job.eligibility_reason,
-        quotes=run_job.eligibility_quotes,
-        recruiter_questions=run_job.recruiter_questions,
-        fit_band=run_job.fit_band,  # pyright: ignore[reportArgumentType]
-        fit_summary=fit_summary(run_job.requirements_met, run_job.requirements_scored, gaps),
-        badges=[*run_job.flags, *fit_badges(run_job.seniority_fit, gaps)],
-        apply_url=job.apply_url or job.url,
-        posted_at=job.posted_at,
-    )
 
 
 async def _discarded(session: AsyncSession, run_id: UUID, not_eligible: int) -> dict[str, int]:

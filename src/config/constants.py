@@ -8,8 +8,6 @@ PASTED_URL_MAX_CHARS = 2000
 # A question to `ask_posting` is cut to this length: a question, not a second posting.
 QUESTION_MAX_CHARS = 500
 
-# Cards in the shortlist returned by the call that finishes a run.
-SHORTLIST_SIZE = 10
 
 # A part the CV does not show becomes a question when at least this many of the user's open jobs
 # ask for it, and at least this share of them; at most this many such questions per review, the
@@ -71,6 +69,9 @@ PREFILTER_REASON_TEXT = {
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.
 LIST_JOBS_MAX_LIMIT = 50
+# Cards per `list_jobs` page unless the host asks for more: a tool result stays in the host's
+# context on every later turn, and one page must stay something a person judges in one pass.
+LIST_JOBS_DEFAULT_LIMIT = 10
 
 # CV upload limits (`specs/system.md` §16). Parsing runs in a child process that is killed at
 # the timeout and cannot use more memory than the cap; real CVs parse in under 0.2 s.

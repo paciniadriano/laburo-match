@@ -137,13 +137,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def screen_batch(ctx: Context, run_id: str) -> ScreenBatchResult:
-        """Analyze the next jobs of a search run: can the user apply from where they live?
+        """Judge the next jobs of a search run: can the user apply, and how well do they fit?
 
-        Takes the run_id returned by search_jobs. Each call works for about 20 seconds, most
-        relevant jobs first, and returns the best ones judged so far: show them right away. If
-        `remaining` is above 0, offer to check more and call again with the same run_id only
-        when the user wants it. Eligibility is an estimate from the posting text, never legal
-        advice.
+        Takes the run_id returned by search_jobs. Each call works for about 25 seconds, most
+        relevant jobs first, and returns totals and the questions to ask, never the jobs:
+        list_jobs shows them. With questions, ask them before showing any job, since the
+        answers change the cards. If `remaining` is above 0, offer to check more and call again
+        with the same run_id only when the user wants it. Eligibility is an estimate from the
+        posting text, never legal advice.
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
@@ -161,13 +162,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def list_jobs(
-        ctx: Context, status: ListStatus = "all", limit: int = 20, offset: int = 0
+        ctx: Context, status: ListStatus = "all", limit: int = 10, offset: int = 0
     ) -> ListJobsResult:
-        """List every job already judged for the user, beyond the 10 cards of a shortlist.
+        """Show the user's judged jobs as cards: the one place jobs are shown.
 
-        `status="all"` lists the jobs the user can look at (eligible first); `"filtered"` lists
-        what was left out automatically, each with the reason, so the user can check it. Pages
-        of `limit` jobs (at most 50): pass `offset` from the hint for the next one. Read-only.
+        `status="all"` lists the jobs the user may apply to, the most useful first, with
+        `new=true` on those their latest search brought; `"filtered"` lists what was left out,
+        each with the reason, so the user can check it. Pages of `limit` cards (at most 50):
+        pass `offset` from the hint for the next one. Read-only.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):

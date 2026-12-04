@@ -45,7 +45,7 @@ def _client(engine: AsyncEngine, *sources: Any) -> Client:
     return Client(create_mcp_server(SETTINGS, engine=engine, sources=list(sources)))
 
 
-async def test_search_then_screen_in_rounds_shows_results_every_round(
+async def test_search_screen_in_rounds_then_list_shows_the_jobs(
     engine: AsyncEngine, committed_sessions: Sessions
 ):
     await _seed_user(committed_sessions)
@@ -60,13 +60,15 @@ async def test_search_then_screen_in_rounds_shows_results_every_round(
                 step = await client.call_tool("screen_batch", {"run_id": search["run_id"]})
                 assert step.structured_content is not None
                 steps.append(step.structured_content)
+            listed = (await client.call_tool("list_jobs", {})).structured_content
 
     assert [s["status"] for s in steps] == ["partial", "partial", "done"]
     assert [s["remaining"] for s in steps] == [3, 1, 0]
     final = steps[-1]
-    assert final["processed"] == 5 and len(final["shortlist"]) == 5
+    assert final["processed"] == 5 and final["eligible_total"] == 5
+    assert "shortlist" not in final  # a round judges; list_jobs shows
     assert "not legal advice" in final["disclaimer"]
-    assert [len(s["shortlist"]) for s in steps] == [2, 4, 5]  # the best so far, every round
+    assert listed is not None and len(listed["items"]) == 5
 
 
 async def test_a_source_added_only_to_the_registry_flows_through_the_whole_pipeline(
@@ -101,7 +103,6 @@ async def test_a_source_added_only_to_the_registry_flows_through_the_whole_pipel
 
     assert search["by_source"] == {"third_portal": 2}
     assert screened is not None and screened["status"] == "done"
-    assert {card["source"] for card in screened["shortlist"]} == {"Third Portal"}
     assert listed is not None and {item["source"] for item in listed["items"]} == {"Third Portal"}
 
 

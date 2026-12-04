@@ -1,5 +1,5 @@
-"""What the terminal prints. The shortlist comes from the tool's structured result, never from
-the model: links and quotes must reach the user exactly as the server verified them."""
+"""What the terminal prints. Cards come from the tool's structured result, never from the
+model: links and quotes must reach the user exactly as the server verified them."""
 
 from collections.abc import Callable
 from typing import Any
@@ -7,12 +7,18 @@ from typing import Any
 from fastmcp.client.client import CallToolResult
 
 from src.models.build_profile import BuildProfileResult
+from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
-from src.models.screening import JobCard, ScreenBatchResult
+from src.models.screening import ScreenBatchResult
 
 Printer = Callable[[str], None]
 
-_BADGE = {"eligible": "ELIGIBLE", "doubtful": "DOUBTFUL"}
+_BADGE = {
+    "eligible": "ELIGIBLE",
+    "doubtful": "DOUBTFUL",
+    "not_eligible": "NOT ELIGIBLE",
+    "filtered": "LEFT OUT",
+}
 
 # Why jobs never reached the list, in words a person reads at a glance.
 _DISCARD_LABELS = {
@@ -42,7 +48,8 @@ def format_discards(discarded: dict[str, int]) -> str:
 
 
 def format_card(position: int, card: JobCard) -> str:
-    lines = [f"{position:>2}. [{_BADGE[card.eligibility]}] {card.title} - {card.company}"]
+    new = " NEW" if card.new else ""
+    lines = [f"{position:>2}. [{_BADGE[card.eligibility]}]{new} {card.title} - {card.company}"]
     lines.append(f"    {card.reason}")
     if card.fit_band:
         lines.append(f"    Fit: {card.fit_band.capitalize()}. {card.fit_summary}")
@@ -53,43 +60,36 @@ def format_card(position: int, card: JobCard) -> str:
     return "\n".join(lines)
 
 
-def format_shortlist(result: ScreenBatchResult) -> str:
-    total = result.eligible_total + result.doubtful_total
-    counts = f"{result.eligible_total} eligible, {result.doubtful_total} doubtful"
-    # Say it when cards are left out: the totals would read as "these are all of them".
-    if len(result.shortlist) < total:
-        header = f"Shortlist: showing {len(result.shortlist)} of {total} ({counts})"
-    else:
-        header = f"Shortlist: {counts}"
-    cards = [format_card(n, card) for n, card in enumerate(result.shortlist, start=1)]
+def format_screening(result: ScreenBatchResult) -> str:
+    """Totals only: the jobs come from list_jobs, after the questions."""
+    counts = f"Judged: {result.eligible_total} eligible, {result.doubtful_total} doubtful"
+    if result.new_since_last_search is not None:
+        counts += f" ({result.new_since_last_search} new since your last search)"
     discards = format_discards(result.discarded)
     if result.remaining:
-        more = [f"{result.remaining} more jobs not checked yet: ask for more."]
+        more = f"{result.remaining} more jobs not checked yet: ask for more."
     else:
-        more = ["Every job from this search is checked."]
-    footer = [result.disclaimer] if result.disclaimer else []
-    return "\n\n".join([header, *([discards] if discards else []), *cards, *more, *footer])
-
-
-def _fit(band: str | None) -> str:
-    return f" [{band.upper()} FIT]" if band else ""
+        more = "Every job from this search is checked."
+    return "\n".join([counts, *([discards] if discards else []), more])
 
 
 def format_listing(result: ListJobsResult) -> str:
-    """One line per job, enough to choose; the cards with quotes are the shortlist's job."""
+    """The cards, numbered across pages so "the 12th" means the same card to everyone."""
+    if not result.items:
+        return f"No jobs ({result.status})."
     first, last = result.offset + 1, result.offset + len(result.items)
     header = f"Jobs ({result.status}): {first}-{last} of {result.total}"
-    lines = [
-        f"{n:>3}. [{item.verdict.upper()}]{_fit(item.fit_band)} {item.title} - {item.company}\n"
-        f"     {item.reason}\n     Apply ({item.source}): {item.apply_url}"
-        for n, item in enumerate(result.items, start=result.offset + 1)
-    ]
+    if result.new_total:
+        header += f", {result.new_total} new"
+    cards = [format_card(n, card) for n, card in enumerate(result.items, start=first)]
     more = ["Ask for more to see the next page."] if result.has_more else []
-    return "\n".join([header, *lines, *more]) if result.items else f"No jobs ({result.status})."
+    footer = [result.disclaimer] if result.disclaimer else []
+    return "\n\n".join([header, *cards, *more, *footer])
 
 
 def show_tool_result(name: str, result: CallToolResult, out: Printer = print) -> None:
-    """Print a line for each search and the shortlist after every screening round."""
+    """Print a line for each search, the totals after every screening round and the cards of
+    every list_jobs page."""
     data: Any = result.structured_content
     if result.is_error or data is None:
         return
@@ -100,6 +100,6 @@ def show_tool_result(name: str, result: CallToolResult, out: Printer = print) ->
     elif name == "search_jobs":
         out(f"  [search] {data['to_screen']} jobs to screen")
     elif name == "screen_batch":
-        out(format_shortlist(ScreenBatchResult.model_validate(data)))
+        out(format_screening(ScreenBatchResult.model_validate(data)))
     elif name == "list_jobs":
         out(format_listing(ListJobsResult.model_validate(data)))

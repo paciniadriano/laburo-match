@@ -11,10 +11,11 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.app.profile.store import load_judging_profile
+from src.app.screening.cards import job_card
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.db.models import RunJob
+from src.db.models import Job, RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.job_facts import Flag
@@ -166,7 +167,9 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
     with use_backend(fake):
         await _round(committed_sessions, user_id, run_id)
     async with committed_sessions() as session:
-        [card] = (await build_screen_result(session, run_id)).shortlist
+        run_job = await session.scalar(select(RunJob).where(RunJob.run_id == run_id))
+        assert run_job is not None
+        card = job_card(run_job, await session.get_one(Job, run_job.job_id))
 
     assert (card.fit_band, card.fit_summary) == (
         "low",
