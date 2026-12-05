@@ -36,6 +36,4 @@ class ScreenBatchResult(BaseModel):
     discarded: dict[str, int] = {}  # by reason, including "not_eligible"
     profile_questions: list[str] = []  # aggregated: asked once, not job by job
     common_gaps: list[CommonGap] = []  # asked once, with the profile questions
-    # Open jobs no earlier search of this user had judged; None on the user's first search.
-    new_since_last_search: int | None = None
     disclaimer: str = ""

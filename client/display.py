@@ -63,8 +63,6 @@ def format_card(position: int, card: JobCard) -> str:
 def format_screening(result: ScreenBatchResult) -> str:
     """Totals only: the jobs come from list_jobs, after the questions."""
     counts = f"Judged: {result.eligible_total} eligible, {result.doubtful_total} doubtful"
-    if result.new_since_last_search is not None:
-        counts += f" ({result.new_since_last_search} new since your last search)"
     discards = format_discards(result.discarded)
     if result.remaining:
         more = f"{result.remaining} more jobs not checked yet: ask for more."

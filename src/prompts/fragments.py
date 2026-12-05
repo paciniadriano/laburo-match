@@ -75,8 +75,7 @@ REVIEW_STEPS = (
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
     "line what it found, with its warnings.",
     "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
-    "discarded by reason) and, if new_since_last_search is a number, 'Since your last search: "
-    "N new'.",
+    "discarded by reason).",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
     "answers change them. Ask them once, numbered, and say that 'ok' skips them. STOP. Wait "
     "for the user's answer. Then:",
@@ -87,7 +86,8 @@ REVIEW_STEPS = (
     "the jobs with what they added. Its new questions, if any, go after the jobs this time. If "
     "the preview changes nothing, skip the apply.",
     "- 'ok', no answers, or 'show me the jobs': go on to step 4.",
-    "4. Call list_jobs and present each card: title, company, source, 'new' when new is true, "
+    "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
+    "card: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
     "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
     "said remaining > 0), explain any card, or answer a question about one.",

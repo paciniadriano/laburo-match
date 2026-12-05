@@ -34,9 +34,9 @@ def _screening(eligible: int, doubtful: int, **changes: object) -> ScreenBatchRe
 
 
 def test_a_screening_round_prints_totals_and_never_jobs():
-    text = format_screening(_screening(1, 29, new_since_last_search=6))
+    text = format_screening(_screening(1, 29))
 
-    assert text.startswith("Judged: 1 eligible, 29 doubtful (6 new since your last search)")
+    assert text.startswith("Judged: 1 eligible, 29 doubtful")
     assert "Role" not in text
 
 

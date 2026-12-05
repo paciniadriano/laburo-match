@@ -281,37 +281,6 @@ async def test_the_closest_title_only_breaks_a_tie(committed_sessions: Sessions)
     ]
 
 
-async def test_new_since_last_search_counts_only_jobs_no_earlier_search_judged(
-    committed_sessions: Sessions,
-):
-    """The second search brings jobs 0-2 again (judged again, as after a profile change), job 3,
-    which the first search queued but never judged (it failed), and job 4 for the first time.
-    Only 3 and 4 are new: the user never saw them."""
-    user_id, first = await queue_run(committed_sessions, 4, lambda n: LATAM_BODY)
-    settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 10})
-    with use_backend(LatamLLM()):
-        async with committed_sessions() as session:
-            await session.execute(
-                update(RunJob)
-                .where(RunJob.run_id == first, RunJob.position == 4)
-                .values(status="failed")
-            )
-            await session.commit()
-        with clock.freeze(NOW):
-            first_result = await screen_batch_tool(
-                committed_sessions, [], settings, user_id, str(first)
-            )
-        _, second = await queue_run(committed_sessions, 5, lambda n: LATAM_BODY)
-        with clock.freeze(NOW):
-            second_result = await screen_batch_tool(
-                committed_sessions, [], settings, user_id, str(second)
-            )
-
-    assert first_result.new_since_last_search is None  # nothing to compare with
-    assert second_result.processed == 5
-    assert second_result.new_since_last_search == 2  # jobs 3 and 4
-
-
 async def test_a_common_gap_is_asked_by_one_search_only_and_stays_through_its_rounds(
     committed_sessions: Sessions,
 ):

@@ -3,15 +3,14 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, exists, func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.app.matching.common_gaps import common_gaps
 from src.core.job_order import most_useful_first
-from src.db.models import Job, RunJob, SearchRun
+from src.db.models import Job, RunJob
 from src.models.matching import Gap
 from src.models.screening import ScreenBatchResult
 
@@ -19,10 +18,7 @@ from src.models.screening import ScreenBatchResult
 def _hint(remaining: int, failed: int, has_questions: bool) -> str:
     """What the host does next. With questions, no jobs yet: the answers change the cards, so
     showing them first would only show cards about to change."""
-    totals = (
-        "Tell the user the totals: eligible, doubtful and discarded by reason, and "
-        "new_since_last_search when it is a number."
-    )
+    totals = "Tell the user the totals: eligible, doubtful and discarded by reason."
     if has_questions:
         then = (
             " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered, "
@@ -103,7 +99,6 @@ async def build_screen_result(
         discarded=await _discarded(session, run_id, totals.get("not_eligible", 0)),
         profile_questions=profile_questions,
         common_gaps=gaps,
-        new_since_last_search=await _new_since_last_search(session, run_id),
         disclaimer=DISCLAIMER,
     )
 
@@ -151,39 +146,6 @@ async def _discarded(session: AsyncSession, run_id: UUID, not_eligible: int) -> 
     if not_eligible:
         counts["not_eligible"] = not_eligible
     return counts
-
-
-async def _new_since_last_search(session: AsyncSession, run_id: UUID) -> int | None:
-    """Open jobs of this run that no other run of the user had judged; None when the user has
-    no earlier search to compare with. A job judged again because the profile changed is not
-    new, and one an earlier search left in its queue unjudged is: the user never saw it."""
-    run = await session.get_one(SearchRun, run_id)
-    earlier_search = await session.scalar(
-        select(
-            exists().where(
-                SearchRun.user_id == run.user_id,
-                SearchRun.kind == "search",
-                SearchRun.id != run_id,
-            )
-        )
-    )
-    if not earlier_search:
-        return None
-    other = aliased(RunJob)
-    judged_before = exists().where(
-        other.user_id == run.user_id,
-        other.job_id == RunJob.job_id,
-        other.run_id != run_id,
-        other.status == "done",
-    )
-    return await session.scalar(
-        select(func.count()).where(
-            RunJob.run_id == run_id,
-            RunJob.status == "done",
-            RunJob.eligibility.in_(("eligible", "doubtful")),
-            ~judged_before,
-        )
-    )
 
 
 async def _profile_questions(session: AsyncSession, run_id: UUID) -> list[str]:
