@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.jobs.extraction import posting_text
-from src.app.matching.card_text import flag_badges
 from src.app.matching.job_match import match_job
 from src.app.profile.store import JudgingProfile
 from src.app.screening.extract_batch import extract_one
@@ -88,7 +87,6 @@ async def screen_one(
             match,
             judged_hash,
             now,
-            flag_badges(extracted.facts.flags),
         )
         await session.commit()
 

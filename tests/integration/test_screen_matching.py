@@ -175,10 +175,9 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
         "low",
         "Meets 1 of 2 requirements; missing: Kubernetes (required)",
     )
-    assert card.badges[-2:] == [
-        'Works for a client: "For a bank, our client."',
-        "Asks for a lower seniority than yours",
-    ]
+    # The extraction's "works for a client" flag is no longer shown (user decision, phase 5).
+    assert card.badges[-1] == "Asks for a lower seniority than yours"
+    assert not any(badge.startswith("Works for a client") for badge in card.badges)
 
 
 class ConnectionCountingLLM(FakeLLM):

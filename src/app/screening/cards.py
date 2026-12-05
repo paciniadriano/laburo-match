@@ -9,8 +9,8 @@ from src.sources.registry import source_label
 
 
 def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
-    """The verdict's and the job's notes come first (office, hours, works for a client), then
-    the fit's (seniority, qualifiers). A job left out before screening says why instead."""
+    """The verdict's notes come first (office, hours, contract), then the fit's (seniority,
+    qualifiers). A job left out before screening says why instead."""
     if run_job.prefilter_reason:
         reason = run_job.prefilter_reason
         return JobCard(

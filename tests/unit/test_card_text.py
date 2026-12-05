@@ -1,5 +1,4 @@
-from src.app.matching.card_text import fit_badges, fit_summary, flag_badges
-from src.models.job_facts import Flag
+from src.app.matching.card_text import fit_badges, fit_summary
 from src.models.matching import Gap
 
 
@@ -55,8 +54,3 @@ def test_badges_show_seniority_and_qualifiers_except_the_gap_already_in_the_summ
 
 def test_no_seniority_and_no_qualifier_gives_no_badge():
     assert fit_badges(None, [_gap("Kubernetes"), _gap("Go")]) == []
-
-
-def test_a_works_for_client_flag_becomes_a_badge_with_its_quote():
-    flags = [Flag(kind="works_for_client", quote="para un cliente del sector bancario")]
-    assert flag_badges(flags) == ['Works for a client: "para un cliente del sector bancario"']

@@ -1,6 +1,5 @@
 """Write what a screening call learned about a job back to its `run_jobs` row."""
 
-from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID
 
@@ -21,12 +20,10 @@ async def save_verdict(
     match: JobMatch | None,
     screening_hash: str,
     now: datetime,
-    job_badges: Sequence[str] = (),
 ) -> None:
     """Mark the job `done` with its verdict and, for a job the user may apply to, its fit. A
     row that is not `processing` is left as it is, so a result can never overwrite one another
-    call already finished. `job_badges` are the job's own notes (works for a client), stored
-    next to the verdict's so the card reads one list."""
+    call already finished."""
     await session.execute(
         update(RunJob)
         .where(RunJob.run_id == run_id, RunJob.job_id == job_id, RunJob.status == "processing")
@@ -39,7 +36,7 @@ async def save_verdict(
             eligibility_quotes=result.quotes,
             recruiter_questions=result.recruiter_questions,
             profile_questions=result.profile_questions,
-            flags=[*result.warnings, *job_badges],
+            flags=result.warnings,
             fit_band=match.band if match else None,
             seniority_fit=match.seniority if match else None,
             requirements_met=match.met if match else 0,

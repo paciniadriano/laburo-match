@@ -7,7 +7,6 @@ the card only answers "how well, and what is the first thing missing?".
 
 from collections.abc import Sequence
 
-from src.models.job_facts import Flag
 from src.models.matching import Gap
 
 SENIORITY_TEXT: dict[str, str] = {
@@ -34,13 +33,6 @@ def fit_badges(seniority: str | None, gaps: Sequence[Gap]) -> list[str]:
     badges = [seniority_text] if seniority_text else []
     badges += [_gap_text(gap) for gap in gaps[1:] if _only_the_qualifier(gap)]
     return badges
-
-
-def flag_badges(flags: Sequence[Flag]) -> list[str]:
-    """Job flags with their verified quote; they never change a verdict."""
-    return [
-        f'Works for a client: "{flag.quote}"' for flag in flags if flag.kind == "works_for_client"
-    ]
 
 
 def _only_the_qualifier(gap: Gap) -> bool:
