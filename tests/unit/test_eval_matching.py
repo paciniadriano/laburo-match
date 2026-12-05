@@ -16,7 +16,7 @@ ITEMS = [
         "type": "skill",
         "required": "required",
         "text": "React or Vue",
-        "label": {"level": "met", "strong": ["E5", "E15"]},
+        "label": {"level": "met", "direct": ["E5", "E15"]},
     },
     {
         "key": "p1-r2",

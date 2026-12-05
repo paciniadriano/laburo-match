@@ -148,13 +148,40 @@ def format_report(
     disagreements = _disagreements(items, runs)
     if disagreements:
         lines += ["", "requirements where a run differs from the label:", *disagreements]
+    related = _related_differences(items, runs, scores.linked)
+    if related:
+        lines += [
+            "",
+            "related links that differ from the label (wanted / found per run):",
+            *related,
+        ]
     return "\n".join(lines)
+
+
+def _related_differences(
+    items: list[dict[str, Any]], runs: list[dict[str, Outcome]], linked: list[str]
+) -> list[str]:
+    """Every linked requirement whose `related` links differ from its label in some run, with
+    the split's atoms, so a missed argument and an unlabelled one can both be read."""
+    lines: list[str] = []
+    for item in items:
+        if item["key"] not in linked:
+            continue
+        want = frozenset(item["label"].get("related", []))
+        outcomes = [run[item["key"]] for run in runs]
+        if all(o.related == want for o in outcomes):
+            continue
+        lines.append(f"- {item['key']}: {item['text'][:80]}")
+        lines.append(f"    wanted related={sorted(want)}")
+        for number, outcome in enumerate(outcomes, 1):
+            lines.append(f"    run {number}: related={sorted(outcome.related)}  {outcome.shown}")
+    return lines
 
 
 def _links_as_labelled(item: dict[str, Any], run: dict[str, Outcome]) -> bool:
     outcome = run[item["key"]]
     label = item["label"]
-    return outcome.direct == frozenset(label.get("strong", [])) and outcome.related == frozenset(
+    return outcome.direct == frozenset(label.get("direct", [])) and outcome.related == frozenset(
         label.get("related", [])
     )
 
@@ -171,7 +198,7 @@ def _disagreements(items: list[dict[str, Any]], runs: list[dict[str, Outcome]]) 
         tag = " [doubtful label]" if label.get("doubt") else ""
         lines.append(f"- {item['key']}{tag}: {item['text'][:80]}")
         lines.append(
-            f"    label {label['level']} strong={label.get('strong', [])} "
+            f"    label {label['level']} direct={label.get('direct', [])} "
             f"related={label.get('related', [])}"
         )
         for number, outcome in enumerate(outcomes, 1):

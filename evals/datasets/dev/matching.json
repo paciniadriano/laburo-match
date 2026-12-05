@@ -66,7 +66,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -83,7 +83,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E9",
           "E17",
           "E5"
@@ -137,7 +137,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -154,7 +154,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E10"
         ]
       }
@@ -168,7 +168,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E13"
         ],
         "doubt": "POST-RESULT RELABEL (v4 run): was `missing` by the mechanical effect of the related definition. Consuming GraphQL APIs is a defensible `met`; the CV does not say the APIs were third-party",
@@ -222,7 +222,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E6"
         ],
         "reviewed": "relabelled met -> partial after the 2026-12-04 rule that a skill takes no years from the jobs it rests on: the CV says TypeScript was used at Nimbus, not for how long"
@@ -237,7 +237,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E7"
         ],
@@ -282,7 +282,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E11"
         ]
       }
@@ -320,7 +320,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E12"
         ]
       }
@@ -363,7 +363,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E19",
           "E3"
         ],
@@ -392,7 +392,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E6",
           "E17"
         ]
@@ -422,7 +422,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -439,7 +439,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E19"
         ],
         "doubt": "Led a complex migration project and mentored 3 juniors, but never held a team-lead role"
@@ -484,7 +484,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E27"
         ],
         "doubt": "RULE CONFLICT: only a vague 'familiar with CI/CD' (mention). §11.4 gives `met` for a mention with no years asked"
@@ -499,7 +499,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E6"
         ]
@@ -537,7 +537,7 @@
       "min_years": 4,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -589,7 +589,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E10"
         ]
       }
@@ -603,7 +603,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E19"
         ],
         "related": [
@@ -622,7 +622,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E22"
         ],
         "related": [
@@ -639,7 +639,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E14"
         ]
       }
@@ -653,7 +653,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E2"
         ]
       }
@@ -679,7 +679,7 @@
       "min_years": 5,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -731,7 +731,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E9",
           "E13"
         ],
@@ -805,7 +805,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E3"
         ],
         "reviewed": "relabelled missing -> met by the user after the phase 5 runs: a freelance web developer working directly with small businesses (E3) holds a customer-facing engineering role; building a customer portal (E1) does not"
@@ -854,7 +854,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -908,7 +908,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E10"
         ]
       }
@@ -922,7 +922,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E16"
         ]
       }
@@ -989,7 +989,7 @@
       "min_years": 3,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5"
         ]
       }
@@ -1003,7 +1003,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E9"
         ],
         "related": [
@@ -1024,7 +1024,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E8"
         ]
       }
@@ -1038,7 +1038,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E1"
         ]
@@ -1053,7 +1053,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E21"
         ],
         "also_ok": [
@@ -1073,7 +1073,7 @@
       "min_years": 2,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -1090,7 +1090,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E17",
           "E1",
           "E2",
@@ -1159,7 +1159,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E11"
         ]
       }
@@ -1173,7 +1173,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E7"
         ]
@@ -1188,7 +1188,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E8"
         ],
@@ -1221,7 +1221,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E14"
         ]
       }
@@ -1235,7 +1235,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E10"
         ]
       }
@@ -1249,7 +1249,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E11",
           "E12"
         ],
@@ -1269,7 +1269,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E21",
           "E27"
         ]
@@ -1284,7 +1284,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E6",
           "E17"
         ],
