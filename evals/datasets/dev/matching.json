@@ -13,7 +13,8 @@
     "07": "fixtures/postings/getonbrd/07.txt",
     "13": "fixtures/postings/getonbrd/13.txt",
     "flux": "fixtures/sources/google_jobs/search-1-page-2.json: React Developer Ssr. (Flux IT SA)",
-    "avalith": "fixtures/sources/google_jobs/search-1.json: Front end developer Vue.js (Avalith)"
+    "avalith": "fixtures/sources/google_jobs/search-1.json: Front end developer Vue.js (Avalith)",
+    "3it": "fixtures/sources/getonbrd/programming/page-1.json: Desarrollador Front-end (Remplazo 1 Mes) (3IT)"
   },
   "excluded_from_thresholds": [
     "p01-r04"
@@ -26,7 +27,8 @@
     "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets",
     "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
     "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such",
-    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run"
+    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run",
+    "phase 6 (6.0): `related` labels written 2026-12-05 with the user before any run, to measure related recall: p3it-r01 added (Angular <- React, Vue: the Vue <- React miss of the phase 5 demo, which this profile cannot show because it has Vue), p02-r06 (Kubernetes <- Docker, the prompt's own example), p02-r02 (Java/Spring <- ASP.NET MVC), p11-r01 (Contentful <- WordPress, another CMS); levels unchanged. Rejected: `related` where a `direct` link already gives the argument (p02-r07), and links of another kind (p14-r07, p11-r02)"
   ],
   "items": [
     {
@@ -331,7 +333,10 @@
       "text": "Contentful content modeling and space architecture",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "missing"
+        "level": "missing",
+        "related": [
+          "E16"
+        ]
       }
     },
     {
@@ -550,7 +555,10 @@
       "text": "Advanced Java 8 or later and Spring Boot",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "missing"
+        "level": "missing",
+        "related": [
+          "E18"
+        ]
       }
     },
     {
@@ -615,6 +623,9 @@
       "label": {
         "level": "partial",
         "strong": [
+          "E22"
+        ],
+        "related": [
           "E22"
         ]
       }
@@ -1261,6 +1272,25 @@
         "strong": [
           "E21",
           "E27"
+        ]
+      }
+    },
+    {
+      "key": "p3it-r01",
+      "job": "3it",
+      "type": "skill",
+      "required": "required",
+      "text": "Development with Angular (versions 7, 11 and 12), TypeScript and JavaScript",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E6",
+          "E17"
+        ],
+        "related": [
+          "E5",
+          "E15"
         ]
       }
     }

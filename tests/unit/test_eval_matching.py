@@ -143,6 +143,37 @@ def test_a_rule_conflict_is_left_out_of_the_thresholds():
     assert scores.passed and scores.measured == [] and scores.conflicts == ["k"]
 
 
+def test_related_recall_counts_the_labelled_related_links_each_run_found():
+    items = [
+        {
+            "key": "a",
+            "type": "skill",
+            "text": "Angular",
+            "label": {"level": "missing", "related": ["E5", "E15"]},
+        },
+        {
+            "key": "b",
+            "type": "skill",
+            "text": "Kubernetes",
+            "label": {"level": "missing", "related": ["E22"]},
+        },
+    ]
+    runs = [
+        {
+            "a": Outcome("missing", related=frozenset({"E5"})),
+            "b": Outcome("missing", related=frozenset({"E22", "E9"})),  # E9 is not labelled
+        },
+        {"a": Outcome("missing"), "b": Outcome("missing", direct=frozenset({"E22"}))},
+    ]
+
+    scores = score(items, runs, conflicts=[])
+
+    assert scores.related_expected == 3
+    assert scores.related_found == [2, 0]  # a direct link is not a related one
+    assert scores.related_extra == [1, 0]
+    assert scores.worst_related_recall == 0.0
+
+
 def test_stability_counts_levels_and_splits_identical_in_every_run():
     items = [{"key": "k", "type": "skill", "text": "React or Vue", "label": {"level": "met"}}]
     runs = [

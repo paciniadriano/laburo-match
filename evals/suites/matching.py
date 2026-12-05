@@ -57,6 +57,9 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
             "same_level": scores.same_level,
             "same_split": scores.same_split,
             "linked": len(scores.linked),
+            "related_expected": scores.related_expected,
+            "related_found": scores.related_found,
+            "related_extra": scores.related_extra,
             "runs": [
                 {key: outcome.level for key, outcome in outcomes.items()} for outcomes in runs
             ],

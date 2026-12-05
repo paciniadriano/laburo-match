@@ -40,6 +40,12 @@ class MatchingScores:
     same_level: int = 0  # linked requirements with one level across every run
     same_split: int = 0  # linked requirements split identically in every run
     unstable: list[str] = field(default_factory=list)
+    # `related` links are the arguments a draft makes for a gap, so finding them is measured
+    # apart from levels (they never change one): labelled links found, and links found that no
+    # label names (shown, not judged: labels name only the clear cases).
+    related_expected: int = 0
+    related_found: list[int] = field(default_factory=list)  # per run
+    related_extra: list[int] = field(default_factory=list)  # per run
 
     @property
     def passed(self) -> bool:
@@ -48,6 +54,12 @@ class MatchingScores:
     @property
     def worst_accuracy(self) -> float:
         return min(self.correct) / len(self.measured) if self.measured else 0.0
+
+    @property
+    def worst_related_recall(self) -> float:
+        if not self.related_expected:
+            return 0.0
+        return min(self.related_found) / self.related_expected
 
 
 def acceptable(label: dict[str, Any], level: str | None) -> bool:
@@ -78,6 +90,12 @@ def score(
             sum(acceptable(item["label"], run[item["key"]].level) for item in measured)
         )
         scores.exact_links.append(sum(_links_as_labelled(item, run) for item in linked))
+        expected = [
+            (frozenset(item["label"].get("related", [])), run[item["key"]]) for item in linked
+        ]
+        scores.related_found.append(sum(len(want & got.related) for want, got in expected))
+        scores.related_extra.append(sum(len(got.related - want) for want, got in expected))
+    scores.related_expected = sum(len(item["label"].get("related", [])) for item in linked)
     for item in linked:
         outcomes = [run[item["key"]] for run in runs]
         same_level = len({o.level for o in outcomes}) == 1
@@ -98,12 +116,21 @@ def format_report(
         f"rule conflicts: {scores.conflicts}  doubtful labels: {len(scores.doubtful)}",
         "",
     ]
-    for number, (false_met, correct, exact) in enumerate(
-        zip(scores.false_met, scores.correct, scores.exact_links, strict=True), 1
+    for number, (false_met, correct, exact, found, extra) in enumerate(
+        zip(
+            scores.false_met,
+            scores.correct,
+            scores.exact_links,
+            scores.related_found,
+            scores.related_extra,
+            strict=True,
+        ),
+        1,
     ):
         lines.append(
             f"run {number}: false met {len(false_met)} {false_met} | "
-            f"accuracy {_pct(correct, measured)} | links as labelled {_pct(exact, linked)}"
+            f"accuracy {_pct(correct, measured)} | links as labelled {_pct(exact, linked)} | "
+            f"related recall {_pct(found, scores.related_expected)} (+{extra} unlabelled)"
         )
     lines += [
         "",
@@ -116,6 +143,7 @@ def format_report(
         f"({scores.worst_accuracy:.0%})",
         f"identical level >= {STABILITY_TARGET:.0%}:     "
         f"{'yes' if linked and scores.same_level / linked >= STABILITY_TARGET else 'NO'}",
+        f"related recall (worst run):     {scores.worst_related_recall:.0%}",
     ]
     disagreements = _disagreements(items, runs)
     if disagreements:

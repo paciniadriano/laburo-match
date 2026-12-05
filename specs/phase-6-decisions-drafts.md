@@ -44,7 +44,9 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 ## Tasks (each ends with its test passing and a small commit)
 
 ### 6.0 Carried from phase 5 (timeboxed)
-- [ ] Linker `related` recall (Vue ↔ React 0/3; drafts turn `related` into arguments). Label the expected `related` links on the dev matching items first, write the bar here before running (related recall up, 0 false `met`, accuracy ≥ 91 %), one prompt attempt; the user runs `make eval DATASET=matching` (cents). Adopt only if the bar holds; else record the result and move on.
+- [x] Labels and metric: 4 `related` labels added with the user before any run (p3it-r01 Angular ← React, Vue, the demo's Vue ← React case; p02-r06 Kubernetes ← Docker; p02-r02 Java/Spring ← ASP.NET MVC; p11-r01 Contentful ← WordPress; see the dataset's notes); the eval reports related recall per run (labelled `related` links found / labelled) and the unlabelled `related` links found, apart from levels.
+- [ ] Baseline: the user runs `make eval DATASET=matching` with the current prompt.
+- [ ] One prompt attempt for `related` recall, adopted only if every point of this bar (written before the attempt's run) holds: related recall in the worst run ≥ 70 % and ≥ the baseline's worst + 20 points; 0 false `met` in all 3 runs; accuracy in the worst run ≥ 91 %; identical level across runs ≥ 90 %. Otherwise the result is recorded here and the prompt stays.
 
 ### 6.1 Decisions
 - [ ] `decisions` table + migration (`user_id`, `job_id`, status, reason ≤ 500, `eligibility_wrong`, `created_at`, `updated_at`; PK (user_id, job_id)); SQL in `src/app/decisions/store.py` (idempotent upsert).
