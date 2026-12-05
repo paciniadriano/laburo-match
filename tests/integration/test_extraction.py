@@ -131,3 +131,15 @@ async def test_a_declared_office_is_stored_refreshed_and_read_back_by_the_search
 
     assert first.office_text == "Santiago, Chile"
     assert (second.job_id, second.office_text) == (first.job_id, "Valparaíso, Chile")
+
+
+async def test_the_declared_pay_is_stored_and_refreshed(session: AsyncSession):
+    (first,) = await upsert_shared_jobs(
+        session, [make_source_job("a", salary_text="USD 1,500 gross per month")], NOW
+    )
+    await upsert_shared_jobs(
+        session, [make_source_job("a", salary_text="USD 1,800 gross per month")], NOW
+    )
+
+    stored = await session.get(Job, first.job_id, populate_existing=True)
+    assert stored is not None and stored.salary_text == "USD 1,800 gross per month"

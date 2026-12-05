@@ -13,6 +13,7 @@ from src.sources.getonbrd import (
     categories_for,
     declared_offices,
     declared_residence,
+    declared_salary,
     normalize_modality,
     page_params,
     parse_job,
@@ -407,3 +408,24 @@ def test_a_parsed_job_carries_its_declared_office():
         gob_item(remote_modality="hybrid", location_cities=_cities(("Montevideo", "Uruguay")))
     )
     assert job is not None and job.office_text == "Montevideo, Uruguay"
+
+
+@pytest.mark.parametrize(
+    ("attributes", "expected"),
+    [
+        ({"min_salary": 1500, "max_salary": 2000}, "USD 1,500–2,000 gross per month"),
+        ({"min_salary": 3000, "max_salary": 3000}, "USD 3,000 gross per month"),
+        ({"min_salary": 1200}, "from USD 1,200 gross per month"),
+        ({"max_salary": 900}, "up to USD 900 gross per month"),
+        ({"min_salary": None, "max_salary": 0}, ""),  # not declared
+        ({"min_salary": "1500"}, ""),  # not a number: never guessed
+        ({}, ""),
+    ],
+)
+def test_the_pay_is_read_from_the_declared_range(attributes: dict, expected: str):
+    assert declared_salary(attributes) == expected
+
+
+def test_a_parsed_job_carries_its_declared_pay():
+    job = parse_job(gob_item(min_salary=900, max_salary=1200))
+    assert job is not None and job.salary_text == "USD 900–1,200 gross per month"

@@ -63,6 +63,9 @@ class Job(Base):
     # Where the office of a hybrid or on-site job is, as the source declares it: "Santiago,
     # Chile; Valparaíso, Chile" (any of them), or "".
     office_text: Mapped[str] = mapped_column(default="", server_default="")
+    # The pay, as the source declares it in its own fields: "USD 1500–2000 gross per month",
+    # "105K–120K a year", or "". Shown and quoted, never compared.
+    salary_text: Mapped[str] = mapped_column(default="", server_default="")
     raw_text: Mapped[str]
     content_hash: Mapped[str]
     language: Mapped[str] = mapped_column(default="")
@@ -94,4 +97,9 @@ class JobExtraction(Base):
     # How much of the posting the model read (the text is capped). Valid only while the text we
     # would send today has this same length: a changed cap re-extracts what it cut, nothing else.
     chars_read: Mapped[int] = mapped_column(default=0, server_default="0")
+    # The requirements of `facts` split into atoms (`RequirementSplit`), computed the first time
+    # a screening needs it. It lives on this row because it is valid exactly as long as these
+    # facts are: a new extraction is a new row, with no split yet.
+    split: Mapped[dict[str, Any] | None] = mapped_column(JSONB, default=None)
+    split_version_hash: Mapped[str] = mapped_column(default="", server_default="")
     created_at: Mapped[CreatedAt]

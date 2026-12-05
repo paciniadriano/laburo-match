@@ -3,7 +3,6 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -57,16 +56,15 @@ async def test_running_the_seed_twice_changes_nothing(session: AsyncSession):
     assert set(await session.scalars(select(Evidence.id))) == ids_before  # same rows, not new ones
 
 
-async def test_react_years_are_the_union_of_the_two_jobs_it_rests_on(session: AsyncSession):
+async def test_react_rests_on_both_jobs_and_has_no_years_of_its_own(session: AsyncSession):
     await seed_sample_profile(session, SAMPLE, CV_PDF, max_job_age_days=30)
 
     rows = list(await session.scalars(select(Evidence)))
     react = next(row for row in rows if row.name == "React")
 
-    # Nimbus (still going on, confirmed) and Pampa: Jun 2019 to the sample's date.
+    # Used at Nimbus and Pampa: that makes it `detailed`; how long is not the jobs' length.
     assert react.based_on == ["E1", "E2"]
-    years = years_of(react, {row.label: row for row in rows}, date(2026, 11, 22))
-    assert years == pytest.approx(7.48, abs=0.01)
+    assert years_of(react, date(2026, 11, 22)) is None
     assert react.strength == "detailed"
 
 

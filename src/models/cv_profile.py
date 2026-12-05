@@ -37,9 +37,9 @@ class CvSkill(BaseModel):
     name: str
     strength: Strength
     quote: str  # verbatim: the shortest part of the CV that shows it
-    # Positions (0-based) of the jobs whose text uses the skill. Code takes the skill's periods
-    # from those jobs, so the model never has to invent dates for a skill, and only paid work
-    # counts as years of experience.
+    # Positions (0-based) of the jobs whose text uses the skill: where it was used, which makes
+    # it `detailed`, never for how long (a skill has no years; only jobs linked to a
+    # requirement give years), so the model never has to invent dates for a skill.
     used_in_experiences: list[int]
     # Positions (0-based) in `other_items` (studies, projects) whose text uses it: real
     # evidence for the skill, but never years of professional experience.

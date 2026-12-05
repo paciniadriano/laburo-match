@@ -9,10 +9,11 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.completeness import missing_required_fields
+from src.app.profile.evidence import evidence_set_hash
 from src.core.errors import ProfileRequiredError
 from src.db.models import CvFile, Evidence, Profile, User
 from src.models.cv_profile import CvInferredFields
-from src.models.profile import Constraints, Exclusions, Preferences
+from src.models.profile import Constraints, Exclusions, Preferences, Seniority
 
 _LABEL = re.compile(r"E(\d+)")
 
@@ -28,22 +29,33 @@ async def load_constraints(session: AsyncSession, user_id: UUID) -> Constraints:
 @dataclass(frozen=True)
 class JudgingProfile:
     """The parts of a complete profile that decide which jobs a search keeps and how they are
-    judged."""
+    judged: eligibility (constraints), the search (roles, exclusions) and the fit (evidence,
+    seniority)."""
 
     constraints: Constraints
     target_roles: tuple[str, ...]
     exclusions: Exclusions
+    seniority: Seniority | None
+    evidence: tuple[Evidence, ...]  # active items only
+
+    @property
+    def evidence_set_hash(self) -> str:
+        return evidence_set_hash(self.evidence)
 
 
 async def load_judging_profile(session: AsyncSession, user_id: UUID) -> JudgingProfile:
-    """What screening and listing judge with; meaningless without a complete profile."""
+    """What searching, screening and listing judge with; meaningless without a complete
+    profile."""
     profile = await session.get(Profile, user_id)
     if profile is None or not profile.is_complete:
         raise ProfileRequiredError()
+    preferences = Preferences.model_validate(profile.preferences)
     return JudgingProfile(
         Constraints.model_validate(profile.constraints),
-        tuple(Preferences.model_validate(profile.preferences).target_roles or ()),
+        tuple(preferences.target_roles or ()),
         Exclusions.model_validate(profile.exclusions),
+        preferences.seniority,
+        tuple(await active_evidence(session, user_id)),
     )
 
 

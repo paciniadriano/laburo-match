@@ -16,9 +16,9 @@ from src.db.models import RunJob, SearchRun
 
 def _unfinished(stale_before: datetime) -> ColumnElement[bool]:
     """Rows without a verdict that a new search takes over: `pending`, `processing` by a call
-    that died, or `failed`. A job fails after two attempts in one round, which usually means
-    the provider was down: retried by the next search, a daily user does not lose it for good,
-    and a job that always fails costs two cheap calls per search."""
+    that died, or `failed`. A job fails after two attempts, which usually means the provider
+    was down: retried by the next search, a daily user does not lose it for good, and a job
+    that always fails costs two cheap calls per search."""
     return RunJob.status.in_(("pending", "failed")) | (
         (RunJob.status == "processing") & (RunJob.claimed_at < stale_before)
     )
@@ -139,6 +139,24 @@ async def create_run(
     return run
 
 
+async def create_single_run(
+    session: AsyncSession, user_id: UUID, job_id: UUID, now: datetime
+) -> SearchRun:
+    """A run of one job, judged now: how a job is judged again outside a search."""
+    run = SearchRun(
+        id=uuid4(),
+        user_id=user_id,
+        kind="single",
+        plan={"job_id": str(job_id)},
+        expires_at=now + timedelta(hours=RUN_TTL_HOURS),
+    )
+    session.add(run)
+    await session.flush()
+    session.add(RunJob(run_id=run.id, job_id=job_id, user_id=user_id, position=1))
+    await session.flush()
+    return run
+
+
 async def load_run(session: AsyncSession, user_id: UUID, run_id: str, now: datetime) -> SearchRun:
     """The user's run, or the error that says why it cannot be used.
 
@@ -160,7 +178,7 @@ async def load_run(session: AsyncSession, user_id: UUID, run_id: str, now: datet
 # Funnel counters that screening adds up across the calls of a run.
 _SCREENING_COUNTERS = (
     "screened", "screen_errors", "extraction_cache_hits", "llm_calls", "input_tokens",
-    "output_tokens", "screen_ms",
+    "output_tokens", "screen_ms", "deadline_cuts",
 )  # fmt: skip
 
 
@@ -191,3 +209,21 @@ async def mark_run_done(session: AsyncSession, run_id: UUID) -> None:
 async def has_search_runs(session: AsyncSession, user_id: UUID) -> bool:
     """Whether the user has verdicts that a profile change makes stale."""
     return bool(await session.scalar(select(exists().where(SearchRun.user_id == user_id))))
+
+
+async def gaps_asked_before(session: AsyncSession, user_id: UUID, run_id: UUID) -> set[str]:
+    """What the user's other searches already asked, on any day. The run's own questions are
+    not here, so they stay the same from one round of it to the next."""
+    rows = await session.scalars(
+        select(SearchRun.asked_gaps).where(SearchRun.user_id == user_id, SearchRun.id != run_id)
+    )
+    return {key for asked in rows for key in asked}
+
+
+async def record_asked_gaps(session: AsyncSession, run_id: UUID, keys: list[str]) -> None:
+    """Add what this round asked to what earlier rounds of the same search asked."""
+    if not keys:
+        return
+    asked = await session.scalar(select(SearchRun.asked_gaps).where(SearchRun.id == run_id))
+    merged = list(dict.fromkeys([*(asked or []), *keys]))
+    await session.execute(update(SearchRun).where(SearchRun.id == run_id).values(asked_gaps=merged))

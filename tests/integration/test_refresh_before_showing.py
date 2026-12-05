@@ -112,9 +112,9 @@ async def test_a_run_continued_later_shows_no_card_the_source_took_down(
         await session.execute(update(Job).values(last_seen_at=NOW - timedelta(hours=10)))
         await session.commit()
 
+    source = _getonbrd("Role 0")
     with use_backend(LatamLLM()), clock.freeze(NOW + timedelta(hours=20)):  # the run is alive
-        result = await screen_batch_tool(
-            committed_sessions, [_getonbrd("Role 0")], SETTINGS, user_id, str(run_id)
-        )
+        await screen_batch_tool(committed_sessions, [source], SETTINGS, user_id, str(run_id))
+    result = await _list(committed_sessions, user_id, source, NOW + timedelta(hours=20))
 
-    assert [card.title for card in result.shortlist] == ["Role 0"]
+    assert [card.title for card in result.items] == ["Role 0"]

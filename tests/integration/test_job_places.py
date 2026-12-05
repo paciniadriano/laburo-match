@@ -225,3 +225,19 @@ async def test_a_country_named_alone_is_its_country_never_a_village_of_its_name(
     assert located.office_places == frozenset()  # a country is not an office
     [office] = located.offices
     assert office.place is not None and (office.place.name, office.country) == ("Tokyo", "JP")
+
+
+async def test_an_excluded_country_the_table_lacks_is_read_from_geonames_and_is_never_an_office(
+    places: AsyncSession,
+):
+    excluding = make_restriction(
+        quotes=["Hybrid in Tokyo or remote in Asia, except Japan"],
+        places=["Tokyo"],
+        excluded_places=["Japan"],
+    )
+    facts = make_facts(work_modality="hybrid", restrictions=[excluding])
+
+    located = await locate_job(places, facts, "Hybrid in Tokyo or remote in Asia, except Japan.")
+
+    assert located.country_names["Japan"] == "JP"
+    assert "Japan" not in located.office_places

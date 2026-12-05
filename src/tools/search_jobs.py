@@ -10,6 +10,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.store import upsert_shared_jobs
+from src.app.profile.store import load_judging_profile
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import complete_from_index, fetch_all
 from src.app.search.hint import search_next_step
@@ -23,9 +24,6 @@ from src.app.search.runs import (
 from src.app.search.selection import select_for_screening
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import ProfileRequiredError
-from src.db.models import Profile
-from src.models.profile import Constraints, Exclusions, Preferences
 from src.models.search import SearchSummary
 from src.sources.base import JobSource
 
@@ -37,20 +35,16 @@ async def search_jobs_tool(
     user_id: UUID,
     max_new: int = 300,
 ) -> SearchSummary:
-    # 1. Only a complete profile can search.
-    profile = await session.get(Profile, user_id)
-    if profile is None or not profile.is_complete:
-        raise ProfileRequiredError()
-    preferences = Preferences.model_validate(profile.preferences)
-    exclusions = Exclusions.model_validate(profile.exclusions)
-    constraints = Constraints.model_validate(profile.constraints)
+    # 1. Only a complete profile can search. Every row of this run records the profile it
+    #    was judged with.
+    judging = await load_judging_profile(session, user_id)
+    constraints, exclusions = judging.constraints, judging.exclusions
+    judged_hash = screening_hash(judging)
     now = clock.now()
-    # Every row of this run records the profile it was judged with.
-    judged_hash = screening_hash(constraints, tuple(preferences.target_roles or ()), exclusions)
 
     # 2. Plan, ask the sources for what is due (the query index answers the rest), store what
     #    they returned, and add what the index already knew.
-    plan = build_plan(preferences)
+    plan = build_plan(judging.target_roles)
     fetched = await fetch_all(session, sources, source_query(plan.target_roles, constraints), now)
     stored = await upsert_shared_jobs(session, fetched.jobs, now)
     gathered = await complete_from_index(session, fetched, stored, now)

@@ -1,79 +1,86 @@
-"""What the terminal prints for a shortlist."""
+"""What the terminal prints: totals after a screening round, cards from list_jobs."""
 
-from client.display import format_shortlist
-from src.models.screening import JobCard, ScreenBatchResult
-
-
-def _card(n: int) -> JobCard:
-    return JobCard(
-        job_id=str(n),
-        title=f"Role {n}",
-        company="Acme",
-        source="Get on Board",
-        eligibility="doubtful",
-        reason="The posting says nothing about where you can work from.",
-        quotes=[],
-        recruiter_questions=[],
-        warnings=[],
-        apply_url=f"https://example.com/{n}",
-        posted_at=None,
-    )
+from client.display import format_listing, format_screening
+from src.models.job_card import JobCard
+from src.models.listing import ListJobsResult
+from src.models.screening import ScreenBatchResult
 
 
-def _result(shown: int, eligible: int, doubtful: int) -> ScreenBatchResult:
-    return ScreenBatchResult(
+def _card(n: int, **changes: object) -> JobCard:
+    fields: dict[str, object] = {
+        "job_id": str(n),
+        "title": f"Role {n}",
+        "company": "Acme",
+        "source": "Get on Board",
+        "eligibility": "doubtful",
+        "reason": "The posting says nothing about where you can work from.",
+        "apply_url": f"https://example.com/{n}",
+        "posted_at": None,
+    }
+    return JobCard.model_validate(fields | changes)
+
+
+def _screening(eligible: int, doubtful: int, **changes: object) -> ScreenBatchResult:
+    result = ScreenBatchResult(
         status="done",
         processed=eligible + doubtful,
         failed=0,
         remaining=0,
         next_step_hint="",
-        shortlist=[_card(n) for n in range(shown)],
         eligible_total=eligible,
         doubtful_total=doubtful,
     )
+    return result.model_copy(update=changes)
 
 
-def test_the_header_says_when_cards_are_left_out():
-    text = format_shortlist(_result(shown=10, eligible=1, doubtful=29))
-    assert text.startswith("Shortlist: showing 10 of 30 (1 eligible, 29 doubtful)")
+def test_a_screening_round_prints_totals_and_never_jobs():
+    text = format_screening(_screening(1, 29))
 
-
-def test_the_header_is_plain_when_every_card_is_shown():
-    text = format_shortlist(_result(shown=3, eligible=0, doubtful=3))
-    assert text.startswith("Shortlist: 0 eligible, 3 doubtful")
+    assert text.startswith("Judged: 1 eligible, 29 doubtful")
+    assert "Role" not in text
 
 
 def test_the_reasons_jobs_were_left_out_are_shown_in_words():
-    result = _result(shown=1, eligible=1, doubtful=0).model_copy(
-        update={"discarded": {"office_abroad": 20, "too_old": 0, "not_eligible": 2}}
-    )
+    result = _screening(1, 0, discarded={"office_abroad": 20, "too_old": 0, "not_eligible": 2})
 
-    text = format_shortlist(result)
+    text = format_screening(result)
 
     assert "Left out: 20 hybrid or on-site in another country, 2 not open to your country" in text
 
 
-def test_a_listing_prints_one_line_per_job_with_its_link_and_says_when_more_exist():
-    from client.display import format_listing
-    from src.models.listing import ListedJob, ListJobsResult
+def test_a_round_says_whether_every_job_of_the_search_is_checked():
+    assert "Every job from this search is checked." in format_screening(_screening(0, 3))
+    assert "4 more jobs not checked yet" in format_screening(_screening(0, 3, remaining=4))
 
-    item = ListedJob(
-        job_id="1", title="Frontend Engineer", company="Acme", source="Get on Board",
-        verdict="doubtful", reason="The posting says nothing about where you can work from.",
-        apply_url="https://example.com/1", posted_at=None, days_since_update=0, closed=False,
-    )  # fmt: skip
+
+def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_ones():
+    cards = [
+        _card(11, new=True, quotes=["Remote in LATAM"], fit_band="medium", fit_summary="Meets 3"),
+        _card(12),
+    ]
     result = ListJobsResult(
-        status="all", items=[item], total=12, offset=10, has_more=True, next_step_hint="",
-        disclaimer="",
+        status="all", items=cards, total=25, new_total=4, offset=10, has_more=True,
+        next_step_hint="", disclaimer="An estimate, not legal advice.",
     )  # fmt: skip
 
     text = format_listing(result)
 
-    assert text.startswith("Jobs (all): 11-11 of 12")
-    assert "11. [DOUBTFUL] Frontend Engineer - Acme" in text
-    assert "Apply (Get on Board): https://example.com/1" in text
-    assert text.endswith("Ask for more to see the next page.")
+    assert text.startswith("Jobs (all): 11-12 of 25, 4 new")
+    assert "11. [DOUBTFUL] NEW Role 11 - Acme" in text
+    assert '"Remote in LATAM"' in text and "Fit: Medium. Meets 3" in text
+    assert "12. [DOUBTFUL] Role 12 - Acme" in text
+    assert "Apply (Get on Board): https://example.com/12" in text
+    assert "Ask for more to see the next page." in text
+    assert text.endswith("An estimate, not legal advice.")
 
 
-def test_the_list_says_when_every_job_of_the_search_is_checked():
-    assert "Every job from this search is checked." in format_shortlist(_result(3, 0, 3))
+def test_a_left_out_job_says_why():
+    card = _card(1, eligibility="filtered", reason="Older than the maximum job age.")
+    result = ListJobsResult(
+        status="filtered", items=[card], total=1, offset=0, has_more=False, next_step_hint="",
+        disclaimer="",
+    )  # fmt: skip
+
+    assert "1. [LEFT OUT] Role 1 - Acme\n    Older than the maximum job age." in format_listing(
+        result
+    )

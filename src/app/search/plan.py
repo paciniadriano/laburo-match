@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.config.constants import MAX_SEARCHED_ROLES, SEARCH_FETCH_LIMIT
-from src.models.profile import Constraints, Preferences
+from src.models.profile import Constraints
 from src.sources.base import SourceQuery
 
 
@@ -33,9 +33,8 @@ class SearchPlan:
         }
 
 
-def build_plan(preferences: Preferences) -> SearchPlan:
-    roles = tuple(preferences.target_roles or ())
-    return SearchPlan(searched_roles(roles), roles[MAX_SEARCHED_ROLES:])
+def build_plan(target_roles: tuple[str, ...]) -> SearchPlan:
+    return SearchPlan(searched_roles(target_roles), target_roles[MAX_SEARCHED_ROLES:])
 
 
 def searched_roles(target_roles: tuple[str, ...]) -> tuple[str, ...]:

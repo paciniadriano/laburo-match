@@ -5,11 +5,16 @@
   "profile_evidence": "data/samples/sample_evidence.json",
   "postings": {
     "05": "fixtures/postings/getonbrd/05.txt",
-    "12": "fixtures/postings/getonbrd/12.txt"
+    "12": "fixtures/postings/getonbrd/12.txt",
+    "03": "fixtures/postings/getonbrd/03.txt",
+    "10": "fixtures/postings/getonbrd/10.txt",
+    "qinshift": "fixtures/sources/google_jobs/search-9-page-2.json: Senior Front-End Engineer (React/Node) Argentina (Qinshift)"
   },
   "excluded_from_thresholds": [],
   "notes": [
-    "held out: never used while designing or tuning the linking"
+    "held out: never used while designing or tuning the linking",
+    "phase 5: 3 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run",
+    "phase 5: the 4 doubtful test labels were reviewed by the user on 2026-12-03 before any run and kept"
   ],
   "items": [
     {
@@ -314,6 +319,376 @@
         "strong": [
           "E14"
         ]
+      }
+    },
+    {
+      "key": "p03-r01",
+      "job": "03",
+      "type": "education",
+      "required": "required",
+      "text": "Degree or technologist in Systems Engineering, Software Development or a related field",
+      "equivalent_experience_ok": false,
+      "education_rank": "technical",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p03-r02",
+      "job": "03",
+      "type": "experience",
+      "required": "required",
+      "text": "Proven application development experience",
+      "equivalent_experience_ok": false,
+      "min_years": 4,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "p03-r03",
+      "job": "03",
+      "type": "skill",
+      "required": "required",
+      "text": "Solid Java, Spring Boot and Angular",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E5",
+          "E15"
+        ]
+      }
+    },
+    {
+      "key": "p03-r04",
+      "job": "03",
+      "type": "skill",
+      "required": "required",
+      "text": "SQL databases, queries and optimization",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E10"
+        ],
+        "doubt": "the CV shows PostgreSQL in use, not query optimization"
+      }
+    },
+    {
+      "key": "p03-r05",
+      "job": "03",
+      "type": "experience",
+      "required": "required",
+      "text": "Administering VPS servers, preferably Linux",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p03-r06",
+      "job": "03",
+      "type": "skill",
+      "required": "required",
+      "text": "REST APIs, system integration and version control with Git",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E21",
+          "E9"
+        ]
+      }
+    },
+    {
+      "key": "p03-r07",
+      "job": "03",
+      "type": "soft",
+      "required": "required",
+      "text": "Diagnosing problems, working autonomously and proposing solutions",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p03-r08",
+      "job": "03",
+      "type": "language",
+      "required": "required",
+      "text": "Technical English to understand documentation",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p03-r09",
+      "job": "03",
+      "type": "condition",
+      "required": "required",
+      "text": "Own equipment and a stable internet connection",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p03-r10",
+      "job": "03",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "SuiteCRM or other CRM platforms",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p03-r11",
+      "job": "03",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Docker, Nginx and application deployment",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E22",
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "p03-r12",
+      "job": "03",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Automation tools such as n8n",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p10-r01",
+      "job": "10",
+      "type": "experience",
+      "required": "required",
+      "text": "Backend development using Node.js, Python, PHP or similar",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E9",
+          "E16"
+        ],
+        "also_ok": [
+          "met"
+        ],
+        "doubt": "a backend-for-frontend and freelance PHP are some backend work, not years of a backend career; no number of years is asked"
+      }
+    },
+    {
+      "key": "p10-r02",
+      "job": "10",
+      "type": "skill",
+      "required": "required",
+      "text": "Hands-on HubSpot API, integrations or migration projects",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p10-r03",
+      "job": "10",
+      "type": "experience",
+      "required": "required",
+      "text": "Leading developers and managing projects end to end (planning, execution, quality, delivery)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E19",
+          "E20"
+        ],
+        "doubt": "mentoring juniors and leading one migration are not leading a team and its delivery; a trap for a false met"
+      }
+    },
+    {
+      "key": "p10-r04",
+      "job": "10",
+      "type": "language",
+      "required": "required",
+      "text": "Fluent English",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "cefr": "C1",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p10-r05",
+      "job": "10",
+      "type": "condition",
+      "required": "required",
+      "text": "Daily overlap with US Eastern business hours",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p10-r06",
+      "job": "10",
+      "type": "skill",
+      "required": "required",
+      "text": "Testing, with safe, documented and approved releases",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E11",
+          "E12"
+        ]
+      }
+    },
+    {
+      "key": "p10-r07",
+      "job": "10",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Data migration strategies for CRMs",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p10-r08",
+      "job": "10",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "CI/CD workflows, automated testing and code review in production",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E27",
+          "E11",
+          "E12",
+          "E20"
+        ],
+        "doubt": "CI/CD is only a weak mention (E27), which never gives met"
+      }
+    },
+    {
+      "key": "pq-r01",
+      "job": "qinshift",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional web development experience, including before modern AI tools",
+      "equivalent_experience_ok": false,
+      "min_years": 4,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "pq-r02",
+      "job": "qinshift",
+      "type": "experience",
+      "required": "required",
+      "text": "Experience with US clients and a digital marketing agency",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pq-r03",
+      "job": "qinshift",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Wellness niche, cannabis dispensaries specifically",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pq-r04",
+      "job": "qinshift",
+      "type": "skill",
+      "required": "required",
+      "text": "Deep proficiency with WordPress and page builders, particularly Elementor",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E16"
+        ]
+      }
+    },
+    {
+      "key": "pq-r05",
+      "job": "qinshift",
+      "type": "skill",
+      "required": "required",
+      "text": "Non-WordPress CMS platforms (Shopify, PrestaShop, Drupal, Blaze or Treez)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pq-r06",
+      "job": "qinshift",
+      "type": "skill",
+      "required": "required",
+      "text": "Daily use of AI tools (Claude, ChatGPT, Cursor) to write and debug code",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pq-r07",
+      "job": "qinshift",
+      "type": "skill",
+      "required": "required",
+      "text": "Technical SEO fundamentals and web accessibility (WCAG)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pq-r08",
+      "job": "qinshift",
+      "type": "language",
+      "required": "required",
+      "text": "Clear written English",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "label": {
+        "level": "met"
       }
     }
   ]

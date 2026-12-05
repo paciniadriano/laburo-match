@@ -30,13 +30,12 @@ _STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}
 
 def experience_lines(rows: Sequence[Evidence], today: date) -> list[ExperienceLine]:
     """Most recent first, with years as of today. An open period is a job still going on."""
-    by_label = {row.label: row for row in rows}
     jobs = [row for row in rows if row.kind == "experience"]
     jobs.sort(key=lambda row: _latest_period(row)[0] if row.periods else "", reverse=True)
-    return [_experience(row, by_label, today) for row in jobs]
+    return [_experience(row, today) for row in jobs]
 
 
-def _experience(row: Evidence, by_label: dict[str, Evidence], today: date) -> ExperienceLine:
+def _experience(row: Evidence, today: date) -> ExperienceLine:
     if not row.periods:
         return ExperienceLine(
             label=row.label,
@@ -58,7 +57,7 @@ def _experience(row: Evidence, by_label: dict[str, Evidence], today: date) -> Ex
         label=row.label,
         name=row.name,
         period=f"{start[:7]} to {until}",
-        years=years_of(row, by_label, today),
+        years=years_of(row, today),
         ongoing=ongoing,
         counted_until=row.counted_until if ongoing else None,
     )
@@ -75,20 +74,12 @@ def _last_month(end: str) -> str:
 
 
 def skill_lines(rows: Sequence[Evidence], today: date) -> tuple[list[SkillLine], int]:
-    """The strongest skills (used at work first, then by years) and how many there are."""
-    by_label = {row.label: row for row in rows}
-    years = {row.label: years_of(row, by_label, today) for row in rows if row.kind == "skill"}
+    """The strongest skills and how many there are: shown in use first, then the ones used in
+    more jobs, studies or projects. A skill has no years of its own (see `intervals_of`)."""
     skills = [row for row in rows if row.kind == "skill"]
-    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -(years[row.label] or 0), row.name))
+    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -len(row.based_on), row.name))
     top = [
-        SkillLine.model_validate(
-            {
-                "label": row.label,
-                "name": row.name,
-                "years": years[row.label],
-                "strength": row.strength,
-            }
-        )
+        SkillLine.model_validate({"label": row.label, "name": row.name, "strength": row.strength})
         for row in skills[:MAX_TOP_SKILLS]
     ]
     return top, len(skills)
@@ -120,7 +111,17 @@ def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
 
 
 def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
-    weak = [row for row in rows if row.strength == "weak"]
+    """What the CV itself calls basic, unless the user has said something about it since.
+
+    The user's own "Docker: basic" is an answer, not a claim to strengthen: asking it again
+    after every search made them repeat themselves and stored the answer twice (phase 5 demo).
+    """
+    answered = {row.normalized_name for row in rows if row.source == "user"}
+    weak = [
+        row
+        for row in rows
+        if row.strength == "weak" and row.source == "cv" and row.normalized_name not in answered
+    ]
     return [
         VagueMention(label=row.label, name=row.name, quote=row.quote)
         for row in weak[:MAX_VAGUE_MENTIONS]

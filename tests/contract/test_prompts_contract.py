@@ -13,9 +13,9 @@ def _server():
     return create_mcp_server(Settings.from_env_file(None), sources=[])
 
 
-async def _setup_profile_text() -> str:
+async def _prompt_text(name: str = "setup_profile") -> str:
     async with Client(_server()) as client:
-        result = await client.get_prompt("setup_profile")
+        result = await client.get_prompt(name)
     (message,) = result.messages
     assert message.role == "user"
     assert isinstance(message.content, TextContent)
@@ -26,12 +26,13 @@ async def test_the_server_offers_the_prompts_of_this_phase():
     async with Client(_server()) as client:
         prompts = {prompt.name: prompt for prompt in await client.list_prompts()}
 
-    assert set(prompts) == {"setup_profile"}
-    assert prompts["setup_profile"].arguments in (None, [])  # the user just picks it
+    assert set(prompts) == {"setup_profile", "review_jobs"}
+    for prompt in prompts.values():
+        assert prompt.arguments in (None, [])  # the user just picks it
 
 
 async def test_setup_profile_stops_twice_for_the_user():
-    text = await _setup_profile_text()
+    text = await _prompt_text()
 
     assert text.count("STOP.") == 2
     # Answer first, preview second, apply last: the stops sit between them.
@@ -42,12 +43,52 @@ async def test_setup_profile_stops_twice_for_the_user():
 
 
 async def test_prompt_and_instructions_share_the_same_rules():
-    text = await _setup_profile_text()
+    text = await _prompt_text()
     instructions = server_instructions()
 
     for rule in fragments.HOST_RULES:
         assert rule in text
         assert rule in instructions
+
+
+async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_change():
+    """Questions before any job (their answers change the cards), a stop before applying a
+    change, and one after the jobs are shown."""
+    text = await _prompt_text("review_jobs")
+
+    assert text.count("STOP.") == 3
+    questions, preview, jobs = (i for i, _ in enumerate(text) if text.startswith("STOP.", i))
+    assert text.index("screen_batch") < questions < text.index("update_profile") < preview
+    assert preview < text.index("apply=true") < text.index("Call list_jobs") < jobs
+    assert jobs < text.index("explain_match")
+
+
+async def test_both_workflows_ask_to_spell_out_numbered_answers():
+    # The server never sees the host's numbered list: "1-Yes" reached it as is.
+    for name in ("setup_profile", "review_jobs"):
+        assert fragments.NUMBERED_ANSWERS in await _prompt_text(name)
+
+
+async def test_the_workflow_tool_returns_exactly_the_prompt():
+    """Hosts without prompts get the same recipe, word for word."""
+    async with Client(_server()) as client:
+        for name in ("setup_profile", "review_jobs"):
+            result = await client.call_tool("get_workflow_instructions", {"workflow": name})
+            assert result.structured_content is not None
+            assert result.structured_content["instructions"] == await _prompt_text(name)
+
+
+async def test_no_text_names_a_tool_the_server_does_not_offer():
+    """A recipe naming a later phase's tool would send the host into an error."""
+    later = {"record_decision", "draft_application", "delete_my_data"}
+    texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
+    async with Client(_server()) as client:
+        offered = {tool.name for tool in await client.list_tools()}
+
+    assert later.isdisjoint(offered)  # when one arrives, move it out of `later`
+    for text in texts:
+        assert not [name for name in later if name in text]
+    assert {"explain_match", "ask_posting", "analyze_posting"} <= offered
 
 
 def test_the_instructions_stay_short():

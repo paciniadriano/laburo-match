@@ -1,0 +1,122 @@
+"""The level of every requirement of one job for one user, from its split and its atom links.
+
+Pure: the caller brings the split (job level, stored), the links (user level, stored) and the
+user's evidence. Screening and the matching eval both compute levels here, so the eval
+measures exactly what the cards show.
+"""
+
+from collections.abc import Mapping, Sequence
+from datetime import date
+
+from src.app.matching.atom_links import AtomNeed
+from src.app.matching.code_types import CODE_TYPES, code_level
+from src.app.matching.levels import atom_level, requirement_level
+from src.app.matching.split import atom_key, requirement_key
+from src.app.profile.evidence import intervals_of, union_years
+from src.db.models import Evidence
+from src.models.atom_linking import EvidenceLink
+from src.models.job_facts import Requirement
+from src.models.matching import RequirementLevel
+from src.models.requirement_split import AtomGroup
+
+
+def level_requirements(
+    requirements: Sequence[Requirement],
+    groups: Mapping[str, AtomGroup],
+    links: Mapping[str, list[EvidenceLink]],
+    evidence: Sequence[Evidence],
+    today: date,
+) -> list[RequirementLevel]:
+    """One level per requirement, in the posting's order.
+
+    `groups` holds the split by requirement key; `links` the links by atom key. A requirement
+    the split lacks counts as one atom of its own text, and an atom without links (the model
+    skipped it) as missing: both err on the side of a lower fit, never a higher one."""
+    active = [item for item in evidence if item.active]
+    by_label = {item.label: item for item in evidence}
+    work_years = professional_years(evidence, today)
+    levels: list[RequirementLevel] = []
+    for index, requirement in enumerate(requirements):
+        if requirement.type in CODE_TYPES:
+            levels.append(code_level(requirement, active, work_years))
+            continue
+        group = group_of(index, requirement, groups)
+        atoms = [
+            atom_level(
+                links.get(atom_key(atom), []),
+                by_label,
+                requirement.min_years,
+                today,
+                requirement.qualifier,
+            )
+            for atom in group.atoms
+        ]
+        level = requirement_level(group.combinator, atoms)
+        parts = {
+            "missing": missing_parts(group, atoms),
+            "listed_only": listed_only_parts(group, atoms),
+        }
+        levels.append(level.model_copy(update=parts))
+    return levels
+
+
+def missing_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[str]:
+    """The atoms of one requirement that have no evidence at all. In an `any` requirement one
+    covered alternative is enough, so it asks nothing unless every alternative is missing, and
+    then each one is a part of its own: "React or Vue" in two jobs and "React" in two more give
+    "React" (4) and "Vue" (2), never two questions that overlap."""
+    missing = [
+        atom for atom, level in zip(group.atoms, atoms, strict=True) if level.level == "missing"
+    ]
+    if group.combinator == "any" and len(missing) < len(group.atoms):
+        return []
+    return missing
+
+
+def listed_only_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> list[str]:
+    """The atoms the CV only lists while the posting asks a level of them ("solid HTML").
+
+    Asking where the user used them can make them met. Parts that ask for years are not here:
+    the answer would not show for how long, so the level would stay as it is. In an `any`
+    requirement one met alternative is enough, so then it asks nothing."""
+    if group.combinator == "any" and any(level.level == "met" for level in atoms):
+        return []
+    return [
+        atom
+        for atom, level in zip(group.atoms, atoms, strict=True)
+        if level.reason == "listed_without_level"
+    ]
+
+
+def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:
+    """The atoms of one requirement; one atom of its own text when the split lacks it."""
+    key = requirement_key(index)
+    return groups.get(key) or AtomGroup(key=key, combinator="all", atoms=[requirement.text])
+
+
+def atom_needs(
+    requirements: Sequence[Requirement], groups: Mapping[str, AtomGroup]
+) -> dict[str, AtomNeed]:
+    """Every atom the job's linked requirements use, once, with the most years any of them
+    asks with it and whether any asks a level: a `met` reused from the cache must hold for the
+    most demanding one."""
+    needs: dict[str, AtomNeed] = {}
+    for index, requirement in enumerate(requirements):
+        if requirement.type in CODE_TYPES:
+            continue
+        for atom in group_of(index, requirement, groups).atoms:
+            key = atom_key(atom)
+            known = needs.get(key)
+            needs[key] = AtomNeed(
+                text=known.text if known else atom,
+                min_years=max(requirement.min_years, known.min_years if known else 0.0),
+                qualified=bool(requirement.qualifier) or (known is not None and known.qualified),
+            )
+    return needs
+
+
+def professional_years(evidence: Sequence[Evidence], today: date) -> float:
+    """Years of paid work, overlaps counted once: what "or equivalent experience" weighs."""
+    jobs = [item for item in evidence if item.active and item.kind == "experience"]
+    intervals = [span for job in jobs for span in intervals_of(job, today)]
+    return union_years(intervals) if intervals else 0.0

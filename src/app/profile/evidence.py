@@ -8,7 +8,7 @@ copy would go stale on both counts.
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from datetime import date
 
 from src.db.models import Evidence
@@ -49,18 +49,29 @@ def union_years(intervals: Sequence[tuple[date, date]]) -> float:
     return round(days / 365.25, 2)
 
 
-def years_of(item: Evidence, by_label: Mapping[str, Evidence], today: date) -> float | None:
-    """Years of an item: its own periods plus those of the active jobs it rests on.
+def intervals_of(item: Evidence, today: date) -> list[tuple[date, date]]:
+    """An item's own periods: a job's dates. A skill has none of its own.
 
-    Only paid jobs add years: a study or project in `based_on` proves the skill, not years of
-    professional experience. None when there is no dated period at all.
-    """
-    periods = resolve_periods(item.periods, item.counted_until, today)
-    for label in item.based_on:
-        source = by_label.get(label)
-        if source is not None and source.active and source.kind == "experience":
-            periods += resolve_periods(source.periods, source.counted_until, today)
+    `based_on` says where a skill was used, never for how long: a skill listed under a
+    14-year front-end job may have been used for two of them, so its years come only from the
+    jobs whose own work was that thing (the matching links those jobs directly)."""
+    return resolve_periods(item.periods, item.counted_until, today)
+
+
+def years_of(item: Evidence, today: date) -> float | None:
+    """Years of an item (see `intervals_of`); None when there is no dated period at all."""
+    periods = intervals_of(item, today)
     return union_years(periods) if periods else None
+
+
+def evidence_set_hash(items: Sequence[Evidence]) -> str:
+    """Fingerprint of the user's active evidence as a whole: any item added, edited or
+    deactivated changes it; the order items are read in does not.
+
+    It joins the fingerprint of the profile a job was judged with (`screening_hash`), so a
+    corrected CV makes the next search judge the jobs again with the new fit."""
+    pairs = sorted((item.label, item.content_hash) for item in items if item.active)
+    return hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
 
 
 def content_hash(

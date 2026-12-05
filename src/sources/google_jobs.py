@@ -156,6 +156,8 @@ def parse_job(item: Any) -> SourceJob | None:
         language="",
         posted_at=parse_posted_at(_text(extensions.get("posted_at"))),
         modality=modality,
+        # Google's own reading of the pay ("105K–120K a year"), kept as Google words it.
+        salary_text=_text(extensions.get("salary")),
     )
 
 

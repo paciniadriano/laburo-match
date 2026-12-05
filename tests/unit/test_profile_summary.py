@@ -148,7 +148,7 @@ def test_missing_fields_are_asked_with_what_the_cv_suggests():
     ]
 
 
-def test_skills_used_at_work_come_first_then_by_years():
+def test_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
     rows = [
         _row("E1", "experience", "QA at Example", periods=[["2021-06-01", "2024-06-01"]]),
         _row("E2", "experience", "Tester at Sample", periods=[["2016-01-01", "2021-06-01"]]),
@@ -160,12 +160,7 @@ def test_skills_used_at_work_come_first_then_by_years():
 
     top, total = summary.skill_lines(rows, UNTIL)
 
-    assert [(line.name, line.years) for line in top] == [
-        ("Postman", 8.42),  # both jobs
-        ("Playwright", 3.0),
-        ("Jira", None),
-        ("Python", None),
-    ]
+    assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
     assert total == 4
 
 
@@ -215,3 +210,15 @@ def test_missing_office_areas_are_asked_with_the_cv_location():
 
     assert question.startswith("Where can you go to an office for hybrid or on-site work?")
     assert question.endswith("The CV says: Example City, Argentina.")
+
+
+def test_only_what_the_cv_calls_basic_is_asked_and_never_after_the_user_answered():
+    rows = [
+        _row("E4", "skill", "Docker", strength="weak", source="cv", normalized_name="docker"),
+        _row("E5", "skill", "Kafka", strength="weak", source="cv", normalized_name="kafka"),
+        # The user's own answers: "Docker: basic" and a weak skill they added.
+        _row("E9", "skill", "Docker", strength="weak", source="user", normalized_name="docker"),
+        _row("E10", "skill", "Rust", strength="weak", source="user", normalized_name="rust"),
+    ]
+
+    assert [vague.name for vague in summary.vague_mentions(rows)] == ["Kafka"]

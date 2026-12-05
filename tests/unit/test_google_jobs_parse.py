@@ -136,6 +136,14 @@ def test_without_work_from_home_the_modality_is_unknown():
     assert job.modality == "unknown"
 
 
+def test_the_pay_google_detected_is_kept_as_google_words_it():
+    salaried = parse_job(_item(detected_extensions={"salary": "105K–120K a year"}))
+    silent = parse_job(_item())
+
+    assert salaried is not None and salaried.salary_text == "105K–120K a year"
+    assert silent is not None and silent.salary_text == ""
+
+
 def test_highlights_are_appended_to_the_body_as_sections():
     highlights = [{"title": "Qualifications", "items": ["React", "TypeScript"]}]
     job = parse_job(_item(job_highlights=highlights))

@@ -8,13 +8,25 @@
     "04": "fixtures/postings/getonbrd/04.txt",
     "09": "fixtures/postings/getonbrd/09.txt",
     "11": "fixtures/postings/getonbrd/11.txt",
-    "14": "fixtures/postings/getonbrd/14.txt"
+    "14": "fixtures/postings/getonbrd/14.txt",
+    "02": "fixtures/postings/getonbrd/02.txt",
+    "07": "fixtures/postings/getonbrd/07.txt",
+    "13": "fixtures/postings/getonbrd/13.txt",
+    "flux": "fixtures/sources/google_jobs/search-1-page-2.json: React Developer Ssr. (Flux IT SA)",
+    "avalith": "fixtures/sources/google_jobs/search-1.json: Front end developer Vue.js (Avalith)"
   },
   "excluded_from_thresholds": [
     "p01-r04"
   ],
   "notes": [
-    "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such"
+    "p04-r03 relabelled missing -> met (partial accepted) after seeing the v4 results; recorded as such",
+    "phase 5: 5 postings added (Get on Board and Google Jobs, es and en), requirements and labels written 2026-12-03 before any run",
+    "phase 5: the 11 doubtful dev labels were reviewed by the user on 2026-12-03 before any run; p02-r05, pflux-r05, pavalith-r02 and pavalith-r03 changed (see `reviewed`), the rest kept",
+    "phase 5: p02-r01 relabelled partial -> met after the first 79-item run (see `reviewed`); recorded as such",
+    "phase 5: pavalith-r05's text rewritten after the second run, label unchanged: the posting says 'Solution Architecture/Engineering as a field of practice', and the shortened 'or engineering practice' had made a generic atom every developer meets",
+    "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
+    "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such",
+    "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run"
   ],
   "items": [
     {
@@ -207,10 +219,11 @@
       "min_years": 2,
       "equivalent_experience_ok": false,
       "label": {
-        "level": "met",
+        "level": "partial",
         "strong": [
           "E6"
-        ]
+        ],
+        "reviewed": "relabelled met -> partial after the 2026-12-04 rule that a skill takes no years from the jobs it rests on: the CV says TypeScript was used at Nimbus, not for how long"
       }
     },
     {
@@ -507,6 +520,748 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": null
+      }
+    },
+    {
+      "key": "p02-r01",
+      "job": "02",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional software development experience using the required technologies",
+      "equivalent_experience_ok": false,
+      "min_years": 4,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "doubt": "'the required technologies' are Java and Spring Boot, which the CV never shows; read as plain software development it is met",
+        "reviewed": "relabelled partial -> met by the user after the first phase 5 run: Java and Spring Boot are p02-r02, so reading them here too would count their absence twice"
+      }
+    },
+    {
+      "key": "p02-r02",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Advanced Java 8 or later and Spring Boot",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p02-r03",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Microservices architecture and development, and RESTful APIs",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E9",
+          "E13"
+        ],
+        "also_ok": [
+          "partial"
+        ],
+        "doubt": "the Node.js backend-for-frontend (E9) likely served REST endpoints, but the CV does not say so"
+      }
+    },
+    {
+      "key": "p02-r04",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "SQL and NoSQL databases, especially PostgreSQL and MongoDB",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "p02-r05",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Software architecture, clean code and SOLID principles",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E19"
+        ],
+        "related": [
+          "E20"
+        ],
+        "doubt": "leading a migration with technical decisions (E19) is architecture work; clean code and SOLID have no evidence",
+        "reviewed": "by the user before any run (was partial)"
+      }
+    },
+    {
+      "key": "p02-r06",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "Hands-on Docker and Kubernetes",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E22"
+        ]
+      }
+    },
+    {
+      "key": "p02-r07",
+      "job": "02",
+      "type": "skill",
+      "required": "required",
+      "text": "AWS, especially API Gateway, Lambda, S3 and SQS",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "p02-r08",
+      "job": "02",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional experience in Telco, Retail or Fintech projects",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E2"
+        ]
+      }
+    },
+    {
+      "key": "p02-r09",
+      "job": "02",
+      "type": "soft",
+      "required": "required",
+      "text": "Communication, problem solving and collaborative work",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r01",
+      "job": "07",
+      "type": "experience",
+      "required": "required",
+      "text": "Software engineering or integration engineering experience",
+      "equivalent_experience_ok": false,
+      "min_years": 5,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "p07-r02",
+      "job": "07",
+      "type": "language",
+      "required": "required",
+      "text": "English C1 or higher",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "cefr": "C1",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p07-r03",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Building or deploying agentic AI systems that select tools, plan and execute multi-step tasks",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r04",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Model Context Protocol (MCP) or equivalent production tool-orchestration frameworks",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r05",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "Enterprise integration patterns: APIs, ETL/ELT, data pipelines, middleware and event-driven architectures",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E9",
+          "E13"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "only 'APIs' has evidence (a Node.js backend-for-frontend, consuming GraphQL APIs); the rest has none"
+      }
+    },
+    {
+      "key": "p07-r06",
+      "job": "07",
+      "type": "experience",
+      "required": "required",
+      "text": "Navigating enterprise infosec reviews and data governance requirements",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r07",
+      "job": "07",
+      "type": "soft",
+      "required": "required",
+      "text": "Strong customer-facing communication",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r08",
+      "job": "07",
+      "type": "skill",
+      "required": "required",
+      "text": "AI-first development practices: AI-assisted development, AI-generated testing, agent-based workflows",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r09",
+      "job": "07",
+      "type": "condition",
+      "required": "required",
+      "text": "Travel to the U.S. on short notice with a valid B1/B2 visa or ESTA eligibility",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p07-r10",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Enterprise ERP or property management system integration",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r11",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Prior customer-facing engineering role (Solutions Architect, Implementation Engineer, Technical Account Manager)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E3"
+        ],
+        "reviewed": "relabelled missing -> met by the user after the phase 5 runs: a freelance web developer working directly with small businesses (E3) holds a customer-facing engineering role; building a customer portal (E1) does not"
+      }
+    },
+    {
+      "key": "p07-r12",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Background in real estate operations, self-storage or PropTech",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p07-r13",
+      "job": "07",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Small teams of 1-4 people owning the full development lifecycle with AI agents",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r01",
+      "job": "13",
+      "type": "skill",
+      "required": "required",
+      "text": "Workflows built and running in n8n, Make or Zapier, connecting two or more platforms by API",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "doubt": "a trap: split as 'any' with an API atom, the GraphQL item could turn it into a false met"
+      }
+    },
+    {
+      "key": "p13-r02",
+      "job": "13",
+      "type": "skill",
+      "required": "required",
+      "text": "Reading, modifying and debugging code, including AI-generated code",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "also_ok": [
+          "partial"
+        ],
+        "doubt": "any working developer reads and debugs code; 'AI-generated code' may become an atom with no evidence"
+      }
+    },
+    {
+      "key": "p13-r03",
+      "job": "13",
+      "type": "condition",
+      "required": "required",
+      "text": "Full availability in Mexico City hours, 9:00 to 18:00",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "p13-r04",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "GoHighLevel or another CRM",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r05",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Google Analytics 4, Meta Pixel and Google Tag Manager",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r06",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "SQL and databases",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "p13-r07",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "WordPress, Webflow, Lovable or similar",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E16"
+        ]
+      }
+    },
+    {
+      "key": "p13-r08",
+      "job": "13",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Sales funnels and conversion optimization",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "p13-r09",
+      "job": "13",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Basic UX/UI knowledge",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E24"
+        ],
+        "also_ok": [
+          "met"
+        ],
+        "doubt": "Figma is only listed (E24); a direct link would make it met, related leaves it missing"
+      }
+    },
+    {
+      "key": "p13-r10",
+      "job": "13",
+      "type": "language",
+      "required": "nice_to_have",
+      "text": "Technical reading English",
+      "equivalent_experience_ok": false,
+      "language": "english",
+      "label": {
+        "level": "met"
+      }
+    },
+    {
+      "key": "p13-r11",
+      "job": "13",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Previous experience in e-commerce or info-products",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pflux-r01",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "React development",
+      "equivalent_experience_ok": false,
+      "min_years": 3,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r02",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "REST APIs",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E9"
+        ],
+        "related": [
+          "E13"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "building a Node.js/Express backend-for-frontend (E9) almost surely means REST, but the CV does not name it"
+      }
+    },
+    {
+      "key": "pflux-r03",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Application state management (Redux)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E8"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r04",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Working with UI components",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E1"
+        ]
+      }
+    },
+    {
+      "key": "pflux-r05",
+      "job": "flux",
+      "type": "skill",
+      "required": "unspecified",
+      "text": "Projects using GitHub",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E21"
+        ],
+        "also_ok": [
+          "missing"
+        ],
+        "doubt": "Git is listed (E21); GitHub is a different product, so related is the strict reading",
+        "reviewed": "by the user before any run (was missing): a Git user very likely works on GitHub"
+      }
+    },
+    {
+      "key": "pavalith-r01",
+      "job": "avalith",
+      "type": "experience",
+      "required": "required",
+      "text": "Professional experience",
+      "equivalent_experience_ok": false,
+      "min_years": 2,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "pavalith-r02",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Strong web development skills (HTML, CSS, JavaScript, web requests)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E17",
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "doubt": "'web requests' may become an atom the CV never names",
+        "reviewed": "by the user before any run (was met): nothing in the CV shows 'web requests'"
+      }
+    },
+    {
+      "key": "pavalith-r03",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Diagnosing issues in running web applications: browser and network behaviour, request/response cycles, headers, cookies, OAuth and JWT authentication, browser storage",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "doubt": "bug fixes (E4) and years of front-end work show debugging, nothing shows OAuth, JWT or network internals",
+        "reviewed": "by the user before any run (was partial): bug fixes are not the browser and network diagnosis asked"
+      }
+    },
+    {
+      "key": "pavalith-r04",
+      "job": "avalith",
+      "type": "skill",
+      "required": "required",
+      "text": "Browser developer tools (Chrome DevTools or equivalent)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pavalith-r05",
+      "job": "avalith",
+      "type": "experience",
+      "required": "required",
+      "text": "Solution architecture or solution engineering as a field of practice: reviewing customer requirements and proposing solution architectures",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E19"
+        ]
+      }
+    },
+    {
+      "key": "pavalith-r06",
+      "job": "avalith",
+      "type": "soft",
+      "required": "required",
+      "text": "Problem solving and analytical skills",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": null
+      }
+    },
+    {
+      "key": "pex1-r01",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Experience with testing frameworks (e.g., pytest, Jest, JUnit, xUnit, Go testing)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E11"
+        ]
+      }
+    },
+    {
+      "key": "pex1-r02",
+      "job": "ex1",
+      "type": "skill",
+      "required": "required",
+      "text": "Experience with frontend frameworks such as React, Next.js, or Angular.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E7"
+        ]
+      }
+    },
+    {
+      "key": "pex1-r03",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Strong experience developing modern web applications using React, preferably React 19, and libraries such as TanStack Router, TanStack Query, Mantine, or Zustand",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E5",
+          "E8"
+        ],
+        "doubt": "the libraries are examples of the React ecosystem; Redux (E8) is a React state library like Zustand, so read as 'React libraries' it is met; read as those four libraries it is missing",
+        "reviewed": "by the user before any run (kept)"
+      }
+    },
+    {
+      "key": "pex1-r04",
+      "job": "ex1",
+      "type": "experience",
+      "required": "required",
+      "text": "Hands-on experience with AWS services such as Lambda, API Gateway, DynamoDB, and related serverless tools",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E14"
+        ],
+        "doubt": "the category is AWS serverless, not any AWS service: S3 and CloudFront (E14) are AWS but not serverless compute or data; a split that keeps only 'AWS services' would make this a false met",
+        "reviewed": "by the user before any run (kept)"
+      }
+    },
+    {
+      "key": "pex2-r01",
+      "job": "ex2",
+      "type": "skill",
+      "required": "nice_to_have",
+      "text": "Knowledge of cloud platforms such as AWS, Azure, or Google Cloud.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "strong": [
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "pex2-r02",
+      "job": "ex2",
+      "type": "skill",
+      "required": "required",
+      "text": "Familiarity with databases (SQL and NoSQL) such as PostgreSQL, MongoDB, etc.",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E10"
+        ]
+      }
+    },
+    {
+      "key": "pex2-r03",
+      "job": "ex2",
+      "type": "experience",
+      "required": "required",
+      "text": "Experience developing unit tests using Vitest and supporting automated API and end-to-end testing with tools such as Playwright and Postman",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E11",
+          "E12"
+        ],
+        "related": [
+          "E11"
+        ],
+        "doubt": "Vitest is named as the tool, not an example: Jest (E11) is related; unit and end-to-end testing are met (E11, E12); API testing has no evidence",
+        "reviewed": "by the user before any run (kept)"
+      }
+    },
+    {
+      "key": "pex2-r04",
+      "job": "ex2",
+      "type": "skill",
+      "required": "required",
+      "text": "Familiarity with version control and CI/CD practices (e.g., Git, GitHub Actions, Azure DevOps)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "strong": [
+          "E21",
+          "E27"
+        ]
       }
     }
   ]

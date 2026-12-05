@@ -135,20 +135,20 @@ async def test_an_ended_job_gets_its_period_closed(
 async def test_a_study_outcome_is_saved_and_changes_the_items_hash(
     session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
 ):
-    before = await _row(session, user_id, "E28")  # the sample's degree: no outcome stored
-    assert before.education_status is None
+    before = await _row(session, user_id, "E28")  # the sample's degree, stored as completed
+    assert before.education_status == "completed"
     hash_before = before.content_hash
     with clock.freeze(NOW):
         change_id = await _preview(
             session,
             user_id,
             fake_llm,
-            make_diff(education_status=[EducationStatusEdit(label="E28", status="completed")]),
+            make_diff(education_status=[EducationStatusEdit(label="E28", status="incomplete")]),
         )
         await apply_profile_change_tool(session, user_id, change_id)
 
     degree = await _row(session, user_id, "E28")
-    assert degree.education_status == "completed"
+    assert degree.education_status == "incomplete"
     assert degree.content_hash != hash_before  # cached matching results notice it
 
 

@@ -10,18 +10,39 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
+from src.config.data.known_sites import blocked_site_names
 from src.models.build_profile import BuildProfileResult
+from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
+from src.models.posting_qa import AskPostingResult
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
+from src.models.workflow import WorkflowInstructions
+from src.prompts.workflow import Workflow, workflow_text
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.tools.analyze_posting import analyze_posting_tool
+from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
+from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
 from src.tools.update_profile import update_profile_tool
+
+
+def _analyze_posting_description() -> str:
+    """Built from `known_sites.py`, the single list of sites the server never reads."""
+    return (
+        "Judge a job posting the user pastes: can they apply from where they live, and how "
+        "well do they fit?\n\n"
+        "Pass the posting's full text in `text`. The server never opens links: if the user "
+        "shares a link, read the page with your own web tools when you have them and pass its "
+        f"text, except for {blocked_site_names()}, where you ask the user to paste it. `url` "
+        "is kept only as the link to apply. The job stays private to the user. Returns the "
+        "same full explanation as explain_match."
+    )
 
 
 def register_mcp_tools(mcp: FastMCP) -> None:
@@ -71,7 +92,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """Change the user's profile in two steps, with their confirmation in between.
 
         1. Pass the user's answer in `change`, in their own words, whole (all their answers to
-        the review questions at once). Nothing is saved: you get a preview and a change_id.
+        the review questions at once), each numbered answer next to what it answers
+        ("Python: yes, in my last job", never "1-Yes": the server never sees your list).
+        Nothing is saved: you get a preview and a change_id.
         Show it, including anything not applied or not understood.
         2. Only after the user confirms, call again with `apply=true` and that `change_id`.
         A correction is a new preview, never an apply: send the correction together with
@@ -114,13 +137,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def screen_batch(ctx: Context, run_id: str) -> ScreenBatchResult:
-        """Analyze the next jobs of a search run: can the user apply from where they live?
+        """Judge the next jobs of a search run: can the user apply, and how well do they fit?
 
-        Takes the run_id returned by search_jobs. Each call works for about 20 seconds, most
-        relevant jobs first, and returns the best ones judged so far: show them right away. If
-        `remaining` is above 0, offer to check more and call again with the same run_id only
-        when the user wants it. Eligibility is an estimate from the posting text, never legal
-        advice.
+        Takes the run_id returned by search_jobs. Each call works for about 25 seconds, most
+        relevant jobs first, and returns totals and the questions to ask, never the jobs:
+        list_jobs shows them. With questions, ask them before showing any job, since the
+        answers change the cards. If `remaining` is above 0, offer to check more and call again
+        with the same run_id only when the user wants it. Eligibility is an estimate from the
+        posting text, never legal advice.
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
@@ -138,16 +162,99 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def list_jobs(
-        ctx: Context, status: ListStatus = "all", limit: int = 20, offset: int = 0
+        ctx: Context, status: ListStatus = "all", limit: int = 10, offset: int = 0
     ) -> ListJobsResult:
-        """List every job already judged for the user, beyond the 10 cards of a shortlist.
+        """Show the user's judged jobs as cards: the one place jobs are shown.
 
-        `status="all"` lists the jobs the user can look at (eligible first); `"filtered"` lists
-        what was left out automatically, each with the reason, so the user can check it. Pages
-        of `limit` jobs (at most 50): pass `offset` from the hint for the next one. Read-only.
+        `status="all"` lists the jobs the user may apply to, the most useful first, with
+        `new=true` on those their latest search brought; `"filtered"` lists what was left out,
+        each with the reason, so the user can check it. Pages of `limit` cards (at most 50):
+        pass `offset` from the hint for the next one. Read-only.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await list_jobs_tool(
                 session, state.sources, state.settings, user_id, status, limit, offset
             )
+
+    @tool(
+        name="explain_match",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # judges the job again when the profile changed since
+            destructiveHint=False,
+            idempotentHint=True,  # asking twice gives the same explanation
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def explain_match(ctx: Context, job_id: str) -> ExplainMatchResult:
+        """Explain one job in full: can the user apply, and how well do they fit, and why.
+
+        Call it when the user asks about a card ("why Medium?", "tell me about the third
+        one"). Pass the job_id from the card, never its position. Returns the verdict with its
+        quotes, a table of every requirement (met, partial or missing, the evidence behind it,
+        and similar experience worth naming), what the posting does not say, and how to apply.
+        If the profile changed since the job was judged, it is judged again first (a few
+        seconds). Eligibility is an estimate from the posting text, never legal advice.
+        """
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await explain_match_tool(
+            state.sessions, state.sources, state.settings, user_id, job_id
+        )
+
+    @tool(
+        name="ask_posting",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,  # answers from the job's text, changes nothing
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def ask_posting(ctx: Context, job_id: str, question: str) -> AskPostingResult:
+        """Answer a question about one job from what the posting says ("do they pay in
+        dollars?", "how many office days?").
+
+        Pass the job_id from the card, never its position, and the user's question as they
+        asked it. The status says whether the posting answers it, does not mention it, leaves
+        it unclear or contradicts itself; quotes are verbatim from the posting (or marked as
+        what the job board lists). It never guesses what the posting does not say.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return await ask_posting_tool(session, state.sources, user_id, job_id, question)
+
+    @tool(
+        name="analyze_posting",
+        description=_analyze_posting_description(),
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # stores the posting privately and judges it
+            destructiveHint=False,
+            idempotentHint=True,  # the same text again is the same job and the same verdict
+            openWorldHint=False,  # the server never opens the link
+        ),
+    )
+    async def analyze_posting(ctx: Context, text: str, url: str = "") -> ExplainMatchResult:
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+
+    @tool(
+        name="get_workflow_instructions",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
+    async def get_workflow_instructions(
+        workflow: Workflow = "review_jobs",
+    ) -> WorkflowInstructions:
+        """The full steps of a workflow, for hosts that do not show MCP prompts.
+
+        'setup_profile': build the profile from the CV. 'review_jobs': search, see which jobs
+        the user can apply to and how well they fit, explain and answer questions. Follow the
+        steps in order and stop where they say STOP.
+        """
+        return WorkflowInstructions(workflow=workflow, instructions=workflow_text(workflow))

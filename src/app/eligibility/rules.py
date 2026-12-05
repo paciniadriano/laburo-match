@@ -106,7 +106,15 @@ def _judge_location(
         )
         return
 
-    if _excludes_places(restriction):
+    if restriction.excluded_places:
+        if _judge_excluded(restriction, country, contradicted, found):
+            return
+        # The user is not left out; what remains is where the job is open, if it says.
+        left = [place for place in restriction.places if place not in restriction.excluded_places]
+        if not left and restriction.place_scope != "worldwide":
+            return  # "Not open to candidates in Brazil" alone says nothing else
+        restriction = restriction.model_copy(update={"places": left})
+    elif _excludes_places(restriction):
         # Not a "place" issue: a source's own "open to anyone" must not turn it into a note.
         found.issues.append(
             _Issue(
@@ -191,11 +199,58 @@ def _with_country_names(places: list[str], country_names: dict[str, str]) -> Pla
     )
 
 
-def _excludes_places(restriction: Restriction) -> bool:
-    """The restriction's own words leave places out ("not open to candidates in Brazil").
+def _judge_excluded(
+    restriction: Restriction, country: str, contradicted: set[str], found: _Findings
+) -> bool:
+    """Places the restriction leaves out, named by its verified quotes ("Remote in LATAM, not
+    open to Brazil"). True when that settles the restriction for this user.
 
-    Always doubtful, whoever the user is: the extraction cannot say which places are left out,
-    and a marker can also appear in a sentence that excludes nothing ("Must reside in Chile,
+    Leaving out the user's country is a "no" like any explicit restriction (a doubt when it is
+    only inferred or contradicted); leaving out only other countries says nothing against the
+    user, so the rest of the restriction is judged as if the exclusion were not there. Excluded
+    places the code cannot read keep the job doubtful: they might include the user.
+    """
+    excluded = _with_country_names(restriction.excluded_places, found.located.country_names)
+    where = ", ".join(restriction.excluded_places)
+    question = f"Is the role open to candidates living in {_country_name(country)}?"
+    if country in excluded.countries:
+        if restriction.evidence_kind == "explicit" and restriction.kind not in contradicted:
+            found.unmet.append(
+                _Unmet(
+                    f'The posting leaves out {where} ("{_first_quote(restriction)}"), and your '
+                    f"profile says {_country_name(country)}.",
+                    f"the posting leaves out {where}",
+                    restriction.quotes,
+                )
+            )
+        else:
+            found.issues.append(
+                _Issue(
+                    f"The posting may leave out {where}, which includes {_country_name(country)}.",
+                    restriction.quotes,
+                    recruiter_question=question,
+                )
+            )
+        return True
+    if excluded.unknown or excluded.ambiguous or excluded.worldwide:
+        found.issues.append(
+            _Issue(
+                f"The posting leaves out {where}, and the code cannot be sure whether that "
+                f"includes {_country_name(country)}.",
+                restriction.quotes,
+                recruiter_question=question,
+            )
+        )
+        return True
+    return False
+
+
+def _excludes_places(restriction: Restriction) -> bool:
+    """The restriction's own words leave places out ("not open to candidates in Brazil"), but the
+    extraction named no excluded place the quotes confirm.
+
+    Always doubtful, whoever the user is: the code cannot say which places are left out, and a
+    marker can also appear in a sentence that excludes nothing ("Must reside in Chile,
     except during onboarding"), so neither a yes nor a no would be safe. The quotes are
     verified against the posting, so this reads the employer's words, not the model's.
     """

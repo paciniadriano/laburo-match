@@ -110,6 +110,9 @@ async def locate_job(
             country_names[place] = country
         elif modality in ("hybrid", "onsite") and _is_explicit_location(facts, place):
             office_places.append(place)
+    for place in _unread_excluded_places(facts):  # left out: a country, never an office
+        if place not in country_names and (country := await country_of(session, place)):
+            country_names[place] = country
     from_text = [
         await _office(
             session,
@@ -152,6 +155,17 @@ def _unread_restriction_places(facts: JobFacts) -> list[str]:
             if place not in found:
                 found.append(place)
     return found
+
+
+def _unread_excluded_places(facts: JobFacts) -> list[str]:
+    """Excluded places the country table cannot read ("Brasil" it reads; "Japón" it may not)."""
+    places = [
+        place
+        for restriction in facts.restrictions
+        if restriction.kind == "location"
+        for place in restriction.excluded_places
+    ]
+    return [place for place in dict.fromkeys(places) if resolve_places([place]).unknown]
 
 
 def _is_explicit_location(facts: JobFacts, place: str) -> bool:

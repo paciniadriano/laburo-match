@@ -1,13 +1,23 @@
 """The pieces every host-facing text is built from, each rule written once.
 
-The `setup_profile` prompt, the server `instructions` and (later) `get_workflow_instructions`
-combine these, so a rule changed here changes everywhere and the texts never drift apart.
-Hints, never security: every guard is enforced in server code.
+The prompts, the server `instructions` and `get_workflow_instructions` combine these, so a
+rule changed here changes everywhere and the texts never drift apart. They name only tools that
+exist: a recipe that names a missing tool sends the host into an error. Hints, never security:
+every guard is enforced in server code.
 """
+
+from src.config.data.known_sites import blocked_site_names
 
 PURPOSE = (
     "laburo-match finds remote, hybrid and on-site jobs and estimates whether the user can "
     "apply from where they live, with the evidence from their own CV."
+)
+
+# The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
+# not be read (first phase 5 demo).
+NUMBERED_ANSWERS = (
+    'the server never sees your numbered list, so write "Python: yes, in my last job", '
+    'never "1-Yes"'
 )
 
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.
@@ -19,7 +29,8 @@ PROFILE_SETUP_STEPS = (
     "what it suggests (target roles, location, citizenships), then ask every question from "
     "`questions` in ONE message, numbered. Say that 'ok' accepts the suggestions.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
-    "3. Call update_profile with their whole answer in `change`, in their words. Show the "
+    "3. Call update_profile with their whole answer in `change`, in their words, each "
+    f"numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the "
     "preview in plain words: every change as before -> after, the evidence edits, and anything "
     "not applied or not understood, then ask them to confirm.",
     "STOP. Wait for the user to confirm or correct.",
@@ -35,11 +46,62 @@ PROFILE_SETUP_SUMMARY = (
 )
 
 SEARCH_SUMMARY = (
-    "Searching: search_jobs, then screen_batch with the returned run_id. Each screen_batch "
-    "call takes about 20 seconds and returns the best jobs judged so far: show them right "
-    "away. If jobs remain, offer to check more and call screen_batch again only when the user "
-    "asks. list_jobs shows every judged job beyond the 10 cards; status='filtered' shows what "
-    "was left out and why."
+    "Searching: search_jobs, then screen_batch with the returned run_id, which judges the jobs "
+    "in rounds of about 25 seconds and returns totals and questions, never jobs. Ask its "
+    "questions before showing any job; list_jobs shows the jobs as cards (status='filtered': "
+    "what was left out and why). If jobs remain, offer to check more and call screen_batch "
+    "again only when the user asks."
+)
+
+READ_A_LINK = (
+    "read the link with your own web tools if you have them, except for "
+    f"{blocked_site_names()}, where you ask the user to paste the text; then call "
+    "analyze_posting with the text (and the link as url)"
+)
+
+REVIEW_SUMMARY = (
+    "Reviewing: explain_match when the user asks why about a card, ask_posting for a question "
+    f"about one job, and for a posting or a link the user shares, {READ_A_LINK}."
+)
+
+WORKFLOW_SUMMARY = (
+    "get_workflow_instructions returns the full steps of 'setup_profile' or 'review_jobs': "
+    "follow them, stopping where they say STOP."
+)
+
+# Shown in full by the `review_jobs` prompt.
+REVIEW_STEPS = (
+    "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
+    "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
+    "line what it found, with its warnings.",
+    "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
+    "discarded by reason).",
+    "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
+    "answers change them. Ask them once, numbered, and say that 'ok' skips them. STOP. Wait "
+    "for the user's answer. Then:",
+    "- Answers: update_profile with all of them in `change`, in their words (for a skill they "
+    "have, where they used it or learned it), each numbered answer next to what it answers: "
+    f"{NUMBERED_ANSWERS}. Show the preview. STOP. Wait for the user to confirm, then apply "
+    "with apply=true and the change_id, and call search_jobs and screen_batch again to judge "
+    "the jobs with what they added. Its new questions, if any, go after the jobs this time. If "
+    "the preview changes nothing, skip the apply.",
+    "- 'ok', no answers, or 'show me the jobs': go on to step 4.",
+    "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
+    "card: title, company, source, 'new' when new is true, "
+    "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
+    "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
+    "said remaining > 0), explain any card, or answer a question about one.",
+    "STOP. Wait for the user's answer. Do not call any tool until they reply.",
+    "5. Act on everything they said, in one go:",
+    "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
+    "- 'Why?' or 'tell me about' a card: explain_match with that card's job_id. Give the "
+    "verdict, then what they meet, what is missing, and the argue_with items they can name in "
+    "a letter or an interview.",
+    "- A question about one job: ask_posting with its job_id and their question; give the "
+    "answer with its quotes.",
+    "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
+    f"- A posting or a link they share: {READ_A_LINK}.",
+    "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",
 )
 
 HOST_RULES = (

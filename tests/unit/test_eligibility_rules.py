@@ -455,6 +455,79 @@ def test_a_source_open_to_anyone_does_not_turn_an_exclusion_into_a_note():
     assert result.verdict == "doubtful"
 
 
+# Excluded places the extraction names and the quotes confirm (phase 5).
+LATAM_BUT_BRAZIL = make_restriction(
+    quotes=["Remoto en LATAM, excepto Brasil"],
+    places=["Latin America"],
+    excluded_places=["Brasil"],
+)
+
+
+def test_a_named_exclusion_of_the_users_country_is_not_eligible():
+    result = verdict([LATAM_BUT_BRAZIL], BR)
+
+    assert result.verdict == "not_eligible"
+    assert "leaves out Brasil" in result.reason
+    assert result.quotes == ["Remoto en LATAM, excepto Brasil"]
+
+
+def test_a_named_exclusion_of_another_country_lets_the_rest_of_the_restriction_decide():
+    assert verdict([LATAM_BUT_BRAZIL]).verdict == "eligible"  # LATAM includes Argentina
+
+
+def test_a_named_exclusion_does_not_open_a_place_that_does_not_include_the_user():
+    eu_but_spain = make_restriction(
+        quotes=["Remote in the EU, except Spain"], places=["EU"], excluded_places=["Spain"]
+    )
+
+    assert verdict([eu_but_spain]).verdict == "not_eligible"  # the EU never had Argentina
+
+
+def test_an_exclusion_stated_alone_says_nothing_more_to_someone_it_does_not_leave_out():
+    only_brazil_out = make_restriction(
+        quotes=["this role is not open to candidates residing in Brazil"],
+        places=[],
+        excluded_places=["Brazil"],
+    )
+
+    assert verdict([LATAM, only_brazil_out]).verdict == "eligible"
+    assert verdict([LATAM, only_brazil_out], BR).verdict == "not_eligible"
+
+
+def test_a_place_listed_both_as_open_and_left_out_counts_as_left_out():
+    confused = LATAM_BUT_BRAZIL.model_copy(update={"places": ["Latin America", "Brasil"]})
+
+    assert verdict([confused]).verdict == "eligible"
+
+
+def test_an_inferred_exclusion_of_the_users_country_is_only_a_doubt():
+    inferred = LATAM_BUT_BRAZIL.model_copy(update={"evidence_kind": "inferred"})
+
+    result = verdict([inferred], BR)
+
+    assert result.verdict == "doubtful"
+    assert result.recruiter_questions == ["Is the role open to candidates living in Brazil?"]
+
+
+def test_an_excluded_place_the_code_cannot_read_keeps_the_job_doubtful():
+    vague = LATAM_BUT_BRAZIL.model_copy(update={"excluded_places": ["some provinces"]})
+
+    assert verdict([vague]).verdict == "doubtful"
+
+
+def test_a_source_open_to_anyone_and_a_named_exclusion_of_the_user_contradict_each_other():
+    result = evaluate_eligibility(make_facts(restrictions=[LATAM_BUT_BRAZIL]), BR, FULLY_REMOTE)
+
+    assert result.verdict == "doubtful"  # both quotes are shown, with a question
+    assert "Remoto en LATAM, excepto Brasil" in result.quotes
+
+
+def test_a_source_open_to_anyone_and_a_named_exclusion_of_others_is_eligible():
+    result = evaluate_eligibility(make_facts(restrictions=[LATAM_BUT_BRAZIL]), AR, FULLY_REMOTE)
+
+    assert result.verdict == "eligible"
+
+
 def test_a_place_named_after_a_country_does_not_match_that_country():
     new_mexico = make_restriction(
         quotes=["Must reside in Albuquerque, New Mexico"],

@@ -41,27 +41,17 @@ def _item(label: str, kind: str, **fields: object) -> Evidence:
     return Evidence(label=label, kind=kind, name=label, **(base | fields))
 
 
-def _years(item: Evidence, *others: Evidence) -> float | None:
-    by_label = {row.label: row for row in (item, *others)}
-    return years_of(item, by_label, TODAY)
+def _years(item: Evidence) -> float | None:
+    return years_of(item, TODAY)
 
 
-def test_a_skill_takes_its_years_from_the_jobs_it_rests_on_counting_overlaps_once():
-    job_a = _item("E1", "experience", periods=[["2019-01-01", "2022-01-01"]])
-    job_b = _item("E2", "experience", periods=[["2021-01-01", "2024-01-01"]])
-    react = _item("E3", "skill", based_on=["E1", "E2"])
+def test_a_skill_has_no_years_of_its_own_whatever_jobs_it_rests_on():
+    # ASP .NET listed under a 14-year front-end job may have been used for two of them:
+    # `based_on` says where a skill was used, never for how long.
+    _item("E1", "experience", periods=[["2012-07-01", "2026-09-01"]])
+    asp_net = _item("E2", "skill", based_on=["E1"])
 
-    assert _years(react, job_a, job_b) == 5.0
-
-
-def test_correcting_a_job_corrects_every_skill_used_there():
-    job = _item("E1", "experience", periods=[["2012-03-01", "2026-11-28"]])
-    php = _item("E2", "skill", based_on=["E1"])
-    assert _years(php, job) == pytest.approx(14.74, abs=0.01)
-
-    job.periods = [["2012-03-01", "2015-07-01"]]  # "I left in June 2015"
-
-    assert _years(php, job) == pytest.approx(3.33, abs=0.01)
+    assert _years(asp_net) is None
 
 
 def test_an_unconfirmed_ongoing_job_counts_until_the_cv_was_saved():
@@ -73,22 +63,17 @@ def test_an_unconfirmed_ongoing_job_counts_until_the_cv_was_saved():
 def test_a_confirmed_ongoing_job_keeps_growing():
     job = _item("E1", "experience", periods=[["2022-03-01", None]], counted_until=None)
 
-    assert years_of(job, {}, date(2026, 3, 1)) == pytest.approx(4.0, abs=0.01)
-    assert years_of(job, {}, date(2027, 3, 1)) == pytest.approx(5.0, abs=0.01)
+    assert years_of(job, date(2026, 3, 1)) == pytest.approx(4.0, abs=0.01)
+    assert years_of(job, date(2027, 3, 1)) == pytest.approx(5.0, abs=0.01)
 
 
-def test_studies_prove_a_skill_but_add_no_years():
-    degree = _item("E1", "education", periods=[["2011-03-01", "2017-01-01"]])
-    python = _item("E2", "skill", based_on=["E1"])
+def test_correcting_a_job_changes_its_years():
+    job = _item("E1", "experience", periods=[["2012-03-01", "2026-11-28"]])
+    assert _years(job) == pytest.approx(14.74, abs=0.01)
 
-    assert _years(python, degree) is None
+    job.periods = [["2012-03-01", "2015-07-01"]]  # "I left in June 2015"
 
-
-def test_an_inactive_job_adds_no_years():
-    old_job = _item("E1", "experience", periods=[["2015-01-01", "2020-01-01"]], active=False)
-    skill = _item("E2", "skill", based_on=["E1"])
-
-    assert _years(skill, old_job) is None
+    assert _years(job) == pytest.approx(3.33, abs=0.01)
 
 
 def test_nothing_counts_after_today():

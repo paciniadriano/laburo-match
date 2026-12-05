@@ -12,10 +12,16 @@ from pydantic import BaseModel
 
 from src.llm.prompts import profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
+from src.llm.prompts.job_qa import SYSTEM_PROMPT as JOB_QA_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
+from src.llm.prompts.requirement_linking import SYSTEM_PROMPT as REQUIREMENT_LINKING_PROMPT
+from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT_PROMPT
+from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
 from src.models.job_facts import JobFacts
+from src.models.posting_qa import PostingAnswer
 from src.models.profile_update import ProfileDiff
+from src.models.requirement_split import RequirementSplit
 
 
 @dataclass(frozen=True)
@@ -30,6 +36,8 @@ class LLMTask:
     model: str = ""  # "" = use LLM_BASE_MODEL
     # `minimal` is rejected by the base model; `none` and `low` work.
     reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
+    # Includes reasoning tokens. Set on the tasks that run inside a screening round, from their
+    # largest real answers: a runaway answer then fails fast instead of using the whole round.
     max_output_tokens: int | None = None
 
 
@@ -38,6 +46,14 @@ JOB_EXTRACTION = LLMTask(
     system_prompt=JOB_EXTRACTION_PROMPT,
     output_schema=JobFacts,
     input_tag="posting",
+    # Without reasoning the eligibility eval scored the same as with `low` and requirements
+    # agreed as often with the matching labels, while an extraction took ~6 s instead of ~10 s,
+    # so a screening round judges more jobs.
+    reasoning_effort="none",
+    # Visible JSON of 66 real postings: p50 943, max 1,685 tokens (21 requirements); the
+    # longest answer measured without reasoning was 3,656. 4,000 is also about what a 25 s
+    # round can generate (~170 tokens/s).
+    max_output_tokens=4000,
 )
 
 PROFILE_BUILD = LLMTask(
@@ -55,8 +71,40 @@ PROFILE_UPDATE_PARSE = LLMTask(
     few_shots=((profile_update_parse.EXAMPLE_INPUT, profile_update_parse.EXAMPLE_OUTPUT),),
 )
 
+REQUIREMENT_SPLIT = LLMTask(
+    name="requirement_split",
+    system_prompt=REQUIREMENT_SPLIT_PROMPT,
+    output_schema=RequirementSplit,
+    input_tag="requirements",
+    max_output_tokens=1500,  # visible answer of 93 real splits: p90 224, max 308 tokens
+)
+
+REQUIREMENT_LINKING = LLMTask(
+    name="requirement_linking",
+    system_prompt=REQUIREMENT_LINKING_PROMPT,
+    output_schema=AtomLinking,
+    input_tag="linking",
+    max_output_tokens=2000,  # visible answer of 138 real linkings: p90 323, max 397 tokens
+)
+
+JOB_QA = LLMTask(
+    name="job_qa",
+    system_prompt=JOB_QA_PROMPT,
+    output_schema=PostingAnswer,
+    input_tag="job_question",
+    max_output_tokens=1500,  # a short answer and up to 3 quotes; the rest is reasoning
+)
+
 LLM_TASKS: dict[str, LLMTask] = {
-    task.name: task for task in (JOB_EXTRACTION, PROFILE_BUILD, PROFILE_UPDATE_PARSE)
+    task.name: task
+    for task in (
+        JOB_EXTRACTION,
+        PROFILE_BUILD,
+        PROFILE_UPDATE_PARSE,
+        REQUIREMENT_SPLIT,
+        REQUIREMENT_LINKING,
+        JOB_QA,
+    )
 }
 
 

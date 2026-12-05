@@ -9,7 +9,7 @@ from src.core.errors import BudgetExceededError
 from src.core.usage import BudgetGuard
 from src.llm.backend import Usage
 from src.llm.budget import BudgetedBackend
-from src.llm.eval_cache import CachingBackend
+from src.llm.eval_cache import CachingBackend, cache_round
 from src.llm.tasks import JOB_EXTRACTION
 from tests.factories import make_facts
 from tests.fakes.fake_llm import FakeLLM, InvalidOutput
@@ -46,6 +46,23 @@ async def test_a_different_posting_is_a_different_request(tmp_path: Path):
         await llm.run(TASK, "posting B")
 
     assert (cache.hits, cache.misses) == (0, 2)
+
+
+async def test_each_round_of_a_repeated_request_is_its_own_call_and_replays_for_free(
+    tmp_path: Path,
+):
+    fake = FakeLLM()
+    fake.script(TASK, make_facts(language="es"), make_facts(language="pt"))
+    cache = CachingBackend(fake, tmp_path)
+
+    with llm.use_backend(cache):
+        answers = []
+        for number in (0, 1, 0, 1):
+            with cache_round(number):
+                answers.append((await llm.run(TASK, "posting A")).output.language)  # type: ignore[union-attr]
+
+    assert answers == ["es", "pt", "es", "pt"]
+    assert (cache.hits, cache.misses) == (2, 2)
 
 
 async def test_an_invalid_answer_is_not_cached(tmp_path: Path):

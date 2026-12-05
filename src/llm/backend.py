@@ -25,11 +25,13 @@ class Usage:
 
 @dataclass(frozen=True)
 class BackendResponse:
-    """`parsed` is the validated output, or None with `error` saying why it was not valid."""
+    """`parsed` is the validated output, or None with `error` saying why it was not valid.
+    `truncated`: the answer reached the task's `max_output_tokens` and was cut off."""
 
     parsed: BaseModel | None
     usage: Usage = field(default_factory=Usage)
     error: str = ""
+    truncated: bool = False
 
 
 class LLMBackend(Protocol):

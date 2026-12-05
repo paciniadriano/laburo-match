@@ -1,7 +1,21 @@
 """Server-side constants: thresholds and limits that are not user settings."""
 
-# Cards in the shortlist returned by the call that finishes a run.
-SHORTLIST_SIZE = 10
+# A pasted job's title is its first line, cut to this length (extraction reads no title).
+PASTED_TITLE_MAX_CHARS = 120
+# A reference link longer than this is not a link someone copied from a browser.
+PASTED_URL_MAX_CHARS = 2000
+
+# A question to `ask_posting` is cut to this length: a question, not a second posting.
+QUESTION_MAX_CHARS = 500
+
+
+# A part the CV does not show becomes a question when at least this many of the user's open jobs
+# ask for it, and at least this share of them; at most this many such questions per review, the
+# most common first. Measured on 2026-12-04: of a search with 87 open jobs, 134 parts were asked
+# by 2 jobs or more and 1 by 5 or more, so a fixed 2 kept asking about what 2 of 87 jobs want.
+COMMON_GAP_MIN_JOBS = 2
+COMMON_GAP_MIN_SHARE = 0.05
+MAX_COMMON_GAPS = 5
 
 # Posting text is cut here before it reaches the LLM (cost and prompt-injection surface).
 JOB_TEXT_MAX_CHARS = 30_000
@@ -28,6 +42,13 @@ SEARCH_FETCH_LIMIT = 500
 # every user. The others are named in the search's warnings and in the profile preview.
 MAX_SEARCHED_ROLES = 5
 
+# A job that still needs extraction starts only while at least this much of the round is left.
+# Measured on 2026-12-03 (25 s rounds, real model): an extraction takes 9-11 s (p50, max 21),
+# split and linking ~2.5 s each. With 60 workers the window let 11 more jobs finish after the
+# opening wave, for 3 extractions cut at the deadline (paid and lost); with 30 it gained none.
+# A late start that is cut costs no attempt (see `round.py`), only that one call.
+EXTRACTION_EXPECTED_SECONDS = 15
+
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2
 
@@ -48,6 +69,9 @@ PREFILTER_REASON_TEXT = {
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.
 LIST_JOBS_MAX_LIMIT = 50
+# Cards per `list_jobs` page unless the host asks for more: a tool result stays in the host's
+# context on every later turn, and one page must stay something a person judges in one pass.
+LIST_JOBS_DEFAULT_LIMIT = 10
 
 # CV upload limits (`specs/system.md` §16). Parsing runs in a child process that is killed at
 # the timeout and cannot use more memory than the cap; real CVs parse in under 0.2 s.

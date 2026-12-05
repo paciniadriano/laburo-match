@@ -1,7 +1,10 @@
-from src.app.screening.screening_hash import screening_hash
-from src.models.profile import Constraints, Exclusions
+from dataclasses import replace
 
-ROLES = ("Frontend Engineer",)
+from src.app.profile.store import JudgingProfile
+from src.app.screening.screening_hash import screening_hash
+from src.db.models import Evidence
+from src.models.place import Place
+from src.models.profile import Constraints, Exclusions, OfficeArea
 
 
 def _constraints(**changes) -> Constraints:
@@ -9,8 +12,21 @@ def _constraints(**changes) -> Constraints:
     return Constraints(**{**base, **changes})
 
 
-def _hash(constraints: Constraints | None = None, roles=ROLES, exclusions=None) -> str:
-    return screening_hash(constraints or _constraints(), roles, exclusions or Exclusions())
+def _item(label: str, content_hash: str = "h", active: bool = True) -> Evidence:
+    return Evidence(label=label, content_hash=content_hash, active=active)
+
+
+PROFILE = JudgingProfile(
+    constraints=_constraints(),
+    target_roles=("Frontend Engineer",),
+    exclusions=Exclusions(),
+    seniority="mid",
+    evidence=(_item("E1", "a"), _item("E2", "b")),
+)
+
+
+def _hash(**changes) -> str:
+    return screening_hash(replace(PROFILE, **changes))
 
 
 def test_the_same_profile_gives_the_same_hash():
@@ -18,27 +34,66 @@ def test_the_same_profile_gives_the_same_hash():
 
 
 def test_the_order_of_a_list_does_not_change_the_hash():
-    assert _hash(_constraints(citizenships=["AR", "ES"])) == _hash(
-        _constraints(citizenships=["ES", "AR"])
-    )
-    assert _hash(roles=("A", "B")) == _hash(roles=("B", "A"))
+    assert _hash(constraints=_constraints(citizenships=["ES", "AR"])) == _hash()
+    assert _hash(target_roles=("A", "B")) == _hash(target_roles=("B", "A"))
+    assert _hash(evidence=(_item("E2", "b"), _item("E1", "a"))) == _hash()
 
 
 def test_a_different_country_changes_the_hash():
-    assert _hash(_constraints(country="AR")) != _hash(_constraints(country="UY"))
+    assert _hash(constraints=_constraints(country="UY")) != _hash()
 
 
 def test_never_asked_is_not_the_same_as_confirmed_empty():
     never_asked = _constraints(work_authorizations=None)
     confirmed_none = _constraints(work_authorizations=[])
 
-    assert _hash(never_asked) != _hash(confirmed_none)
+    assert _hash(constraints=never_asked) != _hash(constraints=confirmed_none)
 
 
 def test_what_the_search_filters_on_changes_the_hash_too():
     # A job is judged with the whole profile the search uses, so a change in any of these
     # makes the next search judge it again and hides the old verdict from `list_jobs`.
-    assert _hash(_constraints(accepted_modalities=["remote", "hybrid"])) != _hash()
-    assert _hash(roles=("Data Engineer",)) != _hash()
+    assert _hash(constraints=_constraints(accepted_modalities=["remote", "hybrid"])) != _hash()
+    assert _hash(target_roles=("Data Engineer",)) != _hash()
     assert _hash(exclusions=Exclusions(companies=["Acme"])) != _hash()
     assert _hash(exclusions=Exclusions(max_job_age_days=30)) != _hash()
+
+
+def test_what_the_fit_comes_from_changes_the_hash():
+    # The fit band and the seniority badge come from the evidence and the seniority: a corrected
+    # CV must not keep showing the bands of the old one.
+    assert _hash(seniority="senior") != _hash()
+    assert _hash(evidence=(_item("E1", "a"), _item("E2", "edited"))) != _hash()  # edited
+    assert _hash(evidence=(_item("E1", "a"),)) != _hash()  # removed
+    assert _hash(evidence=(*PROFILE.evidence, _item("E3", "c"))) != _hash()  # added
+
+
+def test_an_inactive_item_counts_as_absent():
+    with_inactive = (*PROFILE.evidence, _item("E3", "c", active=False))
+
+    assert _hash(evidence=with_inactive) == _hash()
+
+
+def _area(name: str, radius_km: int) -> OfficeArea:
+    place = Place(
+        geonameid=sum(map(ord, name)),  # any stable id per name
+        name=name,
+        feature_code="PPLA2",
+        country_code="AR",
+        admin1="01",
+        admin2="",
+        admin3="",
+        lat=-34.7,
+        lon=-58.3,
+        population=0,
+    )
+    return OfficeArea(label=f"{name}, Buenos Aires, AR", place=place, radius_km=radius_km)
+
+
+def test_office_areas_hash_and_their_order_does_not_matter():
+    """A list of objects cannot be sorted as it is: a profile with office areas crashed."""
+    quilmes, lanus = _area("Quilmes", 30), _area("Lanús", 0)
+    first = _hash(constraints=_constraints(office_areas=[quilmes, lanus]))
+
+    assert first == _hash(constraints=_constraints(office_areas=[lanus, quilmes]))
+    assert first != _hash(constraints=_constraints(office_areas=[_area("Quilmes", 20), lanus]))

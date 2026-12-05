@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # --- Database ---
     database_url: str = _LOCAL_DB
     test_database_url: str = _LOCAL_TEST_DB
+    # Connections this process may open, whatever the number of workers: each one holds a
+    # connection for milliseconds, never while a model answers (see `release_connection`).
+    db_pool_size: int = Field(default=10, gt=0)
 
     # --- LLM ---
     openai_api_key: SecretStr = SecretStr("")
@@ -62,13 +65,17 @@ class Settings(BaseSettings):
 
     # --- Limits and tuning ---
     max_new_jobs_per_search: int = Field(default=300, gt=0)  # a safety limit, not a target
-    # A round of screen_batch stops taking jobs after this many seconds: the user waits ~30 s.
-    screen_round_seconds: float = Field(default=20, gt=0)
+    # A round of screen_batch ends after this many seconds: the user waits ~30 s.
+    screen_round_seconds: float = Field(default=25, gt=0)
     screen_max_jobs_per_call: int = Field(default=300, gt=0)  # a safety limit per round
     claim_stale_seconds: int = Field(default=300, gt=0)
     draft_lease_seconds: int = Field(default=300, gt=0)
     slow_tool_warning_seconds: int = Field(default=30, gt=0)
-    llm_concurrency: int = Field(default=4, gt=0)
+    # Jobs screened at once by one screen_batch call; a first round judges about this many. One
+    # worker uses ~19k tokens per minute (measured 2026-12-03), so 45 keeps two users screening
+    # at the same time under the OpenAI organization's 2M tokens per minute. Raise it when the
+    # organization's limit grows.
+    llm_concurrency: int = Field(default=45, gt=0)
     extraction_batch_size: int = Field(default=1, gt=0)
     linking_chunk_size: int = Field(default=15, gt=0)
     job_max_age_days: int = Field(default=60, gt=0)  # some sources keep postings open for months

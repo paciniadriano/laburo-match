@@ -1,30 +1,19 @@
-"""Typed result of the `list_jobs` tool."""
+"""Typed result of the `list_jobs` tool: the one view of the user's jobs."""
 
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
 
+from src.models.job_card import JobCard
+
 ListStatus = Literal["all", "filtered"]
-
-
-class ListedJob(BaseModel):
-    job_id: str  # the canonical id: what every other tool takes
-    title: str
-    company: str
-    source: str  # shown to the user: some sources' terms require naming them
-    verdict: Literal["eligible", "doubtful", "not_eligible", "filtered"]
-    reason: str  # why: the eligibility reason, or why the search left it out
-    apply_url: str
-    posted_at: datetime | None
-    days_since_update: int  # days since it was judged
-    closed: bool
 
 
 class ListJobsResult(BaseModel):
     status: ListStatus
-    items: list[ListedJob]
+    items: list[JobCard]
     total: int  # jobs in this status, across all pages
+    new_total: int = 0  # cards marked new across all pages (`all` only)
     offset: int
     has_more: bool
     next_step_hint: str

@@ -1,8 +1,8 @@
 """How much a job title looks like the roles the user wants, as a count of shared words.
 
-Shared by search (which jobs go first in the queue), the shortlist and `list_jobs` (which cards
-go first until matching gives a fit band, phase 5). It compares words, so it cannot tell that
-"UI Engineer" is close to "Frontend Developer": smarter matching comes later.
+Shared by search (which jobs go first in the queue) and the order of shown jobs, where it only
+breaks ties between jobs of the same verdict, band and age (`job_order`). It compares words,
+so it cannot tell that "UI Engineer" is close to "Frontend Developer".
 """
 
 import re

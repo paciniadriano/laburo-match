@@ -10,13 +10,16 @@ import functools
 from collections.abc import Awaitable, Callable
 from typing import Any, cast
 
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import FastMCPError, ToolError
 
 from src.core.errors import DomainError
 
 
-def maps_domain_errors[F: Callable[..., Awaitable[Any]]](tool: F) -> F:
-    """Raise `ToolError("[CODE] message")` for a domain error; leave anything else to be masked.
+def maps_domain_errors[F: Callable[..., Awaitable[Any]]](
+    tool: F, raising: type[FastMCPError] = ToolError
+) -> F:
+    """Raise `ToolError("[CODE] message")` for a domain error (`ResourceError` for a resource);
+    leave anything else to be masked.
 
     The stable code goes first so a host or a test can tell errors apart without parsing prose.
     """
@@ -26,6 +29,6 @@ def maps_domain_errors[F: Callable[..., Awaitable[Any]]](tool: F) -> F:
         try:
             return await tool(*args, **kwargs)
         except DomainError as error:
-            raise ToolError(f"[{error.error_code}] {error}") from error
+            raise raising(f"[{error.error_code}] {error}") from error
 
     return cast(F, wrapper)  # same signature (`wraps`), which is what FastMCP reads

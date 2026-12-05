@@ -11,6 +11,7 @@ import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.jobs.freshness import unseen_cutoffs
+from src.app.matching.common_gaps import asked_keys
 from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
@@ -18,7 +19,14 @@ from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
 from src.app.search.plan import source_query
-from src.app.search.runs import add_screening_counters, load_run, mark_run_done
+from src.app.search.runs import (
+    add_screening_counters,
+    gaps_asked_before,
+    load_run,
+    mark_run_done,
+    record_asked_gaps,
+)
+from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
 from src.models.screening import ScreenBatchResult
@@ -43,29 +51,34 @@ async def screen_batch_tool(
         query = source_query(judging.target_roles, judging.constraints)
         warnings = await refresh_before_showing(session, sources, query, now)
         await session.commit()
-    judged_hash = screening_hash(judging.constraints, judging.target_roles, judging.exclusions)
+    judged_hash = screening_hash(judging)
 
-    # 2. One round: workers take the next jobs, most relevant first, for about
-    #    SCREEN_ROUND_SECONDS. Jobs left unfinished when the time is up, or when the host
-    #    cancels the call, go back to the queue.
+    # 2. One round: workers take the next jobs, most relevant first, for at most
+    #    SCREEN_ROUND_SECONDS; jobs still needing extraction only while there is time to finish
+    #    them. Jobs left unfinished when the time is up, or when the host cancels the call, go
+    #    back to the queue.
     limits = RoundLimits(
         seconds=settings.screen_round_seconds,
         workers=settings.llm_concurrency,
         max_jobs=settings.screen_max_jobs_per_call,
         stale_after_seconds=settings.claim_stale_seconds,
+        extraction_seconds=EXTRACTION_EXPECTED_SECONDS,
     )
     started = anyio.current_time()
-    stats = await screen_round(
-        sessions, run.id, user_id, judging.constraints, judged_hash, limits, now
-    )
+    stats = await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
-    # 3. Record what this call did and report the best jobs judged so far.
+    # 3. Record what this call did and report the best jobs judged so far, with the common
+    #    gaps no earlier search asked; remember the ones asked now.
     async with sessions() as session:
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         target_roles = tuple(run.plan.get("target_roles") or ())  # what this search looked for
         cutoffs = unseen_cutoffs(sources, now)
-        result = await build_screen_result(session, run.id, target_roles, cutoffs, warnings)
+        asked = await gaps_asked_before(session, user_id, run.id)
+        result = await build_screen_result(
+            session, run.id, target_roles, cutoffs, warnings, asked_before=asked
+        )
+        await record_asked_gaps(session, run.id, asked_keys(result.common_gaps))
         if result.status == "done":
             await mark_run_done(session, run.id)
         await session.commit()
@@ -77,6 +90,7 @@ def _funnel_counters(stats: ScreenStats, elapsed_ms: int) -> dict[str, int]:
         "screen_ms": elapsed_ms,  # summed over rounds: the time to tune the round and concurrency
         "screened": stats.screened,
         "screen_errors": stats.errors,
+        "deadline_cuts": stats.cuts,  # many of them: the provider is slower than a round allows
         "extraction_cache_hits": stats.cache_hits,
         "llm_calls": stats.llm_calls,
         "input_tokens": stats.input_tokens,

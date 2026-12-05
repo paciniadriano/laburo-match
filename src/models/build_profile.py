@@ -27,7 +27,6 @@ class ExperienceLine(BaseModel):
 class SkillLine(BaseModel):
     label: str
     name: str
-    years: float | None  # years at paid jobs; None when only listed or from studies
     strength: Literal["detailed", "mention", "weak"]
 
 

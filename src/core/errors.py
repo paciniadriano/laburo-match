@@ -39,6 +39,54 @@ class RunExpiredError(DomainError):
         super().__init__("This run expired. Call search_jobs again to start a new one.")
 
 
+class JobNotFoundError(DomainError):
+    error_code = "JOB_NOT_FOUND"
+
+    def __init__(self) -> None:
+        super().__init__("Job not found. Pass the job_id from the card, not its position.")
+
+
+class InvalidInputError(DomainError):
+    error_code = "INVALID_INPUT"
+
+
+class NotAJobPostingError(DomainError):
+    error_code = "NOT_A_JOB_POSTING"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The text does not look like a job posting. Paste the posting itself: title, "
+            "description and requirements."
+        )
+
+
+class QuestionRequiredError(DomainError):
+    error_code = "QUESTION_REQUIRED"
+
+    def __init__(self) -> None:
+        super().__init__("Pass the user's question about the posting in `question`.")
+
+
+class JobNoLongerListedError(DomainError):
+    error_code = "JOB_NO_LONGER_LISTED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This job's source no longer lists it, or could not confirm it right now, so it "
+            "cannot be shown. A new search brings what is still open."
+        )
+
+
+class JobNotJudgedError(DomainError):
+    error_code = "JOB_NOT_JUDGED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This job could not be checked against the current profile right now. "
+            "Try again in a moment."
+        )
+
+
 class LLMOutputError(DomainError):
     error_code = "LLM_OUTPUT_INVALID"
 
@@ -47,6 +95,11 @@ class LLMOutputError(DomainError):
             f"The model could not produce a valid answer for task {task_name!r}. "
             "Try again; if it keeps failing, the item is reported as not processed."
         )
+
+
+class LLMOutputTruncatedError(LLMOutputError):
+    """The answer reached the task's output cap. Not retried: the same input would be cut again,
+    and paying twice for it is what the cap exists to prevent."""
 
 
 class BudgetExceededError(DomainError):
