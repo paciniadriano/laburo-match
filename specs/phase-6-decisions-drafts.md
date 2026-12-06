@@ -92,3 +92,5 @@ Decision → draft (letter, answers, CV suggestions, checklist) → feedback →
 - Contract tests: 2 new tools, `list_jobs` statuses, recipes.
 - Evals: the user runs `make eval DATASET=matching` (6.0) and `DATASET=drafts`.
 - End to end: `make db && make dev`, `make client`, `/prompt review_jobs`: save one job, discard two of one company (suggestion shown), draft, give feedback, record applied, `list_jobs status=applied`.
+
+Stopped at (2026-12-06): 6.0 closed (related recall measured, linker prompt kept, labels fixed). Next: 6.1, after settling with the user the three open points listed under "Proposed, to confirm": the decision statuses (track after applying or not), the purpose of `eligibility_wrong`, and the suggested company exclusion.
