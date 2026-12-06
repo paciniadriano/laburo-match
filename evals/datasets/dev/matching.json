@@ -28,7 +28,9 @@
     "phase 5: p07-r11 relabelled missing -> met (E3) after it came out met in every run of 2026-12-04 (see `reviewed`); recorded as such",
     "phase 5: p09-r01 relabelled met -> partial after a skill stopped taking years from the jobs it rests on (see `reviewed`); recorded as such",
     "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run",
-    "phase 6 (6.0): `related` labels written 2026-12-05 with the user before any run, to measure related recall: p3it-r01 added (Angular <- React, Vue: the Vue <- React miss of the phase 5 demo, which this profile cannot show because it has Vue), p02-r06 (Kubernetes <- Docker, the prompt's own example), p02-r02 (Java/Spring <- ASP.NET MVC), p11-r01 (Contentful <- WordPress, another CMS); levels unchanged. Rejected: `related` where a `direct` link already gives the argument (p02-r07), and links of another kind (p14-r07, p11-r02)"
+    "phase 6 (6.0): `related` labels written 2026-12-05 with the user before any run, to measure related recall: p3it-r01 added (Angular <- React, Vue: the Vue <- React miss of the phase 5 demo, which this profile cannot show because it has Vue), p02-r06 (Kubernetes <- Docker, the prompt's own example), p02-r02 (Java/Spring <- ASP.NET MVC), p11-r01 (Contentful <- WordPress, another CMS); levels unchanged. Rejected: `related` where a `direct` link already gives the argument (p02-r07), and links of another kind (p14-r07, p11-r02)",
+    "phase 6 (6.0): the label key for expected `direct` links renamed from `strong` (spike 1.7's name) to `direct`, in both splits; no result changed (re-run from the cache)",
+    "phase 6 (6.0): p01-r05, p14-r03 and p14-r04 relabelled after the baseline (see `reviewed`): 5 links labelled `related` are the very thing an atom names, so `direct`, as every run linked them; levels unchanged; recorded as such"
   ],
   "items": [
     {
@@ -100,9 +102,10 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "related": [
+        "direct": [
           "E10"
-        ]
+        ],
+        "reviewed": "E10 moved from related to direct by the user after the 6.0 baseline: PostgreSQL is a relational database, the 'relational' part; level unchanged"
       }
     },
     {
@@ -454,10 +457,11 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "related": [
+        "direct": [
           "E14",
           "E23"
-        ]
+        ],
+        "reviewed": "E14 and E23 moved from related to direct by the user after the 6.0 baseline: they are AWS and Python themselves (Python only as coursework, so partial); level unchanged"
       }
     },
     {
@@ -469,10 +473,11 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "related": [
+        "direct": [
           "E9",
           "E13"
-        ]
+        ],
+        "reviewed": "E9 and E13 moved from related to direct by the user after the 6.0 baseline: building a Node.js backend-for-frontend is developing APIs, consuming GraphQL APIs is consuming them; level unchanged"
       }
     },
     {
