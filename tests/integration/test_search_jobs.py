@@ -10,6 +10,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ProfileRequiredError
 from src.db.models import Job, Profile, RunJob, SearchRun, User
+from src.tools.record_decision import record_decision_tool
 from src.tools.search_jobs import search_jobs_tool
 from src.tools.update_profile import apply_profile_change_tool, preview_profile_change_tool
 from tests.factories import make_diff, make_source_job
@@ -450,3 +451,22 @@ async def test_after_a_profile_change_the_next_search_judges_again_what_it_bring
         changed = await search_jobs_tool(session, [source], SETTINGS, user_id)
 
     assert (changed.already_seen, changed.to_screen) == (0, 1)
+
+
+async def test_a_job_the_user_decided_on_is_not_judged_again_after_a_profile_change(
+    session: AsyncSession, user_id: UUID
+):
+    # Its decision list keeps the verdict it has; judging it again would only cost calls.
+    source = FakeSource([make_source_job("office", modality="hybrid", location_text="Argentina")])
+    with clock.freeze(NOW):
+        await search_jobs_tool(session, [source], SETTINGS, user_id)
+        job_id = await session.scalar(select(Job.id).where(Job.external_id == "office"))
+        await record_decision_tool(session, user_id, str(job_id), "discarded")
+
+    profile = await session.get_one(Profile, user_id)
+    profile.constraints = {**profile.constraints, "accepted_modalities": ["remote", "hybrid"]}
+    await session.flush()
+    with clock.freeze(NOW):
+        changed = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert (changed.already_seen, changed.to_screen) == (1, 0)

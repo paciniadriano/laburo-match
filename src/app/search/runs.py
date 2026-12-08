@@ -11,7 +11,7 @@ from src.app.search.plan import SearchPlan
 from src.app.search.selection import Selection
 from src.config.constants import RUN_TTL_HOURS
 from src.core.errors import RunExpiredError, RunNotFoundError
-from src.db.models import RunJob, SearchRun
+from src.db.models import Decision, RunJob, SearchRun
 
 
 def _unfinished(stale_before: datetime) -> ColumnElement[bool]:
@@ -31,13 +31,15 @@ async def job_ids_already_seen(
     stale_before: datetime,
     judged_hash: str,
 ) -> set[UUID]:
-    """Jobs this user is done with under the current profile, or that a live call is working
-    on right now.
+    """Jobs this user is done with under the current profile, decided on, or that a live call
+    is working on right now.
 
-    A job judged with another profile is not seen: the user changed what they look for, so the
-    search judges it again. A job an earlier run left without a verdict (the host timed out, the
-    user walked away, it failed) is not seen either: a new search takes it over. Jobs left over
-    a previous cap have no row at all.
+    A job the user decided on (saved, discarded, applied) is never judged again by a search,
+    whatever the profile: its decision list shows the verdict it has, and `explain_match` or a
+    draft judges it again when the user opens it. A job judged with another profile is not
+    seen: the user changed what they look for, so the search judges it again. A job an earlier
+    run left without a verdict (the host timed out, the user walked away, it failed) is not seen
+    either: a new search takes it over. Jobs left over a previous cap have no row at all.
     """
     rows = await session.scalars(
         select(RunJob.job_id).where(
@@ -47,7 +49,10 @@ async def job_ids_already_seen(
             RunJob.screening_hash == judged_hash,
         )
     )
-    return set(rows)
+    decided = await session.scalars(
+        select(Decision.job_id).where(Decision.user_id == user_id, Decision.job_id.in_(job_ids))
+    )
+    return set(rows) | set(decided)
 
 
 async def job_ids_left_unfinished(
