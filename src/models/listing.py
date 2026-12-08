@@ -6,14 +6,17 @@ from pydantic import BaseModel
 
 from src.models.job_card import JobCard
 
-ListStatus = Literal["all", "filtered"]
+# `to_review`: jobs the user may apply to and has not decided on. `filtered`: jobs left out
+# automatically, not decided on either. The others: the user's own decisions. Every job is in
+# exactly one list.
+ListStatus = Literal["to_review", "saved", "applied", "discarded", "filtered"]
 
 
 class ListJobsResult(BaseModel):
     status: ListStatus
     items: list[JobCard]
     total: int  # jobs in this status, across all pages
-    new_total: int = 0  # cards marked new across all pages (`all` only)
+    new_total: int = 0  # cards marked new across all pages (`to_review` only)
     offset: int
     has_more: bool
     next_step_hint: str

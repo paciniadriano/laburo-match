@@ -3,9 +3,13 @@
 from src.app.matching.card_text import fit_badges, fit_summary
 from src.config.constants import PREFILTER_REASON_TEXT
 from src.db.models import Job, RunJob
+from src.models.decisions import DecisionStatus
 from src.models.job_card import JobCard
 from src.models.matching import Gap
 from src.sources.registry import source_label
+
+# On a decision list, a verdict made with another profile is still shown, marked as such.
+OLDER_PROFILE_BADGE = "Judged with your previous profile"
 
 
 def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
@@ -39,4 +43,26 @@ def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
         apply_url=job.apply_url or job.url,
         posted_at=job.posted_at,
         new=new,
+    )
+
+
+def title_only_card(job: Job, decision: DecisionStatus, no_longer_listed: bool) -> JobCard:
+    """A decided job with no verdict to show. When its source stopped listing it, only the
+    title stays: the user's record of what they did, with no posting data beyond it."""
+    if no_longer_listed:
+        return JobCard(
+            job_id=str(job.id),
+            title=job.title,
+            source=source_label(job.source),
+            decision=decision,
+            no_longer_listed=True,
+        )
+    return JobCard(
+        job_id=str(job.id),
+        title=job.title,
+        company=job.company,
+        source=source_label(job.source),
+        apply_url=job.apply_url or job.url,
+        posted_at=job.posted_at,
+        decision=decision,
     )

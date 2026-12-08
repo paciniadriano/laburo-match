@@ -119,8 +119,12 @@ async def test_tools_do_not_expose_context_or_internal_parameters(tools: dict[st
     assert decision["required"] == ["job_id", "status"]
 
 
-async def test_list_jobs_offers_only_the_statuses_that_exist_in_this_phase(tools: dict[str, Tool]):
-    assert tools["list_jobs"].inputSchema["properties"]["status"]["enum"] == ["all", "filtered"]
+async def test_list_jobs_offers_the_review_list_by_default_and_one_list_per_decision(
+    tools: dict[str, Tool],
+):
+    status = tools["list_jobs"].inputSchema["properties"]["status"]
+    assert status["enum"] == ["to_review", "saved", "applied", "discarded", "filtered"]
+    assert status["default"] == "to_review"
 
 
 async def test_tools_declare_a_typed_output(tools: dict[str, Tool]):

@@ -48,9 +48,14 @@ def format_discards(discarded: dict[str, int]) -> str:
 
 
 def format_card(position: int, card: JobCard) -> str:
+    decision = f" ({card.decision.upper()})" if card.decision else ""
+    if card.no_longer_listed:
+        return f"{position:>2}.{decision} {card.title} - no longer listed by {card.source}"
+    badge = _BADGE[card.eligibility] if card.eligibility else "NOT JUDGED"
     new = " NEW" if card.new else ""
-    lines = [f"{position:>2}. [{_BADGE[card.eligibility]}]{new} {card.title} - {card.company}"]
-    lines.append(f"    {card.reason}")
+    lines = [f"{position:>2}. [{badge}]{decision}{new} {card.title} - {card.company}"]
+    if card.reason:
+        lines.append(f"    {card.reason}")
     if card.fit_band:
         lines.append(f"    Fit: {card.fit_band.capitalize()}. {card.fit_summary}")
     lines += [f'    "{quote}"' for quote in card.quotes]
@@ -74,9 +79,9 @@ def format_screening(result: ScreenBatchResult) -> str:
 def format_listing(result: ListJobsResult) -> str:
     """The cards, numbered across pages so "the 12th" means the same card to everyone."""
     if not result.items:
-        return f"No jobs ({result.status})."
+        return f"No jobs ({result.status.replace('_', ' ')})."
     first, last = result.offset + 1, result.offset + len(result.items)
-    header = f"Jobs ({result.status}): {first}-{last} of {result.total}"
+    header = f"Jobs ({result.status.replace('_', ' ')}): {first}-{last} of {result.total}"
     if result.new_total:
         header += f", {result.new_total} new"
     cards = [format_card(n, card) for n, card in enumerate(result.items, start=first)]

@@ -41,8 +41,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 11. **`eligibility_wrong` is data for the developer** (user decision, 2026-12-08): the host sets it only when the user says the verdict is wrong; it never changes a verdict and nothing reads it this phase; it is queried with SQL when the eligibility dataset grows (phase 7), and a pasted (private) job becomes an eval case only with its owner's OK. Reason: real eligibility misses reported by users are the best eval cases for the core value, for one boolean column.
 12. **No suggested exclusion in code** (user decision, 2026-12-08): the `review_jobs` recipe tells the host to offer excluding a company (through `update_profile`) when the user's reason for a discard is the company. Reason: two discards of one company do not say the company is the problem (BC Tecnología has ~116 Get on Board postings, discarded for their stack), and not asking again after a "no" would need stored state; the user's own reason is the signal, and the host has it. No `reason_tags`.
 
-## Proposed, to confirm with the user when the task comes up
-- **Decision lists** ignore max age and keep stale verdicts with the badge "judged with your previous profile", newest decision first. `to_review` and `filtered` keep today's rules.
+13. **Decision lists** (`saved`, `applied`, `discarded`) ignore max age and keep stale verdicts with the badge "judged with your previous profile", newest decision first (user decision, 2026-12-08): they are the user's own record, which must not lose a job to its age or to a profile change. `to_review` and `filtered` keep today's rules.
 
 ## Tasks (each ends with its test passing and a small commit)
 

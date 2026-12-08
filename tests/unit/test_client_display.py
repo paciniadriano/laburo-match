@@ -59,13 +59,13 @@ def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_on
         _card(12),
     ]
     result = ListJobsResult(
-        status="all", items=cards, total=25, new_total=4, offset=10, has_more=True,
+        status="to_review", items=cards, total=25, new_total=4, offset=10, has_more=True,
         next_step_hint="", disclaimer="An estimate, not legal advice.",
     )  # fmt: skip
 
     text = format_listing(result)
 
-    assert text.startswith("Jobs (all): 11-12 of 25, 4 new")
+    assert text.startswith("Jobs (to review): 11-12 of 25, 4 new")
     assert "11. [DOUBTFUL] NEW Role 11 - Acme" in text
     assert '"Remote in LATAM"' in text and "Fit: Medium. Meets 3" in text
     assert "12. [DOUBTFUL] Role 12 - Acme" in text
@@ -84,3 +84,19 @@ def test_a_left_out_job_says_why():
     assert "1. [LEFT OUT] Role 1 - Acme\n    Older than the maximum job age." in format_listing(
         result
     )
+
+
+def test_a_decision_list_shows_the_decision_and_only_the_title_of_a_closed_job():
+    saved = _card(1, decision="applied")
+    closed = JobCard(
+        job_id="2", title="Role 2", source="Get on Board", decision="applied", no_longer_listed=True
+    )
+    result = ListJobsResult(
+        status="applied", items=[saved, closed], total=2, offset=0, has_more=False,
+        next_step_hint="", disclaimer="",
+    )  # fmt: skip
+
+    text = format_listing(result)
+
+    assert "1. [DOUBTFUL] (APPLIED) Role 1 - Acme" in text
+    assert text.endswith(" 2. (APPLIED) Role 2 - no longer listed by Get on Board")
