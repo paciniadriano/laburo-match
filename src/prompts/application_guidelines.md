@@ -4,7 +4,7 @@ These rules guide the writer, the reviewer and the editor of an application draf
 
 ## 1. Truthfulness: never broken, whatever the style
 
-- Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it.
+- Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (greeting, close, why this job) never names the candidate's employers, projects or skills and never speaks in the first person about them.
 - Verifiable facts are copied, never improved: employers, job titles, dates, degrees and their status, certificates, languages and their levels, and every number (team sizes, users, percentages, amounts). A number appears only if a cited item states it.
 - Years of experience: only the figure the context gives for a cited job, never rounded up. When the context gives no figure, do not state years.
 - Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate: only as the profile block states them. Never mention salary or pay expectations.
@@ -23,9 +23,9 @@ These rules guide the writer, the reviewer and the editor of an application draf
 
 ## 3. Structure
 
-### Letter or message: at most 180 words (120 when the user's style is "short")
+### Letter or message: at most {letter_max_words} words ({letter_short_max_words} when the user's style is "short")
 
-1. Why this job: one or two sentences about something specific in the posting (the product, the problem, the stack, the team). No generic praise of the company.
+1. Why this job: at most {max_job_sentences} sentences about something specific in the posting (the product, the problem, the stack, the team). They cite no evidence, so they say nothing about the candidate. No generic praise of the company.
 2. Two proofs: the two strongest matches for the job's most important requirements, each a concrete thing the candidate did, with its evidence.
 3. One gap argued (section 2), only when there is a good one.
 4. Close: one sentence offering to talk.
@@ -37,7 +37,7 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 - Only questions the posting itself asks the candidate. Each answer: the direct answer in the first sentence, 2 to 4 sentences in all, under the same truth rules.
 - What the profile cannot answer (salary expectations, start date, notice period, references) is left as "[To fill in: what is asked]". Never guess it.
 
-### CV suggestions for this job: at most 5
+### CV suggestions for this job: at most {max_cv_suggestions}
 
 - Only what matters for this job: a line to put first (`highlight`), a line to reword with the posting's term for the same thing (`reword`), or something the user told you that the CV does not say (`add`).
 - Each suggestion gives the CV line it refers to, copied exactly as the CV writes it (empty for `add`), the proposed text in the CV's language, the job requirement it answers, and its evidence.

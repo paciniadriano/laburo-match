@@ -1,6 +1,6 @@
 """Phrases a draft never uses: application clichés, empty buzzwords and flattery.
 
-One list for two readers: the writer's prompt shows it (the guidelines steer), and the
+One list for two readers: the draft prompts show it (the guidelines steer), and the
 deterministic checks look for it in every draft (the checks enforce). A phrase matches as whole
 words, ignoring case and accents, so "proactive" does not catch "proactively".
 

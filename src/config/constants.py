@@ -32,6 +32,17 @@ CHECKPOINTER_POOL_SIZE = 2
 DRAFT_CALL_SECONDS = 25
 DRAFT_LEASE_SECONDS = 60
 
+# The draft's limits. The guidelines the model reads are filled in from these, and the checks
+# enforce them, so each number lives here only.
+LETTER_MAX_WORDS = 180
+LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
+MAX_CV_SUGGESTIONS = 5
+# Sentences that cite no evidence may name what the posting asks for ("your team works in
+# React Native") only this many times: the "why this job" part of the letter.
+MAX_JOB_SENTENCES = 2
+# Review and edit rounds after the first draft; the safety net runs after the last one.
+MAX_DRAFT_ITERATIONS = 2
+
 # One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).
 LLM_REQUEST_TIMEOUT_SECONDS = 45
 LLM_MAX_RETRIES = 2  # the SDK retries 429 and 5xx by itself

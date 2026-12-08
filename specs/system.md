@@ -384,8 +384,8 @@ Requires a saved decision for the job (`APPROVAL_REQUIRED` otherwise). If the jo
 **Steps:**
 1. **Write**: cover letter (≤ 180 words), 5–7 tailored CV bullets, screening answers if the job lists questions; job language; rules from `src/prompts/application_guidelines.md` + user writing style (rules > user style > default style).
 2. **Deterministic checks**: every claim maps to evidence IDs and is checked against those items' own words, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18); length; language; banned phrases; never states unsupported authorizations, citizenship, years or salary.
-3. **LLM review** → list of `Review` items (rule, problem, fix).
-4. **Edit** with the reviews; loop until no major issues, max iterations, or no improvement.
+3. **LLM review** against a closed yes/no checklist (`draft_rubric.py`) → only the failed rules (rule, where, problem, fix); no severity.
+4. **Edit** with the failed rules of the checks and the review; loop until every rule passes, `MAX_DRAFT_ITERATIONS`, or the count of failed rules does not drop.
 5. **Safety net**: if the cap is reached with unsupported claims, remove those sentences.
 6. Gaps are turned into arguments (user evidence, transferable experience), never hidden behind false facts.
 7. Human feedback at the second stop becomes `Review(source="human")` with highest priority; one edit iteration.
