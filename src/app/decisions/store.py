@@ -1,15 +1,13 @@
 """Save and read the user's decisions about jobs."""
 
 from datetime import datetime
-from typing import Literal
 from uuid import UUID
 
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.models import Decision
-
-DecisionStatus = Literal["saved", "discarded", "applied"]
+from src.models.decisions import DecisionStatus
 
 
 async def upsert_decision(

@@ -19,6 +19,7 @@ EXPECTED_TOOLS = {
     "explain_match",
     "ask_posting",
     "analyze_posting",
+    "record_decision",
     "get_workflow_instructions",
 }
 
@@ -65,6 +66,10 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     paste = tools["analyze_posting"].annotations
     assert paste is not None and paste.openWorldHint is False  # it never opens the link
     assert paste.idempotentHint is True  # the same text is the same job
+    decision = tools["record_decision"].annotations
+    assert decision is not None and decision.readOnlyHint is False
+    assert decision.idempotentHint is True  # a retried call leaves the same record
+    assert decision.openWorldHint is False  # it never asks the source
 
 
 async def test_update_profile_applies_only_by_change_id(tools: dict[str, Tool]):
@@ -109,6 +114,9 @@ async def test_tools_do_not_expose_context_or_internal_parameters(tools: dict[st
     assert set(tools["screen_batch"].inputSchema["properties"]) == {"run_id"}
     assert tools["screen_batch"].inputSchema["required"] == ["run_id"]
     assert set(tools["list_jobs"].inputSchema["properties"]) == {"status", "limit", "offset"}
+    decision = tools["record_decision"].inputSchema
+    assert decision["properties"]["status"]["enum"] == ["saved", "discarded", "applied"]
+    assert decision["required"] == ["job_id", "status"]
 
 
 async def test_list_jobs_offers_only_the_statuses_that_exist_in_this_phase(tools: dict[str, Tool]):

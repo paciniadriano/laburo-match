@@ -53,8 +53,8 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 
 ### 6.1 Decisions
 - [x] `decisions` table + migration (`user_id`, `job_id`, status, reason ≤ 500, `eligibility_wrong`, `created_at`, `updated_at`; PK (user_id, job_id)); SQL in `src/app/decisions/store.py` (idempotent upsert).
-- [ ] `record_decision(job_id, status, reason="", eligibility_wrong=False)`: `visible_job` (no "still listed" check), upsert, hint. Router + contract test.
-- [ ] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated.
+- [x] `record_decision(job_id, status, reason="", eligibility_wrong=False)`: `visible_job` (no "still listed" check), upsert, hint. Router + contract test.
+- [x] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated.
 
 ### 6.2 Decision lists
 - [ ] `ListStatus` = `to_review | saved | applied | discarded | filtered`, default `to_review`; decision statuses read through `decisions` (newest first, no max age, stale verdict badged, delisted → title-only item with `no_longer_listed=true`). `JobCard` gains `decision`.

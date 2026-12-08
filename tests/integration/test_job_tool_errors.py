@@ -20,6 +20,7 @@ SETTINGS = Settings.from_env_file(None)
         ("explain_match", {"job_id": "3"}, "[JOB_NOT_FOUND] Job not found. Pass the job_id"),
         ("ask_posting", {"job_id": "3", "question": "Salary?"}, "[JOB_NOT_FOUND]"),
         ("ask_posting", {"job_id": "3", "question": " "}, "[QUESTION_REQUIRED]"),
+        ("record_decision", {"job_id": "3", "status": "saved"}, "[JOB_NOT_FOUND]"),
         ("analyze_posting", {"text": "https://www.linkedin.com/jobs/view/1"}, "[INVALID_INPUT]"),
         ("analyze_posting", {"text": "A role", "url": "javascript:x"}, "[INVALID_INPUT]"),
     ],

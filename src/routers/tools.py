@@ -12,6 +12,7 @@ from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
 from src.models.build_profile import BuildProfileResult
+from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.posting_qa import AskPostingResult
@@ -27,6 +28,7 @@ from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
 from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
+from src.tools.record_decision import record_decision_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
 from src.tools.update_profile import update_profile_tool
@@ -238,6 +240,37 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         user_id = await current_user_id(state)
         return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+
+    @tool(
+        name="record_decision",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,  # recording again restores any earlier decision
+            idempotentHint=True,  # the same decision twice leaves the same record
+            openWorldHint=False,
+        ),
+    )
+    async def record_decision(
+        ctx: Context,
+        job_id: str,
+        status: DecisionStatus,
+        reason: str = "",
+        eligibility_wrong: bool = False,
+    ) -> RecordDecisionResult:
+        """Record what the user did with a job: 'saved' (interested), 'discarded' (not
+        interested) or 'applied' (they sent their application).
+
+        Call it when the user says so about a card ("save the 3", "discard the Acme one",
+        "I applied to that one"). Pass the job_id from the card, never its position. `reason`
+        is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
+        only when the user says the verdict on whether they can apply is wrong. Recording
+        again replaces the earlier decision about the same job.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return await record_decision_tool(
+                session, user_id, job_id, status, reason, eligibility_wrong
+            )
 
     @tool(
         name="get_workflow_instructions",
