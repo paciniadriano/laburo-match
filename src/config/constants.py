@@ -27,6 +27,11 @@ MIGRATION_LOCK_KEY = 727_001
 # them), opened only when a draft runs; counted with DB_POOL_SIZE in Azure's ~50.
 CHECKPOINTER_POOL_SIZE = 2
 
+# One draft_application call works at most this long, then returns `in_progress` (hosts cut
+# at 60 s). Its lease lasts longer than any live call, so only a dead process loses one.
+DRAFT_CALL_SECONDS = 25
+DRAFT_LEASE_SECONDS = 60
+
 # One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).
 LLM_REQUEST_TIMEOUT_SECONDS = 45
 LLM_MAX_RETRIES = 2  # the SDK retries 429 and 5xx by itself
