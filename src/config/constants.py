@@ -23,6 +23,10 @@ JOB_TEXT_MAX_CHARS = 30_000
 # Arbitrary app-wide number for the Postgres advisory lock that serializes container startup.
 MIGRATION_LOCK_KEY = 727_001
 
+# The draft workflow's checkpointer has its own autocommit connections (LangGraph requires
+# them), opened only when a draft runs; counted with DB_POOL_SIZE in Azure's ~50.
+CHECKPOINTER_POOL_SIZE = 2
+
 # One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).
 LLM_REQUEST_TIMEOUT_SECONDS = 45
 LLM_MAX_RETRIES = 2  # the SDK retries 429 and 5xx by itself

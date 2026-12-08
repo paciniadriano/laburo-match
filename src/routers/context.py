@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from fastmcp import Context
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.profile.store import ensure_user, find_user_id
@@ -21,6 +22,7 @@ class AppState:
     sessions: async_sessionmaker[AsyncSession]
     settings: Settings
     sources: list[JobSource]
+    checkpointer: AsyncPostgresSaver  # the draft workflow's, on its own small pool
 
 
 def app_state(ctx: Context) -> AppState:

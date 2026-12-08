@@ -14,13 +14,14 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.func import entrypoint, task
 from langgraph.types import RetryPolicy
 
+from src.db.checkpointer import open_checkpointer, setup_checkpointer
+
 
 @pytest.fixture
 async def saver(test_database_url: str) -> AsyncIterator[AsyncPostgresSaver]:
-    """Its own psycopg connection, as the checkpointer has in the server."""
-    url = test_database_url.replace("postgresql+psycopg://", "postgresql://")
-    async with AsyncPostgresSaver.from_conn_string(url) as saver:
-        await saver.setup()
+    """The server's own checkpointer: its tables as startup creates them, its own pool."""
+    setup_checkpointer(test_database_url)
+    async with open_checkpointer(test_database_url) as saver:
         yield saver
 
 

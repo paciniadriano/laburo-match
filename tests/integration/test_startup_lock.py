@@ -1,7 +1,10 @@
 import threading
 import time
 
+import psycopg
+
 from src.config.settings import get_settings
+from src.db.checkpointer import psycopg_url
 from src.db.startup import migration_lock, run_startup
 from tests.guards import ensure_test_database
 from tests.integration.conftest import GEONAMES_SUBSET
@@ -37,3 +40,7 @@ def test_startup_is_idempotent_on_an_already_migrated_database():
     run_startup(
         url, GEONAMES_SUBSET
     )  # a second container starting later must not fail or change anything
+
+    with psycopg.connect(psycopg_url(url)) as connection:  # the draft checkpointer's tables
+        row = connection.execute("SELECT to_regclass('checkpoints')").fetchone()
+    assert row is not None and row[0] == "checkpoints"

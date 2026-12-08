@@ -6,16 +6,9 @@ import src.db.models  # noqa: F401  (registers every table on Base.metadata)
 from alembic import context
 from src.config.settings import get_settings
 from src.db.base import Base
+from src.db.checkpointer import CHECKPOINTER_TABLES
 
 config = context.config
-
-# Tables created by LangGraph's PostgresSaver.setup() (phase 6). Alembic must not manage them.
-CHECKPOINTER_TABLES = {
-    "checkpoints",
-    "checkpoint_blobs",
-    "checkpoint_writes",
-    "checkpoint_migrations",
-}
 
 
 def database_url() -> str:
