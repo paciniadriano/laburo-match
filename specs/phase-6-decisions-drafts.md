@@ -94,4 +94,4 @@ Decision → draft (letter, answers, CV suggestions, checklist) → feedback →
 - Evals: the user runs `make eval DATASET=matching` (6.0) and `DATASET=drafts`.
 - End to end: `make db && make dev`, `make client`, `/prompt review_jobs`: save one job, discard one saying the company is the reason (exclusion offered), draft, give feedback, record applied, `list_jobs status=applied`.
 
-Stopped at (2026-12-06): 6.0 closed (related recall measured, linker prompt kept, labels fixed). Next: 6.1, after settling with the user the three open points listed under "Proposed, to confirm": the decision statuses (track after applying or not), the purpose of `eligibility_wrong`, and the suggested company exclusion.
+Stopped at (2026-12-08): 6.1 and 6.2 done (decisions table, `record_decision`, decision lists in `list_jobs`, `pipeline://me`, searches skip decided jobs, recipe). Next: 6.3, checkpointer and lease, starting with the resume test (verify first).
