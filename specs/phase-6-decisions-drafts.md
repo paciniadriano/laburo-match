@@ -62,7 +62,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 
 ### 6.3 Checkpointer and lease
 - [ ] Startup: checkpointer `setup()` under the migration lock (`src/db/startup.py`); the small autocommit psycopg pool in the lifespan (`AppState`).
-- [ ] **Verify first**: an entrypoint with 2 `@task`s on the Postgres saver, cancelled after task 1, resumed with `invoke(None)` → task 1 not re-run. Plan B if it fails: one entrypoint call per step, state in `drafts.content`.
+- [x] **Verify first**: an entrypoint with 2 `@task`s on the Postgres saver, cancelled after task 1, resumed with `invoke(None)` → task 1 not re-run. Plan B if it fails: one entrypoint call per step, state in `drafts.content`. **Go** (2026-12-08, `tests/integration/test_draft_checkpointer.py`): cut through an anyio scope while task 2 ran, task 1 ran once and the result was right with `durability="async"` and `"sync"`; `"exit"` left nothing to resume (`EmptyInputError`). The workflow runs with `"sync"`.
 - [ ] `drafts` table + migration; lease acquire (`status != 'running' OR lease_until < :now`), busy result, expire in a shielded `finally`, thread deleted on done/failed. Tests: no double execution, resume after an expired lease, cancel through an anyio scope.
 
 ### 6.4 Draft workflow
