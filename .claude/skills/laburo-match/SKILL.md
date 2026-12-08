@@ -1,6 +1,6 @@
 ---
 name: laburo-match
-description: Finds remote, hybrid and on-site jobs the user can actually apply to from where they live, and how well they fit each one, through the laburo-match MCP server. Use when the user asks to search or find jobs, review job postings, check whether they can apply to a job or posting, analyze a job link or pasted posting, ask something about a job, or set up or update their job-search profile or CV.
+description: Finds remote, hybrid and on-site jobs the user can actually apply to from where they live, and how well they fit each one, through the laburo-match MCP server. Use when the user asks to search or find jobs, review job postings, check whether they can apply to a job or posting, analyze a job link or pasted posting, ask something about a job, save or discard jobs or see the ones they saved or applied to, or set up or update their job-search profile or CV.
 ---
 
 # laburo-match
