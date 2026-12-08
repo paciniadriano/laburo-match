@@ -52,7 +52,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [x] ~~One prompt attempt~~ — not done (user decision after the baseline): the draft writer gets the job's gaps and the whole evidence and picks its own arguments, citing them, with the linker's `related` only as hints, so drafts do not depend on the linker's recall; the linker prompt was tuned over four rounds and its identical-level rate sits at the 90 % bar, so a change risks false `met` and stability for every user for little gain. Revisit with these numbers if the drafts eval (6.6) shows gaps argued badly. The bar written for the attempt stays here for that day: related recall in the worst run ≥ 70 % and ≥ the baseline's worst + 20 points; 0 false `met` in all 3 runs; accuracy in the worst run ≥ 91 %; identical level ≥ 90 %.
 
 ### 6.1 Decisions
-- [ ] `decisions` table + migration (`user_id`, `job_id`, status, reason ≤ 500, `eligibility_wrong`, `created_at`, `updated_at`; PK (user_id, job_id)); SQL in `src/app/decisions/store.py` (idempotent upsert).
+- [x] `decisions` table + migration (`user_id`, `job_id`, status, reason ≤ 500, `eligibility_wrong`, `created_at`, `updated_at`; PK (user_id, job_id)); SQL in `src/app/decisions/store.py` (idempotent upsert).
 - [ ] `record_decision(job_id, status, reason="", eligibility_wrong=False)`: `visible_job` (no "still listed" check), upsert, hint. Router + contract test.
 - [ ] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated.
 
