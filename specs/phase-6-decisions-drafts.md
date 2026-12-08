@@ -6,7 +6,7 @@ Phase 5 closed (PR #5 merged, 7459b3b): search → screen → cards with eligibi
 What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; checkpointer tables excluded from Alembic (`alembic/env.py`); a placeholder in `src/db/startup.py`; `WritingStyle` and `Contact` in `src/models/profile.py`; `cv_files.extracted_text`; `judge_with_current_profile` (`src/app/screening/refresh.py`), `job_to_show` / `visible_job` (`src/app/jobs/showing.py`), `level_job` + `explanation()` (shared by `explain_match`), `still_listed` (`src/app/jobs/freshness.py`), `list_judged_jobs` (`src/app/screening/listing.py`), the CV quote matcher (`src/app/profile/quotes.py`). Spike 1.3b: a 4-call loop took ~15 s (writer 8–9 s).
 
 ## Decisions taken with the plan (approved 2026-12-05)
-1. **`list_jobs` default = `to_review`** (replaces `all`): jobs the user may apply to with no decision yet. Each decision status is its own list (`saved`, `applied`, `interviewing`, `rejected`, `offer`, `discarded`), plus `filtered`.
+1. **`list_jobs` default = `to_review`** (replaces `all`): jobs the user may apply to with no decision yet. Each decision status is its own list (`saved`, `applied`, `discarded`), plus `filtered`.
 2. **Jobs a source stopped listing, in decision lists**: title only + the decision + "no longer listed by Get on Board" (no text, no link, no verdict). In `to_review` they stay hidden and counted. User decision, an interpretation of Get on Board's 24 h rule: the user's own record of what they did must not lose a job because the source closed it, and it shows no posting data beyond the title.
 3. **Screening answers only for questions in the posting text**; anything else goes through `feedback`. No `questions` parameter.
 4. **Draft eval this phase: small, code criteria only** (~5 dev jobs, sample profile); rubrics with a judge stay in phase 7.
@@ -37,10 +37,12 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - **Preconditions**: a decision other than `discarded` (`APPROVAL_REQUIRED`); `job_to_show` (`JOB_NO_LONGER_LISTED`); `judge_with_current_profile` (re-screen if stale); a `not_eligible` job is drafted with a warning, never refused.
 - **Checkpointer pool**: 2 autocommit connections, counted inside Azure's ~50-connection budget next to `DB_POOL_SIZE`.
 
+10. **Three decision statuses: `saved`, `discarded`, `applied`** (user decision, 2026-12-08), over the six of `system.md` (`interviewing`, `rejected`, `offer` dropped): the simplest set. Any status can follow any other (a mistake is corrected by recording again) and there is no history: one row per job, the new status replaces the old.
+11. **`eligibility_wrong` is data for the developer** (user decision, 2026-12-08): the host sets it only when the user says the verdict is wrong; it never changes a verdict and nothing reads it this phase; it is queried with SQL when the eligibility dataset grows (phase 7), and a pasted (private) job becomes an eval case only with its owner's OK. Reason: real eligibility misses reported by users are the best eval cases for the core value, for one boolean column.
+12. **No suggested exclusion in code** (user decision, 2026-12-08): the `review_jobs` recipe tells the host to offer excluding a company (through `update_profile`) when the user's reason for a discard is the company. Reason: two discards of one company do not say the company is the problem (BC Tecnología has ~116 Get on Board postings, discarded for their stack), and not asking again after a "no" would need stored state; the user's own reason is the signal, and the host has it. No `reason_tags`.
+
 ## Proposed, to confirm with the user when the task comes up
-- **Suggested exclusion, no LLM**: discarding a second job of the same `company_normalized` adds "exclude company X?" to the hint; the user confirms through `update_profile`. No keyword patterns and no `reason_tags`.
 - **Decision lists** ignore max age and keep stale verdicts with the badge "judged with your previous profile", newest decision first. `to_review` and `filtered` keep today's rules.
-- The set of decision statuses and the purpose of `eligibility_wrong`.
 
 ## Tasks (each ends with its test passing and a small commit)
 
@@ -51,11 +53,11 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 
 ### 6.1 Decisions
 - [ ] `decisions` table + migration (`user_id`, `job_id`, status, reason ≤ 500, `eligibility_wrong`, `created_at`, `updated_at`; PK (user_id, job_id)); SQL in `src/app/decisions/store.py` (idempotent upsert).
-- [ ] `record_decision(job_id, status, reason="", eligibility_wrong=False)`: `visible_job` (no "still listed" check), upsert, suggested exclusion, hint. Router + contract test.
-- [ ] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated, suggestion on the second discard of a company.
+- [ ] `record_decision(job_id, status, reason="", eligibility_wrong=False)`: `visible_job` (no "still listed" check), upsert, hint. Router + contract test.
+- [ ] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated.
 
 ### 6.2 Decision lists
-- [ ] `ListStatus` = `to_review | saved | applied | interviewing | rejected | offer | discarded | filtered`, default `to_review`; decision statuses read through `decisions` (newest first, no max age, stale verdict badged, delisted → title-only item with `no_longer_listed=true`). `JobCard` gains `decision`.
+- [ ] `ListStatus` = `to_review | saved | applied | discarded | filtered`, default `to_review`; decision statuses read through `decisions` (newest first, no max age, stale verdict badged, delisted → title-only item with `no_longer_listed=true`). `JobCard` gains `decision`.
 - [ ] `pipeline://me`: counts per status + title-only lines per decision status (same delisted rule).
 - [ ] Tests for each rule; recipe and hints updated; contract test that recipes name only existing tools.
 
@@ -76,7 +78,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [ ] `src/app/profile/cv_review.py`: the three lists of decision 9, counted over the user's open judged jobs (reusing the common-gaps counting and `listed_only`); added to `build_profile`'s result; the `review_jobs` recipe offers it at the end of a review. Tests: user evidence not in the CV is suggested with its count, a listed-only skill only above the threshold, nothing from another user's jobs.
 
 ### 6.6 Flow, client, eval
-- [ ] `review_jobs` recipe: cards → STOP → decisions → offer drafts → `draft_application` (call again on `in_progress`) → STOP → feedback or approve → "I applied" → `record_decision(applied)`. Server instructions, skill description ("prepare an application"), terminal client shows drafts.
+- [ ] `review_jobs` recipe: cards → STOP → decisions (a discard whose reason is the company → offer to exclude it through `update_profile`) → offer drafts → `draft_application` (call again on `in_progress`) → STOP → feedback or approve → "I applied" → `record_decision(applied)`. Server instructions, skill description ("prepare an application"), terminal client shows drafts.
 - [ ] `evals/suites/drafts.py` + `SUITES` line: ~5 dev postings, sample profile; metrics from `checks.py` (unsupported claims after the net = 0 as gate, how often the net fired, length, language). The user runs `make eval DATASET=drafts` and reads the drafts.
 - [ ] E2E with fakes: search → screen → list → decision → draft → feedback.
 
@@ -91,6 +93,6 @@ Decision → draft (letter, answers, CV suggestions, checklist) → feedback →
 - Integration tests: lease and resume; tenant isolation.
 - Contract tests: 2 new tools, `list_jobs` statuses, recipes.
 - Evals: the user runs `make eval DATASET=matching` (6.0) and `DATASET=drafts`.
-- End to end: `make db && make dev`, `make client`, `/prompt review_jobs`: save one job, discard two of one company (suggestion shown), draft, give feedback, record applied, `list_jobs status=applied`.
+- End to end: `make db && make dev`, `make client`, `/prompt review_jobs`: save one job, discard one saying the company is the reason (exclusion offered), draft, give feedback, record applied, `list_jobs status=applied`.
 
 Stopped at (2026-12-06): 6.0 closed (related recall measured, linker prompt kept, labels fixed). Next: 6.1, after settling with the user the three open points listed under "Proposed, to confirm": the decision statuses (track after applying or not), the purpose of `eligibility_wrong`, and the suggested company exclusion.
