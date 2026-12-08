@@ -1,4 +1,6 @@
-"""Content of the `profile://me` resource."""
+"""Content of the `profile://me` and `pipeline://me` resources."""
+
+from datetime import datetime
 
 from pydantic import BaseModel
 
@@ -9,6 +11,7 @@ from src.models.build_profile import (
     SavedProfile,
     SkillLine,
 )
+from src.models.decisions import DecisionStatus
 from src.models.profile import WritingStyle
 
 
@@ -23,3 +26,19 @@ class ProfileResource(BaseModel):
     skills_total: int
     education: list[EducationLine]
     languages: list[LanguageLine]
+
+
+class PipelineEntry(BaseModel):
+    job_id: str
+    title: str
+    status: DecisionStatus
+    decided_at: datetime
+
+
+class PipelineResource(BaseModel):
+    """The user's decisions at a glance: counts, and the saved and applied jobs by title."""
+
+    saved: int
+    applied: int
+    discarded: int
+    jobs: list[PipelineEntry]  # saved and applied, the latest decision first

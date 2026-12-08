@@ -1,7 +1,7 @@
 """What a user attaching a resource sees, through a real MCP client."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastmcp import Client
@@ -14,6 +14,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.db.models import RunJob
 from src.server import create_mcp_server
+from src.tools.record_decision import record_decision_tool
 from tests.factories import queue_run
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -70,3 +71,29 @@ async def test_a_position_is_not_a_job_and_the_error_has_its_code(
     # The server raises `ResourceError`; a client receives it as an `McpError`.
     with pytest.raises(McpError, match=r"^\[JOB_NOT_FOUND\] Job not found"):
         await _read(engine, "jobs://3")
+
+
+async def test_the_pipeline_counts_every_decision_and_names_the_saved_and_applied_jobs(
+    engine: AsyncEngine, committed_sessions: Sessions
+):
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: BODY)
+    async with committed_sessions() as session:
+        ids = list(
+            await session.scalars(
+                select(RunJob.job_id).where(RunJob.run_id == run_id).order_by(RunJob.position)
+            )
+        )
+        for hours, (job_id, status) in enumerate(
+            zip(ids, ["applied", "saved", "discarded"], strict=True)
+        ):
+            with clock.freeze(NOW + timedelta(hours=hours)):
+                await record_decision_tool(session, user_id, str(job_id), status)  # pyright: ignore[reportArgumentType]
+        await session.commit()
+
+    pipeline = json.loads(await _read(engine, "pipeline://me"))
+
+    assert (pipeline["saved"], pipeline["applied"], pipeline["discarded"]) == (1, 1, 1)
+    assert [(job["title"], job["status"]) for job in pipeline["jobs"]] == [
+        ("Role 1", "saved"),  # the latest decision first; the discarded one only counted
+        ("Role 0", "applied"),
+    ]

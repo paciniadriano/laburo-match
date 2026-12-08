@@ -56,8 +56,8 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [x] Tests: idempotent upsert, another user's pasted job → `JOB_NOT_FOUND`, two users isolated.
 
 ### 6.2 Decision lists
-- [ ] `ListStatus` = `to_review | saved | applied | discarded | filtered`, default `to_review`; decision statuses read through `decisions` (newest first, no max age, stale verdict badged, delisted → title-only item with `no_longer_listed=true`). `JobCard` gains `decision`.
-- [ ] `pipeline://me`: counts per status + title-only lines per decision status (same delisted rule).
+- [x] `ListStatus` = `to_review | saved | applied | discarded | filtered`, default `to_review`; decision statuses read through `decisions` (newest first, no max age, stale verdict badged, delisted → title-only item with `no_longer_listed=true`). `JobCard` gains `decision`.
+- [x] `pipeline://me`: counts per decision status + the saved and applied jobs by title, latest first (discarded only counted; titles only, so no source is asked). A search never judges again a job the user decided on (`job_ids_already_seen`).
 - [ ] Tests for each rule; recipe and hints updated; contract test that recipes name only existing tools.
 
 ### 6.3 Checkpointer and lease
