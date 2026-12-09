@@ -39,7 +39,7 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
     sample = json.loads((REPO_ROOT / dataset["profile_evidence"]).read_text())
     evidence = sample_evidence(sample)
     today = date.fromisoformat(sample["as_of"])
-    jobs = _jobs(dataset["items"])
+    jobs = jobs_of(dataset["items"])
 
     runs: list[dict[str, Outcome]] = []
     for number in range(RUNS):
@@ -79,15 +79,16 @@ def sample_evidence(sample: dict[str, Any]) -> list[Evidence]:
 
 
 @dataclass(frozen=True)
-class _Job:
+class DatasetJob:
     keys: list[str]  # dataset keys, in the order of `requirements`
     requirements: list[Requirement]
 
 
-def _jobs(items: list[dict[str, Any]]) -> dict[str, _Job]:
-    jobs: dict[str, _Job] = {}
+def jobs_of(items: list[dict[str, Any]]) -> dict[str, DatasetJob]:
+    """The dataset's requirements grouped by job, in the dataset's order."""
+    jobs: dict[str, DatasetJob] = {}
     for item in items:
-        job = jobs.setdefault(item["job"], _Job([], []))
+        job = jobs.setdefault(item["job"], DatasetJob([], []))
         job.keys.append(item["key"])
         job.requirements.append(to_requirement(item))
     return jobs
@@ -110,12 +111,29 @@ def to_requirement(item: dict[str, Any]) -> Requirement:
 
 
 async def one_run(
-    jobs: dict[str, _Job], evidence: list[Evidence], today: date, concurrency: int
+    jobs: dict[str, DatasetJob], evidence: list[Evidence], today: date, concurrency: int
 ) -> dict[str, Outcome]:
     """Split every job, link every distinct atom once (as the per-user cache would), level."""
+    groups, links = await split_and_link(jobs, evidence, concurrency)
+
+    outcomes: dict[str, Outcome] = {}
+    for name, job in jobs.items():
+        levels = level_requirements(job.requirements, groups[name], links, evidence, today)
+        for index, (key, level) in enumerate(zip(job.keys, levels, strict=True)):
+            group = groups[name].get(requirement_key(index))
+            scored = level.level if level.level != "not_assessable" else None
+            outcomes[key] = _outcome(scored, group, links)
+    return outcomes
+
+
+async def split_and_link(
+    jobs: dict[str, DatasetJob], evidence: list[Evidence], concurrency: int
+) -> tuple[dict[str, dict[str, AtomGroup]], dict[str, list[EvidenceLink]]]:
+    """The product's split of every job and links of every distinct atom (asked once, as the
+    per-user cache would): what `level_requirements` reads. Also used by the drafts eval."""
     limit = asyncio.Semaphore(concurrency)
 
-    async def split(job: _Job) -> dict[str, AtomGroup]:
+    async def split(job: DatasetJob) -> dict[str, AtomGroup]:
         to_split = requirements_to_split(job.requirements)
         if not to_split:
             return {}
@@ -134,16 +152,7 @@ async def one_run(
                 atoms.setdefault(atom_key(atom), atom)
     items = linkable_evidence(evidence)
     asked = await ask_links(evidence_block(items), list(atoms.values()), {i.label for i in items})
-    links = {key: asked.links.get(index, []) for index, key in enumerate(atoms)}
-
-    outcomes: dict[str, Outcome] = {}
-    for name, job in jobs.items():
-        levels = level_requirements(job.requirements, groups[name], links, evidence, today)
-        for index, (key, level) in enumerate(zip(job.keys, levels, strict=True)):
-            group = groups[name].get(requirement_key(index))
-            scored = level.level if level.level != "not_assessable" else None
-            outcomes[key] = _outcome(scored, group, links)
-    return outcomes
+    return groups, {key: asked.links.get(index, []) for index, key in enumerate(atoms)}
 
 
 def _outcome(

@@ -25,7 +25,7 @@ dev:  ## Run the MCP server locally over HTTP on localhost:8000 (needs `make db`
 client:  ## Terminal chat over the running server (needs `make up` or `make dev`)
 	uv run python -m client.main
 
-eval:  ## Eval on the dev split: make eval DATASET=eligibility|matching|profile_build (costs real money; $0.50 cap, see --budget)
+eval:  ## Eval on the dev split: make eval DATASET=eligibility|matching|profile_build|drafts (costs real money; $0.50 cap, see --budget)
 	uv run python -m evals.run_eval --dataset $(DATASET) --split dev $(ARGS)
 
 eval-test:  ## Same on the held-out test split. Milestones only: never tune on it

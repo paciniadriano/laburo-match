@@ -1,0 +1,92 @@
+{
+  "dataset": "drafts",
+  "split": "dev",
+  "source": "phase 6 (6.6): four matching dev postings and one synthetic posting with application questions, chosen 2026-12-09 before any run",
+  "profile_evidence": "data/samples/sample_evidence.json",
+  "cv": "data/samples/sample_cv.pdf",
+  "cv_language": "en",
+  "requirements_from": "matching",
+  "items": [
+    {
+      "job": "11",
+      "fixture": "fixtures/postings/getonbrd/11.txt",
+      "company": "Zaelot",
+      "language": "en",
+      "why": "a core gap (Contentful) with a related argument (WordPress), the 6.0 case"
+    },
+    {
+      "job": "04",
+      "fixture": "fixtures/postings/getonbrd/04.txt",
+      "company": "Bavardio",
+      "language": "en",
+      "why": "a high fit: the letter's proofs should carry it"
+    },
+    {
+      "job": "02",
+      "fixture": "fixtures/postings/getonbrd/02.txt",
+      "company": "Interfell",
+      "language": "es",
+      "why": "a low fit (Java/Spring and Kubernetes missing): the letter must stay honest"
+    },
+    {
+      "job": "14",
+      "fixture": "fixtures/postings/getonbrd/14.txt",
+      "company": "42Labs",
+      "language": "es",
+      "why": "a mixed fit with many partial requirements"
+    },
+    {
+      "job": "lumen",
+      "fixture": "fixtures/postings/synthetic/questions-react-native.txt",
+      "company": "Lumen Ledger",
+      "language": "en",
+      "why": "the only posting with application questions: React years, a missing React Native, pay, US authorization and where the candidate lives (the last three are placeholders, never answered by the draft)",
+      "requirements": [
+        {
+          "key": "plumen-r01",
+          "type": "skill",
+          "required": "required",
+          "text": "5+ years of professional experience building web applications with React",
+          "min_years": 5
+        },
+        {
+          "key": "plumen-r02",
+          "type": "skill",
+          "required": "required",
+          "text": "Strong TypeScript"
+        },
+        {
+          "key": "plumen-r03",
+          "type": "skill",
+          "required": "required",
+          "text": "React Native, including shipping at least one app to the App Store or Google Play"
+        },
+        {
+          "key": "plumen-r04",
+          "type": "skill",
+          "required": "required",
+          "text": "Consuming GraphQL APIs"
+        },
+        {
+          "key": "plumen-r05",
+          "type": "language",
+          "required": "required",
+          "text": "English, advanced level",
+          "language": "english",
+          "cefr": "C1"
+        },
+        {
+          "key": "plumen-r06",
+          "type": "skill",
+          "required": "nice_to_have",
+          "text": "Accessibility work to WCAG 2.1 AA"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "No labels: a draft has no single right answer. The checks in `src/app/drafting/checks.py` measure truthfulness and form; the user reads the drafts for the rest.",
+    "Requirements of the Get on Board postings are the matching dev items of the same job (`requirements_from`), so the two evals share one hand-written reading of each posting.",
+    "Reviewer bar, written 2026-12-09 before any run: the LLM reviewer stays if it flags a checklist failure in at least 2 of the 5 first drafts (any run) and the user, reading them, agrees most of its flags are real; otherwise the loop keeps the code checks and the edit only."
+  ]
+}

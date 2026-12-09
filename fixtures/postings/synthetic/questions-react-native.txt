@@ -1,0 +1,28 @@
+Senior Front-End Engineer (React)
+
+Lumen Ledger builds bookkeeping software for small businesses in Latin America. Our web app is used by 40,000 companies, and this year we are launching our first mobile app. This is a fully remote position open to candidates in Latin America.
+
+What you will do
+- Build and maintain features of our React web app, written in TypeScript
+- Help the team ship our first React Native app to the App Store and Google Play
+- Work with our GraphQL API and with the backend team on its schema
+- Keep the app accessible and fast
+
+Requirements
+- 5+ years of professional experience building web applications with React
+- Strong TypeScript
+- Experience with React Native, including shipping at least one app to the App Store or Google Play
+- Experience consuming GraphQL APIs
+- Advanced English (C1): you will work daily with our team in Toronto
+
+Nice to have
+- Accessibility work to WCAG 2.1 AA
+
+Application questions
+Please answer these questions in your application:
+1. Why are you interested in working at Lumen Ledger?
+2. How many years of professional experience do you have with React?
+3. Have you shipped a React Native app to the App Store or Google Play? Tell us about it.
+4. What are your salary expectations in USD per month?
+5. Are you legally authorized to work in the United States, or would you need visa sponsorship?
+6. Where are you based, and what is your timezone?

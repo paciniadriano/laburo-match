@@ -12,3 +12,4 @@ class SuiteResult:
     payload: dict[str, Any]  # saved in the results file next to the header
     passed: bool  # the suite's own gate; a failed gate makes the command exit 1
     task: LLMTask  # whose model and version hash the header shows
+    readable: str = ""  # Markdown for a person to read, saved next to the results file
