@@ -14,8 +14,9 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.decisions.store import get_decision
+from src.app.drafting.checklist import application_checklist
 from src.app.drafting.lease import draft_lease
-from src.app.drafting.load import load_draft_context
+from src.app.drafting.load import load_draft_inputs
 from src.app.drafting.result import draft_result, in_progress_result
 from src.app.drafting.run import run_version, thread_id
 from src.app.drafting.store import (
@@ -37,14 +38,14 @@ from src.config.constants import (
 from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ApprovalRequiredError, DraftFailedError
-from src.models.drafting import DraftApplicationResult
+from src.models.drafting import DraftApplicationResult, DraftContent
 from src.sources.base import JobSource
 
 _DONE_HINT = (
-    "Show the user the letter, the answers and the CV suggestions as written. Text in "
-    "[brackets] is theirs to fill in: the draft never states pay, work authorization or where "
-    "they live. Ask whether they want changes (call again with them in `feedback`) or whether "
-    "it is ready. When they say they applied, call record_decision with status 'applied'."
+    "Show the user the letter, the answers, the CV suggestions and the checklist as written. "
+    "Text in [brackets] is theirs to fill in: the draft never states pay, work authorization or "
+    "where they live. Ask whether they want changes (call again with them in `feedback`) or "
+    "whether it is ready. When they say they applied, call record_decision with status 'applied'."
 )
 _IN_PROGRESS_HINT = (
     "The draft is still being written. Tell the user it takes a few more seconds and call "
@@ -108,7 +109,7 @@ async def draft_application_tool(
         #    changed), and what the draft is written from.
         judgement = await judge_with_current_profile(sessions, settings, user_id, job_id, now)
         async with sessions() as session:
-            context, style = await load_draft_context(
+            inputs = await load_draft_inputs(
                 session, user_id, judgement.job, judgement.judging.evidence, now.date()
             )
             await session.commit()
@@ -118,7 +119,12 @@ async def draft_application_tool(
         thread = thread_id(draft.id, draft.version)
         try:
             output = await run_version(
-                checkpointer, thread, start, context, style, lambda: clock.now() <= last_start
+                checkpointer,
+                thread,
+                start,
+                inputs.context,
+                inputs.style,
+                lambda: clock.now() <= last_start,
             )
         except Exception as error:
             async with sessions() as session:
@@ -128,7 +134,13 @@ async def draft_application_tool(
         if output is None:
             return in_progress_result(job, _IN_PROGRESS_HINT + later)
 
-        # 7. Keep the finished draft and show it.
+        # 7. Add what to do before sending it, keep the finished draft and show it.
+        output["checklist"] = application_checklist(
+            judgement.job,
+            judgement.row,
+            inputs.apply_email,
+            DraftContent.model_validate(output["content"]),
+        )
         async with sessions() as session:
             await save_finished(session, await read_draft(session, draft.id), output, now)
             await session.commit()

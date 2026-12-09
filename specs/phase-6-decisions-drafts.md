@@ -71,7 +71,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [x] LLM tasks `draft_write`, `draft_review`, `draft_edit` in `LLM_TASKS` + `src/llm/prompts/` (`drafting_common.py` shared; the draft sentence by sentence in `src/models/drafting.py`). Stable prefix (guidelines, schema); then evidence block, job facts + levels + `argue_with`, CV text and posting text fenced as untrusted, style.
 - [x] `src/app/drafting/`: `inputs.py` (writer context from `level_job`), `load.py`, `checks.py`, `safety_net.py`, `graph.py` (entrypoint + `@task`s; a call pauses between steps, never inside one), `run.py` (start or resume a version's thread), `result.py`, `lease.py`, `store.py`.
 - [x] `draft_application(job_id, feedback="")` tool + router. FakeLLM tests: loop stops at the cap, safety net removes unsupported sentences, an unverified `cv_quote` is dropped, feedback → new version, a done draft costs 0 calls.
-- [ ] `src/app/drafting/checklist.py`: the application checklist from job facts, the verdict and the letter's argued gaps. Tests: each item present only when its data exists.
+- [x] `src/app/drafting/checklist.py`: the application checklist from job facts, the verdict and the letter's argued gaps. Tests: each item present only when its data exists.
 - [ ] Measure with the real model on 2 jobs (~$0.02, user's OK): call time, iterations, cost.
 
 ### 6.5 General CV review

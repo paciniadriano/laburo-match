@@ -146,6 +146,7 @@ async def test_a_finished_draft_is_kept_and_costs_nothing_the_second_time(
 
     assert first.status == again.status == "done"
     assert first.letter == again.letter == "Hello, Thank you."
+    assert first.checklist[0].startswith("Apply at ") and again.checklist == first.checklist
     row = await _row(committed_sessions, user_id)
     assert (row.version, row.status, row.lease_until) == (1, "done", None)
     thread = RunnableConfig(configurable={"thread_id": thread_id(row.id, 1)})

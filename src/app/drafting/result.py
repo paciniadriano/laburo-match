@@ -29,6 +29,7 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
             for s in content.cv_suggestions
         ],
         summary=content.summary,
+        checklist=stored.get("checklist", []),
         next_step_hint=hint,
     )
 

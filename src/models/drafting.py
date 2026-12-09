@@ -92,4 +92,5 @@ class DraftApplicationResult(BaseModel):
     answers: list[DraftAnswerOut] = []
     cv_suggestions: list[CvSuggestionOut] = []
     summary: list[str] = []  # in English: what the draft emphasizes and which gap it argues
+    checklist: list[str] = []  # what to do before sending it
     next_step_hint: str

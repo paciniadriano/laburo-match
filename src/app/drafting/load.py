@@ -6,6 +6,7 @@ are cached by the verdict the caller has just made current, so this normally cal
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
@@ -19,13 +20,20 @@ from src.db.models import Evidence, Job, Profile
 from src.models.profile import WritingStyle
 
 
-async def load_draft_context(
+@dataclass(frozen=True)
+class DraftInputs:
+    context: DraftContext
+    style: WritingStyle
+    apply_email: str  # only when the posting states it, verified at extraction
+
+
+async def load_draft_inputs(
     session: AsyncSession,
     user_id: UUID,
     job: Job,
     evidence: Sequence[Evidence],
     today: date,
-) -> tuple[DraftContext, WritingStyle]:
+) -> DraftInputs:
     extracted = await extract_job_facts(session, job)
     levelled = await level_job(session, user_id, job, extracted, evidence, today)
     profile = await session.get(Profile, user_id)
@@ -42,4 +50,4 @@ async def load_draft_context(
         reading.cv_language if reading else "",
         today,
     )
-    return context, style
+    return DraftInputs(context, style, extracted.facts.apply_email)
