@@ -1,0 +1,244 @@
+"""The draft's deterministic checks: what each rule catches, and the good sentences it must not
+catch, since a false alarm costs an edit round and, at the end, a deleted sentence."""
+
+from datetime import date
+from typing import Any
+
+from src.app.drafting.checks import check_draft, language_of
+from src.app.drafting.inputs import draft_context
+from src.db.models import Evidence, Job
+from src.models.drafting import Answer, CvSuggestion, DraftContent, Paragraph, Sentence
+from src.models.matching import RequirementLevel
+from src.models.profile import WritingStyle
+from tests.factories import make_requirement
+
+TODAY = date(2026, 12, 8)
+CV = (
+    "Frontend Engineer at Nimbus, 2022 - present\n"
+    "Built the checkout used by 10,000 merchants in React\n"
+    "Skills: React, Docker (basic), front-end development"
+)
+POSTING = Job(
+    title="Frontend Developer",
+    company="Acme",
+    language="en",
+    raw_text="Acme builds logistics software for 50 countries. We use React, Go and Kubernetes.",
+)
+
+
+def _item(label: str, kind: str, name: str, **columns: Any) -> Evidence:
+    fields: dict[str, Any] = {"strength": "detailed", "periods": [], "based_on": [], "quote": ""}
+    fields |= {"source": "cv", "active": True} | columns
+    return Evidence(label=label, kind=kind, name=name, **fields)
+
+
+EVIDENCE = [
+    _item(
+        "E1",
+        "experience",
+        "Frontend Engineer at Nimbus",
+        periods=[["2022-01-01", "2026-12-01"]],  # 4.9 years
+        quote="Built the checkout used by 10,000 merchants in React",
+    ),
+    _item("E2", "skill", "React", based_on=["E1"], quote="React"),
+    _item("E3", "skill", "Docker", strength="weak", quote="Docker (basic)"),
+    _item("E4", "skill", "Spring Boot", source="user", quote="used it at Nimbus"),
+]
+CONTEXT = draft_context(
+    POSTING,
+    [
+        make_requirement(text="React", min_years=3),
+        make_requirement(text="Go"),
+        make_requirement(text="Kubernetes"),
+    ],
+    [["React"], ["Go"], ["Kubernetes"]],
+    [
+        RequirementLevel(level="met", reason="", years=4.9, evidence=["E1", "E2"]),
+        RequirementLevel(level="missing", reason="", missing=["Go"]),
+        RequirementLevel(level="missing", reason="", missing=["Kubernetes"], related=["E3"]),
+    ],
+    EVIDENCE,
+    WritingStyle(),
+    CV,
+    "en",
+    TODAY,
+)
+
+
+def _s(text: str, *ids: str, gap: str = "") -> Sentence:
+    return Sentence(text=text, evidence_ids=list(ids), gap=gap)
+
+
+def _draft(*sentences: Sentence, **parts: Any) -> DraftContent:
+    letter = [Paragraph(sentences=list(sentences))] if sentences else []
+    return DraftContent(
+        letter=letter,
+        answers=parts.get("answers", []),
+        cv_suggestions=parts.get("suggestions", []),
+        summary=[],
+    )
+
+
+def _rules(draft: DraftContent, style: WritingStyle | None = None) -> set[str]:
+    return {failure.rule for failure in check_draft(draft, CONTEXT, style or WritingStyle())}
+
+
+def _sentence_rules(sentence: Sentence) -> set[str]:
+    return _rules(_draft(sentence))
+
+
+# --- what must pass ---------------------------------------------------------------------------
+
+
+def test_a_sentence_true_to_what_it_cites_passes():
+    assert (
+        _sentence_rules(_s("At Nimbus I built the checkout 10,000 merchants use.", "E1")) == set()
+    )
+    assert (
+        _sentence_rules(_s("Since 2022 I have built front-end features in React.", "E1", "E2"))
+        == set()
+    )
+    assert (
+        _sentence_rules(_s("I have more than 4 years of experience building in React.", "E1", "E2"))
+        == set()
+    )
+
+
+def test_a_gap_argued_honestly_passes():
+    sentence = _s(
+        "I have not used Kubernetes in production, but I have deployed apps with Docker.",
+        "E3",
+        gap="Kubernetes",
+    )
+    assert _sentence_rules(sentence) == set()
+
+
+def test_sentences_about_the_job_pass_without_evidence():
+    assert (
+        _sentence_rules(_s("I like that Acme ships logistics software to 50 countries.")) == set()
+    )
+    assert _sentence_rules(_s("Me atrae que el equipo trabaje con React.")) == set()
+
+
+def test_placeholders_are_the_users_to_write():
+    answer = Answer(
+        question="Do you need visa sponsorship?",
+        sentences=[_s("[To fill in: whether you need visa sponsorship and your salary in USD]")],
+    )
+    assert _rules(_draft(answers=[answer])) == set()
+
+
+def test_words_that_only_look_like_a_rule_pass():
+    # "go live" is not the Go language; a technical "proactive" is not the banned phrase.
+    assert _sentence_rules(_s("I helped the checkout go live in React.", "E1")) == set()
+    assert (
+        _sentence_rules(_s("Implementé monitoreo proactivo del checkout en React.", "E1")) == set()
+    )
+
+
+# --- what must fail ---------------------------------------------------------------------------
+
+
+def test_years_are_never_more_than_the_cited_jobs_show():
+    assert "years_overstated" in _sentence_rules(_s("I have almost 5 years of React.", "E1"))
+    assert "years_overstated" in _sentence_rules(_s("I bring 3 years of React.", "E2"))  # no job
+
+
+def test_a_name_or_number_the_cited_items_do_not_state_fails():
+    assert "unsupported_name" in _sentence_rules(_s("I built the checkout with Docker.", "E1"))
+    assert "number_not_in_evidence" in _sentence_rules(
+        _s("I built the checkout 20,000 merchants use.", "E1")
+    )
+    assert "unknown_name" in _sentence_rules(_s("At Google I built the checkout in React.", "E1"))
+    assert "unknown_evidence" in _sentence_rules(_s("I built the checkout in React.", "E9"))
+
+
+def test_a_gap_must_be_one_of_the_job():
+    assert "gap_unknown" in _sentence_rules(
+        _s("I have not used Python, but I know React.", "E2", gap="Python")
+    )
+
+
+def test_pay_authorization_and_location_are_never_stated():
+    assert "salary_mentioned" in _sentence_rules(_s("My salary expectation is flexible."))
+    assert "salary_mentioned" in _sentence_rules(_s("I would expect USD 4000 a month."))
+    assert "authorization_or_location" in _sentence_rules(_s("I am authorized to work in Chile."))
+    assert "authorization_or_location" in _sentence_rules(_s("No necesito patrocinio de visa."))
+
+
+def test_banned_phrases_and_the_users_own_are_caught():
+    assert "banned_phrase" in _sentence_rules(_s("I am a team player."))
+    style = WritingStyle(phrases_to_avoid=["cutting edge"])
+    assert "banned_phrase" in _rules(_draft(_s("I like cutting-edge tools.")), style)
+
+
+def test_a_sentence_without_evidence_never_names_the_candidates_skills():
+    assert "uncited_names_evidence" in _sentence_rules(_s("I know Spring Boot well."))
+
+
+def test_only_two_sentences_without_evidence_may_talk_about_the_jobs_stack():
+    failures = check_draft(
+        _draft(_s("You use React."), _s("You also use Kubernetes."), _s("And React again.")),
+        CONTEXT,
+        WritingStyle(),
+    )
+
+    assert [(f.rule, f.place.sentence) for f in failures] == [("too_many_job_sentences", 3)]
+
+
+# --- CV suggestions ---------------------------------------------------------------------------
+
+
+def _suggestion(kind: str, quote: str, proposed: str, *ids: str) -> CvSuggestion:
+    return CvSuggestion(
+        kind=kind,  # pyright: ignore[reportArgumentType]
+        cv_quote=quote,
+        proposed=proposed,
+        reason="React",
+        evidence_ids=list(ids),
+    )
+
+
+def test_a_suggestion_rewords_a_real_cv_line_without_adding_facts():
+    good = _suggestion(
+        "reword",
+        "Built the checkout used by 10,000 merchants in React",
+        "Built in React the checkout 10,000 merchants pay through",
+        "E1",
+    )
+    invented_line = _suggestion("highlight", "Led a team of 8", "Led a team of 8", "E1")
+    added_skill = _suggestion(
+        "reword", "Skills: React, Docker (basic)", "Skills: React, Kubernetes", "E2"
+    )
+
+    assert _rules(_draft(suggestions=[good])) == set()
+    assert "cv_quote_not_found" in _rules(_draft(suggestions=[invented_line]))
+    assert "unsupported_name" in _rules(_draft(suggestions=[added_skill]))
+
+
+def test_an_addition_rests_on_what_the_user_told():
+    told = _suggestion("add", "", "Spring Boot: used it at Nimbus", "E4")
+    from_cv = _suggestion("add", "", "React", "E2")
+
+    assert _rules(_draft(suggestions=[told])) == set()
+    assert "add_not_from_user" in _rules(_draft(suggestions=[from_cv]))
+
+
+# --- form -------------------------------------------------------------------------------------
+
+
+def test_length_language_and_number_of_suggestions():
+    long_letter = _draft(_s("React " * 181))
+    assert "letter_too_long" in _rules(long_letter)
+    assert "letter_too_long" in _rules(_draft(_s("React " * 121)), WritingStyle(length="short"))
+    spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
+    assert "wrong_language" in _rules(spanish)  # the posting is in English
+    six = [_suggestion("add", "", "Spring Boot", "E4")] * 6
+    assert "too_many_suggestions" in _rules(_draft(suggestions=six))
+
+
+def test_the_language_is_told_only_when_the_text_says_it_clearly():
+    assert language_of("Hello,") == ""
+    assert language_of("I built the checkout and the API for my team at Nimbus") == "en"
+    assert language_of("Construí el checkout y los pagos con mi equipo en Nimbus") == "es"
+    assert language_of("Construí o checkout e os pagamentos com meu time em Nimbus") == "pt"

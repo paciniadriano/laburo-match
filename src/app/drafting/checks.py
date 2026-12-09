@@ -1,0 +1,444 @@
+"""Deterministic checks of a draft: every rule is a yes-or-no question code can answer.
+
+Truthfulness rules compare a sentence with the evidence it cites, never with a requirement's
+matching level (a `met` can be wrong when a split drops a qualifier). The editor gets their
+failures to fix; whatever still fails a truthfulness rule after the last round is deleted by
+the safety net. Form rules (length, language, how many suggestions) are fixed by the editor or
+trimmed, and never delete a sentence.
+
+Every rule can be met by editing (reword with the item's words, cite the right item, or drop
+the sentence), so no rule can keep the loop from ending.
+
+Text inside a placeholder ("[To fill in: …]") is the user's to write and is never checked, and
+evidence labels left in the text ("(E3)") are ignored here and removed before the draft is shown.
+"""
+
+import re
+import unicodedata
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from src.app.drafting.inputs import DraftContext
+from src.app.profile.quotes import contains_verbatim
+from src.config.constants import (
+    LETTER_MAX_WORDS,
+    LETTER_SHORT_MAX_WORDS,
+    MAX_CV_SUGGESTIONS,
+    MAX_JOB_SENTENCES,
+)
+from src.config.data.banned_phrases import BANNED_PHRASES
+from src.config.data.draft_terms import AUTHORIZATION_OR_LOCATION, SALARY, STOPWORDS
+from src.core.text import fold
+from src.db.models import Evidence
+from src.models.drafting import CvSuggestion, DraftContent, Sentence
+from src.models.profile import WritingStyle
+
+# The rules whose failures the safety net deletes when they remain after the last round.
+TRUTH_RULES = frozenset(
+    {
+        "unknown_evidence",
+        "unsupported_name",
+        "unknown_name",
+        "years_overstated",
+        "number_not_in_evidence",
+        "salary_mentioned",
+        "authorization_or_location",
+        "banned_phrase",
+        "gap_unknown",
+        "uncited_names_evidence",
+        "too_many_job_sentences",
+        "cv_quote_not_found",
+        "add_not_from_user",
+    }
+)
+
+PLACEHOLDER = re.compile(r"\[[^\]]*\]")
+LABELS = re.compile(r"\s*\(\s*E\d+(?:\s*[,;]\s*E\d+)*\s*\)")
+# "5 years", "4.9 years", "3+ años" (accents removed first, so "años" reads "anos").
+_YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
+_STANDALONE_NUMBER = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)")
+_ANY_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_CURRENCY_AMOUNT = re.compile(
+    r"(?:US\$|U\$S|R\$|\$|€|\b(?:USD|ARS|BRL|EUR|MXN|CLP|COP|PEN|UYU)\b)\s?\d"
+)
+_SHORT_NAME = 3  # names this short ("Go", "R", "AWS") match case-sensitively: "go live" is no Go
+_END_OF_CLAUSE = (".", ":", "!", "?", ";")
+_TOKEN_EDGES = ".,;:!?()\"'“”«»¿¡"
+
+
+@dataclass(frozen=True)
+class Place:
+    """Where a failure is: a letter sentence, an answer sentence, a suggestion, or the draft."""
+
+    part: Literal["letter", "answer", "suggestion", "draft"]
+    index: int = 0  # paragraph, answer or suggestion number, from 1
+    sentence: int = 0  # sentence number inside it, from 1; 0 for the whole part
+
+    def __str__(self) -> str:
+        if self.part == "draft":
+            return "the draft"
+        name = "letter paragraph" if self.part == "letter" else self.part
+        where = f"{name} {self.index}"
+        return f"{where}, sentence {self.sentence}" if self.sentence else where
+
+
+@dataclass(frozen=True)
+class CheckFailure:
+    rule: str
+    place: Place
+    problem: str  # in English, for the editor
+
+    @property
+    def truthfulness(self) -> bool:
+        return self.rule in TRUTH_RULES
+
+
+def check_draft(
+    draft: DraftContent, context: DraftContext, style: WritingStyle
+) -> list[CheckFailure]:
+    vocabulary = _alnum(context.text)
+    avoided = (*BANNED_PHRASES, *(style.phrases_to_avoid or ()))
+    failures: list[CheckFailure] = []
+    for place, sentence in sentences_of(draft):
+        failures += _check_sentence(sentence, place, context, vocabulary, avoided)
+    failures += _job_sentence_limit(draft, context)
+    for index, suggestion in enumerate(draft.cv_suggestions, 1):
+        place = Place("suggestion", index)
+        failures += _check_suggestion(suggestion, place, context, vocabulary, avoided)
+    failures += _form(draft, context, style)
+    return failures
+
+
+def sentences_of(draft: DraftContent) -> Iterator[tuple[Place, Sentence]]:
+    for p, paragraph in enumerate(draft.letter, 1):
+        for s, sentence in enumerate(paragraph.sentences, 1):
+            yield Place("letter", p, s), sentence
+    for a, answer in enumerate(draft.answers, 1):
+        for s, sentence in enumerate(answer.sentences, 1):
+            yield Place("answer", a, s), sentence
+
+
+def checkable(text: str) -> str:
+    """The text code judges: without placeholders and without evidence labels."""
+    return LABELS.sub("", PLACEHOLDER.sub(" ", text))
+
+
+# --- sentences -------------------------------------------------------------------------------
+
+
+def _check_sentence(
+    sentence: Sentence,
+    place: Place,
+    context: DraftContext,
+    vocabulary: str,
+    avoided: Sequence[str],
+) -> list[CheckFailure]:
+    text = checkable(sentence.text)
+    items, unknown = _cited(sentence.evidence_ids, context)
+    failures = (
+        [CheckFailure("unknown_evidence", place, f"Cites unknown {unknown}.")] if unknown else []
+    )
+    if sentence.gap and not any(_same_name(sentence.gap, gap) for gap in context.gaps):
+        failures.append(
+            CheckFailure("gap_unknown", place, f'"{sentence.gap}" is not a gap of this job.')
+        )
+    if items:
+        failures += _names_supported(text, items, sentence.gap, place, context)
+        allowed_numbers = _numbers_of(items)
+    else:
+        failures += _uncited_names(text, place, context)
+        allowed_numbers = _numbers_in(context.posting_text)
+    failures += _shared_rules(text, items, allowed_numbers, place, context, vocabulary, avoided)
+    return failures
+
+
+def _shared_rules(
+    text: str,
+    items: list[Evidence],
+    allowed_numbers: set[str],
+    place: Place,
+    context: DraftContext,
+    vocabulary: str,
+    avoided: Sequence[str],
+) -> list[CheckFailure]:
+    """The rules every piece of draft text meets, cited or not."""
+    failures: list[CheckFailure] = []
+    plain = _deaccent(text).lower()
+    years_spans = [match.span() for match in _YEARS.finditer(plain)]
+    for match in _YEARS.finditer(plain):
+        stated = float(match.group(1).replace(",", "."))
+        shown = [context.job_years[item.label] for item in items if item.label in context.job_years]
+        if not shown or stated > max(shown):
+            limit = f"the cited jobs show {max(shown)}" if shown else "it cites no dated job"
+            failures.append(
+                CheckFailure("years_overstated", place, f"States {match.group(0)}, but {limit}.")
+            )
+    for match in _STANDALONE_NUMBER.finditer(plain):
+        inside_years = any(start <= match.start() < end for start, end in years_spans)
+        if not inside_years and _number_key(match.group(0)) not in allowed_numbers:
+            failures.append(
+                CheckFailure(
+                    "number_not_in_evidence",
+                    place,
+                    f"The number {match.group(0)} is not in what it cites.",
+                )
+            )
+    unknown_names = _unknown_names(text, vocabulary)
+    if unknown_names:
+        failures.append(
+            CheckFailure(
+                "unknown_name",
+                place,
+                f"Names {', '.join(unknown_names)}, found nowhere in the CV, the evidence or "
+                "the posting.",
+            )
+        )
+    folded = fold(text)
+    if _has_any(folded, SALARY) or _CURRENCY_AMOUNT.search(text):
+        failures.append(CheckFailure("salary_mentioned", place, "Talks about pay."))
+    if _has_any(folded, AUTHORIZATION_OR_LOCATION):
+        failures.append(
+            CheckFailure(
+                "authorization_or_location",
+                place,
+                "States authorization, citizenship, visa or where the candidate lives; leave "
+                "a placeholder for the user instead.",
+            )
+        )
+    used = [phrase for phrase in avoided if _has_term(folded, fold(phrase))]
+    if used:
+        failures.append(CheckFailure("banned_phrase", place, f"Uses {', '.join(map(repr, used))}."))
+    return failures
+
+
+def _names_supported(
+    text: str, items: list[Evidence], gap: str, place: Place, context: DraftContext
+) -> list[CheckFailure]:
+    """A requirement or a skill the sentence names must be in the words of what it cites,
+    except the gap it argues."""
+    words = " ".join(f"{item.name} {item.quote}" for item in items)
+    missing = [
+        name
+        for name in _known_names(context)
+        if _names(text, name) and not (gap and _same_name(name, gap)) and not _names(words, name)
+    ]
+    if not missing:
+        return []
+    return [
+        CheckFailure(
+            "unsupported_name",
+            place,
+            f"Names {', '.join(missing)}, which the items it cites do not mention.",
+        )
+    ]
+
+
+def _uncited_names(text: str, place: Place, context: DraftContext) -> list[CheckFailure]:
+    """A sentence that cites nothing may name what the job asks, never the candidate's skills."""
+    atoms = {fold(atom) for atom in context.atoms}
+    named = [
+        name for name in _skill_names(context) if fold(name) not in atoms and _names(text, name)
+    ]
+    if not named:
+        return []
+    return [
+        CheckFailure(
+            "uncited_names_evidence",
+            place,
+            f"Names the candidate's {', '.join(named)} without citing evidence.",
+        )
+    ]
+
+
+def _job_sentence_limit(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
+    """At most MAX_JOB_SENTENCES letter sentences that cite nothing may name what the job asks:
+    the "why this job" part. Each one past the limit fails."""
+    naming = [
+        place
+        for place, sentence in sentences_of(draft)
+        if place.part == "letter"
+        and not sentence.evidence_ids
+        and any(_names(checkable(sentence.text), atom) for atom in context.atoms)
+    ]
+    return [
+        CheckFailure(
+            "too_many_job_sentences",
+            place,
+            f"More than {MAX_JOB_SENTENCES} sentences without evidence talk about the job.",
+        )
+        for place in naming[MAX_JOB_SENTENCES:]
+    ]
+
+
+# --- CV suggestions --------------------------------------------------------------------------
+
+
+def _check_suggestion(
+    suggestion: CvSuggestion,
+    place: Place,
+    context: DraftContext,
+    vocabulary: str,
+    avoided: Sequence[str],
+) -> list[CheckFailure]:
+    items, unknown = _cited(suggestion.evidence_ids, context)
+    failures = (
+        [CheckFailure("unknown_evidence", place, f"Cites unknown {unknown}.")] if unknown else []
+    )
+    if suggestion.kind != "add" and not contains_verbatim(suggestion.cv_quote, context.cv_text):
+        failures.append(
+            CheckFailure("cv_quote_not_found", place, "Its CV line is not in the CV as written.")
+        )
+    if suggestion.kind == "add" and not any(item.source == "user" for item in items):
+        failures.append(
+            CheckFailure(
+                "add_not_from_user",
+                place,
+                "An addition must rest on something the user told, which the CV does not say.",
+            )
+        )
+    text = checkable(suggestion.proposed)
+    quoted = Evidence(label="", kind="other", name="", quote=suggestion.cv_quote)
+    sources = [*items, quoted]
+    failures += _names_supported(text, sources, "", place, context)
+    failures += _shared_rules(
+        text, sources, _numbers_of(sources), place, context, vocabulary, avoided
+    )
+    return failures
+
+
+# --- form ------------------------------------------------------------------------------------
+
+
+def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> list[CheckFailure]:
+    failures: list[CheckFailure] = []
+    letter = " ".join(s.text for p in draft.letter for s in p.sentences)
+    limit = LETTER_SHORT_MAX_WORDS if style.length == "short" else LETTER_MAX_WORDS
+    words = len(letter.split())
+    if words > limit:
+        failures.append(
+            CheckFailure("letter_too_long", Place("letter"), f"{words} words; at most {limit}.")
+        )
+    answers = " ".join(s.text for a in draft.answers for s in a.sentences)
+    for part, text, language in (
+        ("letter", letter, context.posting_language),
+        ("answer", answers, context.posting_language),
+        ("suggestion", " ".join(s.proposed for s in draft.cv_suggestions), context.cv_language),
+    ):
+        found = language_of(text)
+        if found and language in STOPWORDS and found != language:
+            failures.append(
+                CheckFailure(
+                    "wrong_language",
+                    Place(part),  # pyright: ignore[reportArgumentType]
+                    f"Written in {found}; it should be in {language}.",
+                )
+            )
+    if len(draft.cv_suggestions) > MAX_CV_SUGGESTIONS:
+        failures.append(
+            CheckFailure(
+                "too_many_suggestions",
+                Place("draft"),
+                f"{len(draft.cv_suggestions)} CV suggestions; at most {MAX_CV_SUGGESTIONS}.",
+            )
+        )
+    return failures
+
+
+def language_of(text: str) -> str:
+    """ "en", "es" or "pt" when the text says so clearly (3+ telling words, most of one
+    language); "" when it is too short to tell."""
+    words = fold(checkable(text)).split()
+    counts = {lang: sum(word in stop for word in words) for lang, stop in STOPWORDS.items()}
+    best = max(counts, key=lambda lang: counts[lang])
+    if counts[best] < 3 or list(counts.values()).count(counts[best]) > 1:
+        return ""
+    return best
+
+
+# --- helpers ---------------------------------------------------------------------------------
+
+
+def _cited(ids: Sequence[str], context: DraftContext) -> tuple[list[Evidence], list[str]]:
+    items = [context.evidence[label] for label in ids if label in context.evidence]
+    return items, [label for label in ids if label not in context.evidence]
+
+
+def _skill_names(context: DraftContext) -> list[str]:
+    return [
+        item.name
+        for item in context.evidence.values()
+        if item.kind in ("skill", "certification") and item.name.strip()
+    ]
+
+
+def _known_names(context: DraftContext) -> list[str]:
+    return list(dict.fromkeys([*context.atoms, *_skill_names(context)]))
+
+
+def _names(text: str, name: str) -> bool:
+    """Whether `text` names `name` as whole words. Short names compare case-sensitively."""
+    if len(fold(name).replace(" ", "")) <= _SHORT_NAME:
+        return re.search(rf"(?<!\w){re.escape(name.strip())}(?!\w)", text) is not None
+    return _has_term(fold(text), fold(name))
+
+
+def _same_name(a: str, b: str) -> bool:
+    """Equal, or one contains the other as whole words ("Kubernetes" and "Kubernetes or ECS")."""
+    left, right = f" {fold(a)} ", f" {fold(b)} "
+    return left.strip() != "" and (left in right or right in left)
+
+
+def _has_term(folded: str, term: str) -> bool:
+    """A folded term as whole words; a stem ending in "*" matches any ending."""
+    if term.endswith("*"):
+        return re.search(rf"(?<![a-z0-9]){re.escape(term[:-1])}[a-z0-9]*", folded) is not None
+    return bool(term) and f" {term} " in f" {folded} "
+
+
+def _has_any(folded: str, terms: Sequence[str]) -> bool:
+    return any(_has_term(folded, term) for term in terms)
+
+
+def _unknown_names(text: str, vocabulary: str) -> list[str]:
+    """Capitalized words, other than the first of a clause, found nowhere in the CV, the
+    evidence or the posting: an invented employer, product or technology."""
+    unknown: list[str] = []
+    starts_clause = True
+    for raw in text.split():
+        token = raw.strip(_TOKEN_EDGES)
+        for suffix in ("'s", "’s"):
+            token = token.removesuffix(suffix)
+        if token and not starts_clause and token != "I" and not token.startswith(("I'", "I’")):
+            for part in re.split(r"[-/]", token):
+                key = _alnum(part)
+                if part[:1].isupper() and key and key not in vocabulary:
+                    unknown.append(part)
+        starts_clause = raw.endswith(_END_OF_CLAUSE)
+    return list(dict.fromkeys(unknown))
+
+
+def _numbers_of(items: Sequence[Evidence]) -> set[str]:
+    """Every number in the items' words, and the years their periods start and end in."""
+    numbers = _numbers_in(" ".join(f"{item.name} {item.quote}" for item in items))
+    for item in items:
+        for period in item.periods or []:
+            numbers |= {str(day)[:4] for day in period if day}
+    return numbers
+
+
+def _numbers_in(text: str) -> set[str]:
+    return {_number_key(number) for number in _ANY_NUMBER.findall(_deaccent(text))}
+
+
+def _number_key(number: str) -> str:
+    """ "10.000", "10,000" and "10000" are one number."""
+    return re.sub(r"[.,]", "", number)
+
+
+def _deaccent(text: str) -> str:
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
+def _alnum(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", fold(text))
