@@ -65,6 +65,10 @@ _ANY_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _CURRENCY_AMOUNT = re.compile(
     r"(?:US\$|U\$S|R\$|\$|€|\b(?:USD|ARS|BRL|EUR|MXN|CLP|COP|PEN|UYU)\b)\s?\d"
 )
+# A gap sentence sharing this many words in a row with an earlier letter sentence tells it again.
+# Read on 90 drafts (2026-12-09): 5 marked 19, all the proof retold in the gap sentence; 4 also
+# marked openings such as "At Nimbus Logistics I" followed by different facts.
+_RETOLD_WORDS = 5
 _SHORT_NAME = 3  # names this short ("Go", "R", "AWS") match case-sensitively: "go live" is no Go
 _END_OF_CLAUSE = (".", ":", "!", "?", ";")
 _TOKEN_EDGES = ".,;:!?()\"'“”«»¿¡"
@@ -115,6 +119,7 @@ def check_draft(
         if line.text.strip():
             failures += _check_sentence(line, Place(part), "", context, vocabulary, avoided)
     failures += _job_sentence_limit(draft, context)
+    failures += _gap_retells(draft)
     failures += _form(draft, context, style)
     return failures
 
@@ -371,6 +376,48 @@ def _job_sentence_limit(draft: DraftContent, context: DraftContext) -> list[Chec
 
 
 # --- form ------------------------------------------------------------------------------------
+
+
+def _gap_retells(draft: DraftContent) -> list[CheckFailure]:
+    """A letter's gap sentence must not tell again what an earlier sentence told: with a short
+    CV the closest related experience is often a proof the letter already gave, and a reader
+    notices it told twice. Form, never deleted: the editor points back to it instead."""
+    failures: list[CheckFailure] = []
+    earlier: list[tuple[Place, Sentence]] = []
+    for place, sentence in sentences_of(draft):
+        if place.part != "letter":
+            continue
+        if sentence.gap:
+            retold = next(
+                ((where, run) for where, told in earlier if (run := _shared_run(told, sentence))),
+                None,
+            )
+            if retold:
+                where, run = retold
+                failures.append(
+                    CheckFailure(
+                        "gap_retells",
+                        place,
+                        f'Tells again what {where} said ("{run}"): point back to it in a few '
+                        'words ("that migration", "ese backend"), or argue the gap with another '
+                        "experience.",
+                    )
+                )
+        earlier.append((place, sentence))
+    return failures
+
+
+def _shared_run(told: Sentence, sentence: Sentence) -> str:
+    """The first run of `_RETOLD_WORDS` words of `sentence` that `told` also has, or ""."""
+    told_words = fold(checkable(told.text)).split()
+    told_runs = {
+        tuple(told_words[i : i + _RETOLD_WORDS]) for i in range(len(told_words) - _RETOLD_WORDS + 1)
+    }
+    words = fold(checkable(sentence.text)).split()
+    for i in range(len(words) - _RETOLD_WORDS + 1):
+        if (run := tuple(words[i : i + _RETOLD_WORDS])) in told_runs:
+            return " ".join(run)
+    return ""
 
 
 def letter_limit(style: WritingStyle) -> int:

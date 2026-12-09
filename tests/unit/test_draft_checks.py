@@ -408,3 +408,30 @@ def test_the_language_is_told_only_when_the_text_says_it_clearly():
     assert language_of("I built the checkout and the API for my team at Nimbus") == "en"
     assert language_of("Construí el checkout y los pagos con mi equipo en Nimbus") == "es"
     assert language_of("Construí o checkout e os pagamentos com meu time em Nimbus") == "pt"
+
+
+def test_a_gap_sentence_that_tells_a_proof_again_fails_as_form():
+    proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
+    retold = _s(
+        "I have not used Kubernetes; I built the checkout used by 10,000 merchants.",
+        "E1",
+        gap="Kubernetes",
+    )
+
+    [failure] = [f for f in check_draft(_draft(proof, retold), CONTEXT, WritingStyle())]
+
+    assert failure.rule == "gap_retells" and not failure.truthfulness  # never deleted
+    assert str(failure.place) == "letter paragraph 1, sentence 2"
+    assert '"i built the checkout used"' in failure.problem
+    assert "letter paragraph 1, sentence 1" in failure.problem
+
+
+def test_pointing_back_a_shared_opening_or_a_repeat_outside_the_gap_pass():
+    proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
+    back = _s("I have not used Kubernetes; that checkout ran on Docker.", "E1", gap="Kubernetes")
+    opening = _s("At Nimbus I built the checkout in React.", "E1")  # 4 shared words, then facts
+    again = _s("I built the checkout used by 10,000 merchants.", "E1")  # not a gap sentence
+
+    assert "gap_retells" not in _rules(_draft(proof, back))
+    assert "gap_retells" not in _rules(_draft(opening, back))
+    assert "gap_retells" not in _rules(_draft(proof, again))
