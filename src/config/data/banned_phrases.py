@@ -2,7 +2,8 @@
 
 One list for two readers: the draft prompts show it (the guidelines steer), and the
 deterministic checks look for it in every draft (the checks enforce). A phrase matches as whole
-words, ignoring case and accents, so "proactive" does not catch "proactively".
+words, ignoring case, accents and hyphens, so "proactive" does not catch "proactively" and
+"detail-oriented" catches "detail oriented".
 
 Only phrases that carry no information in any context belong here: a recruiter skims past them,
 and a word that can describe a real fact ("led", "team") never does.
@@ -29,6 +30,8 @@ BANNED_PHRASES: tuple[str, ...] = (
     "your prestigious company",
     "i believe i would be a great fit",
     "perfect fit",
+    "fast learner",
+    "quick learner",
     # Spanish
     "me dirijo a ustedes",
     "me dirijo a usted",
@@ -37,8 +40,15 @@ BANNED_PHRASES: tuple[str, ...] = (
     "trabajo soñado",
     "apasionado por",
     "apasionada por",
-    "proactivo",
-    "proactiva",
+    "soy proactivo",
+    "soy proactiva",
+    "persona proactiva",
+    "perfil proactivo",
+    "aprendo rápido",
+    "me considero",
+    "dar lo mejor de mí",
+    "ponerme la camiseta",
+    "sin otro particular",
     "orientado a resultados",
     "orientada a resultados",
     "pensar fuera de la caja",
@@ -51,10 +61,13 @@ BANNED_PHRASES: tuple[str, ...] = (
     "emprego dos sonhos",
     "apaixonado por",
     "apaixonada por",
-    "proativo",
-    "proativa",
+    "sou proativo",
+    "sou proativa",
+    "pessoa proativa",
+    "vestir a camisa",
+    "sem mais para o momento",
     "focado em resultados",
     "focada em resultados",
     "sua renomada empresa",
-    # "candidato ideal" is the same in Portuguese: listed once, above
+    # "candidato ideal" and "aprendo rápido" are the same in Portuguese: listed once, above
 )

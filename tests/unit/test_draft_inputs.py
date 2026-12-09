@@ -7,7 +7,7 @@ from typing import Any
 from src.app.drafting.inputs import draft_context
 from src.db.models import Evidence, Job
 from src.models.matching import RequirementLevel
-from src.models.profile import Constraints, WritingStyle
+from src.models.profile import WritingStyle
 from tests.factories import make_requirement
 
 TODAY = date(2026, 12, 8)
@@ -34,7 +34,7 @@ OLD = _item("E5", "skill", "jQuery", active=False)
 POSTING = Job(title="Frontend Developer", company="Acme", language="es", raw_text="Buscamos…")
 
 
-def _context(constraints: Constraints | None = None, style: WritingStyle | None = None):
+def _context(style: WritingStyle | None = None):
     requirements = [
         make_requirement(text="React", min_years=3),
         make_requirement(text="Kubernetes or ECS", required="nice_to_have"),
@@ -50,7 +50,6 @@ def _context(constraints: Constraints | None = None, style: WritingStyle | None 
         atoms,
         levels,
         [JOB_ITEM, REACT, DOCKER, SPRING, OLD],
-        constraints or Constraints(country="AR", citizenships=["AR"], work_authorizations=[]),
         style or WritingStyle(),
         "CV text",
         "en",
@@ -62,7 +61,7 @@ def test_the_sections_come_in_the_order_the_prompts_describe():
     text = _context().text
 
     headers = [line for line in text.splitlines() if line.startswith("## ")]
-    assert headers == ["## EVIDENCE", "## PROFILE", "## JOB", "## CV", "## POSTING"]
+    assert headers == ["## EVIDENCE", "## STYLE", "## JOB", "## CV", "## POSTING"]
 
 
 def test_a_jobs_years_are_never_rounded_up():
@@ -93,12 +92,9 @@ def test_requirements_cite_labels_and_only_unmet_ones_are_gaps():
     assert context.atoms == ("React", "Kubernetes", "ECS")
 
 
-def test_the_profile_tells_an_unanswered_field_from_a_confirmed_empty_one():
-    text = _context(
-        Constraints(country="AR", citizenships=None, work_authorizations=[]),
-        WritingStyle(length="short", signature="Ana"),
-    ).text
+def test_the_style_is_passed_and_where_the_user_may_work_is_not():
+    # A draft never states authorization or location: a model without them cannot.
+    text = _context(WritingStyle(length="short", signature="Ana")).text
 
-    assert "Citizenships: not stated" in text
-    assert "Work authorizations besides citizenships: none" in text
     assert "length short" in text and "Signature: Ana" in text
+    assert "Citizenships" not in text and "authorization" not in text.lower()

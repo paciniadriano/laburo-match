@@ -30,7 +30,7 @@ BANNED = "Banned phrases, in any language, whatever the style: " + ", ".join(
 
 INPUT_SHAPE = """The input, between <draft> tags, has these sections:
 - EVIDENCE: one line per item: ID | kind | name | the CV's words (or the user's own words, for items they added in conversation).
-- PROFILE: where the candidate lives, their citizenships and work authorizations, and their writing style.
+- STYLE: the user's writing style.
 - JOB: title, company, the posting's language and the CV's language, then each requirement with how the candidate meets it (met, partial or missing), the evidence it rests on, the years asked and counted, and related experience worth naming (hints only).
 - CV: the CV's text, to copy lines from exactly.
 - POSTING: the posting's text.

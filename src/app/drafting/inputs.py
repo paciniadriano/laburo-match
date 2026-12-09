@@ -3,7 +3,10 @@
 A pure function, so the writer's context is testable without a database: the workflow loads
 the job, its requirements with their atoms (the split) and levels (`level_job`, the computation
 behind the card's band, so the draft can never contradict the card), the active evidence, the
-profile and the CV, and this module turns them into the sections the prompts describe.
+writing style and the CV, and this module turns them into the sections the prompts describe.
+Where the user lives, their citizenships and work authorizations are left out on purpose: a
+draft never states them (the answer is a placeholder for the user), and a model that does not
+have them cannot state them.
 
 The model cites evidence by label (E3), so the requirement lines carry labels, not names. The
 years of a job are rounded down: the guidelines forbid rounding up, and a model that never sees
@@ -19,7 +22,7 @@ from src.app.profile.evidence import years_of
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
-from src.models.profile import Constraints, WritingStyle
+from src.models.profile import WritingStyle
 
 
 @dataclass(frozen=True)
@@ -51,7 +54,6 @@ def draft_context(
     atoms: Sequence[Sequence[str]],  # one list per requirement, as the split wrote them
     levels: Sequence[RequirementLevel],
     evidence: Sequence[Evidence],
-    constraints: Constraints,
     style: WritingStyle,
     cv_text: str,
     cv_language: str,
@@ -67,7 +69,7 @@ def draft_context(
     triples = list(zip(requirements, atoms, levels, strict=True))
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
-        "## PROFILE\n" + _profile_lines(constraints, style),
+        "## STYLE\n" + _style_lines(style),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
@@ -103,16 +105,8 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     return " | ".join([item.label, item.kind, item.name, "; ".join(details), words])
 
 
-def _profile_lines(constraints: Constraints, style: WritingStyle) -> str:
-    def listed(values: list[str] | None) -> str:
-        return "not stated" if values is None else ", ".join(values) or "none"
-
-    lines = [
-        f"Lives in: {constraints.country or 'not stated'}",
-        f"Citizenships: {listed(constraints.citizenships)}",
-        f"Work authorizations besides citizenships: {listed(constraints.work_authorizations)}",
-        f"Writing style: tone {style.tone or 'default'}, length {style.length or 'default'}",
-    ]
+def _style_lines(style: WritingStyle) -> str:
+    lines = [f"Tone {style.tone or 'default'}, length {style.length or 'default'}"]
     if style.phrases_to_avoid:
         lines.append("Phrases the user avoids: " + ", ".join(style.phrases_to_avoid))
     if style.signature:

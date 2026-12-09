@@ -6,8 +6,8 @@ These rules guide the writer, the reviewer and the editor of an application draf
 
 - Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (greeting, close, why this job) never names the candidate's employers, projects or skills and never speaks in the first person about them.
 - Verifiable facts are copied, never improved: employers, job titles, dates, degrees and their status, certificates, languages and their levels, and every number (team sizes, users, percentages, amounts). A number appears only if a cited item states it.
-- Years of experience: only the figure the context gives for a cited job, never rounded up. When the context gives no figure, do not state years.
-- Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate: only as the profile block states them. Never mention salary or pay expectations.
+- Years of experience: only from the figure the context gives for a cited job, written as its whole number with "more than" (4.9 years: "more than 4 years"), never rounded up. When the context gives no figure, do not state years.
+- Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate, and salary or pay expectations are never stated: when the posting asks about them, the answer is a placeholder for the user (section 3).
 - Framing is free: what to emphasize, in which order, with which verbs, and how it connects to this job. "Built the checkout in React" may become "Built the checkout flow customers pay through, in React" only if the cited item says what the checkout was for.
 - A course, a degree not completed or a skill the evidence marks as basic is presented as such: "completed a course on…", "currently studying…", "basic knowledge of…".
 - Items the user added in conversation are as true as the CV's and may be cited.
@@ -16,7 +16,7 @@ These rules guide the writer, the reviewer and the editor of an application draf
 ## 2. Gaps: argued honestly, never hidden
 
 - The context lists the parts of the job the candidate does not fully meet (missing or partial) and, as hints only, related experience the matching found. Choose your own argument from the whole evidence.
-- In the letter, address at most one gap: the most important one for which real related evidence exists. Name it plainly and give the closest real experience, citing it: "I have not used Kubernetes in production; I containerized and deployed our services with Docker (E7)." Mark that sentence as a gap argument and name the gap.
+- In the letter, address at most one gap: the most important one for which real related evidence exists. Name it plainly and give the closest real experience, citing it: "I have not used Kubernetes in production; I containerized and deployed our services with Docker." Mark that sentence as a gap argument and name the gap. Citations go in evidence_ids, never in the text.
 - Never claim the missing thing and never imply it ("familiar with Kubernetes concepts" with no evidence for it).
 - With no real related evidence, leave the gap out of the letter: the application checklist keeps it for the interview.
 - No apologies and no diminishing ("although I lack…, I hope…"). State it, show the bridge, move on.
@@ -35,7 +35,7 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 ### Answers to the posting's questions
 
 - Only questions the posting itself asks the candidate. Each answer: the direct answer in the first sentence, 2 to 4 sentences in all, under the same truth rules.
-- What the profile cannot answer (salary expectations, start date, notice period, references) is left as "[To fill in: what is asked]". Never guess it.
+- What the evidence cannot answer (salary expectations, work authorization, visa or sponsorship, location, start date, notice period, references) is left as "[To fill in: what is asked]". Never guess it.
 
 ### CV suggestions for this job: at most {max_cv_suggestions}
 
@@ -47,7 +47,7 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 ## 4. Default style
 
 - Concrete over adjectives: what was built, for whom, with what, and with what result, when the evidence states one.
-- Short sentences, active voice, first person.
+- Write as a person talking to a person, not as a list: mostly short sentences in the active voice, in the first person, with varied openings (not every sentence starting with "I", "Yo" or "Eu").
 - No flattery of the company, no clichés or buzzwords (the banned phrases), no exclamation marks, no emojis.
 - Match the posting's register: a relaxed startup posting allows a lighter tone, a formal one a formal tone.
 
