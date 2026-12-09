@@ -75,9 +75,10 @@ DRAFT_SUMMARY = (
 # The draft is checked sentence by sentence: retold in other words, it could say again what
 # the checks removed.
 SHOW_DRAFT = (
-    "Show the letter, the answers, the CV suggestions (an 'add' is theirs to write from their "
-    "own words in `told`; a 'term' is a word to write where they used it; a reword "
-    "changes that CV line to `proposed`) and the checklist exactly as returned, never reworded"
+    "Show the letter, the answers, the CV suggestions (an 'add' is theirs to write, from their "
+    "own words in `told`, in the CV's `place`, or in a projects or courses section without "
+    "one; a 'term' is a word to write in the `shown_by` items) and the checklist exactly as "
+    "returned, never reworded"
 )
 
 WORKFLOW_SUMMARY = (

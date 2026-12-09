@@ -116,6 +116,7 @@ def draft_context(
                 _shown_parts(requirements, levels, {item.label: item for item in active}),
                 job.raw_text,
                 cv_text,
+                [item.name for item in active],
             )
         ),
     )

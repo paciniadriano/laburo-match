@@ -7,7 +7,6 @@ from src.config.constants import (
     LETTER_LONG_MAX_WORDS,
     LETTER_MAX_WORDS,
     LETTER_SHORT_MAX_WORDS,
-    MAX_CV_SUGGESTIONS,
     MAX_JOB_SENTENCES,
 )
 from src.config.data.banned_phrases import BANNED_PHRASES
@@ -21,7 +20,6 @@ def guidelines() -> str:
         letter_max_words=LETTER_MAX_WORDS,
         letter_short_max_words=LETTER_SHORT_MAX_WORDS,
         letter_long_max_words=LETTER_LONG_MAX_WORDS,
-        max_cv_suggestions=MAX_CV_SUGGESTIONS,
         max_job_sentences=MAX_JOB_SENTENCES,
     )
 
@@ -42,5 +40,4 @@ DRAFT_FIELDS = """Return the draft as:
 - letter: paragraphs, each a list of sentences. The greeting is the first paragraph and the sign-off with the signature the last.
 - Each sentence: its text; evidence_ids, the IDs of the items whose words support it ([] for a sentence that says nothing about the candidate); gap, the requirement it argues as a gap, copied exactly as JOB writes it (a requirement's text or one of its missing parts; "" for any other sentence). Use only IDs listed in EVIDENCE.
 - answers: one per question the posting itself asks the candidate, with the question copied from the posting; [] when it asks none.
-- cv_suggestions: kind (always reword), cv_quote (the CV line copied exactly), proposed, reason (the job requirement it answers) and evidence_ids.
 - summary: up to 3 short lines in English on what the draft emphasizes and which gap it argues."""

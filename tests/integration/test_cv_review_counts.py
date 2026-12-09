@@ -86,8 +86,9 @@ async def test_a_discarded_job_is_not_counted(committed_sessions: Sessions):
 
         review = await load_cv_review(session, user_id)
 
-    assert [(r.kind, r.item, r.asked_in, r.open_jobs, r.told) for r in review] == [
-        ("told_missing", "Kubernetes", 1, 1, TOLD)
+    assert [(r.kind, r.item, r.asked_in, r.open_jobs) for r in review] == [("told", "", 1, 1)]
+    assert [(line.name, line.told, line.asked_in) for line in review[0].told] == [
+        ("Kubernetes", TOLD, 1)
     ]
 
 
@@ -120,7 +121,9 @@ async def test_another_users_verdicts_are_never_counted(committed_sessions: Sess
 
         review = await load_cv_review(session, user_id)
 
-    assert [(r.item, r.asked_in, r.open_jobs) for r in review] == [("Kubernetes", 1, 1)]
+    assert [(r.asked_in, r.open_jobs, [line.name for line in r.told]) for r in review] == [
+        (1, 1, ["Kubernetes"])
+    ]
 
 
 async def test_build_profile_shows_the_review(committed_sessions: Sessions):
@@ -130,5 +133,8 @@ async def test_build_profile_shows_the_review(committed_sessions: Sessions):
         with clock.freeze(NOW):
             result = await build_profile_tool(session, Settings.from_env_file(None), user_id)
 
-    assert [(r.item, r.asked_in, r.open_jobs) for r in result.cv_review] == [("Kubernetes", 2, 2)]
+    review = result.cv_review
+    assert [(r.asked_in, r.open_jobs, [line.name for line in r.told]) for r in review] == [
+        (2, 2, ["Kubernetes"])
+    ]
     assert "cv_review" in result.next_step_hint

@@ -22,6 +22,7 @@ from src.app.profile.changes import (
     read_profile,
     store_preview,
 )
+from src.app.profile.cv_review import cv_updates
 from src.app.profile.diff import (
     ProfileBlocks,
     apply_field_changes,
@@ -29,7 +30,12 @@ from src.app.profile.diff import (
     field_changes,
 )
 from src.app.profile.labels import check_labels
-from src.app.profile.store import active_evidence, refresh_completeness, stored_suggestions
+from src.app.profile.store import (
+    active_cv_text,
+    active_evidence,
+    refresh_completeness,
+    stored_suggestions,
+)
 from src.app.profile.update_parse import parse_change
 from src.app.search.plan import roles_left_out_note, searched_roles
 from src.app.search.runs import has_search_runs
@@ -52,7 +58,8 @@ APPLIED_HINT = (
     "Saved. Tell the user in one line. If earlier_results_stale is true and they are reviewing "
     "jobs, call search_jobs and screen_batch now to judge them with the new profile, then "
     "list_jobs; outside a review, say the next search uses it. If missing_required_fields is "
-    "not empty, ask for those fields in one message."
+    "not empty, ask for those fields in one message. If cv_updates is not empty, show them as "
+    "they are: the CV should say what the profile now says."
 )
 NO_CHANGES_HINT = (
     "Nothing in the answer changes the profile. If parts were not understood or not applied, "
@@ -145,7 +152,11 @@ async def apply_profile_change_tool(
     blocks = apply_field_changes(current, diff, _new_areas(diff, areas))
     await write_profile(session, user_id, blocks, change.base_profile_version)
 
-    # 3. The evidence edits; the version check above is what keeps their labels valid.
+    # 3. The evidence edits; the version check above is what keeps their labels valid. What
+    #    the CV should now say is read first, by the labels the edits name.
+    updates = cv_updates(
+        diff, await active_evidence(session, user_id), await active_cv_text(session, user_id)
+    )
     await apply_evidence_edits(session, user_id, diff)
     change.status = "applied"
 
@@ -156,6 +167,7 @@ async def apply_profile_change_tool(
         is_complete=not missing,
         missing_required_fields=missing,
         earlier_results_stale=await has_search_runs(session, user_id),
+        cv_updates=updates,
         next_step_hint=APPLIED_HINT,
     )
 

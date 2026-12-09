@@ -3,8 +3,8 @@
 Truthfulness rules compare a sentence with the evidence it cites, never with a requirement's
 matching level (a `met` can be wrong when a split drops a qualifier). The editor gets their
 failures to fix; whatever still fails a truthfulness rule after the last round is deleted by
-the safety net. Form rules (length, language, how many suggestions, a gap label that is not
-one of the job's) are fixed by the editor or trimmed, and never delete a sentence.
+the safety net. Form rules (length, language, a gap label that is not one of the
+job's) are fixed by the editor or trimmed, and never delete a sentence.
 
 Every rule can be met by editing (reword with the item's words, cite the right item, or drop
 the sentence), so no rule can keep the loop from ending.
@@ -22,19 +22,17 @@ from typing import Literal
 
 from src.app.drafting.inputs import DraftContext
 from src.app.profile.evidence import union_years
-from src.app.profile.quotes import contains_verbatim
 from src.config.constants import (
     LETTER_LONG_MAX_WORDS,
     LETTER_MAX_WORDS,
     LETTER_SHORT_MAX_WORDS,
-    MAX_CV_SUGGESTIONS,
     MAX_JOB_SENTENCES,
 )
 from src.config.data.banned_phrases import BANNED_PHRASES
 from src.config.data.draft_terms import AUTHORIZATION_OR_LOCATION, SALARY, STOPWORDS
 from src.core.text import fold
 from src.db.models import Evidence
-from src.models.drafting import CvSuggestion, DraftContent, Sentence
+from src.models.drafting import DraftContent, Sentence
 from src.models.profile import WritingStyle
 
 # The rules whose failures the safety net deletes when they remain after the last round.
@@ -50,7 +48,6 @@ TRUTH_RULES = frozenset(
         "banned_phrase",
         "uncited_names_evidence",
         "too_many_job_sentences",
-        "cv_quote_not_found",
     }
 )
 
@@ -70,10 +67,10 @@ _TOKEN_EDGES = ".,;:!?()\"'“”«»¿¡"
 
 @dataclass(frozen=True)
 class Place:
-    """Where a failure is: a letter sentence, an answer sentence, a suggestion, or the draft."""
+    """Where a failure is: a letter sentence, an answer sentence, or the draft."""
 
-    part: Literal["letter", "answer", "suggestion", "draft"]
-    index: int = 0  # paragraph, answer or suggestion number, from 1
+    part: Literal["letter", "answer", "draft"]
+    index: int = 0  # paragraph or answer number, from 1
     sentence: int = 0  # sentence number inside it, from 1; 0 for the whole part
 
     def __str__(self) -> str:
@@ -106,9 +103,6 @@ def check_draft(
         topic = questions.get(place.index, "") if place.part == "answer" else ""
         failures += _check_sentence(sentence, place, topic, context, vocabulary, avoided)
     failures += _job_sentence_limit(draft, context)
-    for index, suggestion in enumerate(draft.cv_suggestions, 1):
-        place = Place("suggestion", index)
-        failures += _check_suggestion(suggestion, place, context, vocabulary, avoided)
     failures += _form(draft, context, style)
     return failures
 
@@ -347,33 +341,6 @@ def _job_sentence_limit(draft: DraftContent, context: DraftContext) -> list[Chec
     ]
 
 
-# --- CV suggestions --------------------------------------------------------------------------
-
-
-def _check_suggestion(
-    suggestion: CvSuggestion,
-    place: Place,
-    context: DraftContext,
-    vocabulary: str,
-    avoided: Sequence[str],
-) -> list[CheckFailure]:
-    items, unknown = _cited(suggestion.evidence_ids, context)
-    failures = (
-        [CheckFailure("unknown_evidence", place, f"Cites unknown {unknown}.")] if unknown else []
-    )
-    if not contains_verbatim(suggestion.cv_quote, context.cv_text):
-        failures.append(
-            CheckFailure("cv_quote_not_found", place, "Its CV line is not in the CV as written.")
-        )
-    text = checkable(suggestion.proposed)
-    quoted = Evidence(label="", kind="other", name="", quote=suggestion.cv_quote)
-    sources = [*items, quoted]
-    failures += _names_supported(text, sources, "", place, context)
-    failures += _years_rule(text, suggestion.reason, items, place, context)
-    failures += _shared_rules(text, _numbers_of(sources), place, vocabulary, avoided)
-    return failures
-
-
 # --- form ------------------------------------------------------------------------------------
 
 
@@ -397,7 +364,6 @@ def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> li
     for part, text, language in (
         ("letter", letter, context.posting_language),
         ("answer", answers, context.posting_language),
-        ("suggestion", " ".join(s.proposed for s in draft.cv_suggestions), context.cv_language),
     ):
         found = language_of(text)
         if found and language in STOPWORDS and found != language:
@@ -408,14 +374,6 @@ def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> li
                     f"Written in {found}; it should be in {language}.",
                 )
             )
-    if len(draft.cv_suggestions) > MAX_CV_SUGGESTIONS:
-        failures.append(
-            CheckFailure(
-                "too_many_suggestions",
-                Place("draft"),
-                f"{len(draft.cv_suggestions)} CV suggestions; at most {MAX_CV_SUGGESTIONS}.",
-            )
-        )
     return failures
 
 

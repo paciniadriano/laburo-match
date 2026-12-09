@@ -30,4 +30,6 @@ class UpdateProfileResult(BaseModel):
     is_complete: bool = False
     missing_required_fields: list[str] = []
     earlier_results_stale: bool = False  # verdicts of earlier searches used the old profile
+    # What the CV should now say, after a job ended, a study's outcome or a language level.
+    cv_updates: list[str] = []
     next_step_hint: str

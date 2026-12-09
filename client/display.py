@@ -92,21 +92,28 @@ def format_listing(result: ListJobsResult) -> str:
 
 
 def format_suggestion(suggestion: CvSuggestionOut) -> str:
-    """An addition is the user's to write from their own words; a term is a word the posting
-    writes for something the profile shows; a reword changes a line. Each says why."""
-    if suggestion.kind == "add":
-        return (
-            f"- Add {suggestion.proposed} to your CV, in your own words: the job asks for it. "
-            f'You told me: "{suggestion.told}"'
-        )
+    """An addition is the user's to write, in their own words, in the CV's job, study or project
+    where they used it; a term is a word the CV shows without writing it. Each says why."""
+    names = ", ".join(suggestion.items)
     if suggestion.kind == "term":
         where = ", ".join(f'"{item}"' for item in suggestion.shown_by)
         return (
-            f'- Write "{suggestion.proposed}" in your CV: the job asks for it, and your CV shows '
-            f"it in {where} without naming it."
+            f'- Write "{names}" in your CV: the job asks for it, and your CV shows it in {where} '
+            "without naming it."
         )
-    asks = f"The job asks for: {suggestion.reason}"
-    return f'- Change "{suggestion.cv_line}"\n    to "{suggestion.proposed}". {asks}'
+    them = "them" if len(suggestion.items) > 1 else "it"
+    told = "; ".join(
+        f'{name}: "{words}"' for name, words in zip(suggestion.items, suggestion.told, strict=True)
+    )
+    if suggestion.place:
+        return (
+            f'- In "{suggestion.place}", add {names}, in your own words: the job asks for {them}. '
+            f"You told me: {told}"
+        )
+    return (
+        f"- Add {names} to your CV, in a projects or courses section: the job asks for {them} and "
+        f"nothing in your CV shows where you used it. You told me: {told}"
+    )
 
 
 def format_draft(result: DraftApplicationResult) -> str:

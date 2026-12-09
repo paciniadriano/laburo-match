@@ -29,24 +29,11 @@ class Answer(BaseModel):
     sentences: list[Sentence]
 
 
-class CvSuggestion(BaseModel):
-    """What the model may suggest: a CV line reworded so it shows what the job values. Additions
-    are never the model's: code lists them from what the user told and from the posting's terms
-    the CV never writes (`app/profile/cv_review.py`)."""
-
-    kind: Literal["reword"]
-    cv_quote: str  # the CV line, exactly as written
-    proposed: str  # in the CV's language
-    reason: str  # the job requirement it answers
-    evidence_ids: list[str]
-
-
 class DraftContent(BaseModel):
     """What `draft_write` and `draft_edit` return."""
 
     letter: list[Paragraph]  # in the posting's language
     answers: list[Answer]  # only for questions the posting asks
-    cv_suggestions: list[CvSuggestion]
     summary: list[str]  # in English: what the draft emphasizes, at most 3 lines
 
 
@@ -59,16 +46,14 @@ class DraftAnswerOut(BaseModel):
 
 
 class CvSuggestionOut(BaseModel):
-    # add: what the user told, which the CV never says; term: the posting's word for something
-    # the user meets, which the CV never writes; reword: a CV line rewritten.
-    kind: Literal["add", "term", "reword"]
-    cv_line: str  # the CV line it changes, as written; "" for an addition or a term
-    # The new text; for an addition, what to add, which the user writes from their own words
-    # in `told`; for a term, the word to write.
-    proposed: str
-    reason: str  # the job requirement it answers
-    told: str = ""  # for an addition: what the user said about it
-    shown_by: list[str] = []  # for a term: the CV items that show it without naming it
+    # add: what the user told that this job asks for and the CV does not show, grouped by the
+    # CV's job, study or project where they used it; term: the posting's name for something the
+    # CV shows but never writes. Code builds both; the model never suggests a CV change.
+    kind: Literal["add", "term"]
+    items: list[str]  # add: what to write, in the user's own words; term: the word to write
+    place: str = ""  # add: the CV's job, study or project to write it in; "" when none
+    told: list[str] = []  # add: the user's words, one per item
+    shown_by: list[str] = []  # term: the CV items that show it without naming it
 
 
 class DraftApplicationResult(BaseModel):

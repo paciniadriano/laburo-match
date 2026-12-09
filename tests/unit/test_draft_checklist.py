@@ -27,7 +27,6 @@ def _draft(*sentences: Sentence, answers: list[Answer] | None = None) -> DraftCo
     return DraftContent(
         letter=[Paragraph(sentences=list(sentences))],
         answers=answers or [],
-        cv_suggestions=[],
         summary=[],
     )
 

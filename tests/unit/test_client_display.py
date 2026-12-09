@@ -109,14 +109,12 @@ def _draft(**changes: object) -> DraftApplicationResult:
         "letter": "Hola equipo de Acme:\n\nTrabajo con React hace seis años.",
         "answers": [DraftAnswerOut(question="Expected salary?", answer="[To fill in: salary]")],
         "cv_suggestions": [
-            CvSuggestionOut(kind="add", cv_line="", proposed="Python",
-                            reason="This job asks for it",
-                            told="I used it at Nimbus for data imports"),
-            CvSuggestionOut(kind="term", cv_line="", proposed="JavaScript",
-                            reason="This job asks for it",
+            CvSuggestionOut(kind="add", place="Front-End Developer at Nimbus",
+                            items=["Python", "Kafka"],
+                            told=["I used it for data imports", "Event streams"]),
+            CvSuggestionOut(kind="add", items=["Go"], told=["A CLI side project"]),
+            CvSuggestionOut(kind="term", items=["JavaScript"],
                             shown_by=["Front-End Developer at Nimbus"]),
-            CvSuggestionOut(kind="reword", cv_line="Made the site faster",
-                            proposed="Cut load time by half", reason="Performance"),
         ],
         "checklist": ["Apply at https://example.com/1", "Fill in the [To fill in: ...] parts"],
         "next_step_hint": "",
@@ -129,12 +127,18 @@ def test_a_draft_prints_letter_answers_suggestions_and_checklist_as_returned():
 
     assert text.startswith("Draft for Frontend Engineer - Acme\n\nHola equipo de Acme:\n\n")
     assert "Q: Expected salary?\nA: [To fill in: salary]" in text
-    assert "- Add Python to your CV, in your own words: the job asks for it. You told me: " in text
+    assert (
+        '- In "Front-End Developer at Nimbus", add Python, Kafka, in your own words: the job '
+        'asks for them. You told me: Python: "I used it for data imports"; Kafka: "Event streams"'
+    ) in text
+    assert (
+        "- Add Go to your CV, in a projects or courses section: the job asks for it and nothing "
+        'in your CV shows where you used it. You told me: Go: "A CLI side project"'
+    ) in text
     assert (
         '- Write "JavaScript" in your CV: the job asks for it, and your CV shows it in '
         '"Front-End Developer at Nimbus" without naming it.'
     ) in text
-    assert '- Change "Made the site faster"\n    to "Cut load time by half". The job asks' in text
     assert text.endswith("Before sending:\n[ ] Apply at https://example.com/1\n"
                          "[ ] Fill in the [To fill in: ...] parts")  # fmt: skip
 

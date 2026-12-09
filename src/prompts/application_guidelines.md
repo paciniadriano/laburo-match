@@ -40,13 +40,6 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 - Only questions the posting itself asks the candidate. Each answer: the direct answer in the first sentence, 2 to 4 sentences in all, under the same truth rules.
 - What the evidence cannot answer (salary expectations, work authorization, visa or sponsorship, location, start date, notice period, references) is left as "[To fill in: what is asked]". Never guess it.
 
-### CV suggestions for this job: at most {max_cv_suggestions}
-
-- Only rewords (`reword`): a CV line rewritten so it shows what this job values, preferring what sets the candidate apart for it (something the job lists as a plus that the line proves). Never suggest adding a skill or a technology: code lists those apart, from what the user told and from the posting's words the CV never writes.
-- Each suggestion gives the CV line it refers to, copied exactly as the CV writes it, the proposed text in the CV's language, the job requirement it answers, and its evidence. The requirement is one that this very line shows: a portal migration is a proof of leading a project, not of SOLID principles.
-- A reword uses only the facts the line or its evidence states: it makes one clearer, puts first the part the job asks for, or uses the posting's name for the same thing ("JS" becomes "JavaScript"). It never adds a skill, a number or a scope the item does not state.
-- No general CV advice: the general CV review covers it.
-
 ## 4. Default style
 
 - Concrete over adjectives: what was built, for whom, with what, and with what result, when the evidence states one.
@@ -56,7 +49,7 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 
 ## 5. Languages
 
-- The letter and the answers are written in the posting's language; the CV suggestions in the CV's language. Quotes from the CV stay exactly as written.
+- The letter and the answers are written in the posting's language. Quotes from the CV stay exactly as written.
 - English: "Hello," or "Hello <Company> team,"; sign-off "Best regards,".
 - Spanish: neutral Spanish with no regional slang, addressing the team ("ustedes"). "Hola," or "Hola, equipo de <Company>:"; formal: "Estimado equipo de <Company>:". Sign-off "Saludos," or "Saludos cordiales,".
 - Portuguese (Brazil): "Olá," or "Olá, equipe da <Company>,"; sign-off "Atenciosamente," or, in a relaxed posting, "Abraços,".

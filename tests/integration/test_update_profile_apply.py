@@ -115,7 +115,7 @@ async def test_applying_saves_fields_and_evidence_and_bumps_the_version(
     )
 
 
-async def test_an_ended_job_gets_its_period_closed(
+async def test_an_ended_job_gets_its_period_closed_and_the_cv_update_said(
     session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
 ):
     with clock.freeze(NOW):
@@ -125,11 +125,16 @@ async def test_an_ended_job_gets_its_period_closed(
             fake_llm,
             make_diff(jobs_ended=[JobEnded(label="E1", last_month="2025-12")]),
         )
-        await apply_profile_change_tool(session, user_id, change_id)
+        result = await apply_profile_change_tool(session, user_id, change_id)
 
     nimbus = await _row(session, user_id, "E1")
     assert nimbus.periods == [["2022-03-01", "2026-01-01"]]  # through Dec 2025
     assert nimbus.counted_until is None
+    assert result.cv_updates == [
+        f'"{nimbus.name}": you told me it ended in 2025-12. If your CV still says it is '
+        "ongoing, write the end date."
+    ]
+    assert "cv_updates" in result.next_step_hint
 
 
 async def test_a_study_outcome_is_saved_and_changes_the_items_hash(

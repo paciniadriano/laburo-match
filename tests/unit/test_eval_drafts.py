@@ -54,9 +54,7 @@ def _links(messages) -> AtomLinking:
 
 
 def _draft(*sentences: Sentence) -> DraftContent:
-    return DraftContent(
-        letter=[Paragraph(sentences=list(sentences))], answers=[], cv_suggestions=[], summary=[]
-    )
+    return DraftContent(letter=[Paragraph(sentences=list(sentences))], answers=[], summary=[])
 
 
 @pytest.fixture(autouse=True)

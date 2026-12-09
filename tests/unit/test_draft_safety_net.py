@@ -3,17 +3,11 @@ and nothing else is."""
 
 from src.app.drafting.checks import CheckFailure, Place
 from src.app.drafting.safety_net import apply_safety_net
-from src.models.drafting import Answer, CvSuggestion, DraftContent, Paragraph, Sentence
+from src.models.drafting import Answer, DraftContent, Paragraph, Sentence
 
 
 def _s(text: str, *ids: str) -> Sentence:
     return Sentence(text=text, evidence_ids=list(ids), gap="")
-
-
-def _suggestion(proposed: str) -> CvSuggestion:
-    return CvSuggestion(
-        kind="reword", cv_quote=proposed, proposed=proposed, reason="React", evidence_ids=[]
-    )
 
 
 DRAFT = DraftContent(
@@ -26,7 +20,6 @@ DRAFT = DraftContent(
         Answer(question="Why us?", sentences=[_s("You ship to 50 countries.")]),
         Answer(question="Your salary?", sentences=[_s("USD 4000.")]),
     ],
-    cv_suggestions=[_suggestion(f"Line {n} (E2)") for n in range(1, 8)],
     summary=["Checkout"],
 )
 
@@ -40,7 +33,6 @@ def test_only_what_still_fails_a_truthfulness_rule_is_deleted():
         _fail("years_overstated", Place("letter", 2, 2)),
         _fail("uncited_names_evidence", Place("letter", 3, 1)),
         _fail("salary_mentioned", Place("answer", 2, 1)),
-        _fail("cv_quote_not_found", Place("suggestion", 1)),
         _fail("letter_too_long", Place("letter")),  # form: kept for the eval
     ]
 
@@ -52,7 +44,6 @@ def test_only_what_still_fails_a_truthfulness_rule_is_deleted():
         "years_overstated",
         "uncited_names_evidence",
         "salary_mentioned",
-        "cv_quote_not_found",
     ]
 
 
@@ -64,13 +55,6 @@ def test_an_answer_left_empty_is_the_users_to_write():
         "Why us?": ["You ship to 50 countries."],
         "Your salary?": ["[To fill in: Your salary?]"],
     }
-
-
-def test_suggestions_lose_failing_ones_first_then_are_trimmed_without_labels():
-    result = apply_safety_net(DRAFT, [_fail("unknown_evidence", Place("suggestion", 2))])
-
-    proposed = [s.proposed for s in result.draft.cv_suggestions]
-    assert proposed == ["Line 1", "Line 3", "Line 4", "Line 5", "Line 6"]
 
 
 def test_a_draft_with_no_failures_comes_back_whole():

@@ -7,7 +7,7 @@ from typing import Any
 from src.app.drafting.checks import _mentions, check_draft, language_of
 from src.app.drafting.inputs import draft_context
 from src.db.models import Evidence, Job
-from src.models.drafting import Answer, CvSuggestion, DraftContent, Paragraph, Sentence
+from src.models.drafting import Answer, DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel
 from src.models.profile import WritingStyle
 from tests.factories import make_requirement
@@ -74,7 +74,6 @@ def _draft(*sentences: Sentence, **parts: Any) -> DraftContent:
     return DraftContent(
         letter=letter,
         answers=parts.get("answers", []),
-        cv_suggestions=parts.get("suggestions", []),
         summary=[],
     )
 
@@ -339,40 +338,10 @@ def test_only_two_sentences_without_evidence_may_talk_about_the_jobs_stack():
     assert [(f.rule, f.place.sentence) for f in failures] == [("too_many_job_sentences", 3)]
 
 
-# --- CV suggestions ---------------------------------------------------------------------------
-
-
-def _suggestion(kind: str, quote: str, proposed: str, *ids: str) -> CvSuggestion:
-    return CvSuggestion(
-        kind=kind,  # pyright: ignore[reportArgumentType]
-        cv_quote=quote,
-        proposed=proposed,
-        reason="React",
-        evidence_ids=list(ids),
-    )
-
-
-def test_a_suggestion_rewords_a_real_cv_line_without_adding_facts():
-    good = _suggestion(
-        "reword",
-        "Built the checkout used by 10,000 merchants in React",
-        "Built in React the checkout 10,000 merchants pay through",
-        "E1",
-    )
-    invented_line = _suggestion("reword", "Led a team of 8", "Led a team of 8", "E1")
-    added_skill = _suggestion(
-        "reword", "Skills: React, Docker (basic)", "Skills: React, Kubernetes", "E2"
-    )
-
-    assert _rules(_draft(suggestions=[good])) == set()
-    assert "cv_quote_not_found" in _rules(_draft(suggestions=[invented_line]))
-    assert "unsupported_name" in _rules(_draft(suggestions=[added_skill]))
-
-
 # --- form -------------------------------------------------------------------------------------
 
 
-def test_length_language_and_number_of_suggestions():
+def test_length_and_language():
     long_letter = _draft(_s("React " * 181))
     assert "letter_too_long" in _rules(long_letter)
     assert "letter_too_long" in _rules(_draft(_s("React " * 121)), WritingStyle(length="short"))
@@ -380,9 +349,6 @@ def test_length_language_and_number_of_suggestions():
     assert "letter_too_long" in _rules(_draft(_s("React " * 251)), WritingStyle(length="long"))
     spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
     assert "wrong_language" in _rules(spanish)  # the posting is in English
-    line = "Built the checkout used by 10,000 merchants in React"
-    six = [_suggestion("reword", line, line, "E1")] * 6
-    assert "too_many_suggestions" in _rules(_draft(suggestions=six))
 
 
 def test_the_language_is_told_only_when_the_text_says_it_clearly():

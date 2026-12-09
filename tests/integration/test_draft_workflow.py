@@ -49,9 +49,7 @@ OVERSTATED = Sentence(text="I have 7 years of React.", evidence_ids=["E1"], gap=
 
 
 def _draft(*sentences: Sentence) -> DraftContent:
-    return DraftContent(
-        letter=[Paragraph(sentences=list(sentences))], answers=[], cv_suggestions=[], summary=[]
-    )
+    return DraftContent(letter=[Paragraph(sentences=list(sentences))], answers=[], summary=[])
 
 
 OVERSTATED_AGAIN = Sentence(text="I have 9 years of React.", evidence_ids=["E1"], gap="")
