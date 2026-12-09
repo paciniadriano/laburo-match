@@ -171,10 +171,12 @@ def _years_rule(
     """Years have one source, so a draft never states more than the card shows.
 
     A sentence about something the job asks years of (named in it, or in the question it
-    answers) may state at most the years `level_job` counted for it; about a technology of the
-    candidate's that no requirement counts, none (a skill has no years of its own, and the jobs
-    it was used at may have been spent mostly on other things); about experience in general,
-    the union of the cited jobs' periods.
+    answers) may state at most the years `level_job` counted for it, and never more years of a
+    technology of the candidate's than the jobs the profile says it was used at add up to (a
+    requirement such as "web applications with React" counts every web job, React or not);
+    about a technology no requirement counts, none (a skill has no years of its own, and the
+    jobs it was used at may have been spent mostly on other things); about experience in
+    general, the union of the cited jobs' periods.
     """
     stated = [
         (match.group(0), float(match.group(1).replace(",", ".")))
@@ -196,6 +198,15 @@ def _years_rule(
             if limit is not None
             else (f"no years are shown for {', '.join(named)}; leave the years out")
         )
+        for skill in skills:  # a cap, never a grant: the jobs it was used at
+            used = _years_used(skill, context)
+            if limit is not None and (used is None or used < limit):
+                limit = used
+                why = (
+                    f"{skill} was used at jobs adding up to {used}"
+                    if used is not None
+                    else (f"no dated job shows where {skill} was used; leave the years out")
+                )
     elif skills:
         limit, why = None, f"no years are counted for {', '.join(skills)}; leave the years out"
     else:
@@ -207,6 +218,13 @@ def _years_rule(
         for words, years in stated
         if limit is None or years > limit
     ]
+
+
+def _years_used(skill: str, context: DraftContext) -> float | None:
+    """The union of the dated jobs a skill rests on (`based_on`), as the model sees years."""
+    item = next(e for e in context.evidence.values() if e.name == skill)
+    intervals = [i for label in item.based_on or [] for i in context.job_intervals.get(label, [])]
+    return math.floor(union_years(intervals) * 10) / 10 if intervals else None
 
 
 def _shared_rules(
@@ -289,11 +307,12 @@ def _names_supported(
 
 
 def _uncited_names(text: str, place: Place, context: DraftContext) -> list[CheckFailure]:
-    """A sentence that cites nothing may name what the job asks, never the candidate's skills."""
+    """A sentence that cites nothing may name what the job asks (its title included), never the
+    candidate's skills."""
     atoms = {fold(atom) for atom in context.atoms}
     named = [
         name
-        for name in _mentions(text, _known_names(context))
+        for name in _mentions(text, [*_known_names(context), context.title])
         if name in _skill_names(context) and fold(name) not in atoms
     ]
     if not named:

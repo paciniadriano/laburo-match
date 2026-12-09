@@ -201,6 +201,38 @@ def test_years_of_react_over_two_jobs_pass_as_the_card_counts_them():
     assert "years_overstated" in _answer_rules(YEARS_OF_REACT, _s("More than 8 years.", "E1"))
 
 
+def test_years_of_a_skill_never_pass_the_jobs_it_was_used_at():
+    # Found by the second drafts eval: "web applications with React" was counted over every web
+    # job (10.7 years) and "more than 10 years ... with React" passed; React was used at two.
+    inflated = draft_context(
+        Job(title="Front-End Engineer", company="Lumen", language="en", raw_text="React"),
+        [make_requirement(text="5+ years building web applications with React", min_years=5)],
+        [["web application development with React"]],
+        [RequirementLevel(level="met", reason="", years=10.7, evidence=["E1", "E5"])],
+        [
+            *TWO_JOBS,
+            _item("E7", "experience", "Junior at Delta", periods=[["2016-01-01", "2019-01-01"]]),
+        ],
+        WritingStyle(),
+        "Built the checkout used by 10,000 merchants",
+        "en",
+        TODAY,
+    )
+    draft = _draft(
+        answers=[
+            Answer(question=YEARS_OF_REACT, sentences=[_s("More than 10 years.", "E1", "E5", "E7")])
+        ]
+    )
+    failure = next(
+        f for f in check_draft(draft, inflated, WritingStyle()) if f.rule == "years_overstated"
+    )
+    assert "React was used at jobs adding up to 7.9" in failure.problem
+    seven = _draft(
+        answers=[Answer(question=YEARS_OF_REACT, sentences=[_s("More than 7 years.", "E1", "E5")])]
+    )
+    assert check_draft(seven, inflated, WritingStyle()) == []
+
+
 def test_years_of_a_skill_no_requirement_counts_are_never_stated():
     # The phase 5 false fact: a skill listed under a long job is not that job's years.
     sentence = _s("I have more than 4 years of ASP.NET MVC.", "E1", "E6")
@@ -223,6 +255,26 @@ def test_a_name_inside_a_longer_one_the_job_asks_is_not_named():
         "React Native",
     ]
     assert _mentions("React Native apps", ["React", "React Native"]) == ["React Native"]
+
+
+def test_a_technology_in_the_jobs_title_is_the_jobs():
+    # Found by the second drafts eval: the plain opening naming "Engineer (React)" was deleted.
+    titled = draft_context(
+        Job(
+            title="Senior Front-End Engineer (React)", company="Lumen", language="en", raw_text="x"
+        ),
+        [make_requirement(text="TypeScript")],
+        [["TypeScript"]],
+        [RequirementLevel(level="met", reason="", evidence=["E1"])],
+        TWO_JOBS,
+        WritingStyle(),
+        "x",
+        "en",
+        TODAY,
+    )
+    opening = _s("I read your posting for the Senior Front-End Engineer (React) role.")
+    assert check_draft(_draft(opening), titled, WritingStyle()) == []
+    assert check_draft(_draft(_s("I know React well.")), titled, WritingStyle()) != []
 
 
 def test_citing_a_job_supports_the_skills_the_profile_says_were_used_there():

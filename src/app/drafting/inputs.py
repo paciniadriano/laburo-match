@@ -48,6 +48,7 @@ class DraftContext:
     cv_language: str
     cv_text: str
     posting_text: str  # with the job's title and company: where a job sentence's facts come from
+    title: str  # the job's title: a technology inside it ("Engineer (React)") is the job's
 
 
 def shown_years(item: Evidence, today: date) -> float | None:
@@ -105,6 +106,7 @@ def draft_context(
         cv_language=cv_language,
         cv_text=cv_text,
         posting_text="\n".join([job.title, job.company or "", job.raw_text]),
+        title=job.title,
     )
 
 
