@@ -42,9 +42,6 @@ class Levelled:
     # The split's atoms of each requirement, in the same order; [] for one never split
     # (languages, studies, soft skills): what a draft names when it talks about the job.
     atoms: list[list[str]]
-    # Each requirement's combinator ("all" or "any"; "" when never split): only in an "all"
-    # requirement does a part that is not missing mean that part is met.
-    combinators: list[str]
     llm_calls: int
     usage: Usage
 
@@ -69,10 +66,6 @@ async def level_job(
         levels=level_requirements(requirements, groups, links, evidence, today),
         atoms=[
             groups[key].atoms if (key := requirement_key(index)) in groups else []
-            for index in range(len(requirements))
-        ],
-        combinators=[
-            groups[key].combinator if (key := requirement_key(index)) in groups else ""
             for index in range(len(requirements))
         ],
         llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),

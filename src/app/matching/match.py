@@ -55,6 +55,7 @@ def level_requirements(
         parts = {
             "missing": missing_parts(group, atoms),
             "listed_only": listed_only_parts(group, atoms),
+            "cv_shown": cv_shown_parts(group, atoms, by_label),
         }
         levels.append(level.model_copy(update=parts))
     return levels
@@ -86,6 +87,21 @@ def listed_only_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> li
         for atom, level in zip(group.atoms, atoms, strict=True)
         if level.reason == "listed_without_level"
     ]
+
+
+def cv_shown_parts(
+    group: AtomGroup, atoms: Sequence[RequirementLevel], by_label: Mapping[str, Evidence]
+) -> dict[str, list[str]]:
+    """Each atom an item read from the CV shows, with its labels. Per atom, so in "React or
+    Vue" only the one the CV shows is here; a basic item shows nothing."""
+    shown: dict[str, list[str]] = {}
+    for atom, level in zip(group.atoms, atoms, strict=True):
+        if level.reason == "weak_mention":
+            continue
+        labels = [label for label in level.evidence if by_label[label].source == "cv"]
+        if labels:
+            shown[atom] = labels
+    return shown
 
 
 def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:

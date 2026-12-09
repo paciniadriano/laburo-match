@@ -1,12 +1,12 @@
 """The general CV review and its per-job view: what the user told comes with their own words and
-a count of the open jobs asking for it; a term the postings write for something the user meets
-and the CV never writes, and a listed-only skill, only above the common gaps' threshold; told
-items first, at most MAX_CV_REVIEW_ITEMS."""
+a count of the open jobs asking for it; a listed-only skill only above the common gaps'
+threshold; told items first, at most MAX_CV_REVIEW_ITEMS. For one job, the posting's names for
+parts the CV shows but never writes."""
 
 from typing import Any
 
 from src.app.matching.split import atom_key
-from src.app.profile.cv_review import AskedPart, cv_review, told_additions, unnamed_terms
+from src.app.profile.cv_review import ShownPart, cv_review, told_additions, unwritten_terms
 from src.config.constants import MAX_CV_REVIEW_ITEMS
 from src.db.models import Evidence
 from src.models.matching import Gap
@@ -93,48 +93,38 @@ def test_one_jobs_additions_are_what_the_user_told_that_it_asks_for():
     assert [(a.name, a.named_in_cv) for a in additions] == [("Python", True)]
 
 
-POSTING = "We use TypeScript, JavaScript and Node.js. Nice to have: GraphQL. React or Vue."
+POSTING = "We use TypeScript, JavaScript, Node.js and Java. Nice to have: GraphQL. Code reviews."
 WRITES_TS = "Built a component library in TypeScript at Nimbus."
 
 
-def _part(*atoms: str, all_needed: bool = True, unmet: tuple[str, ...] = (), required="required"):
-    return AskedPart(atoms, all_needed, _keys(*unmet), required)
+def _shown(term: str, required: str = "required") -> ShownPart:
+    return ShownPart(term, ["Front-End Developer at Nimbus"], required)
 
 
-def test_a_term_the_posting_writes_for_what_the_user_meets_is_suggested_when_the_cv_lacks_it():
+def test_a_name_the_cv_shows_and_never_writes_is_a_word_to_add_the_most_needed_first():
     parts = [
-        _part("TypeScript"),  # the CV writes it
-        _part("GraphQL", required="nice_to_have"),
-        _part("NodeJS"),  # the posting writes "Node.js": one term
-        _part("JavaScript"),
+        _shown("TypeScript"),  # the CV writes it
+        _shown("GraphQL", "nice_to_have"),
+        _shown("NodeJS"),  # the posting writes "Node.js": one term
+        _shown("JavaScript"),
+        _shown("JavaScript", "nice_to_have"),  # asked twice: its most needed form counts
     ]
 
-    assert unnamed_terms(parts, POSTING, WRITES_TS) == ["NodeJS", "JavaScript", "GraphQL"]
+    terms = unwritten_terms(parts, POSTING, WRITES_TS)
+
+    assert [(t.term, t.required) for t in terms] == [
+        ("NodeJS", "required"),
+        ("JavaScript", "required"),
+        ("GraphQL", "nice_to_have"),
+    ]
+    assert terms[0].shown_by == ["Front-End Developer at Nimbus"]
 
 
-def test_no_term_is_suggested_for_what_the_user_lacks_or_may_not_have_used():
+def test_an_activity_a_name_the_posting_never_writes_and_a_shorter_name_are_not_words_to_add():
     parts = [
-        _part("JavaScript", unmet=("JavaScript",)),  # missing, or only listed
-        _part("React", "Vue", all_needed=False),  # met through one of them, unknown which
-        _part("Kubernetes"),  # the posting never writes it
-        _part("Java"),  # "Java" is not in "JavaScript"
+        _shown("code reviews"),  # an activity: every job shows it
+        _shown("Kubernetes"),  # the posting never writes it
+        _shown("Jav"),  # "Jav" is not in "Java" nor in "JavaScript"
     ]
 
-    assert unnamed_terms(parts, POSTING, WRITES_TS) == []
-
-
-def test_a_term_enough_open_jobs_write_comes_after_told_items():
-    # 40 jobs: the threshold is max(2, 5 % of 40) = 2.
-    unnamed = [["JavaScript"], ["javascript", "GraphQL"], ["GraphQL"], ["Spring Boot"]] + [[]] * 36
-    gaps = [[_listed("HTML")], [_listed("HTML")]] + [[]] * 38
-    keys = [_keys("Spring Boot")] * 2 + [set()] * 38
-
-    review = cv_review([SPRING], CV, gaps, keys, unnamed)
-
-    assert [(r.kind, r.item, r.asked_in) for r in review] == [
-        ("told_missing", "Spring Boot", 2),  # told: never a term as well
-        ("unnamed", "JavaScript", 2),
-        ("unnamed", "GraphQL", 2),
-        ("listed_only", "HTML", 2),
-    ]
-    assert 'your CV never writes "JavaScript"' in review[1].advice
+    assert unwritten_terms(parts, POSTING, WRITES_TS) == []

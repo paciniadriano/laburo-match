@@ -49,6 +49,5 @@ async def load_draft_inputs(
         await active_cv_text(session, user_id),
         reading.cv_language if reading else "",
         today,
-        levelled.combinators,
     )
     return DraftInputs(context, style, extracted.facts.apply_email)

@@ -40,18 +40,18 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
     )
 
 
-def additions_of(context: DraftContext) -> list[dict[str, str]]:
-    """What the user told that this job asks for, then the terms the CV never writes, kept
-    with the draft as JSON. A term the user told about is already the first kind."""
+def additions_of(context: DraftContext) -> list[dict[str, Any]]:
+    """What the user told that this job asks for, then the names the CV shows but never
+    writes, kept with the draft as JSON. A name the user told about is already the first kind."""
     keys = {atom_key(atom) for atom in context.atoms}
     told = told_additions(keys, context.evidence.values(), context.cv_text)
     told_keys = {atom_key(item.name) for item in told}
     return [
         *({"kind": "add", "name": item.name, "told": item.words} for item in told),
         *(
-            {"kind": "term", "name": term, "told": ""}
-            for term in context.unnamed
-            if atom_key(term) not in told_keys
+            {"kind": "term", "name": part.term, "told": "", "shown_by": list(part.shown_by)}
+            for part in context.unwritten
+            if atom_key(part.term) not in told_keys
         ),
     ]
 
@@ -64,6 +64,7 @@ def _additions(stored: dict[str, Any]) -> list[CvSuggestionOut]:
             proposed=addition["name"],
             reason="This job asks for it",
             told=addition["told"],
+            shown_by=addition.get("shown_by", []),
         )
         for addition in stored.get("additions", [])
     ]

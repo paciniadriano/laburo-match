@@ -142,6 +142,35 @@ def test_parts_the_cv_only_lists_at_a_level_asked_are_what_the_user_can_be_asked
     assert levels[0].level == "partial" and levels[0].missing == []
 
 
+def test_parts_an_item_read_from_the_cv_shows_carry_its_labels():
+    """A front-end job read from the CV shows JavaScript; in "Vue or Svelte" only the one
+    linked; a basic item, an item the user told and a related one show nothing."""
+    front_end = _evidence("E7", "experience", source="cv")
+    basic = _evidence("E8", source="user", strength="weak")
+    told = _evidence("E9", source="user")
+    requirements = [
+        make_requirement(text="JavaScript and Docker"),
+        make_requirement(text="Vue or Svelte"),
+        make_requirement(text="Azure"),
+    ]
+    groups = {
+        "r0": AtomGroup(key="r0", combinator="all", atoms=["JavaScript", "Docker"]),
+        "r1": AtomGroup(key="r1", combinator="any", atoms=["Vue", "Svelte"]),
+        "r2": AtomGroup(key="r2", combinator="all", atoms=["Azure"]),
+    }
+    links = {
+        "javascript": [EvidenceLink(evidence_id="E7", relation="direct")],
+        "docker": [EvidenceLink(evidence_id="E8", relation="direct")],
+        "vue": [EvidenceLink(evidence_id="E7", relation="direct")],
+        "svelte": [EvidenceLink(evidence_id="E7", relation="related")],
+        "azure": [EvidenceLink(evidence_id="E9", relation="direct")],
+    }
+
+    levels = level_requirements(requirements, groups, links, [front_end, basic, told], TODAY)
+
+    assert [level.cv_shown for level in levels] == [{"JavaScript": ["E7"]}, {"Vue": ["E7"]}, {}]
+
+
 def test_atom_needs_lists_each_atom_once_with_the_most_years_asked():
     requirements = [
         make_requirement(text="React or Vue", min_years=2),

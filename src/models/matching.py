@@ -26,6 +26,11 @@ class RequirementLevel(BaseModel):
     # Parts the CV only lists while the posting asks a level of them ("solid HTML"): where the
     # user used them is what they can be asked, and the answer can make them met.
     listed_only: list[str] = []
+    # Parts an item read from the CV shows (not basic), with that item's labels: the CV backs
+    # them, so a part whose name the CV never writes is a word to add to it ("JavaScript"
+    # shown by a front-end job). Items the user told are left out: they are suggested with
+    # their own words.
+    cv_shown: dict[str, list[str]] = {}
 
 
 class Gap(BaseModel):

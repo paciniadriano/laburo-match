@@ -95,7 +95,7 @@ def test_the_users_own_additions_come_first_and_the_list_keeps_its_cap():
     )
 
 
-def test_terms_the_cv_never_writes_follow_what_the_user_told():
+def test_names_the_cv_shows_but_never_writes_follow_what_the_user_told():
     told = Evidence(
         label="E4",
         kind="skill",
@@ -107,45 +107,53 @@ def test_terms_the_cv_never_writes_follow_what_the_user_told():
         based_on=[],
         active=True,
     )
+    job = Evidence(
+        label="E1",
+        kind="experience",
+        name="Backend Developer at Nimbus",
+        strength="detailed",
+        source="cv",
+        quote="Backend Developer at Nimbus",
+        periods=[],
+        based_on=[],
+        active=True,
+    )
     context = draft_context(
         Job(
             title="Backend Developer",
             company="Acme",
             language="en",
-            raw_text="Spring Boot and Java. Plus: GraphQL. Kafka or RabbitMQ.",
+            raw_text="Spring Boot and Java. Plus: GraphQL.",
         ),
         [
             make_requirement(text="GraphQL", required="nice_to_have"),
             make_requirement(text="Spring Boot and Java"),
-            make_requirement(text="Kafka or RabbitMQ"),
         ],
-        [["GraphQL"], ["Spring Boot", "Java"], ["Kafka", "RabbitMQ"]],
+        [["GraphQL"], ["Spring Boot", "Java"]],
         [
-            RequirementLevel(level="met", reason="", evidence=["E1"]),
-            RequirementLevel(level="met", reason="", evidence=["E1", "E4"]),
-            RequirementLevel(level="met", reason="", evidence=["E1"]),
+            RequirementLevel(level="met", reason="", cv_shown={"GraphQL": ["E1"]}),
+            RequirementLevel(
+                level="met", reason="", cv_shown={"Spring Boot": ["E1"], "Java": ["E1"]}
+            ),
         ],
-        [told],
+        [told, job],
         WritingStyle(),
         "Skills: Python",
         "en",
         date(2026, 12, 9),
-        ["", "all", "any"],
     )
 
+    shown_by = ["Backend Developer at Nimbus"]
     assert additions_of(context) == [
         {"kind": "add", "name": "Spring Boot", "told": "I used it at Nimbus for billing"},
-        {"kind": "term", "name": "Java", "told": ""},  # required first
-        {"kind": "term", "name": "GraphQL", "told": ""},
-    ]  # Kafka or RabbitMQ: which one was used is unknown
-    stored = {"content": DraftContent(letter=[], answers=[], cv_suggestions=[], summary=[])}
-    result = draft_result(
-        Job(title="Backend Developer", company="Acme"),
-        stored | {"additions": additions_of(context)},
-        "hint",
-    )
-    assert [(s.kind, s.proposed) for s in result.cv_suggestions] == [
-        ("add", "Spring Boot"),
-        ("term", "Java"),
-        ("term", "GraphQL"),
+        {"kind": "term", "name": "Java", "told": "", "shown_by": shown_by},  # required first
+        {"kind": "term", "name": "GraphQL", "told": "", "shown_by": shown_by},
+    ]  # Spring Boot is told: never a term as well
+    content = DraftContent(letter=[], answers=[], cv_suggestions=[], summary=[])
+    stored = {"content": content.model_dump(), "additions": additions_of(context)}
+    result = draft_result(Job(title="Backend Developer", company="Acme"), stored, "hint")
+    assert [(s.kind, s.proposed, s.shown_by) for s in result.cv_suggestions] == [
+        ("add", "Spring Boot", []),
+        ("term", "Java", shown_by),
+        ("term", "GraphQL", shown_by),
     ]

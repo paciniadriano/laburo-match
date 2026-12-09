@@ -68,6 +68,7 @@ class CvSuggestionOut(BaseModel):
     proposed: str
     reason: str  # the job requirement it answers
     told: str = ""  # for an addition: what the user said about it
+    shown_by: list[str] = []  # for a term: the CV items that show it without naming it
 
 
 class DraftApplicationResult(BaseModel):

@@ -113,7 +113,8 @@ def _draft(**changes: object) -> DraftApplicationResult:
                             reason="This job asks for it",
                             told="I used it at Nimbus for data imports"),
             CvSuggestionOut(kind="term", cv_line="", proposed="JavaScript",
-                            reason="This job asks for it"),
+                            reason="This job asks for it",
+                            shown_by=["Front-End Developer at Nimbus"]),
             CvSuggestionOut(kind="reword", cv_line="Made the site faster",
                             proposed="Cut load time by half", reason="Performance"),
         ],
@@ -130,8 +131,8 @@ def test_a_draft_prints_letter_answers_suggestions_and_checklist_as_returned():
     assert "Q: Expected salary?\nA: [To fill in: salary]" in text
     assert "- Add Python to your CV, in your own words: the job asks for it. You told me: " in text
     assert (
-        '- Write "JavaScript" in your CV where you used it: the job asks for it, your profile '
-        "shows it, and your CV never writes the word."
+        '- Write "JavaScript" in your CV: the job asks for it, and your CV shows it in '
+        '"Front-End Developer at Nimbus" without naming it.'
     ) in text
     assert '- Change "Made the site faster"\n    to "Cut load time by half". The job asks' in text
     assert text.endswith("Before sending:\n[ ] Apply at https://example.com/1\n"
