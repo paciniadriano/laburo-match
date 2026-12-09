@@ -18,6 +18,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from src.app.matching.split import atom_key
+from src.app.profile.cv_review import AskedPart, unnamed_terms
 from src.app.profile.evidence import intervals_of, years_of
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
@@ -49,6 +51,9 @@ class DraftContext:
     cv_text: str
     posting_text: str  # with the job's title and company: where a job sentence's facts come from
     title: str  # the job's title: a technology inside it ("Engineer (React)") is the job's
+    # The posting's words for parts the user meets that the CV never writes, the most needed
+    # first (`unnamed_terms`): CV suggestions code makes, never the model.
+    unnamed: tuple[str, ...] = ()
 
 
 def shown_years(item: Evidence, today: date) -> float | None:
@@ -71,6 +76,7 @@ def draft_context(
     cv_text: str,
     cv_language: str,
     today: date,
+    combinators: Sequence[str] = (),  # one per requirement ("all", "any", ""); none = unknown
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
     job_years = {
@@ -107,7 +113,27 @@ def draft_context(
         cv_text=cv_text,
         posting_text="\n".join([job.title, job.company or "", job.raw_text]),
         title=job.title,
+        unnamed=tuple(unnamed_terms(_asked_parts(triples, combinators), job.raw_text, cv_text)),
     )
+
+
+def _asked_parts(
+    triples: Sequence[tuple[Requirement, Sequence[str], RequirementLevel]],
+    combinators: Sequence[str],
+) -> list[AskedPart]:
+    """The requirements whose every part is needed: only there does a part that is neither
+    missing nor only listed mean the user has used it. Without combinators, a requirement of
+    several parts is left out, since one of "React or Vue" may be all the user has."""
+    kinds = list(combinators) or [""] * len(triples)
+    return [
+        AskedPart(
+            atoms=names,
+            all_needed=len(names) == 1 or kind == "all",
+            unmet={atom_key(part) for part in (*level.missing, *level.listed_only)},
+            required=requirement.required,
+        )
+        for (requirement, names, level), kind in zip(triples, kinds, strict=True)
+    ]
 
 
 def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:

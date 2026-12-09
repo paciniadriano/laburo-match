@@ -91,8 +91,9 @@ class CvReviewItem(BaseModel):
     """One change to the base CV, counted over the user's open jobs."""
 
     # told_missing: told in conversation, the CV never names it; told_listed: told, the CV only
-    # names it; listed_only: the CV only lists it and many jobs ask a level of it.
-    kind: Literal["told_missing", "told_listed", "listed_only"]
+    # names it; unnamed: the user meets it, many jobs write it and the CV never does;
+    # listed_only: the CV only lists it and many jobs ask a level of it.
+    kind: Literal["told_missing", "told_listed", "unnamed", "listed_only"]
     item: str
     asked_in: int  # open jobs that ask for it
     open_jobs: int

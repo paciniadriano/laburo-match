@@ -1,4 +1,4 @@
-"""A stored draft as the user reads it: plain text, no evidence labels, highlights as they are."""
+"""A stored draft as the user reads it: plain text, no evidence labels, code's additions first."""
 
 from datetime import date
 
@@ -11,7 +11,7 @@ from src.models.profile import WritingStyle
 from tests.factories import make_requirement
 
 
-def test_the_draft_reads_as_plain_text_and_a_highlight_proposes_no_rewrite():
+def test_the_draft_reads_as_plain_text():
     content = DraftContent(
         letter=[
             Paragraph(sentences=[Sentence(text="Hello,", evidence_ids=[], gap="")]),
@@ -24,13 +24,6 @@ def test_the_draft_reads_as_plain_text_and_a_highlight_proposes_no_rewrite():
         ],
         answers=[],
         cv_suggestions=[
-            CvSuggestion(
-                kind="highlight",
-                cv_quote="Mentored 3 juniors; ran code reviews.",
-                proposed="Mentored 3 juniors and ran code reviews.",
-                reason="Mentoring",
-                evidence_ids=["E1"],
-            ),
             CvSuggestion(
                 kind="reword",
                 cv_quote="JS",
@@ -46,9 +39,8 @@ def test_the_draft_reads_as_plain_text_and_a_highlight_proposes_no_rewrite():
     result = draft_result(job, {"content": content.model_dump(), "checklist": ["Apply"]}, "hint")
 
     assert result.letter == "Hello,\n\nI built the checkout. It serves 10,000 merchants."
-    assert [(s.kind, s.proposed) for s in result.cv_suggestions] == [
-        ("highlight", ""),
-        ("reword", "JavaScript"),
+    assert [(s.kind, s.cv_line, s.proposed) for s in result.cv_suggestions] == [
+        ("reword", "JS", "JavaScript")
     ]
     assert result.checklist == ["Apply"] and result.status == "done"
 
@@ -101,3 +93,59 @@ def test_the_users_own_additions_come_first_and_the_list_keeps_its_cap():
         "Spring Boot",
         "I used it at Nimbus for billing",
     )
+
+
+def test_terms_the_cv_never_writes_follow_what_the_user_told():
+    told = Evidence(
+        label="E4",
+        kind="skill",
+        name="Spring Boot",
+        strength="detailed",
+        source="user",
+        quote="I used it at Nimbus for billing",
+        periods=[],
+        based_on=[],
+        active=True,
+    )
+    context = draft_context(
+        Job(
+            title="Backend Developer",
+            company="Acme",
+            language="en",
+            raw_text="Spring Boot and Java. Plus: GraphQL. Kafka or RabbitMQ.",
+        ),
+        [
+            make_requirement(text="GraphQL", required="nice_to_have"),
+            make_requirement(text="Spring Boot and Java"),
+            make_requirement(text="Kafka or RabbitMQ"),
+        ],
+        [["GraphQL"], ["Spring Boot", "Java"], ["Kafka", "RabbitMQ"]],
+        [
+            RequirementLevel(level="met", reason="", evidence=["E1"]),
+            RequirementLevel(level="met", reason="", evidence=["E1", "E4"]),
+            RequirementLevel(level="met", reason="", evidence=["E1"]),
+        ],
+        [told],
+        WritingStyle(),
+        "Skills: Python",
+        "en",
+        date(2026, 12, 9),
+        ["", "all", "any"],
+    )
+
+    assert additions_of(context) == [
+        {"kind": "add", "name": "Spring Boot", "told": "I used it at Nimbus for billing"},
+        {"kind": "term", "name": "Java", "told": ""},  # required first
+        {"kind": "term", "name": "GraphQL", "told": ""},
+    ]  # Kafka or RabbitMQ: which one was used is unknown
+    stored = {"content": DraftContent(letter=[], answers=[], cv_suggestions=[], summary=[])}
+    result = draft_result(
+        Job(title="Backend Developer", company="Acme"),
+        stored | {"additions": additions_of(context)},
+        "hint",
+    )
+    assert [(s.kind, s.proposed) for s in result.cv_suggestions] == [
+        ("add", "Spring Boot"),
+        ("term", "Java"),
+        ("term", "GraphQL"),
+    ]

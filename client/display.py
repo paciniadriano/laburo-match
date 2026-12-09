@@ -92,20 +92,19 @@ def format_listing(result: ListJobsResult) -> str:
 
 
 def format_suggestion(suggestion: CvSuggestionOut) -> str:
-    """An addition is the user's to write from their own words; a highlight moves a line to the
-    top of its section without changing it; a reword changes it. Each says which requirement
-    of the job it answers."""
+    """An addition is the user's to write from their own words; a term is a word the posting
+    writes for something the profile shows; a reword changes a line. Each says why."""
     if suggestion.kind == "add":
         return (
             f"- Add {suggestion.proposed} to your CV, in your own words: the job asks for it. "
             f'You told me: "{suggestion.told}"'
         )
-    asks = f"The job asks for: {suggestion.reason}"
-    if suggestion.kind == "highlight":
+    if suggestion.kind == "term":
         return (
-            f"- Move this line to the top of its section, without changing it: "
-            f'"{suggestion.cv_line}". {asks}'
+            f'- Write "{suggestion.proposed}" in your CV where you used it: the job asks for it, '
+            "your profile shows it, and your CV never writes the word."
         )
+    asks = f"The job asks for: {suggestion.reason}"
     return f'- Change "{suggestion.cv_line}"\n    to "{suggestion.proposed}". {asks}'
 
 

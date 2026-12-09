@@ -21,7 +21,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import llm
-from src.app.jobs.extraction import Extracted, posting_text
+from src.app.jobs.extraction import Extracted, extraction_version, posting_text
 from src.config.settings import get_settings
 from src.db.models import Job, JobExtraction
 from src.db.session import release_connection
@@ -176,3 +176,25 @@ async def stored_atom_keys(session: AsyncSession, job_ids: Sequence[UUID]) -> di
         for group in RequirementSplit.model_validate(split).groups:
             keys[job_id].update(atom_key(atom) for atom in group.atoms)
     return keys
+
+
+async def current_splits(session: AsyncSession, jobs: Sequence[Job]) -> dict[UUID, list[AtomGroup]]:
+    """Each job's split made with today's extraction and split setup, the one its current
+    verdict was levelled with; a job without one is left out, never read from an older split
+    whose parts the verdict's gaps may not name."""
+    by_id = {job.id: job for job in jobs}
+    rows = await session.execute(
+        select(JobExtraction).where(
+            JobExtraction.job_id.in_(by_id),
+            JobExtraction.version_hash == extraction_version(),
+            JobExtraction.split_version_hash == version_hash(REQUIREMENT_SPLIT, get_settings()),
+            JobExtraction.status == "ok",
+            JobExtraction.split.is_not(None),
+        )
+    )
+    splits: dict[UUID, list[AtomGroup]] = {}
+    for row in rows.scalars():
+        job = by_id[row.job_id]
+        if row.content_hash == job.content_hash and row.chars_read == len(posting_text(job)):
+            splits[job.id] = RequirementSplit.model_validate(row.split).groups
+    return splits

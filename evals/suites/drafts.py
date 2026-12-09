@@ -119,12 +119,20 @@ async def one_run(
         requirements = posting.requirements.requirements
         job_groups = groups[posting.name]
         levels = level_requirements(requirements, job_groups, links, evidence, today)
-        atoms = [
-            job_groups[key].atoms if (key := requirement_key(index)) in job_groups else []
-            for index in range(len(requirements))
-        ]
+        keys = [requirement_key(index) for index in range(len(requirements))]
+        atoms = [job_groups[key].atoms if key in job_groups else [] for key in keys]
+        combinators = [job_groups[key].combinator if key in job_groups else "" for key in keys]
         context = draft_context(
-            posting.job, requirements, atoms, levels, evidence, STYLE, cv_text, cv_language, today
+            posting.job,
+            requirements,
+            atoms,
+            levels,
+            evidence,
+            STYLE,
+            cv_text,
+            cv_language,
+            today,
+            combinators,
         )
         outcome = await write_draft(posting.name, number, context)
         return outcome, render(posting, levels, outcome)

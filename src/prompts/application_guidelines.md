@@ -42,9 +42,9 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 
 ### CV suggestions for this job: at most {max_cv_suggestions}
 
-- Only what matters for this job: a line to put first (`highlight`) or a line to reword with the posting's term for the same thing (`reword`). Never suggest adding something the CV does not say: additions are listed apart, from what the user told.
+- Only rewords (`reword`): a CV line rewritten so it shows what this job values, preferring what sets the candidate apart for it (something the job lists as a plus that the line proves). Never suggest adding a skill or a technology: code lists those apart, from what the user told and from the posting's words the CV never writes.
 - Each suggestion gives the CV line it refers to, copied exactly as the CV writes it, the proposed text in the CV's language, the job requirement it answers, and its evidence. The requirement is one that this very line shows: a portal migration is a proof of leading a project, not of SOLID principles.
-- A reword makes a real fact clearer or uses the posting's name for the same thing ("JS" becomes "JavaScript"). It never adds a skill, a number or a scope the item does not state.
+- A reword uses only the facts the line or its evidence states: it makes one clearer, puts first the part the job asks for, or uses the posting's name for the same thing ("JS" becomes "JavaScript"). It never adds a skill, a number or a scope the item does not state.
 - No general CV advice: the general CV review covers it.
 
 ## 4. Default style

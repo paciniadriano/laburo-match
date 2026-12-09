@@ -17,7 +17,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.db.models import Evidence, RunJob, SearchRun, User
 from src.llm import use_backend
-from src.models.atom_linking import AtomAnswer, AtomLinking
+from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.requirement_split import AtomGroup, RequirementSplit
 from src.tools.build_profile import build_profile_tool
 from tests.factories import make_facts, make_requirement, make_restriction, queue_run
@@ -26,15 +26,14 @@ from tests.fakes.latam_llm import LATAM_BODY
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 Sessions = async_sessionmaker[AsyncSession]
-FACTS = make_facts(
-    restrictions=[make_restriction()], requirements=[make_requirement(text="Kubernetes")]
-)
 TOLD = "Deployed our services on Kubernetes at Nimbus"
 
 
-async def _two_open_jobs(sessions: Sessions) -> tuple[UUID, list[UUID], str]:
-    """(user_id, job ids, the current screening hash): two jobs asking for Kubernetes, judged
-    after the user told they used it."""
+async def _two_open_jobs(
+    sessions: Sessions, atom: str = "Kubernetes", linked: bool = False
+) -> tuple[UUID, list[UUID], str]:
+    """(user_id, job ids, the current screening hash): two jobs asking for `atom` (Kubernetes),
+    judged after the user told they used Kubernetes; `linked` links the atom to it."""
     user_id, run_id = await queue_run(sessions, 2, lambda n: LATAM_BODY)
     async with sessions() as session:
         session.add(
@@ -58,10 +57,14 @@ async def _two_open_jobs(sessions: Sessions) -> tuple[UUID, list[UUID], str]:
             )
         )
     fake = FakeLLM()
-    fake.script("job_extraction", FACTS, FACTS)
-    split = RequirementSplit(groups=[AtomGroup(key="r0", combinator="all", atoms=["Kubernetes"])])
+    facts = make_facts(
+        restrictions=[make_restriction()], requirements=[make_requirement(text=atom)]
+    )
+    fake.script("job_extraction", facts, facts)
+    split = RequirementSplit(groups=[AtomGroup(key="r0", combinator="all", atoms=[atom])])
     fake.script("requirement_split", split, split)
-    fake.script("requirement_linking", AtomLinking(results=[AtomAnswer(atom_id="a1", links=[])]))
+    links = [EvidenceLink(evidence_id="E90", relation="direct")] if linked else []
+    fake.script("requirement_linking", AtomLinking(results=[AtomAnswer(atom_id="a1", links=links)]))
     current = screening_hash(judging)
     with use_backend(fake):
         await screen_round(
@@ -132,3 +135,18 @@ async def test_build_profile_shows_the_review(committed_sessions: Sessions):
 
     assert [(r.item, r.asked_in, r.open_jobs) for r in result.cv_review] == [("Kubernetes", 2, 2)]
     assert "cv_review" in result.next_step_hint
+
+
+async def test_a_term_both_postings_write_and_the_cv_never_does_is_suggested(
+    committed_sessions: Sessions,
+):
+    """The postings write "user interfaces", which the user meets (linked to their Kubernetes
+    item, for the test) and which the CV, absent here, never writes."""
+    user_id, _, _ = await _two_open_jobs(committed_sessions, "user interfaces", linked=True)
+
+    async with committed_sessions() as session:
+        review = await load_cv_review(session, user_id)
+
+    assert [(r.kind, r.item, r.asked_in, r.open_jobs) for r in review] == [
+        ("unnamed", "user interfaces", 2, 2)
+    ]

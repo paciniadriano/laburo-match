@@ -1,7 +1,8 @@
 """A stored draft as the user reads it: plain text, without the evidence labels code checks.
 
 Its CV suggestions start with the additions code found (what the user told that this job asks
-for, in their words), then the model's highlights and rewords, at most MAX_CV_SUGGESTIONS.
+for, in their words, then the posting's words for what they meet that the CV never writes),
+then the model's rewords, at most MAX_CV_SUGGESTIONS.
 """
 
 from typing import Any
@@ -40,16 +41,25 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
 
 
 def additions_of(context: DraftContext) -> list[dict[str, str]]:
-    """What the user told that this job asks for, kept with the draft as JSON."""
+    """What the user told that this job asks for, then the terms the CV never writes, kept
+    with the draft as JSON. A term the user told about is already the first kind."""
     keys = {atom_key(atom) for atom in context.atoms}
     told = told_additions(keys, context.evidence.values(), context.cv_text)
-    return [{"name": item.name, "told": item.words} for item in told]
+    told_keys = {atom_key(item.name) for item in told}
+    return [
+        *({"kind": "add", "name": item.name, "told": item.words} for item in told),
+        *(
+            {"kind": "term", "name": term, "told": ""}
+            for term in context.unnamed
+            if atom_key(term) not in told_keys
+        ),
+    ]
 
 
 def _additions(stored: dict[str, Any]) -> list[CvSuggestionOut]:
     return [
         CvSuggestionOut(
-            kind="add",
+            kind="term" if addition.get("kind") == "term" else "add",
             cv_line="",
             proposed=addition["name"],
             reason="This job asks for it",
@@ -62,11 +72,9 @@ def _additions(stored: dict[str, Any]) -> list[CvSuggestionOut]:
 def _model_suggestions(content: DraftContent) -> list[CvSuggestionOut]:
     return [
         CvSuggestionOut(
-            kind=s.kind,
+            kind="reword",
             cv_line=shown_line(s.cv_quote),
-            # A highlight moves the line first as it is: a rewrite the model adds anyway
-            # ("; ran" becoming "and ran") would only look like a change to make.
-            proposed="" if s.kind == "highlight" else s.proposed,
+            proposed=s.proposed,
             reason=s.reason,
         )
         for s in content.cv_suggestions

@@ -76,8 +76,8 @@ DRAFT_SUMMARY = (
 # the checks removed.
 SHOW_DRAFT = (
     "Show the letter, the answers, the CV suggestions (an 'add' is theirs to write from their "
-    "own words in `told`; a highlight puts that CV line first; a reword changes it to "
-    "`proposed`) and the checklist exactly as returned, never reworded"
+    "own words in `told`; a 'term' is a word to write where they used it; a reword "
+    "changes that CV line to `proposed`) and the checklist exactly as returned, never reworded"
 )
 
 WORKFLOW_SUMMARY = (

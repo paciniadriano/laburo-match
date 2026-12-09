@@ -359,7 +359,7 @@ def test_a_suggestion_rewords_a_real_cv_line_without_adding_facts():
         "Built in React the checkout 10,000 merchants pay through",
         "E1",
     )
-    invented_line = _suggestion("highlight", "Led a team of 8", "Led a team of 8", "E1")
+    invented_line = _suggestion("reword", "Led a team of 8", "Led a team of 8", "E1")
     added_skill = _suggestion(
         "reword", "Skills: React, Docker (basic)", "Skills: React, Kubernetes", "E2"
     )
@@ -379,7 +379,7 @@ def test_length_language_and_number_of_suggestions():
     spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
     assert "wrong_language" in _rules(spanish)  # the posting is in English
     line = "Built the checkout used by 10,000 merchants in React"
-    six = [_suggestion("highlight", line, line, "E1")] * 6
+    six = [_suggestion("reword", line, line, "E1")] * 6
     assert "too_many_suggestions" in _rules(_draft(suggestions=six))
 
 

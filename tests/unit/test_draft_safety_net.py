@@ -12,7 +12,7 @@ def _s(text: str, *ids: str) -> Sentence:
 
 def _suggestion(proposed: str) -> CvSuggestion:
     return CvSuggestion(
-        kind="highlight", cv_quote=proposed, proposed=proposed, reason="React", evidence_ids=[]
+        kind="reword", cv_quote=proposed, proposed=proposed, reason="React", evidence_ids=[]
     )
 
 
