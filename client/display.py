@@ -100,9 +100,10 @@ def format_suggestion(suggestion: CvSuggestionOut) -> str:
             f'You told me: "{suggestion.told}"'
         )
     if suggestion.kind == "term":
+        where = ", ".join(f'"{item}"' for item in suggestion.shown_by)
         return (
-            f'- Write "{suggestion.proposed}" in your CV where you used it: the job asks for it, '
-            "your profile shows it, and your CV never writes the word."
+            f'- Write "{suggestion.proposed}" in your CV: the job asks for it, and your CV shows '
+            f"it in {where} without naming it."
         )
     asks = f"The job asks for: {suggestion.reason}"
     return f'- Change "{suggestion.cv_line}"\n    to "{suggestion.proposed}". {asks}'
