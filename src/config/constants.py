@@ -27,10 +27,16 @@ MIGRATION_LOCK_KEY = 727_001
 # them), opened only when a draft runs; counted with DB_POOL_SIZE in Azure's ~50.
 CHECKPOINTER_POOL_SIZE = 2
 
-# One draft_application call works at most this long, then returns `in_progress` (hosts cut
-# at 60 s). Its lease lasts longer than any live call, so only a dead process loses one.
+# A draft_application call starts a model step only while this many seconds of its budget are
+# left for a whole step, so it returns `in_progress` after about DRAFT_CALL_SECONDS (hosts cut
+# at 60 s). A step that started is never cut: a cut one would be paid for again by the next
+# call, forever if it always took longer than the budget. The expected step time is provisional
+# until the 6.4 measurement with the real model.
 DRAFT_CALL_SECONDS = 25
-DRAFT_LEASE_SECONDS = 60
+DRAFT_STEP_EXPECTED_SECONDS = 15
+# Longer than any live call (a step that started late, up to its output cap and one retry), so
+# only a dead process loses its lease, and the next call resumes after this long.
+DRAFT_LEASE_SECONDS = 120
 
 # The draft's limits. The guidelines the model reads are filled in from these, and the checks
 # enforce them, so each number lives here only.
