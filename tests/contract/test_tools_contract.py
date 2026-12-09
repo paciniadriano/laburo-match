@@ -20,6 +20,7 @@ EXPECTED_TOOLS = {
     "ask_posting",
     "analyze_posting",
     "record_decision",
+    "draft_application",
     "get_workflow_instructions",
 }
 
@@ -70,6 +71,9 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     assert decision is not None and decision.readOnlyHint is False
     assert decision.idempotentHint is True  # a retried call leaves the same record
     assert decision.openWorldHint is False  # it never asks the source
+    draft = tools["draft_application"].annotations
+    assert draft is not None and draft.readOnlyHint is False
+    assert draft.idempotentHint is False  # each round of changes writes a new version
 
 
 async def test_update_profile_applies_only_by_change_id(tools: dict[str, Tool]):

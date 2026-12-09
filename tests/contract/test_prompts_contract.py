@@ -80,7 +80,7 @@ async def test_the_workflow_tool_returns_exactly_the_prompt():
 
 async def test_no_text_names_a_tool_the_server_does_not_offer():
     """A recipe naming a later phase's tool would send the host into an error."""
-    later = {"draft_application", "delete_my_data"}
+    later = {"delete_my_data"}
     texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
     async with Client(_server()) as client:
         offered = {tool.name for tool in await client.list_tools()}

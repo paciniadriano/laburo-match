@@ -1,6 +1,7 @@
 """Save and read the user's application drafts."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -22,3 +23,37 @@ async def ensure_draft(session: AsyncSession, user_id: UUID, job_id: UUID, now: 
     )
     assert draft is not None  # inserted or already there
     return draft
+
+
+async def read_draft(session: AsyncSession, draft_id: UUID) -> Draft:
+    """The row as it is now: read again once the lease is held, since another call may have
+    finished the draft meanwhile."""
+    draft = await session.get(Draft, draft_id, populate_existing=True)
+    assert draft is not None  # drafts are never deleted while their user exists
+    return draft
+
+
+async def start_new_version(session: AsyncSession, draft: Draft, now: datetime) -> None:
+    """A round of feedback: a new version on a new thread. The finished draft stays in
+    `content` until the new one replaces it, as the edit's starting point and as what the
+    user keeps if the round fails."""
+    draft.version += 1
+    draft.status = "in_progress"
+    draft.updated_at = now
+
+
+async def save_finished(
+    session: AsyncSession, draft: Draft, content: dict[str, Any], now: datetime
+) -> None:
+    draft.content = content
+    draft.status = "done"
+    draft.updated_at = now
+
+
+async def save_failed(session: AsyncSession, draft: Draft, now: datetime) -> bool:
+    """A version that could not be written; its thread is deleted, so the next call starts it
+    afresh. With an earlier draft, the user keeps that one (status `done`): True then."""
+    kept = bool(draft.content)
+    draft.status = "done" if kept else "failed"
+    draft.updated_at = now
+    return kept

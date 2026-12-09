@@ -13,6 +13,7 @@ from mcp.types import ToolAnnotations
 from src.config.data.known_sites import blocked_site_names
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
+from src.models.drafting import DraftApplicationResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.posting_qa import AskPostingResult
@@ -26,6 +27,7 @@ from src.routers.error_mapping import maps_domain_errors
 from src.tools.analyze_posting import analyze_posting_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
+from src.tools.draft_application import draft_application_tool
 from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.record_decision import record_decision_tool
@@ -272,6 +274,39 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             return await record_decision_tool(
                 session, user_id, job_id, status, reason, eligibility_wrong
             )
+
+    @tool(
+        name="draft_application",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # stores the draft
+            destructiveHint=False,  # changes replace the draft the user asked to change
+            idempotentHint=False,  # each round of changes writes a new version
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def draft_application(
+        ctx: Context, job_id: str, feedback: str = ""
+    ) -> DraftApplicationResult:
+        """Write the application for a job the user saved: a cover letter, answers to the
+        questions the posting asks, and suggestions for their CV, all from their own profile.
+
+        Call it when the user asks to prepare or write the application for a saved job. Pass
+        the job_id from the card, never its position; save the job first with record_decision
+        if it is not saved. With status 'in_progress', call again with the same job_id. To
+        change a finished draft, pass the user's requests in `feedback`, in their words.
+        Calling again without feedback returns the stored draft.
+        """
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await draft_application_tool(
+            state.sessions,
+            state.sources,
+            state.settings,
+            state.checkpointer,
+            user_id,
+            job_id,
+            feedback,
+        )
 
     @tool(
         name="get_workflow_instructions",

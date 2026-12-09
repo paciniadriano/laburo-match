@@ -137,6 +137,14 @@ async def active_evidence(session: AsyncSession, user_id: UUID) -> list[Evidence
     return list(rows)
 
 
+async def active_cv_text(session: AsyncSession, user_id: UUID) -> str:
+    """The active CV's text as the model read it; "" without one."""
+    text = await session.scalar(
+        select(CvFile.extracted_text).where(CvFile.user_id == user_id, CvFile.active)
+    )
+    return text or ""
+
+
 async def stored_suggestions(session: AsyncSession, user_id: UUID) -> CvInferredFields | None:
     """What the active CV suggested, as `build_profile` showed it; None without a read CV."""
     reading = await session.scalar(

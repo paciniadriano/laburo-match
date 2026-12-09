@@ -147,7 +147,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `SCREEN_ROUND_SECONDS` | The deadline of one `screen_batch` round: the user waits ~30 s for the first results | 25 |
 | `SCREEN_MAX_JOBS_PER_CALL` | Safety limit on the jobs one round may take | 300 |
 | `CLAIM_STALE_SECONDS` | `processing` claims older than this are reset to `pending`; must exceed the longest `screen_batch` call | 300 (set from measurements) |
-| `DRAFT_LEASE_SECONDS` | Lease duration of a draft execution | 300 (set from measurements) |
+| `DRAFT_LEASE_SECONDS` | Lease of a draft call (a constant): longer than any live call, so only a dead process loses one | 120 |
 | `SLOW_TOOL_WARNING_SECONDS` | Log warning threshold (set from measurements) | 30 |
 | `LLM_CONCURRENCY` | Jobs screened at the same time in a round (workers); ~19k tokens/min each, so 45 keeps two simultaneous users under the organization's 2M TPM | 45 |
 | `EXTRACTION_BATCH_SIZE` / `LINKING_CHUNK_SIZE` | Set by experiments | 1 / 15 |
@@ -371,24 +371,23 @@ Flow (`app/jobs/pasted.py`):
 5. Returns the same result as `explain_match`: whoever pastes a posting asks "can I apply and how well do I fit", and a card cannot hold a `not_eligible` verdict.
 
 ### 11.7 Draft workflow (`draft_application`)
-Requires a saved decision for the job (`APPROVAL_REQUIRED` otherwise). If the job's latest `run_jobs` row is stale or missing, the job is re-screened first (`single` run). LangGraph functional API, Postgres checkpointer (psycopg 3), `RetryPolicy` per task, progress events. Every non-deterministic operation (LLM calls, clock reads) is inside a `@task`.
+Requires a decision `saved` or `applied` for the job (`APPROVAL_REQUIRED` otherwise) and a job its source still lists (`JOB_NO_LONGER_LISTED`). The verdict is read with the current profile (`app/screening/refresh.py`: judged again as a `single` run if stale), and the requirement levels come from `level_job`, so the draft never contradicts the card. LangGraph functional API on the Postgres checkpointer (psycopg 3): every LLM call is a `@task` (`RetryPolicy(max_attempts=1)`: `llm.run` already retries an invalid answer once), run with `durability="sync"`.
 
-**Execution control** (lease):
-- One `drafts` row per (user, job): the row is the lease. Before running, a conditional update (`status != 'running' OR lease_until < :now`) sets `status = running` and `lease_until = :now + DRAFT_LEASE_SECONDS`; a new generation or a feedback round also increments `version`.
-- If a valid lease exists → return "The draft is being generated; try again in a few seconds" (no second execution).
-- If a `running` draft has an expired lease (crash) → resume with `invoke(None)` on `thread_id = {draft_id}:{version}`; completed tasks are restored from the checkpoint, not recomputed.
-- If the call is cancelled, the lease is expired in a `finally`; the status stays `running`, so the next call resumes from the checkpoint.
-- On success the result is stored in `content` with `status=done`, the lease is released and the LangGraph thread is deleted; on repeated failure `status=failed` with the reason (thread deleted too).
-- **Timeouts**: if the measured draft time (spike 1.3) does not fit under half the smallest host timeout, each call advances a bounded number of steps and returns `in_progress`; the host calls again and the run resumes from the checkpoint. FastMCP background tasks are not used.
+**Execution control:**
+- One `drafts` row per (user, job), `status` in `in_progress`, `done`, `failed`. A finished draft and no `feedback` → the stored draft, no model call.
+- The row is the lease: one conditional UPDATE (`lease_until IS NULL OR lease_until < :now`) sets `lease_until = :now + DRAFT_LEASE_SECONDS`. Held by a live call → `in_progress` at once (no wait, no second execution). Freed in a shielded `finally`, also on cancel; a dead process's lease expires.
+- The thread is `{draft_id}:{version}`. LangGraph saves the input as a run starts, so a thread with a checkpoint is resumed with `invoke(None)` (finished steps come back from it) and only one without starts with the input.
+- **Time:** a call starts a model step only while a whole one fits in its budget (`DRAFT_CALL_SECONDS`, `DRAFT_STEP_EXPECTED_SECONDS`), else returns `in_progress` and the host calls again. A step that started is never cut, so every call moves the draft on and no step is paid twice. FastMCP background tasks are not used.
+- Done → the output is copied to `content` (`status = done`) and the thread is deleted (no CV or posting text stays in checkpoint tables). Failure → the thread is deleted; a round of changes that fails keeps the previous draft (`done`), a first draft that fails is `failed`, and either way the next call starts afresh (`DRAFT_FAILED`).
+- `feedback` on a finished draft starts a new `version` from it. Sent while a draft is still being written, it is not applied and the hint says to send it again.
 
-**Steps:**
-1. **Write**: cover letter (≤ 180 words), 5–7 tailored CV bullets, screening answers if the job lists questions; job language; rules from `src/prompts/application_guidelines.md` + user writing style (rules > user style > default style).
-2. **Deterministic checks**: every claim maps to evidence IDs and is checked against those items' own words, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18); length; language; banned phrases; never states unsupported authorizations, citizenship, years or salary.
-3. **LLM review** against a closed yes/no checklist (`draft_rubric.py`) → only the failed rules (rule, where, problem, fix); no severity.
-4. **Edit** with the failed rules of the checks and the review; loop until every rule passes, `MAX_DRAFT_ITERATIONS`, or the count of failed rules does not drop.
-5. **Safety net**: if the cap is reached with unsupported claims, remove those sentences.
+**Steps** (`app/drafting/graph.py`):
+1. **Write** (`draft_write`), sentence by sentence with cited evidence IDs: cover letter (`LETTER_MAX_WORDS`, `LETTER_SHORT_MAX_WORDS` for a short style), answers to the questions the posting asks, up to `MAX_CV_SUGGESTIONS` CV suggestions; letter in the job's language, suggestions in the CV's; rules from `src/prompts/application_guidelines.md` + the user's writing style (rules > user style > default style). With `feedback`, the first step is an edit of the previous draft instead.
+2. **Deterministic checks** (`checks.py`): every sentence against the words of the items it cites, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18): names, numbers, years (never above the cited jobs'), unknown names, salary, authorization or location (never stated: a placeholder for the user), banned phrases, gaps, uncited sentences naming the candidate's skills, at most `MAX_JOB_SENTENCES` uncited sentences about the job's stack, CV quotes found verbatim, additions resting on what the user told; plus length, language and the count of suggestions.
+3. **LLM review** (`draft_review`) against a closed yes/no checklist (`draft_rubric.py`) → only the failed rules (rule, where, problem, fix); no severity.
+4. **Edit** (`draft_edit`) with the failed rules of the checks and the review, and the user's request first when there is one; repeat steps 2–4 up to `MAX_DRAFT_ITERATIONS` rounds; a round that does not lower the count of failed rules ends the loop and the best draft seen is kept.
+5. **Safety net** (`safety_net.py`): sentences and suggestions still failing a truthfulness rule are deleted; an answer left empty becomes a placeholder; form failures stay with the draft for the eval.
 6. Gaps are turned into arguments (user evidence, transferable experience), never hidden behind false facts.
-7. Human feedback at the second stop becomes `Review(source="human")` with highest priority; one edit iteration.
 
 ---
 
@@ -408,7 +407,7 @@ All parameters simple types with defaults; all results typed and compact with `n
 | `ask_posting` | `job_id: str`, `question: str` | Status (`answered`/`not_mentioned`/`ambiguous`/`contradictory`) + answer + quotes | read-only, open world (confirms the job with Get on Board) | `JOB_NOT_FOUND`, `JOB_NO_LONGER_LISTED`, `QUESTION_REQUIRED` |
 | `record_decision` | `job_id: str`, `status: Literal["saved","discarded","applied"]`, `reason: str = ""` (cut to 500 characters), `eligibility_wrong: bool = False` | The decision as stored (replacing the user's earlier one for the job) + hint; a discard's hint tells the host to offer excluding the company through `update_profile` when the user's reason is the company. Works on a job its source no longer lists (the user's record must not depend on the posting closing) | write, idempotent, closed world | `JOB_NOT_FOUND` |
 | `list_jobs` | `status: Literal["to_review","saved","applied","discarded","filtered"] = "to_review"`, `limit: int = 10` (at most 50), `offset: int = 0` | The only place jobs are shown: one page of cards (verdict, reason, quotes, recruiter questions, fit band and summary, badges, best apply route, `new`, `decision`), `new_total`. Every job is in exactly one list: `to_review` = may apply and not decided on, most useful first, `new` marking the jobs the user's latest search that brought new jobs judged first (none on a first search); `filtered` = left out by prefilters or eligibility and not decided on, with the reason, newest first; `saved`/`applied`/`discarded` = the user's decisions, latest decision first. In `to_review` and `filtered`, verdicts made with another profile, jobs past the max age and jobs their source no longer confirms (Get on Board, 24 h, after asking its due categories) are left out and counted in the hint. The decision lists keep every decided job: no max age, a verdict from another profile shown with the badge "Judged with your previous profile", and a job its source no longer lists shown by title only (`no_longer_listed=true`, no verdict, text or link) | read-only, open world (confirms Get on Board jobs) | |
-| `draft_application` | `job_id: str`, `feedback: str = ""` | Draft (letter, bullets, screening answers) + 3-line summary of what was emphasized, or `in_progress` | write | `APPROVAL_REQUIRED`, `JOB_NOT_FOUND` |
+| `draft_application` | `job_id: str`, `feedback: str = ""` | Draft (letter, answers to the posting's questions, CV suggestions) + up to 3 lines on what it emphasizes, or `in_progress` | write | `APPROVAL_REQUIRED`, `JOB_NOT_FOUND`, `JOB_NO_LONGER_LISTED`, `DRAFT_FAILED`, `PROFILE_REQUIRED` |
 | `get_workflow_instructions` | `workflow: Literal["setup_profile","review_jobs"] = "review_jobs"` | Step-by-step workflow text, word for word the MCP prompt of that name | read-only | |
 | `delete_my_data` (phase 8) | `confirm_phrase: str` | Deletion summary (includes pasted jobs and LangGraph threads) | destructive | `CONFIRMATION_REQUIRED` |
 

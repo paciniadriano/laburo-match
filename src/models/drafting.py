@@ -66,3 +66,30 @@ class DraftReview(BaseModel):
     """What `draft_review` returns: only the checklist questions the draft fails."""
 
     failures: list[RubricFailure]
+
+
+# --- what `draft_application` returns: the draft as the user reads it, no evidence labels -----
+
+
+class DraftAnswerOut(BaseModel):
+    question: str
+    answer: str
+
+
+class CvSuggestionOut(BaseModel):
+    kind: Literal["highlight", "reword", "add"]
+    cv_line: str  # the CV line it changes, as written; "" for an addition
+    proposed: str
+    reason: str  # the job requirement it answers
+
+
+class DraftApplicationResult(BaseModel):
+    job_id: str
+    title: str
+    company: str
+    status: Literal["in_progress", "done"]
+    letter: str = ""  # paragraphs separated by a blank line
+    answers: list[DraftAnswerOut] = []
+    cv_suggestions: list[CvSuggestionOut] = []
+    summary: list[str] = []  # in English: what the draft emphasizes and which gap it argues
+    next_step_hint: str

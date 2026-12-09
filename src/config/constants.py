@@ -33,6 +33,7 @@ CHECKPOINTER_POOL_SIZE = 2
 # call, forever if it always took longer than the budget. The expected step time is provisional
 # until the 6.4 measurement with the real model.
 DRAFT_CALL_SECONDS = 25
+DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
 DRAFT_STEP_EXPECTED_SECONDS = 15
 # Longer than any live call (a step that started late, up to its output cap and one retry), so
 # only a dead process loses its lease, and the next call resumes after this long.

@@ -17,7 +17,7 @@ from src.app.matching.atom_links import link_atoms
 from src.app.matching.band import CREDIT, FitBand, fit_band
 from src.app.matching.match import atom_needs, level_requirements, professional_years
 from src.app.matching.seniority import SeniorityBadge, seniority_badge
-from src.app.matching.split import split_requirements
+from src.app.matching.split import requirement_key, split_requirements
 from src.db.models import Evidence, Job
 from src.llm.backend import Usage
 from src.models.job_facts import Requirement
@@ -39,6 +39,9 @@ class JobMatch:
 @dataclass(frozen=True)
 class Levelled:
     levels: list[RequirementLevel]  # one per requirement, in the posting's order
+    # The split's atoms of each requirement, in the same order; [] for one never split
+    # (languages, studies, soft skills): what a draft names when it talks about the job.
+    atoms: list[list[str]]
     llm_calls: int
     usage: Usage
 
@@ -58,8 +61,13 @@ async def level_job(
     needs = atom_needs(requirements, split.groups)
     linked = await link_atoms(session, user_id, needs, evidence, today) if needs else None
     links = linked.links if linked else {}
+    groups = split.groups
     return Levelled(
-        levels=level_requirements(requirements, split.groups, links, evidence, today),
+        levels=level_requirements(requirements, groups, links, evidence, today),
+        atoms=[
+            groups[key].atoms if (key := requirement_key(index)) in groups else []
+            for index in range(len(requirements))
+        ],
         llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
         usage=split.usage + (linked.usage if linked else Usage()),
     )
