@@ -3,7 +3,7 @@
 from datetime import date
 
 from src.app.drafting.inputs import draft_context
-from src.app.drafting.result import additions_of, draft_result
+from src.app.drafting.result import additions_of, draft_result, shown_line
 from src.db.models import Evidence, Job
 from src.models.drafting import CvSuggestion, DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel
@@ -51,6 +51,15 @@ def test_the_draft_reads_as_plain_text_and_a_highlight_proposes_no_rewrite():
         ("reword", "JavaScript"),
     ]
     assert result.checklist == ["Apply"] and result.status == "done"
+
+
+def test_a_cv_line_is_shown_without_its_bullet_and_the_pdfs_line_breaks():
+    quote = "- Led the migration of the customer portal, cutting the initial load\n  time by 40%."
+
+    assert shown_line(quote) == (
+        "Led the migration of the customer portal, cutting the initial load time by 40%."
+    )
+    assert shown_line("• Next.js") == "Next.js"
 
 
 def test_the_users_own_additions_come_first_and_the_list_keeps_its_cap():

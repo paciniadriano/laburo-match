@@ -128,9 +128,12 @@ def test_a_draft_prints_letter_answers_suggestions_and_checklist_as_returned():
 
     assert text.startswith("Draft for Frontend Engineer - Acme\n\nHola equipo de Acme:\n\n")
     assert "Q: Expected salary?\nA: [To fill in: salary]" in text
-    assert '- Add Python (This job asks for it). You told me: "I used it at Nimbus' in text
-    assert '- Put first: "Led the React migration" (React)' in text
-    assert '- Change "Made the site faster"\n    to "Cut load time by half"' in text
+    assert "- Add Python to your CV, in your own words: the job asks for it. You told me: " in text
+    assert (
+        "- Move this line to the top of its section, without changing it: "
+        '"Led the React migration". The job asks for: React'
+    ) in text
+    assert '- Change "Made the site faster"\n    to "Cut load time by half". The job asks' in text
     assert text.endswith("Before sending:\n[ ] Apply at https://example.com/1\n"
                          "[ ] Fill in the [To fill in: ...] parts")  # fmt: skip
 

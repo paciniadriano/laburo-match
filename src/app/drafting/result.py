@@ -63,7 +63,7 @@ def _model_suggestions(content: DraftContent) -> list[CvSuggestionOut]:
     return [
         CvSuggestionOut(
             kind=s.kind,
-            cv_line=s.cv_quote,
+            cv_line=shown_line(s.cv_quote),
             # A highlight moves the line first as it is: a rewrite the model adds anyway
             # ("; ran" becoming "and ran") would only look like a change to make.
             proposed="" if s.kind == "highlight" else s.proposed,
@@ -71,6 +71,12 @@ def _model_suggestions(content: DraftContent) -> list[CvSuggestionOut]:
         )
         for s in content.cv_suggestions
     ]
+
+
+def shown_line(cv_quote: str) -> str:
+    """The CV line as a person reads it: the quote is copied from the PDF's text, which keeps
+    its bullet and the line breaks of the page ("- Led the migration… initial load\n  time")."""
+    return " ".join(cv_quote.split()).lstrip("-•*· ").strip()
 
 
 def in_progress_result(job: Job, hint: str) -> DraftApplicationResult:

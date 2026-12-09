@@ -22,6 +22,7 @@ from uuid import uuid4
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 
+from client.display import format_suggestion
 from evals.eligibility_run import REPO_ROOT, load_dataset, posting_text_as_served
 from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, score
 from evals.result import SuiteResult
@@ -168,12 +169,7 @@ def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutc
     for answer in shown.answers:
         lines += [f"**Q: {answer.question}**", "", answer.answer, ""]
     if shown.cv_suggestions:
-        lines += ["**CV suggestions**", ""]
-        lines += [
-            f"- {s.kind}: {s.cv_line or s.told} → {s.proposed or '(as it is, first)'} — {s.reason}"
-            for s in shown.cv_suggestions
-        ]
-        lines.append("")
+        lines += ["**CV suggestions**", "", *map(format_suggestion, shown.cv_suggestions), ""]
     lines += _found("The net deleted", outcome.removed)
     lines += _found("Writer's draft, checks failed", outcome.first_round["checks"])
     lines += _found("Reviewer flagged (first round)", outcome.first_round["rubric"])
