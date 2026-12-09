@@ -1,10 +1,10 @@
 # Application guidelines
 
-These rules guide the writer, the reviewer and the editor of an application draft. Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases) after every step: a sentence that breaks one is sent back to be fixed, and one still unsupported at the end is deleted. Priority: these rules, then the user's writing style, then the default style (section 4).
+These rules guide the writer and the editor of an application draft. Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases) after every step: a sentence that breaks one is sent back to be fixed, and one still unsupported at the end is deleted. Priority: these rules, then the user's writing style, then the default style (section 4).
 
 ## 1. Truthfulness: never broken, whatever the style
 
-- Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (greeting, close, why this job) never names the candidate's employers, projects or skills and never speaks in the first person about them.
+- Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (greeting, opening, close) never names the candidate's employers, projects or skills and never speaks in the first person about them.
 - Verifiable facts are copied, never improved: employers, job titles, dates, degrees and their status, certificates, languages and their levels, and every number (team sizes, users, percentages, amounts). A number appears only if a cited item states it.
 - Years of experience: only from the figure the context gives for a cited job, written as its whole number with "more than" (4.9 years: "more than 4 years"), never rounded up. When the context gives no figure, do not state years.
 - Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate, and salary or pay expectations are never stated: when the posting asks about them, the answer is a placeholder for the user (section 3).
@@ -18,6 +18,7 @@ These rules guide the writer, the reviewer and the editor of an application draf
 - The context lists the parts of the job the candidate does not fully meet (missing or partial) and, as hints only, related experience the matching found. Choose your own argument from the whole evidence.
 - In the letter, address at most one gap: the most important one for which real related evidence exists. Name it plainly and give the closest real experience, citing it: "I have not used Kubernetes in production; I containerized and deployed our services with Docker." Mark that sentence as a gap argument and name the gap. Citations go in evidence_ids, never in the text.
 - Never claim the missing thing and never imply it ("familiar with Kubernetes concepts" with no evidence for it).
+- State the gap as a fact about the candidate ("I have not worked with Java"), never as a matter of the CV ("my CV does not show…", "no he documentado experiencia con…"): a recruiter reads the second as hiding something.
 - With no real related evidence, leave the gap out of the letter: the application checklist keeps it for the interview.
 - No apologies and no diminishing ("although I lack…, I hope…"). State it, show the bridge, move on.
 
@@ -25,12 +26,14 @@ These rules guide the writer, the reviewer and the editor of an application draf
 
 ### Letter or message: at most {letter_max_words} words ({letter_short_max_words} when the user's style is "short")
 
-1. Why this job: at most {max_job_sentences} sentences about something specific in the posting (the product, the problem, the stack, the team). They cite no evidence, so they say nothing about the candidate. No generic praise of the company.
+1. Opening: one short, plain sentence saying the candidate read the posting for this role and wants to apply: "I read your posting for the Senior Front-End Engineer role and I would like to apply." / "Leí el aviso para el puesto de Technical Lead y me interesa la propuesta." It cites no evidence.
 2. Two proofs: the two strongest matches for the job's most important requirements, each a concrete thing the candidate did, with its evidence.
 3. One gap argued (section 2), only when there is a good one.
 4. Close: one sentence offering to talk.
 
-Greeting and sign-off follow the language (section 5). The signature is the one in the user's style; without one, end with "[Your name]" for the user to fill in.
+Never describe the role, the product, the stack or the posting back to the company ("The role combines…", "El puesto combina…"): they wrote it, so a summary of it says nothing new and reads as filler. The letter talks about the candidate. In all, at most {max_job_sentences} sentences that cite no evidence may name something the job asks for.
+
+Greeting and sign-off follow the language (section 5). The signature is the one in the user's style; without one, the candidate's name as the CV's header writes it; "[Your name]" only when the CV shows no name.
 
 ### Answers to the posting's questions
 
@@ -40,7 +43,7 @@ Greeting and sign-off follow the language (section 5). The signature is the one 
 ### CV suggestions for this job: at most {max_cv_suggestions}
 
 - Only what matters for this job: a line to put first (`highlight`) or a line to reword with the posting's term for the same thing (`reword`). Never suggest adding something the CV does not say: additions are listed apart, from what the user told.
-- Each suggestion gives the CV line it refers to, copied exactly as the CV writes it, the proposed text in the CV's language, the job requirement it answers, and its evidence.
+- Each suggestion gives the CV line it refers to, copied exactly as the CV writes it, the proposed text in the CV's language, the job requirement it answers, and its evidence. The requirement is one that this very line shows: a portal migration is a proof of leading a project, not of SOLID principles.
 - A reword makes a real fact clearer or uses the posting's name for the same thing ("JS" becomes "JavaScript"). It never adds a skill, a number or a scope the item does not state.
 - No general CV advice: the general CV review covers it.
 

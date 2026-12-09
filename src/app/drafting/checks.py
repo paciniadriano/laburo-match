@@ -13,6 +13,7 @@ Text inside a placeholder ("[To fill in: …]") is the user's to write and is ne
 evidence labels left in the text ("(E3)") are ignored here and removed before the draft is shown.
 """
 
+import math
 import re
 import unicodedata
 from collections.abc import Iterator, Sequence
@@ -20,6 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from src.app.drafting.inputs import DraftContext
+from src.app.profile.evidence import union_years
 from src.app.profile.quotes import contains_verbatim
 from src.config.constants import (
     LETTER_MAX_WORDS,
@@ -98,8 +100,10 @@ def check_draft(
     vocabulary = _alnum(context.text)
     avoided = (*BANNED_PHRASES, *(style.phrases_to_avoid or ()))
     failures: list[CheckFailure] = []
+    questions = {a: answer.question for a, answer in enumerate(draft.answers, 1)}
     for place, sentence in sentences_of(draft):
-        failures += _check_sentence(sentence, place, context, vocabulary, avoided)
+        topic = questions.get(place.index, "") if place.part == "answer" else ""
+        failures += _check_sentence(sentence, place, topic, context, vocabulary, avoided)
     failures += _job_sentence_limit(draft, context)
     for index, suggestion in enumerate(draft.cv_suggestions, 1):
         place = Place("suggestion", index)
@@ -128,6 +132,7 @@ def checkable(text: str) -> str:
 def _check_sentence(
     sentence: Sentence,
     place: Place,
+    topic: str,  # the question an answer's sentence answers; "" in the letter
     context: DraftContext,
     vocabulary: str,
     avoided: Sequence[str],
@@ -155,16 +160,59 @@ def _check_sentence(
     else:
         failures += _uncited_names(text, place, context)
         allowed_numbers = _numbers_in(context.posting_text)
-    failures += _shared_rules(text, items, allowed_numbers, place, context, vocabulary, avoided)
+    failures += _years_rule(text, topic, items, place, context)
+    failures += _shared_rules(text, allowed_numbers, place, vocabulary, avoided)
     return failures
+
+
+def _years_rule(
+    text: str, topic: str, items: list[Evidence], place: Place, context: DraftContext
+) -> list[CheckFailure]:
+    """Years have one source, so a draft never states more than the card shows.
+
+    A sentence about something the job asks years of (named in it, or in the question it
+    answers) may state at most the years `level_job` counted for it; about a technology of the
+    candidate's that no requirement counts, none (a skill has no years of its own, and the jobs
+    it was used at may have been spent mostly on other things); about experience in general,
+    the union of the cited jobs' periods.
+    """
+    stated = [
+        (match.group(0), float(match.group(1).replace(",", ".")))
+        for match in _YEARS.finditer(_deaccent(text).lower())
+    ]
+    if not stated:
+        return []
+    named = _mentions(f"{text} {topic}", _known_names(context))
+    counted = [
+        years
+        for names, years in context.years_asked
+        if any(_same_name(name, asked) for name in named for asked in names)
+    ]
+    skills = [name for name in named if name in _skill_names(context)]
+    if counted:
+        limit = None if None in counted else min(y for y in counted if y is not None)
+        why = (
+            f"the job's count for {', '.join(named)} is {limit}"
+            if limit is not None
+            else (f"no years are shown for {', '.join(named)}; leave the years out")
+        )
+    elif skills:
+        limit, why = None, f"no years are counted for {', '.join(skills)}; leave the years out"
+    else:
+        intervals = [i for item in items for i in context.job_intervals.get(item.label, [])]
+        limit = math.floor(union_years(intervals) * 10) / 10 if intervals else None
+        why = f"the cited jobs add up to {limit}" if intervals else "it cites no dated job"
+    return [
+        CheckFailure("years_overstated", place, f"States {words}, but {why}.")
+        for words, years in stated
+        if limit is None or years > limit
+    ]
 
 
 def _shared_rules(
     text: str,
-    items: list[Evidence],
     allowed_numbers: set[str],
     place: Place,
-    context: DraftContext,
     vocabulary: str,
     avoided: Sequence[str],
 ) -> list[CheckFailure]:
@@ -172,14 +220,6 @@ def _shared_rules(
     failures: list[CheckFailure] = []
     plain = _deaccent(text).lower()
     years_spans = [match.span() for match in _YEARS.finditer(plain)]
-    for match in _YEARS.finditer(plain):
-        stated = float(match.group(1).replace(",", "."))
-        shown = [context.job_years[item.label] for item in items if item.label in context.job_years]
-        if not shown or stated > max(shown):
-            limit = f"the cited jobs show {max(shown)}" if shown else "it cites no dated job"
-            failures.append(
-                CheckFailure("years_overstated", place, f"States {match.group(0)}, but {limit}.")
-            )
     for match in _STANDALONE_NUMBER.finditer(plain):
         inside_years = any(start <= match.start() < end for start, end in years_spans)
         if not inside_years and _number_key(match.group(0)) not in allowed_numbers:
@@ -223,11 +263,19 @@ def _names_supported(
 ) -> list[CheckFailure]:
     """A requirement or a skill the sentence names must be in the words of what it cites,
     except the gap it argues."""
-    words = " ".join(f"{item.name} {item.quote}" for item in items)
+    cited = {item.label for item in items}
+    # A skill the profile says was used at a cited job is supported by citing the job: the
+    # profile's reading already ties them ("React" at Pampa Fintech).
+    used_there = [
+        item.name
+        for item in context.evidence.values()
+        if item.kind == "skill" and cited & set(item.based_on or [])
+    ]
+    words = " ".join([*(f"{item.name} {item.quote}" for item in items), *used_there])
     missing = [
         name
-        for name in _known_names(context)
-        if _names(text, name) and not (gap and _same_name(name, gap)) and not _names(words, name)
+        for name in _mentions(text, _known_names(context))
+        if not (gap and _same_name(name, gap)) and not _names(words, name)
     ]
     if not missing:
         return []
@@ -244,7 +292,9 @@ def _uncited_names(text: str, place: Place, context: DraftContext) -> list[Check
     """A sentence that cites nothing may name what the job asks, never the candidate's skills."""
     atoms = {fold(atom) for atom in context.atoms}
     named = [
-        name for name in _skill_names(context) if fold(name) not in atoms and _names(text, name)
+        name
+        for name in _mentions(text, _known_names(context))
+        if name in _skill_names(context) and fold(name) not in atoms
     ]
     if not named:
         return []
@@ -259,7 +309,7 @@ def _uncited_names(text: str, place: Place, context: DraftContext) -> list[Check
 
 def _job_sentence_limit(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
     """At most MAX_JOB_SENTENCES letter sentences that cite nothing may name what the job asks:
-    the "why this job" part. Each one past the limit fails."""
+    the letter talks about the candidate, not the role. Each one past the limit fails."""
     naming = [
         place
         for place, sentence in sentences_of(draft)
@@ -299,9 +349,8 @@ def _check_suggestion(
     quoted = Evidence(label="", kind="other", name="", quote=suggestion.cv_quote)
     sources = [*items, quoted]
     failures += _names_supported(text, sources, "", place, context)
-    failures += _shared_rules(
-        text, sources, _numbers_of(sources), place, context, vocabulary, avoided
-    )
+    failures += _years_rule(text, suggestion.reason, items, place, context)
+    failures += _shared_rules(text, _numbers_of(sources), place, vocabulary, avoided)
     return failures
 
 
@@ -379,6 +428,29 @@ def _names(text: str, name: str) -> bool:
     if len(fold(name).replace(" ", "")) <= _SHORT_NAME:
         return re.search(rf"(?<!\w){re.escape(name.strip())}(?!\w)", text) is not None
     return _has_term(fold(text), fold(name))
+
+
+def _mentions(text: str, names: Sequence[str]) -> list[str]:
+    """The names the text names, where a name met only inside a longer one it names does not
+    count: "React Native" names React Native, not the candidate's React."""
+    found = [name for name in names if _names(text, name)]
+    return [
+        name
+        for name in found
+        if not any(
+            len(other) > len(name)
+            and _same_name(name, other)
+            and _count(text, name) <= _count(text, other)
+            for other in found
+        )
+    ]
+
+
+def _count(text: str, name: str) -> int:
+    """How many times `text` names `name`, compared as `_names` compares."""
+    if len(fold(name).replace(" ", "")) <= _SHORT_NAME:
+        return len(re.findall(rf"(?<!\w){re.escape(name.strip())}(?!\w)", text))
+    return len(re.findall(rf"(?<![a-z0-9]){re.escape(fold(name))}(?![a-z0-9])", fold(text)))
 
 
 def _same_name(a: str, b: str) -> bool:

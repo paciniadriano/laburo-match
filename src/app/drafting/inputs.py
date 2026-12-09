@@ -18,7 +18,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from src.app.profile.evidence import years_of
+from src.app.profile.evidence import intervals_of, years_of
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
@@ -32,6 +32,13 @@ class DraftContext:
     text: str  # the sections, in the order the prompts describe them
     evidence: dict[str, Evidence]  # active items by label: what a sentence may cite
     job_years: dict[str, float]  # label -> years shown for each dated job
+    # label -> the dated job's periods: a sentence about experience in general may state the
+    # years of the union of the jobs it cites.
+    job_intervals: dict[str, list[tuple[date, date]]]
+    # The requirements that ask for years, by their names (the text and its atoms), with the
+    # years `level_job` counted for them (None = not shown): the only figure a sentence about
+    # one of them may state, the same the card and `explain_match` show.
+    years_asked: tuple[tuple[tuple[str, ...], float | None], ...]
     # What a gap sentence may name: the job's requirements not fully met, and their parts.
     gaps: tuple[str, ...]
     # Every atom of the job's requirements ("React", "TypeScript"), in English: what a sentence
@@ -45,7 +52,11 @@ class DraftContext:
 
 def shown_years(item: Evidence, today: date) -> float | None:
     """The years of a dated item as the model sees them: one decimal, never rounded up."""
-    years = years_of(item, today)
+    return _floor(years_of(item, today))
+
+
+def _floor(years: float | None) -> float | None:
+    """Years as the model sees them: one decimal, never rounded up."""
     return None if years is None else math.floor(years * 10) / 10
 
 
@@ -66,6 +77,9 @@ def draft_context(
         for item in active
         if item.kind == "experience" and (years := shown_years(item, today)) is not None
     }
+    job_intervals = {
+        item.label: intervals_of(item, today) for item in active if item.label in job_years
+    }
     pairs = list(zip(requirements, levels, strict=True))
     triples = list(zip(requirements, atoms, levels, strict=True))
     sections = [
@@ -79,6 +93,12 @@ def draft_context(
         text="\n\n".join(sections),
         evidence={item.label: item for item in active},
         job_years=job_years,
+        job_intervals=job_intervals,
+        years_asked=tuple(
+            ((requirement.text, *names), _floor(level.years))
+            for requirement, names, level in triples
+            if requirement.min_years
+        ),
         gaps=_gaps(triples),
         atoms=tuple(dict.fromkeys(atom for group in atoms for atom in group)),
         posting_language=job.language,
@@ -136,7 +156,7 @@ def _requirement_line(requirement: Requirement, level: RequirementLevel) -> str:
     if level.evidence:
         parts.append("evidence " + ", ".join(level.evidence))
     if requirement.min_years:
-        counted = "not shown" if level.years is None else f"{math.floor(level.years * 10) / 10}"
+        counted = "not shown" if level.years is None else f"{_floor(level.years)}"
         parts.append(f"years asked {requirement.min_years:g}, counted {counted}")
     if requirement.qualifier:
         parts.append(f'asks "{requirement.qualifier}"')

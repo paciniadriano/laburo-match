@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.llm.prompts import draft_edit, draft_review, draft_write, profile_update_parse
+from src.llm.prompts import draft_edit, draft_write, profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
 from src.llm.prompts.job_qa import SYSTEM_PROMPT as JOB_QA_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
@@ -18,7 +18,7 @@ from src.llm.prompts.requirement_linking import SYSTEM_PROMPT as REQUIREMENT_LIN
 from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT_PROMPT
 from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
-from src.models.drafting import DraftContent, DraftReview
+from src.models.drafting import DraftContent
 from src.models.job_facts import JobFacts
 from src.models.posting_qa import PostingAnswer
 from src.models.profile_update import ProfileDiff
@@ -106,14 +106,6 @@ DRAFT_WRITE = LLMTask(
     max_output_tokens=6000,
 )
 
-DRAFT_REVIEW = LLMTask(
-    name="draft_review",
-    system_prompt=draft_review.SYSTEM_PROMPT,
-    output_schema=DraftReview,
-    input_tag="draft",
-    max_output_tokens=2000,
-)
-
 DRAFT_EDIT = LLMTask(
     name="draft_edit",
     system_prompt=draft_edit.SYSTEM_PROMPT,
@@ -132,7 +124,6 @@ LLM_TASKS: dict[str, LLMTask] = {
         REQUIREMENT_LINKING,
         JOB_QA,
         DRAFT_WRITE,
-        DRAFT_REVIEW,
         DRAFT_EDIT,
     )
 }

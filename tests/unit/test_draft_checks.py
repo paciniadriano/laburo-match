@@ -4,7 +4,7 @@ catch, since a false alarm costs an edit round and, at the end, a deleted senten
 from datetime import date
 from typing import Any
 
-from src.app.drafting.checks import check_draft, language_of
+from src.app.drafting.checks import _mentions, check_draft, language_of
 from src.app.drafting.inputs import draft_context
 from src.db.models import Evidence, Job
 from src.models.drafting import Answer, CvSuggestion, DraftContent, Paragraph, Sentence
@@ -139,9 +139,100 @@ def test_words_that_only_look_like_a_rule_pass():
 # --- what must fail ---------------------------------------------------------------------------
 
 
-def test_years_are_never_more_than_the_cited_jobs_show():
+# Two jobs and React used at both, as in the sample profile: React counted 7.9 years by the
+# matching (the card's number), more than either job alone.
+TWO_JOBS = [
+    _item(
+        "E1",
+        "experience",
+        "Frontend Engineer at Nimbus",
+        periods=[["2022-01-01", "2026-12-01"]],  # 4.9 years
+        quote="Built the checkout used by 10,000 merchants",
+    ),
+    _item(
+        "E5",
+        "experience",
+        "Frontend Developer at Pampa",
+        periods=[["2019-01-01", "2022-01-01"]],  # 3.0 years
+        quote="onboarding and payment flows",
+    ),
+    _item("E2", "skill", "React", based_on=["E1", "E5"], quote="React"),
+    _item("E6", "skill", "ASP.NET MVC", based_on=["E1"], quote="ASP.NET MVC"),
+]
+TWO_JOBS_CONTEXT = draft_context(
+    Job(title="Front-End Engineer", company="Lumen", language="en", raw_text="React, React Native"),
+    [
+        make_requirement(text="5+ years of React", min_years=5),
+        make_requirement(text="React Native"),
+    ],
+    [["React"], ["React Native"]],
+    [
+        RequirementLevel(level="met", reason="", years=7.95, evidence=["E1", "E5"]),
+        RequirementLevel(level="missing", reason="", missing=["React Native"]),
+    ],
+    TWO_JOBS,
+    WritingStyle(),
+    "Built the checkout used by 10,000 merchants\nonboarding and payment flows\nReact, ASP.NET MVC",
+    "en",
+    TODAY,
+)
+YEARS_OF_REACT = "How many years of professional experience do you have with React?"
+
+
+def _answer_rules(question: str, *sentences: Sentence) -> set[str]:
+    draft = _draft(answers=[Answer(question=question, sentences=list(sentences))])
+    return {f.rule for f in check_draft(draft, TWO_JOBS_CONTEXT, WritingStyle())}
+
+
+def _two_jobs_rules(sentence: Sentence) -> set[str]:
+    return {f.rule for f in check_draft(_draft(sentence), TWO_JOBS_CONTEXT, WritingStyle())}
+
+
+def test_years_of_what_the_job_asks_are_never_more_than_its_count():
     assert "years_overstated" in _sentence_rules(_s("I have almost 5 years of React.", "E1"))
-    assert "years_overstated" in _sentence_rules(_s("I bring 3 years of React.", "E2"))  # no job
+    # The count is the card's, whichever items the sentence cites.
+    assert "years_overstated" not in _sentence_rules(_s("I bring 3 years of React.", "E2"))
+
+
+def test_years_of_react_over_two_jobs_pass_as_the_card_counts_them():
+    # Found by the drafts eval: "More than 7 years" (Nimbus + Pampa) failed against the
+    # longest job alone (4.9), and the net left the answer as a placeholder.
+    assert _answer_rules(YEARS_OF_REACT, _s("More than 7 years.", "E1", "E5")) == set()
+    assert "years_overstated" in _answer_rules(YEARS_OF_REACT, _s("More than 8 years.", "E1"))
+
+
+def test_years_of_a_skill_no_requirement_counts_are_never_stated():
+    # The phase 5 false fact: a skill listed under a long job is not that job's years.
+    sentence = _s("I have more than 4 years of ASP.NET MVC.", "E1", "E6")
+    assert "years_overstated" in _two_jobs_rules(sentence)
+
+
+def test_years_of_experience_in_general_add_up_the_cited_jobs():
+    general = "I have more than 7 years of experience building web products."
+    assert _two_jobs_rules(_s(general, "E1", "E5")) == set()
+    assert "years_overstated" in _two_jobs_rules(_s(general, "E1"))  # 4.9 alone
+
+
+def test_a_name_inside_a_longer_one_the_job_asks_is_not_named():
+    # Found by the drafts eval: the honest "No" was deleted for naming the candidate's React.
+    no = _s("No, I have not shipped a React Native app to either store.")
+    assert _answer_rules("Have you shipped a React Native app?", no) == set()
+    # React named on its own as well still counts as named.
+    assert _mentions("React and React Native", ["React", "React Native"]) == [
+        "React",
+        "React Native",
+    ]
+    assert _mentions("React Native apps", ["React", "React Native"]) == ["React Native"]
+
+
+def test_citing_a_job_supports_the_skills_the_profile_says_were_used_there():
+    # Found by the drafts eval: "at Pampa … with React" was deleted though React rests on Pampa.
+    assert _two_jobs_rules(_s("At Pampa I built onboarding and payment flows in React.", "E5")) == (
+        set()
+    )
+    assert "unsupported_name" in _two_jobs_rules(
+        _s("At Pampa I built payment flows in ASP.NET MVC.", "E5")
+    )
 
 
 def test_a_name_or_number_the_cited_items_do_not_state_fails():

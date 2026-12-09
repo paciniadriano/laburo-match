@@ -27,7 +27,7 @@ from src.db.models import Draft, RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.decisions import DecisionStatus
-from src.models.drafting import DraftContent, DraftReview, Paragraph, Sentence
+from src.models.drafting import DraftContent, Paragraph, Sentence
 from src.models.requirement_split import AtomGroup, RequirementSplit
 from src.tools.draft_application import draft_application_tool
 from tests.factories import make_facts, make_requirement, make_restriction, queue_run
@@ -139,7 +139,6 @@ async def test_a_finished_draft_is_kept_and_costs_nothing_the_second_time(
 ):
     user_id, job_id = await _chosen_job(committed_sessions)
     fake_llm.script("draft_write", FIRST)
-    fake_llm.script("draft_review", DraftReview(failures=[]))
 
     first = await _draft(committed_sessions, saver, user_id, job_id)
     again = await _draft(committed_sessions, saver, user_id, job_id)  # nothing more scripted
@@ -158,7 +157,6 @@ async def test_changes_write_a_new_version_from_the_previous_draft(
 ):
     user_id, job_id = await _chosen_job(committed_sessions)
     fake_llm.script("draft_write", FIRST)
-    fake_llm.script("draft_review", DraftReview(failures=[]))
     fake_llm.script("draft_edit", SHORTER)
     await _draft(committed_sessions, saver, user_id, job_id)
 
@@ -189,7 +187,6 @@ async def test_a_failed_round_of_changes_keeps_the_draft_the_user_had(
 ):
     user_id, job_id = await _chosen_job(committed_sessions)
     fake_llm.script("draft_write", FIRST)
-    fake_llm.script("draft_review", DraftReview(failures=[]))
     fake_llm.script("draft_edit", RuntimeError("provider down"))
     await _draft(committed_sessions, saver, user_id, job_id)
 

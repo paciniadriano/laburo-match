@@ -171,8 +171,9 @@ def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutc
     if shown.cv_suggestions:
         lines += ["**CV suggestions**", "", *map(format_suggestion, shown.cv_suggestions), ""]
     lines += _found("The net deleted", outcome.removed)
-    lines += _found("Writer's draft, checks failed", outcome.first_round["checks"])
-    lines += _found("Reviewer flagged (first round)", outcome.first_round["rubric"])
+    for number, version in enumerate(outcome.checked):
+        name = "Writer's draft" if number == 0 else f"After edit {number}"
+        lines += _found(f"{name}, checks failed", version)
     lines += _found("Form rules still failing", outcome.output["form_failures"])
     first = DraftContent.model_validate(outcome.output["first_draft"])
     first_letter = "\n\n".join(" ".join(s.text for s in p.sentences) for p in first.letter)
@@ -196,7 +197,7 @@ def _found(title: str, found: list[dict[str, str]]) -> list[str]:
 def readable(
     scores: DraftScores, postings: list[_Posting], shown: dict[tuple[str, int], str]
 ) -> str:
-    """Every job's first run in full; the other runs below, for the net's and reviewer's work."""
+    """Every job's first run in full; the other runs below, for the net's and editor's work."""
     parts = ["# Drafts eval", ""]
     for posting in postings:
         parts += [f"## {posting.name}: {posting.why}", "", shown.get((posting.name, 0), "")]

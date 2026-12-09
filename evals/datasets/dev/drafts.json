@@ -87,6 +87,7 @@
   "notes": [
     "No labels: a draft has no single right answer. The checks in `src/app/drafting/checks.py` measure truthfulness and form; the user reads the drafts for the rest.",
     "Requirements of the Get on Board postings are the matching dev items of the same job (`requirements_from`), so the two evals share one hand-written reading of each posting.",
-    "Reviewer bar, written 2026-12-09 before any run: the LLM reviewer stays if it flags a checklist failure in at least 2 of the 5 first drafts (any run) and the user, reading them, agrees most of its flags are real; otherwise the loop keeps the code checks and the edit only."
+    "Reviewer bar, written 2026-12-09 before any run: the LLM reviewer stays if it flags a checklist failure in at least 2 of the 5 first drafts (any run) and the user, reading them, agrees most of its flags are real; otherwise the loop keeps the code checks and the edit only.",
+    "Run 20261209-131815 read with the user: the reviewer flagged something in 5 of 5 jobs, but of its 13 first-run flags 4 were real, 6 pedantic and 2 harmful, so it was dropped (phase 6 decision 14). The editor stays with no bar (it alone fixes form failures)."
   ]
 }

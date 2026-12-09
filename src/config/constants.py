@@ -47,10 +47,10 @@ DRAFT_LEASE_SECONDS = 120
 LETTER_MAX_WORDS = 180
 LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
 MAX_CV_SUGGESTIONS = 5
-# Sentences that cite no evidence may name what the posting asks for ("your team works in
-# React Native") only this many times: the "why this job" part of the letter.
+# Letter sentences that cite no evidence may name what the posting asks for ("your team works
+# in React Native") only this many times: the letter talks about the candidate, not the role.
 MAX_JOB_SENTENCES = 2
-# Review and edit rounds after the first draft; the safety net runs after the last one.
+# Edits after the first draft when a check fails; the safety net runs after the last one.
 MAX_DRAFT_ITERATIONS = 2
 
 # One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).

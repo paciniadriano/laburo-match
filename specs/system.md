@@ -30,7 +30,7 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 - Eligibility (location, authorization, citizenship, payroll, modality/distance; working hours shown as a warning), fit with evidence, gaps and profile questions aggregated across jobs.
 - Q&A about jobs with verified quotes.
 - Decisions (saved, discarded, applied); a company the user discards for being that company can be excluded through `update_profile`.
-- Draft workflow (LangGraph) with evidence check, LLM review, human feedback.
+- Draft workflow (LangGraph): writer, deterministic checks, an edit of what fails, human feedback.
 - Terminal MCP client (ReAct), project skill, MCP prompts.
 - Evals, Opik observability, Docker, CI, Azure deploy with auth (phase 8).
 
@@ -170,8 +170,7 @@ All calls go through `llm.run(task, variable_input, ...)`. The registry declares
 | `profile_update_parse` | User's change in natural language | Structured profile diff | Preview only (stored in `profile_changes`); applied on confirmation |
 | `job_qa` | Job text + the source's declared fields + question | Status + answer + verbatim quote(s) | Every `ask_posting` question |
 | `draft_write` | Job facts, linked evidence, guidelines, user style | Cover letter + CV bullets + screening answers | |
-| `draft_review` | Draft + facts + guidelines | List of `Review` items | Highest reasoning effort |
-| `draft_edit` | Draft + reviews | Revised draft | |
+| `draft_edit` | Draft + the checks' failures, or the user's feedback | Revised draft | Only when a check fails, or on feedback |
 | `judge_*` | Eval items | Binary criteria with one-line reasons | Eval only, `LLM_JUDGE_MODEL` |
 
 **`JobFacts`** (quotes verbatim in the original language; normalized values in English). Phase 2 ships the subset below; the rest arrives with its phase. Strict structured output needs every field, so "nothing found" is `[]` or `""`.
@@ -382,13 +381,12 @@ Requires a decision `saved` or `applied` for the job (`APPROVAL_REQUIRED` otherw
 - `feedback` on a finished draft starts a new `version` from it. Sent while a draft is still being written, it is not applied and the hint says to send it again.
 
 **Steps** (`app/drafting/graph.py`):
-1. **Write** (`draft_write`), sentence by sentence with cited evidence IDs: cover letter (`LETTER_MAX_WORDS`, `LETTER_SHORT_MAX_WORDS` for a short style), answers to the questions the posting asks, up to `MAX_CV_SUGGESTIONS` CV suggestions (code's additions from what the user told first, then the model's highlights and rewords); letter in the job's language, suggestions in the CV's; rules from `src/prompts/application_guidelines.md` + the user's writing style (rules > user style > default style). With `feedback`, the round is one edit of the previous draft with the user's request, then the checks and the safety net (steps 2 and 5), with no review: the user is that round's reviewer.
-2. **Deterministic checks** (`checks.py`): every sentence against the words of the items it cites, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18): names, numbers, years (never above the cited jobs'), unknown names, salary, authorization or location (never stated: a placeholder for the user), banned phrases, gaps, uncited sentences naming the candidate's skills, at most `MAX_JOB_SENTENCES` uncited sentences about the job's stack, CV quotes found verbatim; plus length, language and the count of suggestions.
-3. **LLM review** (`draft_review`) against a closed yes/no checklist (`draft_rubric.py`) → only the failed rules (rule, where, problem, fix); no severity.
-4. **Edit** (`draft_edit`) with the failed rules of the checks and the review; repeat steps 2–4 up to `MAX_DRAFT_ITERATIONS` rounds; a round that does not lower the count of failed rules ends the loop and the best draft seen is kept.
-5. **Safety net** (`safety_net.py`): sentences and suggestions still failing a truthfulness rule are deleted; an answer left empty becomes a placeholder; form failures stay with the draft for the eval.
-6. Gaps are turned into arguments (user evidence, transferable experience), never hidden behind false facts.
-7. **Checklist** (`checklist.py`, code only, stored with the draft): the apply route (plus the email the posting states), a reminder to fill in the [bracketed] parts, the recruiter questions and the disclaimer of a doubtful verdict, the pay the source declares, the card's notes, and what to prepare for the interview (the gap the letter argues, then the job's main gaps, at most 3); each item only when its data exists.
+1. **Write** (`draft_write`), sentence by sentence with cited evidence IDs: cover letter (`LETTER_MAX_WORDS`, `LETTER_SHORT_MAX_WORDS` for a short style), answers to the questions the posting asks, up to `MAX_CV_SUGGESTIONS` CV suggestions (code's additions from what the user told first, then the model's highlights and rewords); letter in the job's language, suggestions in the CV's; rules from `src/prompts/application_guidelines.md` + the user's writing style (rules > user style > default style). With `feedback`, the round is one edit of the previous draft with the user's request, then the checks and the safety net (steps 2 and 5), as in any round.
+2. **Deterministic checks** (`checks.py`): every sentence against the words of the items it cites, never against a requirement's matching level (a `met` can be wrong when a split drops a qualifier, see §18): names (a name met only inside a longer one the job asks, "React" in "React Native", is not named; citing a job supports the skills the profile says were used there), numbers, years (one source: about something the job asks years of, at most what `level_job` counted for it, the card's number; about a technology no requirement counts, none; about experience in general, the union of the cited jobs' periods), unknown names, salary, authorization or location (never stated: a placeholder for the user), banned phrases, gaps, uncited sentences naming the candidate's skills, at most `MAX_JOB_SENTENCES` uncited sentences about the job's stack, CV quotes found verbatim; plus length, language and the count of suggestions.
+3. **Edit** (`draft_edit`), only when a check fails, with the checks' messages as the fixes; the checks run again; an edit that does not lower the count of failed rules is dropped and the draft before it kept; at most `MAX_DRAFT_ITERATIONS` edits. There is no LLM reviewer: the critic is code (phase 6 decision 14), so a draft the checks pass costs one call.
+4. **Safety net** (`safety_net.py`): sentences and suggestions still failing a truthfulness rule are deleted; an answer left empty becomes a placeholder; form failures stay with the draft for the eval.
+5. Gaps are turned into arguments (user evidence, transferable experience), never hidden behind false facts.
+6. **Checklist** (`checklist.py`, code only, stored with the draft): the apply route (plus the email the posting states), a reminder to fill in the [bracketed] parts, the recruiter questions and the disclaimer of a doubtful verdict, the pay the source declares, the card's notes, and what to prepare for the interview (the gap the letter argues, then the job's main gaps, at most 3); each item only when its data exists.
 
 ---
 

@@ -1,6 +1,7 @@
-"""The draft workflow on the real checkpointer with a scripted model: when the loop stops, which
-draft wins, what the safety net removes, how feedback enters, and a pause that resumes without
-paying for a finished step again."""
+"""The draft workflow on the real checkpointer with a scripted model: a draft the checks pass
+costs one call, the editor fixes what they find, an edit that does not help is dropped, the
+loop stops at its cap, the safety net removes what still fails, feedback enters as one edit,
+and a pause resumes without paying for a finished step again."""
 
 from collections.abc import AsyncIterator, Callable
 from datetime import date
@@ -15,13 +16,7 @@ from src.app.drafting.graph import DraftPaused, draft_workflow
 from src.app.drafting.inputs import draft_context
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
 from src.db.models import Evidence, Job
-from src.models.drafting import (
-    DraftContent,
-    DraftReview,
-    Paragraph,
-    RubricFailure,
-    Sentence,
-)
+from src.models.drafting import DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel
 from src.models.profile import WritingStyle
 from tests.factories import make_requirement
@@ -59,12 +54,8 @@ def _draft(*sentences: Sentence) -> DraftContent:
     )
 
 
-CLEAN = DraftReview(failures=[])
-DULL = DraftReview(
-    failures=[
-        RubricFailure(rule="specific_opening", where="letter paragraph 1", problem="p", fix="f")
-    ]
-)
+OVERSTATED_AGAIN = Sentence(text="I have 9 years of React.", evidence_ids=["E1"], gap="")
+OVERSTATED_THRICE = Sentence(text="I have 8 years of React.", evidence_ids=["E1"], gap="")
 
 
 @pytest.fixture
@@ -99,66 +90,67 @@ def _letter(result: dict[str, Any]) -> list[str]:
 FIRST = {"previous": None, "feedback": ""}
 
 
-async def test_a_draft_every_rule_passes_costs_a_write_and_a_review(saver, thread, fake_llm):
+async def test_a_draft_every_check_passes_costs_one_call(saver, thread, fake_llm):
     fake_llm.script("draft_write", _draft(TRUE))
-    fake_llm.script("draft_review", CLEAN)
 
     result = await _run(saver, thread, FIRST)
 
     assert _letter(result) == [TRUE.text]
-    assert (result["llm_calls"], result["edit_rounds"], result["removed"]) == (2, 0, [])
+    assert (result["llm_calls"], result["edit_rounds"], result["removed"]) == (1, 0, [])
+    assert result["checked"] == [[]] and len(result["step_seconds"]) == 1
 
 
-async def test_the_loop_stops_at_the_cap_and_the_net_removes_what_still_fails(
+async def test_the_editor_gets_the_checks_messages_and_its_fix_is_kept(
     saver, thread, fake_llm: FakeLLM
 ):
-    # Each edit fixes the reviewer's point but keeps the overstated years: the count drops
-    # (2 → 1 failed rules), so the loop runs to its cap and the net deletes the sentence.
     fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
-    fake_llm.script("draft_review", DULL, CLEAN)
-    fake_llm.script("draft_edit", _draft(TRUE, OVERSTATED), _draft(TRUE, OVERSTATED))
-
-    result = await _run(saver, thread, FIRST)
-
-    assert result["edit_rounds"] == 2 and result["llm_calls"] == 5
-    assert _letter(result) == [TRUE.text]
-    assert [r["rule"] for r in result["removed"]] == ["years_overstated"]
-    edit_input = fake_llm.calls_for("draft_edit")[0].messages[-1][1]
-    assert "source: check | letter paragraph 1, sentence 2 | States 7 years" in edit_input
-    assert "source: review | letter paragraph 1 | p Fix: f" in edit_input
-
-
-async def test_a_first_draft_keeps_the_writers_draft_and_what_each_round_found(
-    saver, thread, fake_llm: FakeLLM
-):
-    # What the drafts eval reads: the draft before any edit, and per round the code's rules
-    # and the reviewer's checklist apart, so it can tell which of them the edits answered.
-    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
-    fake_llm.script("draft_review", DULL, CLEAN)
     fake_llm.script("draft_edit", _draft(TRUE))
 
     result = await _run(saver, thread, FIRST)
 
+    assert _letter(result) == [TRUE.text] and result["removed"] == []
+    assert (result["llm_calls"], result["edit_rounds"]) == (2, 1)
+    edit_input = fake_llm.calls_for("draft_edit")[0].messages[-1][1]
+    assert "source: check | letter paragraph 1, sentence 2 | States 7 years" in edit_input
+    # What the drafts eval reads: the writer's draft, and the rules each checked version failed.
     assert _letter({"content": result["first_draft"]}) == [TRUE.text, OVERSTATED.text]
-    rounds = [
-        ([c["rule"] for c in r["checks"]], [f["rule"] for f in r["rubric"]])
-        for r in result["reviews"]
+    assert [[c["rule"] for c in version] for version in result["checked"]] == [
+        ["years_overstated"],
+        [],
     ]
-    assert rounds == [(["years_overstated"], ["specific_opening"]), ([], [])]
 
 
-async def test_an_edit_that_does_not_help_loses_to_the_draft_before_it(saver, thread, fake_llm):
-    fake_llm.script("draft_write", _draft(TRUE))
-    fake_llm.script("draft_review", DULL, DULL)  # still one failed rule after the edit
-    fake_llm.script("draft_edit", _draft(TRUE, TRUE))
+async def test_an_edit_that_does_not_help_is_dropped_and_the_net_removes_what_fails(
+    saver, thread, fake_llm: FakeLLM
+):
+    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
+    fake_llm.script("draft_edit", _draft(TRUE, OVERSTATED, OVERSTATED_AGAIN))  # worse
 
     result = await _run(saver, thread, FIRST)
 
-    assert _letter(result) == [TRUE.text]  # the written draft, not the edit
-    assert result["llm_calls"] == 4
+    assert (result["llm_calls"], result["edit_rounds"]) == (2, 1)  # no second edit
+    assert _letter(result) == [TRUE.text]  # the written draft, after the net
+    assert [r["rule"] for r in result["removed"]] == ["years_overstated"]
 
 
-async def test_feedback_is_one_edit_of_the_previous_draft_then_the_checks_and_the_net(
+async def test_the_edits_stop_at_the_cap(saver, thread, fake_llm: FakeLLM):
+    # Each edit fixes one of three overstated sentences: the count drops every time, so only
+    # the cap stops the loop, and the net deletes the one left.
+    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED, OVERSTATED_AGAIN, OVERSTATED_THRICE))
+    fake_llm.script(
+        "draft_edit",
+        _draft(TRUE, OVERSTATED_AGAIN, OVERSTATED_THRICE),
+        _draft(TRUE, OVERSTATED_THRICE),
+    )
+
+    result = await _run(saver, thread, FIRST)
+
+    assert (result["llm_calls"], result["edit_rounds"]) == (3, 2)
+    assert _letter(result) == [TRUE.text]
+    assert [r["rule"] for r in result["removed"]] == ["years_overstated"]
+
+
+async def test_feedback_is_one_editof_the_previous_draft_then_the_checks_and_the_net(
     saver, thread, fake_llm: FakeLLM
 ):
     previous = _draft(TRUE).model_dump(mode="json")
@@ -176,13 +168,13 @@ async def test_feedback_is_one_edit_of_the_previous_draft_then_the_checks_and_th
 async def test_a_paused_draft_resumes_without_paying_for_its_finished_steps(
     saver, thread, fake_llm: FakeLLM
 ):
-    fake_llm.script("draft_write", _draft(TRUE))
-    fake_llm.script("draft_review", CLEAN)
+    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
+    fake_llm.script("draft_edit", _draft(TRUE))
     starts = iter([True, False])  # time for the write only
 
     with pytest.raises(DraftPaused):
         await _run(saver, thread, FIRST, may_start=lambda: next(starts))
     result = await _run(saver, thread, None)
 
-    assert [call.task for call in fake_llm.calls] == ["draft_write", "draft_review"]
+    assert [call.task for call in fake_llm.calls] == ["draft_write", "draft_edit"]
     assert result["llm_calls"] == 2  # the replayed write counts: it was paid in the first call

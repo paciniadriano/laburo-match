@@ -1,18 +1,18 @@
-"""The draft workflow: write, then rounds of checks and review with an edit, then the safety net.
+"""The draft workflow: write, check in code, edit what fails, then the safety net.
 
 Built on LangGraph's functional API. Each model call is a `@task`, whose result the Postgres
 checkpointer saves as soon as it ends (`durability="sync"`), so a call that pauses or dies is
 resumed by the next one with `ainvoke(None)` on the same thread, and a finished step is never
-paid for twice. Everything else (the checks, the choice of the best draft, the safety net) is
+paid for twice. Everything else (the checks, the choice of the better draft, the safety net) is
 plain code in the entrypoint: it runs again on every resume and gives the same answer.
 
-Rounds: the checks and the reviewer list the rules the draft fails; with none, it is done;
-otherwise the editor fixes them. A round that does not lower the count of failed rules ends the
-loop and the best draft seen so far is kept, so an edit that made things worse never wins. At
-most MAX_DRAFT_ITERATIONS rounds, then the safety net deletes what still fails a truthfulness
-rule. A round of feedback is one edit of the user's previous draft with their request as the
-fix, then the checks and the safety net, with no review: the user is the reviewer of that
-round, and a checklist question could push against what they asked for.
+The critic is code, never another model: the checks list the rules the draft fails, each with
+a message the editor can act on ("States 7 years, but…", "Copy one of the job's gaps…"). A
+draft that passes them is done after one call. Otherwise the editor fixes them and the checks
+run again; an edit that does not lower the count of failed rules is dropped and the draft
+before it kept, so an edit never makes things worse. At most MAX_DRAFT_ITERATIONS edits, then
+the safety net deletes what still fails a truthfulness rule. A round of feedback is one edit of
+the user's previous draft with their request as the fix, then the checks and the safety net.
 
 Pacing: before each step the workflow asks `may_start()`; when there is no time left for a
 whole step it raises `DraftPaused` and the call returns `in_progress`. That clock read lives
@@ -20,6 +20,7 @@ outside a task on purpose: it only decides when to stop, never what the draft sa
 writes the same draft. A step that started is never cut, so every call moves the draft on.
 """
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -36,8 +37,8 @@ from src.app.drafting.inputs import DraftContext
 from src.app.drafting.safety_net import apply_safety_net
 from src.config.constants import MAX_DRAFT_ITERATIONS
 from src.llm.backend import Usage
-from src.llm.tasks import DRAFT_EDIT, DRAFT_REVIEW, DRAFT_WRITE
-from src.models.drafting import DraftContent, DraftReview
+from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE
+from src.models.drafting import DraftContent
 from src.models.profile import WritingStyle
 
 # `llm.run` already gives an invalid answer one more try; a second layer would only multiply it.
@@ -53,25 +54,25 @@ class DraftPaused(Exception):
 
 @task(retry_policy=_ONCE)
 async def write_step(model_input: str) -> dict[str, Any]:
-    return _answer(await llm.run(DRAFT_WRITE.name, model_input))
-
-
-@task(retry_policy=_ONCE)
-async def review_step(model_input: str) -> dict[str, Any]:
-    return _answer(await llm.run(DRAFT_REVIEW.name, model_input))
+    started = time.monotonic()
+    return _answer(await llm.run(DRAFT_WRITE.name, model_input), started)
 
 
 @task(retry_policy=_ONCE)
 async def edit_step(model_input: str) -> dict[str, Any]:
-    return _answer(await llm.run(DRAFT_EDIT.name, model_input))
+    started = time.monotonic()
+    return _answer(await llm.run(DRAFT_EDIT.name, model_input), started)
 
 
-def _answer(result: llm.LLMResult) -> dict[str, Any]:
+def _answer(result: llm.LLMResult, started: float) -> dict[str, Any]:
+    """The answer as the checkpoint keeps it. Its duration is measured inside the task, so a
+    resumed draft reports the time the step took when it ran, not zero."""
     usage = result.usage
     return {
         "output": result.output.model_dump(mode="json"),
         "model": result.model,
         "usage": [usage.input_tokens, usage.output_tokens, usage.cached_tokens],
+        "seconds": round(time.monotonic() - started, 1),
     }
 
 
@@ -85,18 +86,14 @@ class _Tally:
     llm_calls: int = 0
     usage: Usage = field(default_factory=Usage)
     model: str = ""
+    seconds: list[float] = field(default_factory=list)  # per step, in order
 
     def take[T: BaseModel](self, answer: dict[str, Any], schema: type[T]) -> T:
         self.llm_calls += 1
         self.usage += Usage(*answer["usage"])
         self.model = answer["model"]
+        self.seconds.append(answer.get("seconds", 0.0))
         return schema.model_validate(answer["output"])
-
-
-@dataclass(frozen=True)
-class _Scored:
-    draft: DraftContent
-    failed: int
 
 
 def draft_workflow(
@@ -108,10 +105,10 @@ def draft_workflow(
     """The workflow of one draft version. Its input is `{"previous": draft JSON or None,
     "feedback": str}`; its output is `finished()`'s dict."""
 
-    async def step(run: Any, model_input: str, schema: type[BaseModel], tally: _Tally) -> Any:
+    async def step(run: Any, model_input: str, tally: _Tally) -> DraftContent:
         if not may_start():
             raise DraftPaused
-        return tally.take(await run(model_input), schema)
+        return tally.take(await run(model_input), DraftContent)
 
     @entrypoint(checkpointer=checkpointer)
     async def workflow(start: dict[str, Any]) -> dict[str, Any]:
@@ -119,46 +116,38 @@ def draft_workflow(
         if start["previous"] is not None:
             previous = DraftContent.model_validate(start["previous"])
             fix = f"source: user | the draft | {start['feedback']}"
-            draft = await step(
-                edit_step, _edit_input(context, previous, [fix]), DraftContent, tally
-            )
+            draft = await step(edit_step, _edit_input(context, previous, [fix]), tally)
             return finished(draft, context, style, 1, tally)
 
-        draft = await step(write_step, context.text, DraftContent, tally)
+        draft = await step(write_step, context.text, tally)
         written = draft
+        failures = check_draft(draft, context, style)
+        checked = [_failures_json(failures)]
+        edits = 0
+        while failures and edits < MAX_DRAFT_ITERATIONS:
+            fixes = [f"source: check | {f.place} | {f.problem}" for f in failures]
+            edited = await step(edit_step, _edit_input(context, draft, fixes), tally)
+            edits += 1
+            edited_failures = check_draft(edited, context, style)
+            checked.append(_failures_json(edited_failures))
+            if len(edited_failures) >= len(failures):
+                break  # the edit did not help: keep the draft before it
+            draft, failures = edited, edited_failures
 
-        best: _Scored | None = None
-        rounds = 0
-        reviewed: list[dict[str, Any]] = []
-        for _ in range(MAX_DRAFT_ITERATIONS):
-            failures = check_draft(draft, context, style)
-            review = await step(review_step, _review_input(context, draft), DraftReview, tally)
-            reviewed.append(_round_json(failures, review))
-            failed = len(failures) + len(review.failures)
-            if best is not None and failed >= best.failed:
-                draft = best.draft  # this round's edit did not help: keep the better draft
-                break
-            best = _Scored(draft, failed)
-            if failed == 0:
-                break
-            rounds += 1
-            fixes = _fix_lines(failures, review)
-            draft = await step(edit_step, _edit_input(context, draft, fixes), DraftContent, tally)
-
-        output = finished(draft, context, style, rounds, tally)
-        return {**output, "first_draft": written.model_dump(mode="json"), "reviews": reviewed}
+        output = finished(draft, context, style, edits, tally)
+        return {**output, "first_draft": written.model_dump(mode="json"), "checked": checked}
 
     return workflow
 
 
 def finished(
-    draft: DraftContent, context: DraftContext, style: WritingStyle, rounds: int, tally: _Tally
+    draft: DraftContent, context: DraftContext, style: WritingStyle, edits: int, tally: _Tally
 ) -> dict[str, Any]:
     """The draft after the safety net, and what the eval and the measurement read.
 
-    A first draft's output also carries the writer's draft before any edit and what each
-    review round found failing (`first_draft`, `reviews`): what the drafts eval compares to
-    tell whether the reviewer and the edits earn their calls.
+    A first draft's output also carries the writer's draft before any edit and the rules each
+    checked version failed, the writer's first (`first_draft`, `checked`): what the drafts eval
+    reads to tell what the writer got wrong and what the edits fixed.
     """
     failures = check_draft(draft, context, style)
     net = apply_safety_net(draft, failures)
@@ -166,34 +155,23 @@ def finished(
         "content": net.draft.model_dump(mode="json"),
         "removed": [_failure_json(failure) for failure in net.removed],
         "form_failures": [_failure_json(f) for f in failures if not f.truthfulness],
-        "edit_rounds": rounds,
+        "edit_rounds": edits,
         "llm_calls": tally.llm_calls,
         "usage": [tally.usage.input_tokens, tally.usage.output_tokens, tally.usage.cached_tokens],
         "model": tally.model,
+        "step_seconds": tally.seconds,
     }
 
 
-# --- what the reviewer and the editor read -----------------------------------------------------
-
-
-def _review_input(context: DraftContext, draft: DraftContent) -> str:
-    return f"{context.text}\n\n## DRAFT\n{draft.model_dump_json()}"
+# --- what the editor reads ---------------------------------------------------------------------
 
 
 def _edit_input(context: DraftContext, draft: DraftContent, fixes: list[str]) -> str:
-    return f"{_review_input(context, draft)}\n\n## FIXES\n" + "\n".join(fixes)
+    return f"{context.text}\n\n## DRAFT\n{draft.model_dump_json()}\n\n## FIXES\n" + "\n".join(fixes)
 
 
-def _fix_lines(failures: list[CheckFailure], review: DraftReview) -> list[str]:
-    checks = [f"source: check | {f.place} | {f.problem}" for f in failures]
-    reviewed = [f"source: review | {f.where} | {f.problem} Fix: {f.fix}" for f in review.failures]
-    return checks + reviewed
-
-
-def _round_json(failures: list[CheckFailure], review: DraftReview) -> dict[str, Any]:
-    """What one review round found failing: the code's rules and the reviewer's checklist."""
-    rubric = [{"rule": f.rule, "where": f.where, "problem": f.problem} for f in review.failures]
-    return {"checks": [_failure_json(failure) for failure in failures], "rubric": rubric}
+def _failures_json(failures: list[CheckFailure]) -> list[dict[str, str]]:
+    return [_failure_json(failure) for failure in failures]
 
 
 def _failure_json(failure: CheckFailure) -> dict[str, str]:

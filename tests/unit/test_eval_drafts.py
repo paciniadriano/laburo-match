@@ -7,7 +7,7 @@ import pytest
 
 from evals.suites import drafts
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
-from src.models.drafting import DraftContent, DraftReview, Paragraph, Sentence
+from src.models.drafting import DraftContent, Paragraph, Sentence
 from src.models.requirement_split import AtomGroup, RequirementSplit
 from tests.fakes.fake_llm import FakeLLM, InvalidOutput
 
@@ -70,10 +70,9 @@ def _levels(fake_llm: FakeLLM) -> None:
 
 
 async def test_the_suite_rechecks_what_the_net_returned_and_writes_the_drafts(fake_llm: FakeLLM):
-    # The edit keeps the overstated years, so the loop stops and the net deletes the sentence.
+    # The edit keeps the overstated years, so it is dropped and the net deletes the sentence.
     _levels(fake_llm)
     fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
-    fake_llm.script("draft_review", DraftReview(failures=[]), DraftReview(failures=[]))
     fake_llm.script("draft_edit", _draft(TRUE, OVERSTATED))
 
     result = await drafts.run(DATASET, concurrency=2)
@@ -83,6 +82,7 @@ async def test_the_suite_rechecks_what_the_net_returned_and_writes_the_drafts(fa
     assert draft["truth_after_net"] == []
     assert [r["rule"] for r in draft["output"]["removed"]] == ["years_overstated"]
     assert "writer's drafts with a truthfulness failure before any edit: 1 of 1" in result.report
+    assert "editor: ran on 1 drafts, received 1 failures, fixed 0" in result.report
     assert "PASS" in result.report
     assert TRUE.text in result.readable and OVERSTATED.text in result.readable  # first draft
     assert "- React: **met**" in result.readable

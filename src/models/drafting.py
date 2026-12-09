@@ -1,22 +1,13 @@
-"""Contracts of the draft workflow's LLM tasks: the draft, sentence by sentence, and its review.
+"""Contracts of the draft workflow's LLM tasks: the draft, sentence by sentence.
 
 A draft is structured so code can check every sentence against the evidence it cites and, when
 one cannot be supported, delete that sentence alone. A sentence that cites nothing is a
-greeting, a close or "why this job": code checks that it says nothing about the candidate.
+greeting, the opening or a close: code checks that it says nothing about the candidate.
 """
 
 from typing import Literal
 
 from pydantic import BaseModel
-
-RubricRule = Literal[
-    "specific_opening",
-    "proofs_answer_key_requirements",
-    "gap_argued_honestly",
-    "no_claim_without_evidence",
-    "answers_direct",
-    "suggestions_specific_to_job",
-]
 
 
 class Sentence(BaseModel):
@@ -56,19 +47,6 @@ class DraftContent(BaseModel):
     answers: list[Answer]  # only for questions the posting asks
     cv_suggestions: list[CvSuggestion]
     summary: list[str]  # in English: what the draft emphasizes, at most 3 lines
-
-
-class RubricFailure(BaseModel):
-    rule: RubricRule
-    where: str  # "letter paragraph 2", "answer 1", "suggestion 3"
-    problem: str
-    fix: str
-
-
-class DraftReview(BaseModel):
-    """What `draft_review` returns: only the checklist questions the draft fails."""
-
-    failures: list[RubricFailure]
 
 
 # --- what `draft_application` returns: the draft as the user reads it, no evidence labels -----

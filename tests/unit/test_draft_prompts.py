@@ -1,6 +1,4 @@
-"""The draft prompts are built from one copy of each limit, list and checklist."""
-
-from typing import get_args
+"""The draft prompts are built from one copy of each limit and list."""
 
 from src.config.constants import (
     LETTER_MAX_WORDS,
@@ -9,10 +7,8 @@ from src.config.constants import (
     MAX_JOB_SENTENCES,
 )
 from src.config.data.banned_phrases import BANNED_PHRASES
-from src.config.data.draft_rubric import DRAFT_RUBRIC
 from src.llm.prompts.drafting_common import guidelines
-from src.llm.tasks import DRAFT_EDIT, DRAFT_REVIEW, DRAFT_WRITE
-from src.models.drafting import RubricRule
+from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE
 
 
 def test_the_guidelines_carry_the_limits_the_checks_enforce():
@@ -32,8 +28,3 @@ def test_the_writer_and_the_editor_are_shown_every_banned_phrase():
 def test_banned_phrases_are_written_as_the_checks_compare_them():
     assert all(phrase == phrase.strip().lower() for phrase in BANNED_PHRASES)
     assert len(set(BANNED_PHRASES)) == len(BANNED_PHRASES)
-
-
-def test_the_reviewer_answers_exactly_the_checklist_its_output_can_name():
-    assert set(get_args(RubricRule)) == set(DRAFT_RUBRIC)
-    assert all(f"- {rule}: " in DRAFT_REVIEW.system_prompt for rule in DRAFT_RUBRIC)
