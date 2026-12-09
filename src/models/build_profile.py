@@ -87,6 +87,19 @@ class SavedProfile(BaseModel):
     exclusions: Exclusions
 
 
+class CvReviewItem(BaseModel):
+    """One change to the base CV, counted over the user's open jobs."""
+
+    # told_missing: told in conversation, the CV never names it; told_listed: told, the CV only
+    # names it; listed_only: the CV only lists it and many jobs ask a level of it.
+    kind: Literal["told_missing", "told_listed", "listed_only"]
+    item: str
+    asked_in: int  # open jobs that ask for it
+    open_jobs: int
+    told: str = ""  # the user's own words, for the told kinds
+    advice: str  # one line, in English: what to change in the CV and why
+
+
 class BuildProfileResult(BaseModel):
     status: Literal["upload_needed", "ready"]
     upload_url: str = ""  # only with status "upload_needed"
@@ -104,4 +117,6 @@ class BuildProfileResult(BaseModel):
     # Everything to ask, in one message: the review stop never asks item by item.
     questions: list[str] = []
     items_dropped: int = 0  # proposed by the model but not kept (unverifiable or personal)
+    # Changes to the base CV that the user's open jobs reward; empty before any search.
+    cv_review: list[CvReviewItem] = []
     next_step_hint: str

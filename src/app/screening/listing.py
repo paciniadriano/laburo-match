@@ -150,6 +150,25 @@ def _decided_card(
     return card
 
 
+async def open_verdicts(session: AsyncSession, user_id: UUID, current_hash: str) -> list[RunJob]:
+    """The user's current verdicts on the jobs they may apply to, without the discarded ones:
+    what a count of "your open jobs" is about. No source is asked, so it never shows a job."""
+    latest = _latest_verdicts(user_id)
+    row = aliased(RunJob, latest)
+    discarded = select(Decision.job_id).where(
+        Decision.user_id == user_id, Decision.status == "discarded"
+    )
+    rows = await session.scalars(
+        select(row).where(
+            row.screening_hash == current_hash,
+            row.prefilter_reason == "",
+            row.eligibility.in_(("eligible", "doubtful")),
+            row.job_id.not_in(discarded),
+        )
+    )
+    return list(rows)
+
+
 def _latest_verdicts(user_id: UUID) -> Subquery:
     """The user's most recent finished row for each job, across all their runs."""
     return (

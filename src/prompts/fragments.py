@@ -93,7 +93,8 @@ REVIEW_STEPS = (
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
     "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
     "said remaining > 0), explain any card, answer a question about one, or save, discard or "
-    "mark as applied any of them.",
+    "mark as applied any of them. Once per conversation, also offer suggestions to improve "
+    "their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
@@ -110,6 +111,8 @@ REVIEW_STEPS = (
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
     "did not say).",
     "- 'What did I save?' or 'where did I apply?': list_jobs with status='saved' or 'applied'.",
+    "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
+    "each change with its advice; the words in `told` are theirs.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",

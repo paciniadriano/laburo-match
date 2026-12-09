@@ -16,6 +16,8 @@ QUESTION_MAX_CHARS = 500
 COMMON_GAP_MIN_JOBS = 2
 COMMON_GAP_MIN_SHARE = 0.05
 MAX_COMMON_GAPS = 5
+# The general CV review shows at most this many items: a longer list is one nobody acts on.
+MAX_CV_REVIEW_ITEMS = 5
 
 # Posting text is cut here before it reaches the LLM (cost and prompt-injection surface).
 JOB_TEXT_MAX_CHARS = 30_000

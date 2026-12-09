@@ -74,7 +74,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         and call again once they say it is uploaded. With a CV it returns what the CV shows
         (experience, skills, education, languages), the profile as it is saved now (`saved`)
         and the questions to ask, all at once. Use it too when the user asks what their profile
-        holds. It saves nothing: answers go through update_profile. Set
+        holds, or how to improve their CV: `cv_review` lists changes to their base CV that
+        their open jobs reward. It saves nothing: answers go through update_profile. Set
         `new_upload_link=true` only when the user wants to replace their CV.
         """
         state = app_state(ctx)
