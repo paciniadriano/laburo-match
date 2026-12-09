@@ -51,6 +51,9 @@ MAX_CV_SUGGESTIONS = 5
 # Letter sentences that cite no evidence may name what the posting asks for ("your team works
 # in React Native") only this many times: the letter talks about the candidate, not the role.
 MAX_JOB_SENTENCES = 2
+# The user's letters the writer reads as style examples (drafts of jobs they applied to): two
+# show a voice without filling the input with another job's facts.
+MAX_STYLE_EXAMPLES = 2
 # Edits after the first draft when a check fails; the safety net runs after the last one.
 MAX_DRAFT_ITERATIONS = 2
 

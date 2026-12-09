@@ -29,7 +29,7 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
         title=job.title,
         company=job.company or "",
         status="done",
-        letter="\n\n".join(_text(p.sentences) for p in content.letter),
+        letter=letter_text(content),
         answers=[
             DraftAnswerOut(question=a.question, answer=_text(a.sentences)) for a in content.answers
         ],
@@ -38,6 +38,11 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
         checklist=stored.get("checklist", []),
         next_step_hint=hint,
     )
+
+
+def letter_text(content: DraftContent) -> str:
+    """The letter as the user reads it: paragraphs of sentences."""
+    return "\n\n".join(_text(paragraph.sentences) for paragraph in content.letter)
 
 
 def additions_of(context: DraftContext) -> list[dict[str, Any]]:

@@ -31,6 +31,7 @@ BANNED = "Banned phrases, in any language, whatever the style: " + ", ".join(
 INPUT_SHAPE = """The input, between <draft> tags, has these sections:
 - EVIDENCE: one line per item: ID | kind | name | the CV's words (or the user's own words, for items they added in conversation).
 - STYLE: the user's writing style.
+- STYLE EXAMPLES, only when the user has any: letters they approved and sent for other jobs, separated by ---. Write the way they do (how they open and close, their rhythm, length and tone, how they argue a gap), but never copy them: their facts, companies, technologies and sentences belong to other jobs, and every fact you state comes from EVIDENCE. The guidelines and STYLE win over the examples.
 - JOB: title, company, the posting's language and the CV's language, then each requirement with how the candidate meets it (met, partial or missing), the evidence it rests on, the years asked and counted, and related experience worth naming (hints only).
 - CV: the CV's text, to copy lines from exactly.
 - POSTING: the posting's text.

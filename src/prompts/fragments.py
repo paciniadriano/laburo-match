@@ -132,7 +132,9 @@ REVIEW_STEPS = (
     f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
     "Ask whether they want changes or it is ready. STOP. Wait for the user's answer.",
     "- Changes to a draft: draft_application with the same job_id and their words in "
-    "`feedback`. Show the new draft the same way and ask again. STOP.",
+    "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
+    "write in general rather than this job ('less formal', 'never say passionate'), offer once "
+    "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "
     "tell you once they applied; then record_decision with status 'applied'.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "

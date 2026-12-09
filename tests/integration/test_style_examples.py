@@ -1,0 +1,113 @@
+"""The letters the writer reads as style examples: the user's drafts of jobs they applied to,
+the posting's language first, then those that went through feedback, then the newest; never
+this job's, never another user's."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.app.drafting.result import letter_text
+from src.app.drafting.store import approved_drafts
+from src.db.models import Decision, Draft, Job, User
+from src.models.drafting import DraftContent, Paragraph, Sentence
+
+NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+
+
+async def _drafted(
+    session: AsyncSession,
+    user_id: UUID,
+    letter: str,
+    *,
+    language: str = "en",
+    version: int = 1,
+    days_ago: int = 0,
+    status: str = "applied",
+) -> UUID:
+    """A job in `language` with the user's finished draft (`letter`) and their decision."""
+    job = Job(
+        source="getonbrd",
+        external_id=f"job-{uuid4()}",
+        title="Frontend Engineer",
+        language=language,
+        raw_text="React",
+        content_hash="h",
+        first_seen_at=NOW,
+        last_seen_at=NOW,
+    )
+    session.add(job)
+    await session.flush()
+    content = DraftContent(
+        letter=[Paragraph(sentences=[Sentence(text=letter, evidence_ids=[], gap="")])],
+        answers=[],
+        summary=[],
+    )
+    session.add_all(
+        [
+            Draft(
+                user_id=user_id,
+                job_id=job.id,
+                version=version,
+                status="done",
+                content={"content": content.model_dump(mode="json"), "checklist": []},
+                created_at=NOW,
+                updated_at=NOW - timedelta(days=days_ago),
+            ),
+            Decision(user_id=user_id, job_id=job.id, status=status, created_at=NOW, updated_at=NOW),
+        ]
+    )
+    await session.flush()
+    return job.id
+
+
+async def _letters(session: AsyncSession, user_id: UUID, job_id: UUID, limit: int) -> list[str]:
+    approved = await approved_drafts(session, user_id, job_id, "en", limit)
+    return [letter_text(DraftContent.model_validate(stored["content"])) for stored in approved]
+
+
+async def test_the_postings_language_first_then_feedback_then_the_newest(
+    session: AsyncSession, user_id: UUID
+):
+    await _drafted(session, user_id, "Spanish, corrected", language="es", version=2)
+    await _drafted(session, user_id, "English, newest", days_ago=1)
+    await _drafted(session, user_id, "English, older", days_ago=5)
+    await _drafted(session, user_id, "English, corrected", version=3, days_ago=9)
+
+    assert await _letters(session, user_id, uuid4(), limit=4) == [
+        "English, corrected",
+        "English, newest",
+        "English, older",
+        "Spanish, corrected",
+    ]
+    assert await _letters(session, user_id, uuid4(), limit=2) == [
+        "English, corrected",
+        "English, newest",
+    ]
+
+
+async def test_only_finished_drafts_of_jobs_applied_to_and_never_this_jobs(
+    session: AsyncSession, user_id: UUID
+):
+    this_job = await _drafted(session, user_id, "This job, applied before")
+    await _drafted(session, user_id, "Saved, not sent", status="saved")
+    await _drafted(session, user_id, "Discarded", status="discarded")
+    never_finished = await _drafted(session, user_id, "Never finished")
+    draft = await session.scalar(select(Draft).where(Draft.job_id == never_finished))
+    assert draft is not None
+    draft.content = {}
+    await _drafted(session, user_id, "Sent")
+
+    assert await _letters(session, user_id, this_job, limit=5) == ["Sent"]
+
+
+async def test_another_users_letters_are_never_read(session: AsyncSession, user_id: UUID):
+    other = User(id=uuid4(), external_id="someone-else")
+    session.add(other)
+    await session.flush()
+    await _drafted(session, other.id, "Someone else's letter", version=2)
+    await _drafted(session, user_id, "Mine")
+
+    assert await _letters(session, user_id, uuid4(), limit=5) == ["Mine"]
+    assert await _letters(session, other.id, uuid4(), limit=5) == ["Someone else's letter"]

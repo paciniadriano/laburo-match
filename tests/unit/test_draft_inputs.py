@@ -34,7 +34,7 @@ OLD = _item("E5", "skill", "jQuery", active=False)
 POSTING = Job(title="Frontend Developer", company="Acme", language="es", raw_text="Buscamos…")
 
 
-def _context(style: WritingStyle | None = None):
+def _context(style: WritingStyle | None = None, examples: tuple[str, ...] = ()):
     requirements = [
         make_requirement(text="React", min_years=3),
         make_requirement(text="Kubernetes or ECS", required="nice_to_have"),
@@ -54,6 +54,7 @@ def _context(style: WritingStyle | None = None):
         "CV text",
         "en",
         TODAY,
+        examples,
     )
 
 
@@ -62,6 +63,14 @@ def test_the_sections_come_in_the_order_the_prompts_describe():
 
     headers = [line for line in text.splitlines() if line.startswith("## ")]
     assert headers == ["## EVIDENCE", "## STYLE", "## JOB", "## CV", "## POSTING"]
+
+
+def test_approved_letters_follow_the_style_and_only_when_there_are_any():
+    text = _context(examples=("Hola equipo de Nimbus:", "Hi Orbit team,")).text
+
+    headers = [line for line in text.splitlines() if line.startswith("## ")]
+    assert headers[:3] == ["## EVIDENCE", "## STYLE", "## STYLE EXAMPLES"]
+    assert "## STYLE EXAMPLES\nHola equipo de Nimbus:\n\n---\n\nHi Orbit team,\n\n## JOB" in text
 
 
 def test_a_jobs_years_are_never_rounded_up():

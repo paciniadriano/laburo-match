@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.db.models import Draft
+from src.db.models import Decision, Draft, Job
 
 
 async def ensure_draft(session: AsyncSession, user_id: UUID, job_id: UUID, now: datetime) -> Draft:
@@ -31,6 +31,29 @@ async def read_draft(session: AsyncSession, draft_id: UUID) -> Draft:
     draft = await session.get(Draft, draft_id, populate_existing=True)
     assert draft is not None  # drafts are never deleted while their user exists
     return draft
+
+
+async def approved_drafts(
+    session: AsyncSession, user_id: UUID, job_id: UUID, language: str, limit: int
+) -> list[dict[str, Any]]:
+    """The stored drafts of the user's jobs marked `applied` (other than this one), the ones
+    in the posting's language first, then those that went through feedback (the user corrected
+    them, so they show their voice best), then the newest: the letters the user approved and
+    sent, read by the writer as style examples. Only this user's rows, ever."""
+    rows = await session.scalars(
+        select(Draft.content)
+        .join(Decision, (Decision.user_id == Draft.user_id) & (Decision.job_id == Draft.job_id))
+        .join(Job, Job.id == Draft.job_id)
+        .where(
+            Draft.user_id == user_id,
+            Draft.job_id != job_id,
+            Decision.status == "applied",
+            Draft.content.has_key("content"),
+        )
+        .order_by(Job.language != language, Draft.version == 1, Draft.updated_at.desc())
+        .limit(limit)
+    )
+    return list(rows)
 
 
 async def start_new_version(session: AsyncSession, draft: Draft, now: datetime) -> None:

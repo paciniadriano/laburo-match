@@ -75,6 +75,7 @@ def draft_context(
     cv_text: str,
     cv_language: str,
     today: date,
+    examples: Sequence[str] = (),  # letters the user approved for other jobs (style only)
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
     job_years = {
@@ -90,6 +91,7 @@ def draft_context(
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
         "## STYLE\n" + _style_lines(style),
+        *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
