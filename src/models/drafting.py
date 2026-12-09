@@ -79,7 +79,7 @@ class DraftAnswerOut(BaseModel):
 class CvSuggestionOut(BaseModel):
     kind: Literal["highlight", "reword", "add"]
     cv_line: str  # the CV line it changes, as written; "" for an addition
-    proposed: str
+    proposed: str  # the new text; "" for a highlight, which puts the line first as it is
     reason: str  # the job requirement it answers
 
 

@@ -72,7 +72,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [x] `src/app/drafting/`: `inputs.py` (writer context from `level_job`), `load.py`, `checks.py`, `safety_net.py`, `graph.py` (entrypoint + `@task`s; a call pauses between steps, never inside one), `run.py` (start or resume a version's thread), `result.py`, `lease.py`, `store.py`.
 - [x] `draft_application(job_id, feedback="")` tool + router. FakeLLM tests: loop stops at the cap, safety net removes unsupported sentences, an unverified `cv_quote` is dropped, feedback → new version, a done draft costs 0 calls.
 - [x] `src/app/drafting/checklist.py`: the application checklist from job facts, the verdict and the letter's argued gaps. Tests: each item present only when its data exists.
-- [ ] Measure with the real model on 2 jobs (~$0.02, user's OK): call time, iterations, cost.
+- [x] Measure with the real model on 2 jobs (~$0.02, user's OK): call time, iterations, cost. Done 2026-12-09, two runs on Zaelot (en) and Continuum (es), $0.015 in all: steps 2–7 s, a draft $0.001–0.003 and 11–20 s in one call (two with the provisional 15 s step time, now 8), 0–2 edit rounds. The first run's net deleted an honest gap sentence labelled "Contentful experience": `gap_unknown` became a form rule whose message lists the job's gaps; the second run deleted nothing.
 
 ### 6.5 General CV review
 - [ ] `src/app/profile/cv_review.py`: the three lists of decision 9, counted over the user's open judged jobs (reusing the common-gaps counting and `listed_only`); added to `build_profile`'s result; the `review_jobs` recipe offers it at the end of a review. Tests: user evidence not in the CV is suggested with its count, a listed-only skill only above the threshold, nothing from another user's jobs.

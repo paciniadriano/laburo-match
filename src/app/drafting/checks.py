@@ -3,8 +3,8 @@
 Truthfulness rules compare a sentence with the evidence it cites, never with a requirement's
 matching level (a `met` can be wrong when a split drops a qualifier). The editor gets their
 failures to fix; whatever still fails a truthfulness rule after the last round is deleted by
-the safety net. Form rules (length, language, how many suggestions) are fixed by the editor or
-trimmed, and never delete a sentence.
+the safety net. Form rules (length, language, how many suggestions, a gap label that is not
+one of the job's) are fixed by the editor or trimmed, and never delete a sentence.
 
 Every rule can be met by editing (reword with the item's words, cite the right item, or drop
 the sentence), so no rule can keep the loop from ending.
@@ -45,7 +45,6 @@ TRUTH_RULES = frozenset(
         "salary_mentioned",
         "authorization_or_location",
         "banned_phrase",
-        "gap_unknown",
         "uncited_names_evidence",
         "too_many_job_sentences",
         "cv_quote_not_found",
@@ -139,12 +138,20 @@ def _check_sentence(
     failures = (
         [CheckFailure("unknown_evidence", place, f"Cites unknown {unknown}.")] if unknown else []
     )
-    if sentence.gap and not any(_same_name(sentence.gap, gap) for gap in context.gaps):
+    # A wrong gap label is a labelling problem, not a false claim: the editor fixes it, and it
+    # never deletes the sentence. Only a real gap of the job may be named without evidence.
+    gap = sentence.gap if any(_same_name(sentence.gap, g) for g in context.gaps) else ""
+    if sentence.gap and not gap:
         failures.append(
-            CheckFailure("gap_unknown", place, f'"{sentence.gap}" is not a gap of this job.')
+            CheckFailure(
+                "gap_unknown",
+                place,
+                f'"{sentence.gap}" is not one of the job\'s gaps. Copy one exactly: '
+                + "; ".join(f'"{g}"' for g in context.gaps),
+            )
         )
     if items:
-        failures += _names_supported(text, items, sentence.gap, place, context)
+        failures += _names_supported(text, items, gap, place, context)
         allowed_numbers = _numbers_of(items)
     else:
         failures += _uncited_names(text, place, context)

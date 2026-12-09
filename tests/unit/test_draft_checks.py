@@ -153,10 +153,20 @@ def test_a_name_or_number_the_cited_items_do_not_state_fails():
     assert "unknown_evidence" in _sentence_rules(_s("I built the checkout in React.", "E9"))
 
 
-def test_a_gap_must_be_one_of_the_job():
-    assert "gap_unknown" in _sentence_rules(
-        _s("I have not used Python, but I know React.", "E2", gap="Python")
+def test_a_gap_label_must_be_one_of_the_jobs_and_only_a_real_one_names_without_evidence():
+    # A wrong label is fixed by the editor and never deletes the sentence; it lists the right
+    # ones, so the editor can fix it.
+    failures = check_draft(
+        _draft(_s("I have not used Python, but I know React.", "E2", gap="Python")),
+        CONTEXT,
+        WritingStyle(),
     )
+    failure = next(f for f in failures if f.rule == "gap_unknown")
+    assert not failure.truthfulness
+    assert '"Kubernetes"' in failure.problem
+    # Naming the job's Kubernetes without citing it is allowed only under its own gap label.
+    wrong_label = _s("I have not used Kubernetes, but I run Docker.", "E3", gap="Containers")
+    assert _sentence_rules(wrong_label) == {"gap_unknown", "unsupported_name"}
 
 
 def test_pay_authorization_and_location_are_never_stated():

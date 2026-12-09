@@ -3,7 +3,8 @@
 Each item appears only when its data exists. The apply route is the card's; the recruiter
 questions are the ones the eligibility rules wrote for a doubtful verdict; the pay is what the
 source declares, shown as written; the notes are the card's (contract, working hours,
-seniority); and the gaps the letter argues are what the interview will ask about.
+seniority); and the interview will ask about the gap the letter argues and the job's main gaps,
+which the letter leaves out when no real related evidence exists.
 """
 
 from src.app.drafting.checks import PLACEHOLDER
@@ -11,6 +12,10 @@ from src.app.eligibility.result import DISCLAIMER
 from src.app.matching.card_text import fit_badges
 from src.db.models import Job, RunJob
 from src.models.drafting import DraftContent
+from src.models.matching import Gap
+
+# The job's gaps worth preparing an answer for, most important first (the card's order).
+_INTERVIEW_GAPS = 3
 
 
 def application_checklist(
@@ -26,11 +31,11 @@ def application_checklist(
     if job.salary_text:
         items.append(f"Pay, as the source declares it: {job.salary_text}.")
     items += [f"Note: {note}" for note in [*row.flags, *fit_badges(row.seniority_fit, [])]]
-    gaps = _argued_gaps(draft)
+    gaps = _interview_gaps(draft, row)
     if gaps:
         items.append(
-            "Prepare for the interview: the letter argues " + ", ".join(gaps) + ", so expect "
-            "questions about it and have an example ready."
+            "Prepare for the interview: expect questions about " + "; ".join(gaps) + ", which "
+            "your profile does not fully show. Have an honest answer and a related example ready."
         )
     return items
 
@@ -46,7 +51,11 @@ def _has_placeholder(draft: DraftContent) -> bool:
     return any(PLACEHOLDER.search(text) for text in texts)
 
 
-def _argued_gaps(draft: DraftContent) -> list[str]:
+def _interview_gaps(draft: DraftContent, row: RunJob) -> list[str]:
+    """The gap the letter argues first, then the job's main ones."""
     sentences = [s for p in draft.letter for s in p.sentences]
     sentences += [s for a in draft.answers for s in a.sentences]
-    return list(dict.fromkeys(s.gap for s in sentences if s.gap))
+    argued = [s.gap for s in sentences if s.gap]
+    main = [Gap.model_validate(gap).text for gap in row.gaps[:_INTERVIEW_GAPS]]
+    named = [gap.strip().rstrip(".;:").strip() for gap in [*argued, *main]]
+    return list(dict.fromkeys(name for name in named if name))[:_INTERVIEW_GAPS]

@@ -6,6 +6,7 @@ from src.app.drafting.checklist import application_checklist
 from src.app.eligibility.result import DISCLAIMER
 from src.db.models import Job, RunJob
 from src.models.drafting import Answer, DraftContent, Paragraph, Sentence
+from src.models.matching import Gap
 
 JOB = Job(url="https://www.getonbrd.com/jobs/acme", apply_url="", salary_text="")
 
@@ -16,6 +17,7 @@ def _row(**columns: Any) -> RunJob:
         "recruiter_questions": [],
         "flags": [],
         "seniority_fit": None,
+        "gaps": [],
     }
     return RunJob(**(fields | columns))
 
@@ -87,4 +89,16 @@ def test_placeholders_and_argued_gaps_come_from_the_draft():
     items = application_checklist(JOB, _row(), "", draft)
 
     assert items[1] == "Fill in the parts of the draft in [brackets]: only you can answer them."
-    assert items[2].startswith("Prepare for the interview: the letter argues Kubernetes,")
+    assert items[2].startswith("Prepare for the interview: expect questions about Kubernetes,")
+
+
+def test_the_interview_item_adds_the_jobs_main_gaps_after_the_argued_one():
+    draft = _draft(Sentence(text="I run Docker.", evidence_ids=["E3"], gap="Kubernetes"))
+    gaps = [
+        Gap(text=text, required="required", level="missing", reason="no_evidence").model_dump()
+        for text in ("Contentful.", "Kubernetes", "GraphQL", "Terraform")
+    ]
+
+    [_, interview] = application_checklist(JOB, _row(gaps=gaps), "", draft)
+
+    assert "expect questions about Kubernetes; Contentful; GraphQL, which" in interview

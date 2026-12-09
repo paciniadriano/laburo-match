@@ -30,11 +30,12 @@ CHECKPOINTER_POOL_SIZE = 2
 # A draft_application call starts a model step only while this many seconds of its budget are
 # left for a whole step, so it returns `in_progress` after about DRAFT_CALL_SECONDS (hosts cut
 # at 60 s). A step that started is never cut: a cut one would be paid for again by the next
-# call, forever if it always took longer than the budget. The expected step time is provisional
-# until the 6.4 measurement with the real model.
+# call, forever if it always took longer than the budget. Measured on 2026-12-09 with the base
+# model over 2 drafts: write 4.5–5.8 s, review 2.1–4.1 s, edit 4.7–5.3 s; 8 leaves room for a
+# slower answer and lets a whole draft (~20 s) fit in one call.
 DRAFT_CALL_SECONDS = 25
 DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
-DRAFT_STEP_EXPECTED_SECONDS = 15
+DRAFT_STEP_EXPECTED_SECONDS = 8
 # Longer than any live call (a step that started late, up to its output cap and one retry), so
 # only a dead process loses its lease, and the next call resumes after this long.
 DRAFT_LEASE_SECONDS = 120

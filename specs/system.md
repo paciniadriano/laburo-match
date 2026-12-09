@@ -388,7 +388,7 @@ Requires a decision `saved` or `applied` for the job (`APPROVAL_REQUIRED` otherw
 4. **Edit** (`draft_edit`) with the failed rules of the checks and the review, and the user's request first when there is one; repeat steps 2–4 up to `MAX_DRAFT_ITERATIONS` rounds; a round that does not lower the count of failed rules ends the loop and the best draft seen is kept.
 5. **Safety net** (`safety_net.py`): sentences and suggestions still failing a truthfulness rule are deleted; an answer left empty becomes a placeholder; form failures stay with the draft for the eval.
 6. Gaps are turned into arguments (user evidence, transferable experience), never hidden behind false facts.
-7. **Checklist** (`checklist.py`, code only, stored with the draft): the apply route (plus the email the posting states), a reminder to fill in the [bracketed] parts, the recruiter questions and the disclaimer of a doubtful verdict, the pay the source declares, the card's notes, and the gaps the letter argues (to prepare for the interview); each item only when its data exists.
+7. **Checklist** (`checklist.py`, code only, stored with the draft): the apply route (plus the email the posting states), a reminder to fill in the [bracketed] parts, the recruiter questions and the disclaimer of a doubtful verdict, the pay the source declares, the card's notes, and what to prepare for the interview (the gap the letter argues, then the job's main gaps, at most 3); each item only when its data exists.
 
 ---
 

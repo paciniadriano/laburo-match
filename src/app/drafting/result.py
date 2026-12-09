@@ -25,7 +25,14 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
             DraftAnswerOut(question=a.question, answer=_text(a.sentences)) for a in content.answers
         ],
         cv_suggestions=[
-            CvSuggestionOut(kind=s.kind, cv_line=s.cv_quote, proposed=s.proposed, reason=s.reason)
+            CvSuggestionOut(
+                kind=s.kind,
+                cv_line=s.cv_quote,
+                # A highlight moves the line first as it is: a rewrite the model adds anyway
+                # ("; ran" becoming "and ran") would only look like a change to make.
+                proposed="" if s.kind == "highlight" else s.proposed,
+                reason=s.reason,
+            )
             for s in content.cv_suggestions
         ],
         summary=content.summary,
