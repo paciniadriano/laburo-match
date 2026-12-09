@@ -39,8 +39,11 @@ class Answer(BaseModel):
 
 
 class CvSuggestion(BaseModel):
-    kind: Literal["highlight", "reword", "add"]
-    cv_quote: str  # the CV line, exactly as written; "" for "add"
+    """What the model may suggest: a CV line to put first or to reword. Additions are never
+    the model's: code lists them from what the user told (`app/profile/cv_review.py`)."""
+
+    kind: Literal["highlight", "reword"]
+    cv_quote: str  # the CV line, exactly as written
     proposed: str  # in the CV's language
     reason: str  # the job requirement it answers
     evidence_ids: list[str]
@@ -77,10 +80,13 @@ class DraftAnswerOut(BaseModel):
 
 
 class CvSuggestionOut(BaseModel):
-    kind: Literal["highlight", "reword", "add"]
+    kind: Literal["add", "highlight", "reword"]
     cv_line: str  # the CV line it changes, as written; "" for an addition
-    proposed: str  # the new text; "" for a highlight, which puts the line first as it is
+    # The new text; "" for a highlight, which puts the line first as it is; for an addition,
+    # what to add, which the user writes from their own words in `told`.
+    proposed: str
     reason: str  # the job requirement it answers
+    told: str = ""  # for an addition: what the user said about it
 
 
 class DraftApplicationResult(BaseModel):

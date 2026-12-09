@@ -1,7 +1,15 @@
-"""A stored draft as the user reads it: plain text, without the evidence labels code checks."""
+"""A stored draft as the user reads it: plain text, without the evidence labels code checks.
+
+Its CV suggestions start with the additions code found (what the user told that this job asks
+for, in their words), then the model's highlights and rewords, at most MAX_CV_SUGGESTIONS.
+"""
 
 from typing import Any
 
+from src.app.drafting.inputs import DraftContext
+from src.app.matching.split import atom_key
+from src.app.profile.cv_review import told_additions
+from src.config.constants import MAX_CV_SUGGESTIONS
 from src.db.models import Job
 from src.models.drafting import (
     CvSuggestionOut,
@@ -24,21 +32,45 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
         answers=[
             DraftAnswerOut(question=a.question, answer=_text(a.sentences)) for a in content.answers
         ],
-        cv_suggestions=[
-            CvSuggestionOut(
-                kind=s.kind,
-                cv_line=s.cv_quote,
-                # A highlight moves the line first as it is: a rewrite the model adds anyway
-                # ("; ran" becoming "and ran") would only look like a change to make.
-                proposed="" if s.kind == "highlight" else s.proposed,
-                reason=s.reason,
-            )
-            for s in content.cv_suggestions
-        ],
+        cv_suggestions=[*_additions(stored), *_model_suggestions(content)][:MAX_CV_SUGGESTIONS],
         summary=content.summary,
         checklist=stored.get("checklist", []),
         next_step_hint=hint,
     )
+
+
+def additions_of(context: DraftContext) -> list[dict[str, str]]:
+    """What the user told that this job asks for, kept with the draft as JSON."""
+    keys = {atom_key(atom) for atom in context.atoms}
+    told = told_additions(keys, context.evidence.values(), context.cv_text)
+    return [{"name": item.name, "told": item.words} for item in told]
+
+
+def _additions(stored: dict[str, Any]) -> list[CvSuggestionOut]:
+    return [
+        CvSuggestionOut(
+            kind="add",
+            cv_line="",
+            proposed=addition["name"],
+            reason="This job asks for it",
+            told=addition["told"],
+        )
+        for addition in stored.get("additions", [])
+    ]
+
+
+def _model_suggestions(content: DraftContent) -> list[CvSuggestionOut]:
+    return [
+        CvSuggestionOut(
+            kind=s.kind,
+            cv_line=s.cv_quote,
+            # A highlight moves the line first as it is: a rewrite the model adds anyway
+            # ("; ran" becoming "and ran") would only look like a change to make.
+            proposed="" if s.kind == "highlight" else s.proposed,
+            reason=s.reason,
+        )
+        for s in content.cv_suggestions
+    ]
 
 
 def in_progress_result(job: Job, hint: str) -> DraftApplicationResult:

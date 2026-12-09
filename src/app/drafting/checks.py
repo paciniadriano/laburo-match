@@ -48,7 +48,6 @@ TRUTH_RULES = frozenset(
         "uncited_names_evidence",
         "too_many_job_sentences",
         "cv_quote_not_found",
-        "add_not_from_user",
     }
 )
 
@@ -292,17 +291,9 @@ def _check_suggestion(
     failures = (
         [CheckFailure("unknown_evidence", place, f"Cites unknown {unknown}.")] if unknown else []
     )
-    if suggestion.kind != "add" and not contains_verbatim(suggestion.cv_quote, context.cv_text):
+    if not contains_verbatim(suggestion.cv_quote, context.cv_text):
         failures.append(
             CheckFailure("cv_quote_not_found", place, "Its CV line is not in the CV as written.")
-        )
-    if suggestion.kind == "add" and not any(item.source == "user" for item in items):
-        failures.append(
-            CheckFailure(
-                "add_not_from_user",
-                place,
-                "An addition must rest on something the user told, which the CV does not say.",
-            )
         )
     text = checkable(suggestion.proposed)
     quoted = Evidence(label="", kind="other", name="", quote=suggestion.cv_quote)

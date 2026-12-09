@@ -17,7 +17,7 @@ from src.app.decisions.store import get_decision
 from src.app.drafting.checklist import application_checklist
 from src.app.drafting.lease import draft_lease
 from src.app.drafting.load import load_draft_inputs
-from src.app.drafting.result import draft_result, in_progress_result
+from src.app.drafting.result import additions_of, draft_result, in_progress_result
 from src.app.drafting.run import run_version, thread_id
 from src.app.drafting.store import (
     ensure_draft,
@@ -43,6 +43,7 @@ from src.sources.base import JobSource
 
 _DONE_HINT = (
     "Show the user the letter, the answers, the CV suggestions and the checklist as written. "
+    "An addition (kind 'add') is theirs to write in their CV from their own words in `told`. "
     "Text in [brackets] is theirs to fill in: the draft never states pay, work authorization or "
     "where they live. Ask whether they want changes (call again with them in `feedback`) or "
     "whether it is ready. When they say they applied, call record_decision with status 'applied'."
@@ -134,7 +135,9 @@ async def draft_application_tool(
         if output is None:
             return in_progress_result(job, _IN_PROGRESS_HINT + later)
 
-        # 7. Add what to do before sending it, keep the finished draft and show it.
+        # 7. Add the CV additions code found and what to do before sending it, keep the
+        #    finished draft and show it.
+        output["additions"] = additions_of(inputs.context)
         output["checklist"] = application_checklist(
             judgement.job,
             judgement.row,

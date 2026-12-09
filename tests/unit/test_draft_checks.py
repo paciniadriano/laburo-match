@@ -226,14 +226,6 @@ def test_a_suggestion_rewords_a_real_cv_line_without_adding_facts():
     assert "unsupported_name" in _rules(_draft(suggestions=[added_skill]))
 
 
-def test_an_addition_rests_on_what_the_user_told():
-    told = _suggestion("add", "", "Spring Boot: used it at Nimbus", "E4")
-    from_cv = _suggestion("add", "", "React", "E2")
-
-    assert _rules(_draft(suggestions=[told])) == set()
-    assert "add_not_from_user" in _rules(_draft(suggestions=[from_cv]))
-
-
 # --- form -------------------------------------------------------------------------------------
 
 
@@ -243,7 +235,8 @@ def test_length_language_and_number_of_suggestions():
     assert "letter_too_long" in _rules(_draft(_s("React " * 121)), WritingStyle(length="short"))
     spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
     assert "wrong_language" in _rules(spanish)  # the posting is in English
-    six = [_suggestion("add", "", "Spring Boot", "E4")] * 6
+    line = "Built the checkout used by 10,000 merchants in React"
+    six = [_suggestion("highlight", line, line, "E1")] * 6
     assert "too_many_suggestions" in _rules(_draft(suggestions=six))
 
 
