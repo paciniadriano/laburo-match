@@ -11,6 +11,9 @@ def _s(text: str, *ids: str) -> Sentence:
 
 
 DRAFT = DraftContent(
+    greeting="",
+    sign_off="",
+    signature="",
     letter=[
         Paragraph(sentences=[_s("Hello,")]),
         Paragraph(sentences=[_s("I built the checkout (E1).", "E1"), _s("I have 5 years.", "E1")]),
@@ -63,3 +66,17 @@ def test_a_draft_with_no_failures_comes_back_whole():
     assert result.removed == []
     assert sum(len(p.sentences) for p in result.draft.letter) == 4
     assert result.draft.summary == ["Checkout"]
+
+
+def test_a_greeting_still_failing_a_truth_rule_is_emptied_and_the_rest_kept():
+    framed = DRAFT.model_copy(
+        update={"greeting": "Hi Tallo team,", "sign_off": "Best regards,", "signature": "Ana"}
+    )
+
+    net = apply_safety_net(framed, [_fail("unknown_name", Place("greeting"))])
+
+    assert (net.draft.greeting, net.draft.sign_off, net.draft.signature) == (
+        "",
+        "Best regards,",
+        "Ana",
+    )

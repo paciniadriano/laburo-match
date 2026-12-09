@@ -44,7 +44,14 @@ FACTS = make_facts(
 
 def _letter(*texts: str) -> DraftContent:
     sentences = [Sentence(text=text, evidence_ids=[], gap="") for text in texts]
-    return DraftContent(letter=[Paragraph(sentences=sentences)], answers=[], summary=[])
+    return DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
+        letter=[Paragraph(sentences=sentences)],
+        answers=[],
+        summary=[],
+    )
 
 
 FIRST = _letter("Hello,", "Thank you.")

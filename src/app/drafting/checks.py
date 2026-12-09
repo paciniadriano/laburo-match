@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from src.app.drafting.inputs import DraftContext
+from src.app.drafting.result import letter_text
 from src.app.profile.evidence import union_years
 from src.config.constants import (
     LETTER_LONG_MAX_WORDS,
@@ -51,6 +52,10 @@ TRUTH_RULES = frozenset(
     }
 )
 
+# The letter's frame: lines around the body that cite nothing. They are checked as sentences
+# that cite nothing, so a company copied from a style example ("Hi Tallo team,") is caught.
+FRAME = ("greeting", "sign_off", "signature")
+
 PLACEHOLDER = re.compile(r"\[[^\]]*\]")
 LABELS = re.compile(r"\s*\(\s*E\d+(?:\s*[,;]\s*E\d+)*\s*\)")
 # "5 years", "4.9 years", "3+ años" (accents removed first, so "años" reads "anos").
@@ -67,15 +72,18 @@ _TOKEN_EDGES = ".,;:!?()\"'“”«»¿¡"
 
 @dataclass(frozen=True)
 class Place:
-    """Where a failure is: a letter sentence, an answer sentence, or the draft."""
+    """Where a failure is: a letter sentence, an answer sentence, a piece of the letter's
+    frame (greeting, sign-off, signature), or the draft."""
 
-    part: Literal["letter", "answer", "draft"]
+    part: Literal["letter", "answer", "draft", "greeting", "sign_off", "signature"]
     index: int = 0  # paragraph or answer number, from 1
     sentence: int = 0  # sentence number inside it, from 1; 0 for the whole part
 
     def __str__(self) -> str:
         if self.part == "draft":
             return "the draft"
+        if self.part in FRAME:
+            return f"the {self.part.replace('_', '-')}"
         name = "letter paragraph" if self.part == "letter" else self.part
         where = f"{name} {self.index}"
         return f"{where}, sentence {self.sentence}" if self.sentence else where
@@ -102,6 +110,10 @@ def check_draft(
     for place, sentence in sentences_of(draft):
         topic = questions.get(place.index, "") if place.part == "answer" else ""
         failures += _check_sentence(sentence, place, topic, context, vocabulary, avoided)
+    for part in FRAME:
+        line = Sentence(text=getattr(draft, part), evidence_ids=[], gap="")
+        if line.text.strip():
+            failures += _check_sentence(line, Place(part), "", context, vocabulary, avoided)
     failures += _job_sentence_limit(draft, context)
     failures += _form(draft, context, style)
     return failures
@@ -155,6 +167,10 @@ def _check_sentence(
     else:
         failures += _uncited_names(text, place, context)
         allowed_numbers = _numbers_in(context.posting_text)
+    if gap:
+        # A gap names what the job asks, with its numbers ("Java 8", "WCAG 2.1"), and the label
+        # may be a part the split wrote without them ("Java"), so any gap's numbers are allowed.
+        allowed_numbers |= _numbers_in(" ".join(context.gaps))
     failures += _years_rule(text, topic, items, place, context)
     failures += _shared_rules(text, allowed_numbers, place, vocabulary, avoided)
     return failures
@@ -296,9 +312,22 @@ def _names_supported(
         CheckFailure(
             "unsupported_name",
             place,
-            f"Names {', '.join(missing)}, which the items it cites do not mention.",
+            f"Names {', '.join(missing)}, which the items it cites do not mention. "
+            + " ".join(_holders(name, context) for name in missing),
         )
     ]
+
+
+def _holders(name: str, context: DraftContext) -> str:
+    """Which items name it, so the editor can cite them instead of guessing or deleting."""
+    labels = [
+        item.label
+        for item in context.evidence.values()
+        if _names(f"{item.name} {item.quote}", name)
+    ]
+    if not labels:
+        return f"No item names {name}: drop it."
+    return f"{name} is in {', '.join(labels)}: cite it, or drop the name."
 
 
 def _uncited_names(text: str, place: Place, context: DraftContext) -> list[CheckFailure]:
@@ -353,7 +382,7 @@ def letter_limit(style: WritingStyle) -> int:
 
 def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> list[CheckFailure]:
     failures: list[CheckFailure] = []
-    letter = " ".join(s.text for p in draft.letter for s in p.sentences)
+    letter = letter_text(draft)
     limit = letter_limit(style)
     words = len(letter.split())
     if words > limit:

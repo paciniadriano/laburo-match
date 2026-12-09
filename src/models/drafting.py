@@ -1,8 +1,10 @@
 """Contracts of the draft workflow's LLM tasks: the draft, sentence by sentence.
 
 A draft is structured so code can check every sentence against the evidence it cites and, when
-one cannot be supported, delete that sentence alone. A sentence that cites nothing is a
-greeting, the opening or a close: code checks that it says nothing about the candidate.
+one cannot be supported, delete that sentence alone. A sentence that cites nothing is the
+opening or a close: code checks that it says nothing about the candidate. The greeting, the
+sign-off and the signature are their own fields, so code lays the letter out (the greeting on
+its own line, the name under the sign-off) whatever the model does with paragraphs.
 """
 
 from typing import Literal
@@ -32,7 +34,10 @@ class Answer(BaseModel):
 class DraftContent(BaseModel):
     """What `draft_write` and `draft_edit` return."""
 
-    letter: list[Paragraph]  # in the posting's language
+    greeting: str  # "Hello Acme team,"
+    letter: list[Paragraph]  # the body, in the posting's language: opening, ideas, close
+    sign_off: str  # "Best regards,"
+    signature: str  # the name the letter is signed with
     answers: list[Answer]  # only for questions the posting asks
     summary: list[str]  # in English: what the draft emphasizes, at most 3 lines
 

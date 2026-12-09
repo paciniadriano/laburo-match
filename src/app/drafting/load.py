@@ -3,8 +3,8 @@
 The requirement levels come from `level_job`, the computation behind the card's band and the
 `explain_match` table, so the draft never argues a fit the card contradicts. Its LLM answers
 are cached by the verdict the caller has just made current, so this normally calls no model.
-The user's letters for jobs they applied to come along as style examples: what they approved
-and sent shows their voice better than any rule they could write.
+The letters the user corrected and sent for other jobs come along as style examples: their
+corrections show their voice better than any rule they could write.
 """
 
 from collections.abc import Sequence

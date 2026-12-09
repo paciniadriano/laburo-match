@@ -65,12 +65,12 @@ def test_the_sections_come_in_the_order_the_prompts_describe():
     assert headers == ["## EVIDENCE", "## STYLE", "## JOB", "## CV", "## POSTING"]
 
 
-def test_approved_letters_follow_the_style_and_only_when_there_are_any():
+def test_the_letters_the_user_corrected_come_last_and_only_when_there_are_any():
     text = _context(examples=("Hola equipo de Nimbus:", "Hi Orbit team,")).text
 
     headers = [line for line in text.splitlines() if line.startswith("## ")]
-    assert headers[:3] == ["## EVIDENCE", "## STYLE", "## STYLE EXAMPLES"]
-    assert "## STYLE EXAMPLES\nHola equipo de Nimbus:\n\n---\n\nHi Orbit team,\n\n## JOB" in text
+    assert headers[-2:] == ["## POSTING", "## STYLE EXAMPLES"]
+    assert text.endswith("## STYLE EXAMPLES\nHola equipo de Nimbus:\n\n---\n\nHi Orbit team,")
 
 
 def test_a_jobs_years_are_never_rounded_up():

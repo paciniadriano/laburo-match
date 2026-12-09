@@ -1,6 +1,6 @@
-"""The letters the writer reads as style examples: the user's drafts of jobs they applied to,
-the posting's language first, then those that went through feedback, then the newest; never
-this job's, never another user's."""
+"""The letters the writer reads as style examples: the user's drafts of jobs they applied to that
+went through feedback, the posting's language first, then the newest; never one sent as
+written, never this job's, never another user's."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
@@ -22,7 +22,7 @@ async def _drafted(
     letter: str,
     *,
     language: str = "en",
-    version: int = 1,
+    version: int = 2,  # corrected once by the user's feedback
     days_ago: int = 0,
     status: str = "applied",
 ) -> UUID:
@@ -40,6 +40,9 @@ async def _drafted(
     session.add(job)
     await session.flush()
     content = DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
         letter=[Paragraph(sentences=[Sentence(text=letter, evidence_ids=[], gap="")])],
         answers=[],
         summary=[],
@@ -67,23 +70,22 @@ async def _letters(session: AsyncSession, user_id: UUID, job_id: UUID, limit: in
     return [letter_text(DraftContent.model_validate(stored["content"])) for stored in approved]
 
 
-async def test_the_postings_language_first_then_feedback_then_the_newest(
+async def test_corrected_letters_the_postings_language_first_then_the_newest(
     session: AsyncSession, user_id: UUID
 ):
-    await _drafted(session, user_id, "Spanish, corrected", language="es", version=2)
+    await _drafted(session, user_id, "Spanish", language="es", days_ago=0)
+    await _drafted(session, user_id, "English, sent as written", version=1, days_ago=0)
     await _drafted(session, user_id, "English, newest", days_ago=1)
-    await _drafted(session, user_id, "English, older", days_ago=5)
-    await _drafted(session, user_id, "English, corrected", version=3, days_ago=9)
+    await _drafted(session, user_id, "English, older", version=3, days_ago=9)
 
     assert await _letters(session, user_id, uuid4(), limit=4) == [
-        "English, corrected",
         "English, newest",
         "English, older",
-        "Spanish, corrected",
+        "Spanish",
     ]
     assert await _letters(session, user_id, uuid4(), limit=2) == [
-        "English, corrected",
         "English, newest",
+        "English, older",
     ]
 
 
@@ -106,7 +108,7 @@ async def test_another_users_letters_are_never_read(session: AsyncSession, user_
     other = User(id=uuid4(), external_id="someone-else")
     session.add(other)
     await session.flush()
-    await _drafted(session, other.id, "Someone else's letter", version=2)
+    await _drafted(session, other.id, "Someone else's letter")
     await _drafted(session, user_id, "Mine")
 
     assert await _letters(session, user_id, uuid4(), limit=5) == ["Mine"]

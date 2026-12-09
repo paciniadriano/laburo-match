@@ -54,7 +54,14 @@ def _links(messages) -> AtomLinking:
 
 
 def _draft(*sentences: Sentence) -> DraftContent:
-    return DraftContent(letter=[Paragraph(sentences=list(sentences))], answers=[], summary=[])
+    return DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
+        letter=[Paragraph(sentences=list(sentences))],
+        answers=[],
+        summary=[],
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -98,3 +105,30 @@ async def test_a_draft_that_fails_fails_the_gate(fake_llm: FakeLLM):
 
     assert not result.passed
     assert "FAILED" in result.report and "failed drafts (must be 0): 1" in result.report
+
+
+async def test_with_style_examples_each_posting_is_drafted_without_and_with_them(
+    fake_llm: FakeLLM,
+):
+    _levels(fake_llm)
+    fake_llm.script("draft_write", _draft(TRUE), _draft(TRUE))
+    dataset = DATASET | {
+        "style_examples": [
+            {"language": "es", "file": "evals/datasets/dev/drafts_style/es.md"},
+            {"language": "en", "file": "evals/datasets/dev/drafts_style/en.md"},
+        ]
+    }
+
+    result = await drafts.run(dataset, concurrency=2)
+
+    assert sorted(d["job"] for d in result.payload["drafts"]) == ["lumen", "lumen+s"]
+    inputs = [call.messages[-1][1] for call in fake_llm.calls_for("draft_write")]
+    [plain] = [text for text in inputs if "## STYLE EXAMPLES" not in text]
+    [styled] = [text for text in inputs if "## STYLE EXAMPLES" in text]
+    assert "Hi Tallo team" not in plain
+    assert styled.index("Hi Tallo team") < styled.index("Hola, equipo de Quillay")  # en job
+    assert "— with style examples" in result.readable
+    styled_outcome = next(d for d in result.payload["drafts"] if d["job"] == "lumen+s")
+    assert styled_outcome["output"] is not None
+    assert "with examples: the example's sign-off 0 of 1 (misses at least 1)" in result.report
+    assert "without examples: proofs in 2+ paragraphs 0 of 1 (misses at least 1)" in result.report

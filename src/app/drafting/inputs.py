@@ -91,10 +91,11 @@ def draft_context(
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
         "## STYLE\n" + _style_lines(style),
-        *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
+        # Last, right before the model writes: what it reads last weighs most.
+        *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
     ]
     return DraftContext(
         text="\n\n".join(sections),

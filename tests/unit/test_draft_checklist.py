@@ -25,6 +25,9 @@ def _row(**columns: Any) -> RunJob:
 
 def _draft(*sentences: Sentence, answers: list[Answer] | None = None) -> DraftContent:
     return DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
         letter=[Paragraph(sentences=list(sentences))],
         answers=answers or [],
         summary=[],

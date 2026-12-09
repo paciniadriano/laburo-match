@@ -41,8 +41,11 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
 
 
 def letter_text(content: DraftContent) -> str:
-    """The letter as the user reads it: paragraphs of sentences."""
-    return "\n\n".join(_text(paragraph.sentences) for paragraph in content.letter)
+    """The letter as the user reads it: the greeting on its own, the body's paragraphs, then
+    the sign-off with the name on the line under it."""
+    body = [_text(paragraph.sentences) for paragraph in content.letter]
+    closing = "\n".join(part for part in (content.sign_off, content.signature) if part.strip())
+    return "\n\n".join(part.strip() for part in (content.greeting, *body, closing) if part.strip())
 
 
 def additions_of(context: DraftContext) -> list[dict[str, Any]]:

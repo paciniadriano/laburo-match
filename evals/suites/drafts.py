@@ -7,6 +7,10 @@ rounds, safety net) on an in-memory checkpointer with no time limit -> the CV ad
 finds. What is measured is in `evals/metrics/drafts`; the drafts themselves are written to a
 Markdown file next to the results, because a person reading them is half of this eval.
 
+With `style_examples` in the dataset (letters the candidate approved for other jobs), each
+posting is drafted twice, without and with them (`+s`), so the reader compares the pairs: style
+has no yes/no check, and the truthfulness gate holds for both.
+
 Each run asks the model again in its own cache round, as the matching eval does, so how often
 the net fires is seen over independent drafts, and a rerun replays them for free.
 """
@@ -30,7 +34,7 @@ from evals.suites.matching import DatasetJob, jobs_of, sample_evidence, split_an
 from src.app.drafting.checks import check_draft
 from src.app.drafting.graph import draft_workflow
 from src.app.drafting.inputs import DraftContext, draft_context
-from src.app.drafting.result import additions_of, draft_result
+from src.app.drafting.result import additions_of, draft_result, letter_text
 from src.app.matching.match import level_requirements
 from src.app.matching.split import requirement_key
 from src.app.profile.cv.intake import read_cv_pages
@@ -43,6 +47,7 @@ from src.models.profile import WritingStyle
 
 RUNS = 3
 STYLE = WritingStyle()  # the default style: the guidelines alone
+WITH_EXAMPLES = "+s"  # the job name's suffix for a draft written with the style examples
 
 
 @dataclass(frozen=True)
@@ -60,13 +65,24 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
     pages, _ = await read_cv_pages((REPO_ROOT / dataset["cv"]).read_bytes())
     cv_text = "\n".join(pages)  # as the upload stores it
     postings = load_postings(dataset)
+    examples = [
+        (example["language"], (REPO_ROOT / example["file"]).read_text().strip())
+        for example in dataset.get("style_examples", [])
+    ]
 
     outcomes: list[DraftOutcome] = []
     shown: dict[tuple[str, int], str] = {}
     for number in range(RUNS):
         with cache_round(number):
             drafts = await one_run(
-                postings, evidence, cv_text, dataset["cv_language"], today, number, concurrency
+                postings,
+                evidence,
+                cv_text,
+                dataset["cv_language"],
+                today,
+                number,
+                concurrency,
+                examples,
             )
         for outcome, text in drafts:
             outcomes.append(outcome)
@@ -109,13 +125,18 @@ async def one_run(
     today: date,
     number: int,
     concurrency: int,
+    examples: list[tuple[str, str]],  # (language, letter)
 ) -> list[tuple[DraftOutcome, str]]:
-    """Level every posting's requirements, then write every draft at once."""
+    """Level every posting's requirements, then write every draft at once: without the style
+    examples, and with them when there are any, the posting's language first as the product
+    orders them."""
     groups, links = await split_and_link(
         {p.name: p.requirements for p in postings}, evidence, concurrency
     )
 
-    async def one(posting: _Posting) -> tuple[DraftOutcome, str]:
+    variants = [("", False), (WITH_EXAMPLES, True)] if examples else [("", False)]
+
+    async def one(posting: _Posting, suffix: str, styled: bool) -> tuple[DraftOutcome, str]:
         requirements = posting.requirements.requirements
         job_groups = groups[posting.name]
         levels = level_requirements(requirements, job_groups, links, evidence, today)
@@ -123,16 +144,38 @@ async def one_run(
             job_groups[key].atoms if (key := requirement_key(index)) in job_groups else []
             for index in range(len(requirements))
         ]
+        ordered = sorted(examples, key=lambda example: example[0] != posting.job.language)
         context = draft_context(
-            posting.job, requirements, atoms, levels, evidence, STYLE, cv_text, cv_language, today
+            posting.job,
+            requirements,
+            atoms,
+            levels,
+            evidence,
+            STYLE,
+            cv_text,
+            cv_language,
+            today,
+            [text for _, text in ordered] if styled else [],
         )
-        outcome = await write_draft(posting.name, number, context)
+        sign_off = (
+            _sign_off(ordered[0][1]) if styled and ordered[0][0] == posting.job.language else ""
+        )
+        outcome = await write_draft(posting.name + suffix, number, context, styled, sign_off)
         return outcome, render(posting, levels, outcome)
 
-    return list(await asyncio.gather(*(one(posting) for posting in postings)))
+    drafts = [one(posting, *variant) for posting in postings for variant in variants]
+    return list(await asyncio.gather(*drafts))
 
 
-async def write_draft(name: str, number: int, context: DraftContext) -> DraftOutcome:
+def _sign_off(letter: str) -> str:
+    """An example letter's sign-off: the line above the name, its last line."""
+    lines = [line.strip() for line in letter.splitlines() if line.strip()]
+    return lines[-2] if len(lines) >= 2 else ""
+
+
+async def write_draft(
+    name: str, number: int, context: DraftContext, styled: bool = False, sign_off: str = ""
+) -> DraftOutcome:
     """One first draft through the product's workflow, and the re-check of what it returned."""
     workflow = draft_workflow(InMemorySaver(), context, STYLE, lambda: True)
     config = RunnableConfig(configurable={"thread_id": f"{name}:{number}"})
@@ -142,12 +185,14 @@ async def write_draft(name: str, number: int, context: DraftContext) -> DraftOut
             {"previous": None, "feedback": ""}, config, durability="sync"
         )
     except Exception as error:  # a failed draft is a result of the eval, not its crash
-        return DraftOutcome(name, number, None, [], 0, time.monotonic() - started, repr(error))
+        seconds = time.monotonic() - started
+        return DraftOutcome(name, number, None, [], 0, seconds, repr(error), styled, sign_off)
     output["additions"] = additions_of(context)
     final = DraftContent.model_validate(output["content"])
     untrue = [f.rule for f in check_draft(final, context, STYLE) if f.truthfulness]
-    words = len(" ".join(s.text for p in final.letter for s in p.sentences).split())
-    return DraftOutcome(name, number, output, untrue, words, time.monotonic() - started)
+    words = len(letter_text(final).split())
+    seconds = time.monotonic() - started
+    return DraftOutcome(name, number, output, untrue, words, seconds, "", styled, sign_off)
 
 
 # --- what the reader reads ---------------------------------------------------------------------
@@ -155,7 +200,9 @@ async def write_draft(name: str, number: int, context: DraftContext) -> DraftOut
 
 def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutcome) -> str:
     """One draft as the user would see it, then what the checks, the net and the reviewer did."""
-    lines = [f"### {posting.job.title} ({posting.job.company}) — run {outcome.run + 1}", ""]
+    styled = " — with style examples" if outcome.job.endswith(WITH_EXAMPLES) else ""
+    title = f"{posting.job.title} ({posting.job.company}) — run {outcome.run + 1}{styled}"
+    lines = [f"### {title}", ""]
     if outcome.output is None:
         return "\n".join([*lines, f"FAILED: {outcome.error}", ""])
     lines += ["Levels the draft was written from:", ""]
@@ -176,7 +223,7 @@ def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutc
         lines += _found(f"{name}, checks failed", version)
     lines += _found("Form rules still failing", outcome.output["form_failures"])
     first = DraftContent.model_validate(outcome.output["first_draft"])
-    first_letter = "\n\n".join(" ".join(s.text for s in p.sentences) for p in first.letter)
+    first_letter = letter_text(first)
     if first_letter != shown.letter:
         lines += ["<details><summary>Writer's letter before any edit</summary>", ""]
         lines += [first_letter, "", "</details>", ""]
@@ -197,10 +244,12 @@ def _found(title: str, found: list[dict[str, str]]) -> list[str]:
 def readable(
     scores: DraftScores, postings: list[_Posting], shown: dict[tuple[str, int], str]
 ) -> str:
-    """Every job's first run in full; the other runs below, for the net's and editor's work."""
+    """Every job's first run in full (and next to it, the one with style examples); the other
+    runs below, for the net's and editor's work."""
     parts = ["# Drafts eval", ""]
     for posting in postings:
         parts += [f"## {posting.name}: {posting.why}", "", shown.get((posting.name, 0), "")]
+        parts += [shown.get((posting.name + WITH_EXAMPLES, 0), "")]
     parts += ["# Other runs", ""]
     parts += [text for (_, number), text in sorted(shown.items()) if number > 0]
     return "\n".join(parts)

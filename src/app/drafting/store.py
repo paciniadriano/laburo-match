@@ -36,10 +36,13 @@ async def read_draft(session: AsyncSession, draft_id: UUID) -> Draft:
 async def approved_drafts(
     session: AsyncSession, user_id: UUID, job_id: UUID, language: str, limit: int
 ) -> list[dict[str, Any]]:
-    """The stored drafts of the user's jobs marked `applied` (other than this one), the ones
-    in the posting's language first, then those that went through feedback (the user corrected
-    them, so they show their voice best), then the newest: the letters the user approved and
-    sent, read by the writer as style examples. Only this user's rows, ever."""
+    """The letters the writer reads as style examples: the user's drafts of jobs marked
+    `applied` (other than this one) that went through feedback, the posting's language first,
+    then the newest. Only this user's rows, ever.
+
+    A draft sent as written is left out: it shows the model's voice, not the user's, and fed
+    back it would copy its own habits from letter to letter. The user's corrections are the
+    signal."""
     rows = await session.scalars(
         select(Draft.content)
         .join(Decision, (Decision.user_id == Draft.user_id) & (Decision.job_id == Draft.job_id))
@@ -48,9 +51,10 @@ async def approved_drafts(
             Draft.user_id == user_id,
             Draft.job_id != job_id,
             Decision.status == "applied",
+            Draft.version > 1,
             Draft.content.has_key("content"),
         )
-        .order_by(Job.language != language, Draft.version == 1, Draft.updated_at.desc())
+        .order_by(Job.language != language, Draft.updated_at.desc())
         .limit(limit)
     )
     return list(rows)

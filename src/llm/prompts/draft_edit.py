@@ -8,7 +8,7 @@ SYSTEM_PROMPT = f"""You fix an application draft. Apply every fix listed in FIXE
 - A sentence a fix calls unsupported: rewrite it from the cited items' own words, cite other items that support it, or remove it.
 
 {INPUT_SHAPE}
-After POSTING come DRAFT, the current draft as JSON, and FIXES, one per line.
+After those sections come DRAFT, the current draft as JSON, and FIXES, one per line.
 
 {DRAFT_FIELDS}
 

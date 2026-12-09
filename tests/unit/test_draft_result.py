@@ -6,7 +6,7 @@ from datetime import date
 from typing import Any
 
 from src.app.drafting.inputs import draft_context
-from src.app.drafting.result import additions_of, draft_result
+from src.app.drafting.result import additions_of, draft_result, letter_text
 from src.db.models import Evidence, Job
 from src.models.drafting import CvSuggestionOut, DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel
@@ -55,13 +55,18 @@ def _suggestions(
         "en",
         date(2026, 12, 9),
     )
-    content = DraftContent(letter=[], answers=[], summary=[])
+    content = DraftContent(
+        greeting="", sign_off="", signature="", letter=[], answers=[], summary=[]
+    )
     stored = {"content": content.model_dump(), "additions": additions_of(context)}
     return draft_result(Job(title="Backend Developer", company="Acme"), stored, "").cv_suggestions
 
 
 def test_the_draft_reads_as_plain_text():
     content = DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
         letter=[
             Paragraph(sentences=[Sentence(text="Hello,", evidence_ids=[], gap="")]),
             Paragraph(
@@ -112,3 +117,30 @@ def test_the_suggestions_keep_their_cap():
     )
 
     assert [s.items for s in suggestions] == [[name] for name in names[:5]]
+
+
+def test_the_letter_is_laid_out_by_code_greeting_alone_and_the_name_under_the_sign_off():
+    content = DraftContent(
+        greeting="Hello Acme team,",
+        sign_off="Thank you for your time,",
+        signature="Martina Sosa",
+        letter=[
+            Paragraph(sentences=[Sentence(text="I read your posting.", evidence_ids=[], gap="")]),
+            Paragraph(
+                sentences=[
+                    Sentence(text="I built the portal.", evidence_ids=["E1"], gap=""),
+                    Sentence(text="It is 40% faster.", evidence_ids=["E1"], gap=""),
+                ]
+            ),
+        ],
+        answers=[],
+        summary=[],
+    )
+
+    assert letter_text(content) == (
+        "Hello Acme team,\n\nI read your posting.\n\nI built the portal. It is 40% faster.\n\n"
+        "Thank you for your time,\nMartina Sosa"
+    )
+    emptied = content.model_copy(update={"greeting": "", "sign_off": ""})
+    assert letter_text(emptied).startswith("I read your posting.")
+    assert letter_text(emptied).endswith("faster.\n\nMartina Sosa")

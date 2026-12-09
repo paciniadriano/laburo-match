@@ -72,6 +72,9 @@ def _s(text: str, *ids: str, gap: str = "") -> Sentence:
 def _draft(*sentences: Sentence, **parts: Any) -> DraftContent:
     letter = [Paragraph(sentences=list(sentences))] if sentences else []
     return DraftContent(
+        greeting="",
+        sign_off="",
+        signature="",
         letter=letter,
         answers=parts.get("answers", []),
         summary=[],
@@ -284,6 +287,55 @@ def test_citing_a_job_supports_the_skills_the_profile_says_were_used_there():
     assert "unsupported_name" in _two_jobs_rules(
         _s("At Pampa I built payment flows in ASP.NET MVC.", "E5")
     )
+
+
+def test_the_message_names_the_items_that_hold_a_name_the_sentence_cannot_support():
+    # The editor cites the right item instead of guessing, or deleting a true sentence.
+    [failure] = check_draft(
+        _draft(_s("At Nimbus I built the checkout in React.", "E4")), CONTEXT, WritingStyle()
+    )
+    assert failure.rule == "unsupported_name"
+    assert failure.problem.endswith("React is in E1, E2: cite it, or drop the name.")
+    [failure] = check_draft(
+        _draft(_s("I built the checkout with Docker in Go.", "E1")), CONTEXT, WritingStyle()
+    )
+    assert failure.problem.endswith(
+        "No item names Go: drop it. Docker is in E3: cite it, or drop the name."
+    )
+
+
+def test_a_gap_sentence_may_write_the_numbers_the_jobs_gaps_carry():
+    context = draft_context(
+        POSTING,
+        [make_requirement(text="Advanced Java 8 or later")],
+        [["Java"]],
+        [RequirementLevel(level="missing", reason="", missing=["Java"])],
+        EVIDENCE,
+        WritingStyle(),
+        CV,
+        "en",
+        TODAY,
+    )
+    gap = _draft(_s("I have not worked with Java 8.", gap="Java"))
+    claim = _draft(_s("I worked with Java 8.", "E1"))
+
+    assert check_draft(gap, context, WritingStyle()) == []
+    assert "number_not_in_evidence" in {f.rule for f in check_draft(claim, context, WritingStyle())}
+
+
+def test_the_greeting_sign_off_and_signature_are_checked_as_lines_that_cite_nothing():
+    framed = _draft(_s("I built the checkout in React.", "E1"))
+    good = framed.model_copy(
+        update={"greeting": "Hello Acme team,", "sign_off": "Thanks,", "signature": "[Your name]"}
+    )
+    copied = framed.model_copy(update={"greeting": "Hi Tallo team,", "signature": "Ana Paz"})
+
+    assert _rules(good) == set()
+    found = check_draft(copied, CONTEXT, WritingStyle())
+    assert [(f.rule, str(f.place)) for f in found] == [
+        ("unknown_name", "the greeting"),
+        ("unknown_name", "the signature"),  # a name neither the CV nor the style writes
+    ]
 
 
 def test_a_name_or_number_the_cited_items_do_not_state_fails():

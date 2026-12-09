@@ -7,13 +7,14 @@ creates a new failure (it can only lower the count of job sentences), so the net
 check.
 
 An answer left with no sentence becomes a placeholder: the posting asks the question, so the
-user still has to answer it.
+user still has to answer it. A greeting, sign-off or signature still failing is emptied (a
+greeting to another company, copied from a style example, is worse than none).
 """
 
 from dataclasses import dataclass
 from typing import Literal
 
-from src.app.drafting.checks import LABELS, CheckFailure, Place
+from src.app.drafting.checks import FRAME, LABELS, CheckFailure, Place
 from src.models.drafting import Answer, DraftContent, Paragraph, Sentence
 
 
@@ -40,7 +41,8 @@ def apply_safety_net(draft: DraftContent, failures: list[CheckFailure]) -> NetRe
         )
         for a, answer in enumerate(draft.answers, 1)
     ]
-    clean = DraftContent(letter=letter, answers=answers, summary=draft.summary)
+    frame = {part: "" if Place(part) in doomed else getattr(draft, part) for part in FRAME}
+    clean = DraftContent(**frame, letter=letter, answers=answers, summary=draft.summary)
     return NetResult(draft=clean, removed=removed)
 
 

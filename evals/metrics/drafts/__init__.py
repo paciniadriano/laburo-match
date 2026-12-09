@@ -9,9 +9,14 @@ drafts:
   had before any edit;
 - what the editor received (the failures of the drafts sent to it), what it fixed (the drop in
   failures of the edits that were kept) and the seconds it added;
-- form rules still failing (length, language), the letter's words, model calls and seconds.
+- form rules still failing (length, language), the letter's words, model calls and seconds;
+- form and voice, with and without the style examples, against bars written before the first
+  run with them (2026-12-09): letters whose proofs take two or more paragraphs, letters that
+  tell a phrase twice, and, with examples, letters that sign off with the example's words.
 """
 
+import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 from itertools import pairwise
@@ -19,6 +24,13 @@ from typing import Any
 
 from src.app.drafting.checks import TRUTH_RULES
 from src.config.constants import LETTER_MAX_WORDS
+from src.core.text import fold
+
+# Bars written on 2026-12-09, before the first run with the three-layer guidelines: shares of
+# the drafts in each group. Read with the drafts, never a gate: style has no yes/no answer.
+PROOF_PARAGRAPHS_BAR = 0.8  # the proofs take 2+ paragraphs (was 0 of 15 without examples)
+SIGN_OFF_BAR = 0.8  # with examples: the example's sign-off (was 1 of 15)
+REPEATS_BAR = 0.2  # at most this share tells a 4-word phrase twice (was 16 of 30)
 
 
 @dataclass(frozen=True)
@@ -34,6 +46,31 @@ class DraftOutcome:
     letter_words: int
     seconds: float
     error: str = ""
+    styled: bool = False  # written with the style examples
+    example_sign_off: str = ""  # the sign-off of the example in the posting's language
+
+    @property
+    def content(self) -> dict[str, Any]:
+        return self.output["content"] if self.output else {}
+
+    @property
+    def proof_paragraphs(self) -> int:
+        """Paragraphs of the body that cite evidence: where the proofs and the gap are."""
+        return sum(
+            any(s["evidence_ids"] for s in p["sentences"]) for p in self.content.get("letter", [])
+        )
+
+    @property
+    def repeats(self) -> bool:
+        """Whether two sentences of the body share a run of 4 words: something told twice."""
+        runs = [_runs(s["text"]) for p in self.content.get("letter", []) for s in p["sentences"]]
+        return any(a & b for i, a in enumerate(runs) for b in runs[i + 1 :])
+
+    @property
+    def took_sign_off(self) -> bool:
+        return bool(self.example_sign_off) and _plain(self.content.get("sign_off", "")) == _plain(
+            self.example_sign_off
+        )
 
     @property
     def removed(self) -> list[dict[str, str]]:
@@ -133,7 +170,57 @@ def format_report(scores: DraftScores) -> str:
     ]
     for o in scores.untrue_after_net:
         lines.append(f"  {o.job} run {o.run}: {', '.join(o.truth_after_net)}")
-    return "\n".join(lines)
+    return "\n".join(lines + _style_lines(done))
+
+
+def _style_lines(done: list[DraftOutcome]) -> list[str]:
+    """Form and voice per group, each against its bar (read, never a gate)."""
+    lines = ["", "style (bars written before the run; read with the drafts):"]
+    for name, group in (
+        ("without examples", [o for o in done if not o.styled]),
+        ("with examples", [o for o in done if o.styled]),
+    ):
+        if not group:
+            continue
+        lines.append(
+            f"  {name}: "
+            + _against(
+                "proofs in 2+ paragraphs",
+                sum(o.proof_paragraphs >= 2 for o in group),
+                group,
+                PROOF_PARAGRAPHS_BAR,
+            )
+        )
+        if name == "with examples":
+            lines.append(
+                "  with examples: "
+                + _against(
+                    "the example's sign-off",
+                    sum(o.took_sign_off for o in group),
+                    group,
+                    SIGN_OFF_BAR,
+                )
+            )
+    repeated = sum(o.repeats for o in done)
+    most = math.floor(REPEATS_BAR * len(done))
+    verdict = "meets" if repeated <= most else "misses"
+    lines.append(f"  all: a phrase told twice {repeated} of {len(done)} ({verdict} at most {most})")
+    return lines
+
+
+def _against(what: str, count: int, group: list[DraftOutcome], bar: float) -> str:
+    least = math.ceil(bar * len(group))
+    verdict = "meets" if count >= least else "misses"
+    return f"{what} {count} of {len(group)} ({verdict} at least {least})"
+
+
+def _runs(text: str) -> set[tuple[str, ...]]:
+    words = re.findall(r"\w+", fold(text))
+    return {tuple(words[i : i + 4]) for i in range(len(words) - 3)}
+
+
+def _plain(text: str) -> str:
+    return " ".join(re.findall(r"\w+", fold(text)))
 
 
 def _rules(rules: list[str]) -> str:
