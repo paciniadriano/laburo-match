@@ -1,10 +1,11 @@
 """What to do before sending an application, in code from what is already known: no LLM call.
 
-Each item appears only when its data exists. The apply route is the card's; the recruiter
-questions are the ones the eligibility rules wrote for a doubtful verdict; the pay is what the
-source declares, shown as written; the notes are the card's (contract, working hours,
-seniority); and the interview will ask about the gap the letter argues and the job's main gaps,
-which the letter leaves out when no real related evidence exists.
+Each item appears only when its data exists. A job the verdict rules out is drafted anyway,
+with that verdict first: the user saved it and has the final word. The apply route is the
+card's; the recruiter questions are the ones the eligibility rules wrote for a doubtful verdict;
+the pay is what the source declares, shown as written; the notes are the card's (contract,
+working hours, seniority); and the interview will ask about the gap the letter argues and the
+job's main gaps, which the letter leaves out when no real related evidence exists.
 """
 
 from src.app.drafting.checks import PLACEHOLDER
@@ -23,6 +24,13 @@ def application_checklist(
 ) -> list[str]:
     """`apply_email` only when the posting states it, as the extraction verified it."""
     items = [_apply_route(job, apply_email)]
+    if row.eligibility == "not_eligible":
+        # The user saved it anyway: the draft is theirs to send, with the verdict in sight.
+        items.insert(
+            0,
+            f"The verdict says you cannot apply from where you are: {row.eligibility_reason} "
+            + DISCLAIMER,
+        )
     if _has_placeholder(draft):
         items.append("Fill in the parts of the draft in [brackets]: only you can answer them.")
     if row.eligibility == "doubtful" and row.recruiter_questions:

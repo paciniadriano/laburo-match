@@ -18,6 +18,7 @@ def _row(**columns: Any) -> RunJob:
         "flags": [],
         "seniority_fit": None,
         "gaps": [],
+        "eligibility_reason": "",
     }
     return RunJob(**(fields | columns))
 
@@ -102,3 +103,15 @@ def test_the_interview_item_adds_the_jobs_main_gaps_after_the_argued_one():
     [_, interview] = application_checklist(JOB, _row(gaps=gaps), "", draft)
 
     assert "expect questions about Kubernetes; Contentful; GraphQL, which" in interview
+
+
+def test_a_job_the_verdict_rules_out_is_drafted_with_the_verdict_first():
+    row = _row(eligibility="not_eligible", eligibility_reason="It asks for US residence.")
+
+    items = application_checklist(JOB, row, "", PLAIN)
+
+    assert items[0] == (
+        "The verdict says you cannot apply from where you are: It asks for US residence. "
+        + DISCLAIMER
+    )
+    assert items[1].startswith("Apply at ")

@@ -139,19 +139,19 @@ async def test_an_edit_that_does_not_help_loses_to_the_draft_before_it(saver, th
     assert result["llm_calls"] == 4
 
 
-async def test_feedback_edits_the_previous_draft_and_goes_with_every_edit(
+async def test_feedback_is_one_edit_of_the_previous_draft_then_the_checks_and_the_net(
     saver, thread, fake_llm: FakeLLM
 ):
     previous = _draft(TRUE).model_dump(mode="json")
-    fake_llm.script("draft_edit", _draft(TRUE), _draft(TRUE))
-    fake_llm.script("draft_review", DULL, CLEAN)
+    fake_llm.script("draft_edit", _draft(TRUE, OVERSTATED))  # no review is scripted
 
     result = await _run(saver, thread, {"previous": previous, "feedback": "Shorter, please"})
 
-    assert fake_llm.calls_for("draft_write") == []
-    edits = [call.messages[-1][1] for call in fake_llm.calls_for("draft_edit")]
-    assert all("source: user | the draft | Shorter, please" in text for text in edits)
-    assert result["llm_calls"] == 4
+    edit_input = fake_llm.calls_for("draft_edit")[0].messages[-1][1]
+    assert "source: user | the draft | Shorter, please" in edit_input
+    assert [call.task for call in fake_llm.calls] == ["draft_edit"]
+    assert _letter(result) == [TRUE.text]  # the net still removes what is not true
+    assert result["llm_calls"] == 1
 
 
 async def test_a_paused_draft_resumes_without_paying_for_its_finished_steps(

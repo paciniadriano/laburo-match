@@ -158,7 +158,7 @@ async def test_changes_write_a_new_version_from_the_previous_draft(
 ):
     user_id, job_id = await _chosen_job(committed_sessions)
     fake_llm.script("draft_write", FIRST)
-    fake_llm.script("draft_review", DraftReview(failures=[]), DraftReview(failures=[]))
+    fake_llm.script("draft_review", DraftReview(failures=[]))
     fake_llm.script("draft_edit", SHORTER)
     await _draft(committed_sessions, saver, user_id, job_id)
 

@@ -10,8 +10,9 @@ Rounds: the checks and the reviewer list the rules the draft fails; with none, i
 otherwise the editor fixes them. A round that does not lower the count of failed rules ends the
 loop and the best draft seen so far is kept, so an edit that made things worse never wins. At
 most MAX_DRAFT_ITERATIONS rounds, then the safety net deletes what still fails a truthfulness
-rule. A round of feedback starts from the user's previous draft with their request as a fix,
-and the request goes with every later edit, where it outranks the reviewer's fixes.
+rule. A round of feedback is one edit of the user's previous draft with their request as the
+fix, then the checks and the safety net, with no review: the user is the reviewer of that
+round, and a checklist question could push against what they asked for.
 
 Pacing: before each step the workflow asks `may_start()`; when there is no time left for a
 whole step it raises `DraftPaused` and the call returns `in_progress`. That clock read lives
@@ -115,16 +116,15 @@ def draft_workflow(
     @entrypoint(checkpointer=checkpointer)
     async def workflow(start: dict[str, Any]) -> dict[str, Any]:
         tally = _Tally()
-        user_fixes = (
-            [f"source: user | the draft | {start['feedback']}"] if start["feedback"] else []
-        )
         if start["previous"] is not None:
             previous = DraftContent.model_validate(start["previous"])
+            fix = f"source: user | the draft | {start['feedback']}"
             draft = await step(
-                edit_step, _edit_input(context, previous, user_fixes), DraftContent, tally
+                edit_step, _edit_input(context, previous, [fix]), DraftContent, tally
             )
-        else:
-            draft = await step(write_step, context.text, DraftContent, tally)
+            return finished(draft, context, style, 1, tally)
+
+        draft = await step(write_step, context.text, DraftContent, tally)
 
         best: _Scored | None = None
         rounds = 0
@@ -139,7 +139,7 @@ def draft_workflow(
             if failed == 0:
                 break
             rounds += 1
-            fixes = user_fixes + _fix_lines(failures, review)
+            fixes = _fix_lines(failures, review)
             draft = await step(edit_step, _edit_input(context, draft, fixes), DraftContent, tally)
 
         return finished(draft, context, style, rounds, tally)
