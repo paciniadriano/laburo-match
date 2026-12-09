@@ -1,6 +1,7 @@
 """The draft prompts are built from one copy of each limit and list."""
 
 from src.config.constants import (
+    LETTER_LONG_MAX_WORDS,
     LETTER_MAX_WORDS,
     LETTER_SHORT_MAX_WORDS,
     MAX_CV_SUGGESTIONS,
@@ -16,6 +17,7 @@ def test_the_guidelines_carry_the_limits_the_checks_enforce():
 
     assert "{" not in text and "}" not in text  # every placeholder filled in
     assert f"at most {LETTER_MAX_WORDS} words ({LETTER_SHORT_MAX_WORDS} when" in text
+    assert f'{LETTER_LONG_MAX_WORDS} when it is "long"' in text
     assert f"CV suggestions for this job: at most {MAX_CV_SUGGESTIONS}" in text
     assert f"at most {MAX_JOB_SENTENCES} sentences" in text
 

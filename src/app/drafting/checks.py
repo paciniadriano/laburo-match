@@ -24,6 +24,7 @@ from src.app.drafting.inputs import DraftContext
 from src.app.profile.evidence import union_years
 from src.app.profile.quotes import contains_verbatim
 from src.config.constants import (
+    LETTER_LONG_MAX_WORDS,
     LETTER_MAX_WORDS,
     LETTER_SHORT_MAX_WORDS,
     MAX_CV_SUGGESTIONS,
@@ -376,10 +377,17 @@ def _check_suggestion(
 # --- form ------------------------------------------------------------------------------------
 
 
+def letter_limit(style: WritingStyle) -> int:
+    """The most words the user's style allows a letter."""
+    return {"short": LETTER_SHORT_MAX_WORDS, "long": LETTER_LONG_MAX_WORDS}.get(
+        style.length or "", LETTER_MAX_WORDS
+    )
+
+
 def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> list[CheckFailure]:
     failures: list[CheckFailure] = []
     letter = " ".join(s.text for p in draft.letter for s in p.sentences)
-    limit = LETTER_SHORT_MAX_WORDS if style.length == "short" else LETTER_MAX_WORDS
+    limit = letter_limit(style)
     words = len(letter.split())
     if words > limit:
         failures.append(

@@ -376,6 +376,8 @@ def test_length_language_and_number_of_suggestions():
     long_letter = _draft(_s("React " * 181))
     assert "letter_too_long" in _rules(long_letter)
     assert "letter_too_long" in _rules(_draft(_s("React " * 121)), WritingStyle(length="short"))
+    assert "letter_too_long" not in _rules(long_letter, WritingStyle(length="long"))
+    assert "letter_too_long" in _rules(_draft(_s("React " * 251)), WritingStyle(length="long"))
     spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
     assert "wrong_language" in _rules(spanish)  # the posting is in English
     line = "Built the checkout used by 10,000 merchants in React"

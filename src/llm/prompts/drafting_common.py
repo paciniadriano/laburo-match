@@ -4,6 +4,7 @@ banned phrases and the shape of their input. Stable text only, so it caches as a
 from pathlib import Path
 
 from src.config.constants import (
+    LETTER_LONG_MAX_WORDS,
     LETTER_MAX_WORDS,
     LETTER_SHORT_MAX_WORDS,
     MAX_CV_SUGGESTIONS,
@@ -19,6 +20,7 @@ def guidelines() -> str:
     return GUIDELINES_PATH.read_text(encoding="utf-8").format(
         letter_max_words=LETTER_MAX_WORDS,
         letter_short_max_words=LETTER_SHORT_MAX_WORDS,
+        letter_long_max_words=LETTER_LONG_MAX_WORDS,
         max_cv_suggestions=MAX_CV_SUGGESTIONS,
         max_job_sentences=MAX_JOB_SENTENCES,
     )

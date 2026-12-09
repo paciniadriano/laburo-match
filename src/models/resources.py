@@ -12,15 +12,13 @@ from src.models.build_profile import (
     SkillLine,
 )
 from src.models.decisions import DecisionStatus
-from src.models.profile import WritingStyle
 
 
 class ProfileResource(BaseModel):
     """What the profile holds and what the CV shows, as `build_profile` summarizes it. No
     contact data: the profile stores none, and evidence keeps no personal identifiers."""
 
-    saved: SavedProfile
-    writing_style: WritingStyle
+    saved: SavedProfile  # writing style included
     experiences: list[ExperienceLine]
     top_skills: list[SkillLine]
     skills_total: int

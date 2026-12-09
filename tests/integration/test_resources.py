@@ -7,13 +7,14 @@ import pytest
 from fastmcp import Client
 from mcp.shared.exceptions import McpError
 from mcp.types import TextResourceContents
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.config.settings import Settings
 from src.core import clock
-from src.db.models import RunJob
+from src.db.models import Profile, RunJob
 from src.server import create_mcp_server
+from src.tools.build_profile import build_profile_tool
 from src.tools.record_decision import record_decision_tool
 from tests.factories import queue_run
 
@@ -44,7 +45,28 @@ async def test_the_profile_resource_is_the_profile_and_what_the_cv_shows(
 
     assert profile["saved"]["constraints"]["country"] == "AR"
     assert profile["saved"]["preferences"]["target_roles"]
+    assert "writing_style" in profile["saved"]
     assert profile["experiences"] and profile["top_skills"]
+
+
+async def test_the_profile_resource_and_build_profile_show_the_same_saved_profile(
+    engine: AsyncEngine, committed_sessions: Sessions
+):
+    user_id, _ = await queue_run(committed_sessions, 0)
+    async with committed_sessions() as session:
+        await session.execute(
+            update(Profile)
+            .where(Profile.user_id == user_id)
+            .values(writing_style={"length": "long", "signature": "Ana"})
+        )
+        await session.commit()
+        with clock.freeze(NOW):
+            built = await build_profile_tool(session, SETTINGS, user_id)
+
+    profile = json.loads(await _read(engine, "profile://me"))
+
+    assert profile["saved"] == built.model_dump(mode="json")["saved"]
+    assert profile["saved"]["writing_style"]["length"] == "long"
 
 
 async def test_the_job_resource_carries_the_posting_fenced_as_untrusted(

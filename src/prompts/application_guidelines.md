@@ -24,7 +24,7 @@ These rules guide the writer and the editor of an application draft. Code checks
 
 ## 3. Structure
 
-### Letter or message: at most {letter_max_words} words ({letter_short_max_words} when the user's style is "short")
+### Letter or message: at most {letter_max_words} words ({letter_short_max_words} when the user's style is "short", {letter_long_max_words} when it is "long")
 
 1. Opening: one short, plain sentence saying the candidate read the posting for this role and wants to apply: "I read your posting for the Senior Front-End Engineer role and I would like to apply." / "Leí el aviso para el puesto de Technical Lead y me interesa la propuesta." It cites no evidence.
 2. Two proofs: the two strongest matches for the job's most important requirements, each a concrete thing the candidate did, with its evidence.

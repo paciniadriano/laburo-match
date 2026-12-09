@@ -46,6 +46,7 @@ DRAFT_LEASE_SECONDS = 120
 # enforce them, so each number lives here only.
 LETTER_MAX_WORDS = 180
 LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
+LETTER_LONG_MAX_WORDS = 250  # when it is "long"
 MAX_CV_SUGGESTIONS = 5
 # Letter sentences that cite no evidence may name what the posting asks for ("your team works
 # in React Native") only this many times: the letter talks about the candidate, not the role.

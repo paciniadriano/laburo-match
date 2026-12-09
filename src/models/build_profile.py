@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.models.profile import Constraints, Exclusions, Preferences
+from src.models.profile import Constraints, Exclusions, Preferences, WritingStyle
 
 
 class ExperienceLine(BaseModel):
@@ -85,6 +85,7 @@ class SavedProfile(BaseModel):
     constraints: SavedConstraints
     preferences: Preferences
     exclusions: Exclusions
+    writing_style: WritingStyle  # how drafts should read: the user can see and change it
 
 
 class CvReviewItem(BaseModel):
