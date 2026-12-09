@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.drafting.load import sign_off_in
 from src.app.drafting.result import letter_text
 from src.app.drafting.store import approved_drafts
 from src.db.models import Decision, Draft, Job, User
@@ -67,7 +68,7 @@ async def _drafted(
 
 async def _letters(session: AsyncSession, user_id: UUID, job_id: UUID, limit: int) -> list[str]:
     approved = await approved_drafts(session, user_id, job_id, "en", limit)
-    return [letter_text(DraftContent.model_validate(stored["content"])) for stored in approved]
+    return [letter_text(DraftContent.model_validate(stored["content"])) for _, stored in approved]
 
 
 async def test_corrected_letters_the_postings_language_first_then_the_newest(
@@ -113,3 +114,16 @@ async def test_another_users_letters_are_never_read(session: AsyncSession, user_
 
     assert await _letters(session, user_id, uuid4(), limit=5) == ["Mine"]
     assert await _letters(session, other.id, uuid4(), limit=5) == ["Someone else's letter"]
+
+
+def test_the_sign_off_comes_from_the_newest_corrected_letter_in_the_postings_language():
+    def letter(sign_off: str) -> DraftContent:
+        return DraftContent(
+            greeting="", letter=[], sign_off=sign_off, signature="", answers=[], summary=[]
+        )
+
+    letters = [("es", letter("Muchas gracias")), ("en", letter(" Thank you for your time, "))]
+
+    assert sign_off_in(letters, "en") == "Thank you for your time,"
+    assert sign_off_in(letters, "es") == "Muchas gracias"
+    assert sign_off_in(letters, "pt") == ""  # another language gives no words

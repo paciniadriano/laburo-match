@@ -75,7 +75,8 @@ def draft_context(
     cv_text: str,
     cv_language: str,
     today: date,
-    examples: Sequence[str] = (),  # letters the user approved for other jobs (style only)
+    examples: Sequence[str] = (),  # letters the user corrected and sent for other jobs
+    sign_off: str = "",  # the one in their corrected letters in the posting's language
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
     job_years = {
@@ -90,7 +91,7 @@ def draft_context(
     triples = list(zip(requirements, atoms, levels, strict=True))
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
-        "## STYLE\n" + _style_lines(style),
+        "## STYLE\n" + _style_lines(style, sign_off),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
@@ -161,12 +162,17 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     return " | ".join([item.label, item.kind, item.name, "; ".join(details), words])
 
 
-def _style_lines(style: WritingStyle) -> str:
+def _style_lines(style: WritingStyle, sign_off: str) -> str:
     lines = [f"Tone {style.tone or 'default'}, length {style.length or 'default'}"]
     if style.phrases_to_avoid:
         lines.append("Phrases the user avoids: " + ", ".join(style.phrases_to_avoid))
     if style.signature:
         lines.append(f"Signature: {style.signature}")
+    if sign_off:
+        lines.append(
+            f"Sign-off in their corrected letters in this language: {sign_off} "
+            "(unless the style notes say otherwise)"
+        )
     if style.notes:
         lines.append(f"Style notes: {style.notes}")
     return "\n".join(lines)

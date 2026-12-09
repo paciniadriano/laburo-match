@@ -26,6 +26,13 @@ from src.models.drafting import DraftContent
 from src.models.profile import WritingStyle
 
 
+def sign_off_in(letters: Sequence[tuple[str, DraftContent]], language: str) -> str:
+    """The sign-off of the user's newest corrected letter in the posting's language, or "".
+    Given to the writer as a fact of their style, as the signature is: read from an example, it
+    was taken only about half the time (drafts eval, 2026-12-09)."""
+    return next((c.sign_off.strip() for lang, c in letters if lang == language), "")
+
+
 @dataclass(frozen=True)
 class DraftInputs:
     context: DraftContext
@@ -45,8 +52,12 @@ async def load_draft_inputs(
     profile = await session.get(Profile, user_id)
     style = WritingStyle.model_validate(profile.writing_style if profile else {})
     reading = await stored_suggestions(session, user_id)
-    approved = await approved_drafts(session, user_id, job.id, job.language, MAX_STYLE_EXAMPLES)
-    examples = [letter_text(DraftContent.model_validate(stored["content"])) for stored in approved]
+    approved = [
+        (language, DraftContent.model_validate(stored["content"]))
+        for language, stored in await approved_drafts(
+            session, user_id, job.id, job.language, MAX_STYLE_EXAMPLES
+        )
+    ]
     context = draft_context(
         job,
         extracted.facts.requirements,
@@ -57,6 +68,7 @@ async def load_draft_inputs(
         await active_cv_text(session, user_id),
         reading.cv_language if reading else "",
         today,
-        examples,
+        [letter_text(content) for _, content in approved],
+        sign_off_in(approved, job.language),
     )
     return DraftInputs(context, style, extracted.facts.apply_email)

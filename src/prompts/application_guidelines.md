@@ -27,7 +27,7 @@ Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases
 - State the gap as a fact about the candidate ("I have not worked with Java"), never as a matter of the CV ("my CV does not show…", "no he documentado experiencia con…"): a recruiter reads the second as hiding something.
 - With no real related evidence, leave the gap out of the letter: the application checklist keeps it for the interview.
 - No apologies and no diminishing ("although I lack…, I hope…"). State it, show the bridge, move on.
-- When the closest related experience is already in the letter, point back to it ("that backend", "ese backend") instead of telling it again.
+- When the closest related experience is already in the letter, point back to it in a few words ("that migration", "ese backend"), without its details: the reader has just read them.
 
 ## 3. Form: every letter
 

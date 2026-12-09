@@ -34,7 +34,7 @@ OLD = _item("E5", "skill", "jQuery", active=False)
 POSTING = Job(title="Frontend Developer", company="Acme", language="es", raw_text="Buscamos…")
 
 
-def _context(style: WritingStyle | None = None, examples: tuple[str, ...] = ()):
+def _context(style: WritingStyle | None = None, examples: tuple[str, ...] = (), sign_off: str = ""):
     requirements = [
         make_requirement(text="React", min_years=3),
         make_requirement(text="Kubernetes or ECS", required="nice_to_have"),
@@ -55,6 +55,7 @@ def _context(style: WritingStyle | None = None, examples: tuple[str, ...] = ()):
         "en",
         TODAY,
         examples,
+        sign_off,
     )
 
 
@@ -107,3 +108,14 @@ def test_the_style_is_passed_and_where_the_user_may_work_is_not():
 
     assert "length short" in text and "Signature: Ana" in text
     assert "Citizenships" not in text and "authorization" not in text.lower()
+
+
+def test_the_sign_off_of_the_corrected_letters_is_a_fact_of_the_style():
+    text = _context(sign_off="Thank you for your time,").text
+
+    style = text.split("## STYLE\n")[1].split("\n\n")[0]
+    assert style.endswith(
+        "Sign-off in their corrected letters in this language: Thank you for your time, "
+        "(unless the style notes say otherwise)"
+    )
+    assert "Sign-off" not in _context().text

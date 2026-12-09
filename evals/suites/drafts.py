@@ -145,6 +145,11 @@ async def one_run(
             for index in range(len(requirements))
         ]
         ordered = sorted(examples, key=lambda example: example[0] != posting.job.language)
+        # The product reads the sign-off from the stored letter's field; these are text files,
+        # so it is the line above the name.
+        sign_off = (
+            _sign_off(ordered[0][1]) if styled and ordered[0][0] == posting.job.language else ""
+        )
         context = draft_context(
             posting.job,
             requirements,
@@ -156,9 +161,7 @@ async def one_run(
             cv_language,
             today,
             [text for _, text in ordered] if styled else [],
-        )
-        sign_off = (
-            _sign_off(ordered[0][1]) if styled and ordered[0][0] == posting.job.language else ""
+            sign_off,
         )
         outcome = await write_draft(posting.name + suffix, number, context, styled, sign_off)
         return outcome, render(posting, levels, outcome)
