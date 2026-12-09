@@ -7,6 +7,7 @@ from typing import Any
 from fastmcp.client.client import CallToolResult
 
 from src.models.build_profile import BuildProfileResult
+from src.models.drafting import CvSuggestionOut, DraftApplicationResult
 from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
 from src.models.screening import ScreenBatchResult
@@ -90,9 +91,36 @@ def format_listing(result: ListJobsResult) -> str:
     return "\n\n".join([header, *cards, *more, *footer])
 
 
+def format_suggestion(suggestion: CvSuggestionOut) -> str:
+    """An addition is the user's to write from their own words; a highlight moves a line first
+    as it is; a reword changes it."""
+    if suggestion.kind == "add":
+        return (
+            f'- Add {suggestion.proposed} ({suggestion.reason}). You told me: "{suggestion.told}"'
+        )
+    if suggestion.kind == "highlight":
+        return f'- Put first: "{suggestion.cv_line}" ({suggestion.reason})'
+    return f'- Change "{suggestion.cv_line}"\n    to "{suggestion.proposed}" ({suggestion.reason})'
+
+
+def format_draft(result: DraftApplicationResult) -> str:
+    """The draft as the server checked it: letter, answers, CV suggestions and checklist."""
+    title = f"{result.title} - {result.company}"
+    if result.status == "in_progress":
+        return f"Draft for {title}: still being written. Ask again to continue."
+    parts = [f"Draft for {title}", result.letter]
+    parts += [f"Q: {a.question}\nA: {a.answer}" for a in result.answers]
+    if result.cv_suggestions:
+        lines = [format_suggestion(s) for s in result.cv_suggestions]
+        parts.append("\n".join(["CV suggestions:", *lines]))
+    if result.checklist:
+        parts.append("\n".join(["Before sending:", *(f"[ ] {item}" for item in result.checklist)]))
+    return "\n\n".join(parts)
+
+
 def show_tool_result(name: str, result: CallToolResult, out: Printer = print) -> None:
     """Print a line for each search, the totals after every screening round and the cards of
-    every list_jobs page."""
+    every list_jobs page, and every draft."""
     data: Any = result.structured_content
     if result.is_error or data is None:
         return
@@ -106,3 +134,5 @@ def show_tool_result(name: str, result: CallToolResult, out: Printer = print) ->
         out(format_screening(ScreenBatchResult.model_validate(data)))
     elif name == "list_jobs":
         out(format_listing(ListJobsResult.model_validate(data)))
+    elif name == "draft_application":
+        out(format_draft(DraftApplicationResult.model_validate(data)))

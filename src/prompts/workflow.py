@@ -18,7 +18,7 @@ def server_instructions() -> str:
         fragments.PURPOSE,
         fragments.PROFILE_SETUP_SUMMARY + " If a tool returns PROFILE_REQUIRED, set it up first.",
         fragments.SEARCH_SUMMARY,
-        fragments.REVIEW_SUMMARY,
+        f"{fragments.REVIEW_SUMMARY} {fragments.DRAFT_SUMMARY}",
         fragments.WORKFLOW_SUMMARY,
         *fragments.HOST_RULES,
     ]

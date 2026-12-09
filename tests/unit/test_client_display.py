@@ -1,6 +1,7 @@
-"""What the terminal prints: totals after a screening round, cards from list_jobs."""
+"""What the terminal prints: totals after a screening round, cards from list_jobs, drafts."""
 
-from client.display import format_listing, format_screening
+from client.display import format_draft, format_listing, format_screening
+from src.models.drafting import CvSuggestionOut, DraftAnswerOut, DraftApplicationResult
 from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
 from src.models.screening import ScreenBatchResult
@@ -100,3 +101,41 @@ def test_a_decision_list_shows_the_decision_and_only_the_title_of_a_closed_job()
 
     assert "1. [DOUBTFUL] (APPLIED) Role 1 - Acme" in text
     assert text.endswith(" 2. (APPLIED) Role 2 - no longer listed by Get on Board")
+
+
+def _draft(**changes: object) -> DraftApplicationResult:
+    fields: dict[str, object] = {
+        "job_id": "1", "title": "Frontend Engineer", "company": "Acme", "status": "done",
+        "letter": "Hola equipo de Acme:\n\nTrabajo con React hace seis años.",
+        "answers": [DraftAnswerOut(question="Expected salary?", answer="[To fill in: salary]")],
+        "cv_suggestions": [
+            CvSuggestionOut(kind="add", cv_line="", proposed="Python",
+                            reason="This job asks for it",
+                            told="I used it at Nimbus for data imports"),
+            CvSuggestionOut(kind="highlight", cv_line="Led the React migration", proposed="",
+                            reason="React"),
+            CvSuggestionOut(kind="reword", cv_line="Made the site faster",
+                            proposed="Cut load time by half", reason="Performance"),
+        ],
+        "checklist": ["Apply at https://example.com/1", "Fill in the [To fill in: ...] parts"],
+        "next_step_hint": "",
+    }  # fmt: skip
+    return DraftApplicationResult.model_validate(fields | changes)
+
+
+def test_a_draft_prints_letter_answers_suggestions_and_checklist_as_returned():
+    text = format_draft(_draft())
+
+    assert text.startswith("Draft for Frontend Engineer - Acme\n\nHola equipo de Acme:\n\n")
+    assert "Q: Expected salary?\nA: [To fill in: salary]" in text
+    assert '- Add Python (This job asks for it). You told me: "I used it at Nimbus' in text
+    assert '- Put first: "Led the React migration" (React)' in text
+    assert '- Change "Made the site faster"\n    to "Cut load time by half"' in text
+    assert text.endswith("Before sending:\n[ ] Apply at https://example.com/1\n"
+                         "[ ] Fill in the [To fill in: ...] parts")  # fmt: skip
+
+
+def test_a_draft_still_being_written_says_so_in_one_line():
+    assert format_draft(_draft(status="in_progress", letter="")) == (
+        "Draft for Frontend Engineer - Acme: still being written. Ask again to continue."
+    )

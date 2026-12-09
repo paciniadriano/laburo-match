@@ -78,7 +78,7 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 - [x] `src/app/profile/cv_review.py`: the lists of decision 9, counted over the user's open judged jobs (reusing the common-gaps counting and `listed_only`); added to `build_profile`'s result; the `review_jobs` recipe offers it at the end of a review. Tests: user evidence not in the CV is suggested with its count, a listed-only skill only above the threshold, nothing from another user's jobs.
 
 ### 6.6 Flow, client, eval
-- [ ] `review_jobs` recipe: cards → STOP → decisions (a discard whose reason is the company → offer to exclude it through `update_profile`) → offer drafts → `draft_application` (call again on `in_progress`) → STOP → feedback or approve → "I applied" → `record_decision(applied)`. Server instructions, skill description ("prepare an application"), terminal client shows drafts.
+- [x] `review_jobs` recipe: cards → STOP → decisions (a discard whose reason is the company → offer to exclude it through `update_profile`) → offer drafts → `draft_application` (call again on `in_progress`) → STOP → feedback or approve → "I applied" → `record_decision(applied)`. Server instructions, skill description ("prepare an application"), terminal client shows drafts.
 - [ ] `evals/suites/drafts.py` + `SUITES` line: ~5 dev postings, sample profile; metrics from `checks.py` (unsupported claims after the net = 0 as gate, how often the net fired, length, language). The user runs `make eval DATASET=drafts` and reads the drafts.
 - [ ] E2E with fakes: search → screen → list → decision → draft → feedback.
 
