@@ -125,12 +125,15 @@ def draft_workflow(
             return finished(draft, context, style, 1, tally)
 
         draft = await step(write_step, context.text, DraftContent, tally)
+        written = draft
 
         best: _Scored | None = None
         rounds = 0
+        reviewed: list[dict[str, Any]] = []
         for _ in range(MAX_DRAFT_ITERATIONS):
             failures = check_draft(draft, context, style)
             review = await step(review_step, _review_input(context, draft), DraftReview, tally)
+            reviewed.append(_round_json(failures, review))
             failed = len(failures) + len(review.failures)
             if best is not None and failed >= best.failed:
                 draft = best.draft  # this round's edit did not help: keep the better draft
@@ -142,7 +145,8 @@ def draft_workflow(
             fixes = _fix_lines(failures, review)
             draft = await step(edit_step, _edit_input(context, draft, fixes), DraftContent, tally)
 
-        return finished(draft, context, style, rounds, tally)
+        output = finished(draft, context, style, rounds, tally)
+        return {**output, "first_draft": written.model_dump(mode="json"), "reviews": reviewed}
 
     return workflow
 
@@ -150,7 +154,12 @@ def draft_workflow(
 def finished(
     draft: DraftContent, context: DraftContext, style: WritingStyle, rounds: int, tally: _Tally
 ) -> dict[str, Any]:
-    """The draft after the safety net, and what the eval and the measurement read."""
+    """The draft after the safety net, and what the eval and the measurement read.
+
+    A first draft's output also carries the writer's draft before any edit and what each
+    review round found failing (`first_draft`, `reviews`): what the drafts eval compares to
+    tell whether the reviewer and the edits earn their calls.
+    """
     failures = check_draft(draft, context, style)
     net = apply_safety_net(draft, failures)
     return {
@@ -179,6 +188,12 @@ def _fix_lines(failures: list[CheckFailure], review: DraftReview) -> list[str]:
     checks = [f"source: check | {f.place} | {f.problem}" for f in failures]
     reviewed = [f"source: review | {f.where} | {f.problem} Fix: {f.fix}" for f in review.failures]
     return checks + reviewed
+
+
+def _round_json(failures: list[CheckFailure], review: DraftReview) -> dict[str, Any]:
+    """What one review round found failing: the code's rules and the reviewer's checklist."""
+    rubric = [{"rule": f.rule, "where": f.where, "problem": f.problem} for f in review.failures]
+    return {"checks": [_failure_json(failure) for failure in failures], "rubric": rubric}
 
 
 def _failure_json(failure: CheckFailure) -> dict[str, str]:

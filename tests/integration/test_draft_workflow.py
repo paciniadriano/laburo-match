@@ -128,6 +128,25 @@ async def test_the_loop_stops_at_the_cap_and_the_net_removes_what_still_fails(
     assert "source: review | letter paragraph 1 | p Fix: f" in edit_input
 
 
+async def test_a_first_draft_keeps_the_writers_draft_and_what_each_round_found(
+    saver, thread, fake_llm: FakeLLM
+):
+    # What the drafts eval reads: the draft before any edit, and per round the code's rules
+    # and the reviewer's checklist apart, so it can tell which of them the edits answered.
+    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
+    fake_llm.script("draft_review", DULL, CLEAN)
+    fake_llm.script("draft_edit", _draft(TRUE))
+
+    result = await _run(saver, thread, FIRST)
+
+    assert _letter({"content": result["first_draft"]}) == [TRUE.text, OVERSTATED.text]
+    rounds = [
+        ([c["rule"] for c in r["checks"]], [f["rule"] for f in r["rubric"]])
+        for r in result["reviews"]
+    ]
+    assert rounds == [(["years_overstated"], ["specific_opening"]), ([], [])]
+
+
 async def test_an_edit_that_does_not_help_loses_to_the_draft_before_it(saver, thread, fake_llm):
     fake_llm.script("draft_write", _draft(TRUE))
     fake_llm.script("draft_review", DULL, DULL)  # still one failed rule after the edit
