@@ -95,4 +95,4 @@ Decision → draft (letter, answers, CV suggestions, checklist) → feedback →
 - Evals: the user runs `make eval DATASET=matching` (6.0) and `DATASET=drafts`.
 - End to end: `make db && make dev`, `make client`, `/prompt review_jobs`: save one job, discard one saying the company is the reason (exclusion offered), draft, give feedback, record applied, `list_jobs status=applied`.
 
-Stopped at (2026-12-09): 6.4 done (draft workflow, tool, checklist, live measurement). Next: 6.5 general CV review.
+Stopped at (2026-12-09): 6.4 and 6.5 done (draft workflow, tool, checklist, live measurement; general CV review in build_profile, draft additions from code). Next: 6.6 recipe, client, drafts eval, E2E.
