@@ -78,9 +78,9 @@ def test_a_told_item_no_open_job_asks_for_is_not_suggested():
 
 
 def test_a_listed_only_skill_appears_only_when_enough_jobs_ask_a_level_of_it():
-    # 40 jobs: the threshold is max(2, 5 % of 40) = 2.
-    gaps = [[_listed("HTML")], [_listed("HTML")], [_listed("CSS")]] + [[]] * 37
-    keys = [set()] * 40
+    # 10 jobs: the threshold is max(2, 20 % of 10) = 2.
+    gaps = [[_listed("HTML")], [_listed("HTML")], [_listed("CSS")]] + [[]] * 7
+    keys = [set()] * 10
 
     review = cv_review([], CV, gaps, keys)
 

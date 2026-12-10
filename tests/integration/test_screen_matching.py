@@ -5,7 +5,7 @@ The model is a strict `FakeLLM`: any call not scripted fails, so "this job was n
 """
 
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -15,7 +15,7 @@ from src.app.screening.cards import job_card
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.db.models import Job, RunJob
+from src.db.models import Job, RunJob, SearchRun
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.job_facts import Flag
@@ -125,10 +125,60 @@ async def test_a_part_missing_in_two_open_jobs_is_asked_once_at_the_review(
     with use_backend(fake):
         await _round(committed_sessions, user_id, run_id)
     async with committed_sessions() as session:
-        result = await build_screen_result(session, run_id)
+        result = await build_screen_result(session, run_id, user_id, "judged")
 
     assert [(gap.item, gap.asked_in) for gap in result.common_gaps] == [("Kubernetes", 2)]
     assert "common_gaps" in result.next_step_hint
+
+
+async def test_a_part_common_in_a_small_search_but_rare_among_the_open_jobs_is_not_asked(
+    committed_sessions: Sessions,
+):
+    """Two new jobs both ask for Kubernetes, but the user has 11 other open jobs from an earlier
+    search that do not: 2 of 13 is under a fifth, so the question is not worth asking."""
+    user_id, run_id = await queue_run(committed_sessions, 13, lambda n: LATAM_BODY)
+    await _judged_earlier(committed_sessions, user_id, run_id, jobs=11)
+    fake = FakeLLM()
+    fake.script("job_extraction", OPEN_JOB, OPEN_JOB)
+    fake.script("requirement_split", SPLIT, SPLIT)
+    fake.script("requirement_linking", LINKS)
+
+    with use_backend(fake):
+        await _round(committed_sessions, user_id, run_id)
+    async with committed_sessions() as session:
+        result = await build_screen_result(session, run_id, user_id, "judged")
+
+    assert result.processed == 2 and result.eligible_total == 2  # the totals are this search's
+    assert result.common_gaps == []
+
+
+async def _judged_earlier(sessions: Sessions, user_id: UUID, run_id: UUID, jobs: int) -> None:
+    """Move the run's first `jobs` jobs to an earlier search that found them open, no gaps."""
+    async with sessions() as session:
+        earlier = SearchRun(id=uuid4(), user_id=user_id, kind="search", expires_at=NOW)
+        session.add(earlier)
+        await session.flush()
+        rows = list(
+            await session.scalars(
+                select(RunJob).where(RunJob.run_id == run_id).order_by(RunJob.position)
+            )
+        )
+        for row in rows[:jobs]:
+            await session.delete(row)
+            session.add(
+                RunJob(
+                    run_id=earlier.id,
+                    job_id=row.job_id,
+                    user_id=user_id,
+                    position=row.position,
+                    status="done",
+                    eligibility="eligible",
+                    screening_hash="judged",
+                    screened_at=NOW,
+                    gaps=[],
+                )
+            )
+        await session.commit()
 
 
 async def test_a_job_the_user_cannot_apply_to_is_not_matched(committed_sessions: Sessions):

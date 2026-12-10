@@ -7,10 +7,9 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.eligibility.result import DISCLAIMER
-from src.app.jobs.freshness import Cutoffs, still_listed
 from src.app.matching.common_gaps import common_gaps
-from src.core.job_order import most_useful_first
-from src.db.models import Job, RunJob
+from src.app.screening.listing import open_verdicts
+from src.db.models import RunJob
 from src.models.matching import Gap
 from src.models.screening import ScreenBatchResult
 
@@ -51,14 +50,15 @@ def _unique(items: list[str]) -> list[str]:
 async def build_screen_result(
     session: AsyncSession,
     run_id: UUID,
-    target_roles: tuple[str, ...] = (),
-    cutoffs: Cutoffs | None = None,
+    user_id: UUID,
+    current_hash: str,
     source_warnings: tuple[str, ...] | list[str] = (),
     asked_before: set[str] | None = None,
 ) -> ScreenBatchResult:
-    """`target_roles` are the roles the search looked for: closer titles go first. A job its
-    source no longer confirms (`cutoffs`) never becomes a card. `asked_before` holds the
-    common gaps earlier searches asked, never asked again."""
+    """The totals are this search's; the common gaps count over all the user's open jobs
+    judged with the profile of `current_hash`, since a question is worth asking for what their
+    market asks, not for what one search brought. `asked_before` holds the common gaps earlier
+    searches asked, never asked again."""
     # Rows a prefilter already discarded are `done` too, but nobody screened them.
     screening_rows = RunJob.prefilter_reason == ""
     by_status = await _counts(
@@ -77,14 +77,14 @@ async def build_screen_result(
         ),
         RunJob.eligibility,
     )
-    open_jobs = await _open_jobs(session, run_id, target_roles, cutoffs or {})
+    open_jobs = await open_verdicts(session, user_id, current_hash)
     gaps = common_gaps(
-        ([Gap.model_validate(gap) for gap in run_job.gaps] for run_job, _ in open_jobs),
+        ([Gap.model_validate(gap) for gap in run_job.gaps] for run_job in open_jobs),
         asked_before or set(),
     )
     profile_questions = await _profile_questions(session, run_id)
     hint = _hint(remaining, failed, bool(gaps or profile_questions))
-    if source_warnings:  # the jobs it could not confirm are left out of the counts
+    if source_warnings:  # the jobs it could not confirm will not be shown
         hint += (
             f" Some jobs could not be confirmed with their source: {'; '.join(source_warnings)}."
         )
@@ -101,37 +101,6 @@ async def build_screen_result(
         common_gaps=gaps,
         disclaimer=DISCLAIMER,
     )
-
-
-async def _open_jobs(
-    session: AsyncSession, run_id: UUID, target_roles: tuple[str, ...], cutoffs: Cutoffs
-) -> list[tuple[RunJob, Job]]:
-    """The judged jobs the user may apply to and their source still lists, in the order of
-    `core.job_order`; the search's own order settles a last tie. The common gaps count over
-    all of them, and their ties follow this order."""
-    rows = await session.execute(
-        select(RunJob, Job)
-        .join(Job, Job.id == RunJob.job_id)
-        .where(
-            RunJob.run_id == run_id,
-            RunJob.status == "done",
-            RunJob.eligibility.in_(("eligible", "doubtful")),
-        )
-    )
-
-    def order(pair: tuple[RunJob, Job]) -> tuple[tuple[int, int, float, int], int]:
-        run_job, job = pair
-        key = most_useful_first(
-            run_job.eligibility, run_job.fit_band, job.posted_at, job.title, target_roles
-        )
-        return key, run_job.position
-
-    listed = [
-        (run_job, job)
-        for run_job, job in rows.all()
-        if still_listed(job.source, job.last_seen_at, cutoffs)
-    ]
-    return sorted(listed, key=order)
 
 
 async def _discarded(session: AsyncSession, run_id: UUID, not_eligible: int) -> dict[str, int]:

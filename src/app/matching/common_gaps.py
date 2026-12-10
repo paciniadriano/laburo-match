@@ -37,14 +37,14 @@ class PartCounts:
     def common(
         self, kinds: Collection[GapKind], skip: Collection[str] = ()
     ) -> list[tuple[GapKind, str, int]]:
-        """(kind, key, jobs) of the parts asked by enough jobs, the most asked first; Counter
-        keeps first-seen order among equals, so ties follow the jobs' own order."""
+        """(kind, key, jobs) of the parts asked by enough jobs, the most asked first, ties by
+        key: the open jobs come in no particular order, so first-seen order would vary."""
         found: list[tuple[GapKind, str, int]] = [
             (kind, key, n)
             for (kind, key), n in self.jobs_asking.items()
             if kind in kinds and n >= self.least and key not in skip
         ]
-        return sorted(found, key=lambda triple: -triple[2])
+        return sorted(found, key=lambda triple: (-triple[2], triple[1]))
 
     def spelling(self, kind: GapKind, key: str) -> str:
         return self.spellings[kind, key].most_common(1)[0][0]

@@ -9,12 +9,15 @@ PASTED_URL_MAX_CHARS = 2000
 QUESTION_MAX_CHARS = 500
 
 
-# A part the CV does not show becomes a question when at least this many of the user's open jobs
-# ask for it, and at least this share of them; at most this many such questions per review, the
-# most common first. Measured on 2026-12-04: of a search with 87 open jobs, 134 parts were asked
-# by 2 jobs or more and 1 by 5 or more, so a fixed 2 kept asking about what 2 of 87 jobs want.
+# A part the CV does not show becomes a question when at least this share of the user's open jobs
+# (all their current verdicts, not one search's) ask for it, and at least this many; at most this
+# many such questions per review, the most common first. Measured on 2026-12-10 over 20 searches:
+# the parts worth asking (Python, TypeScript, Git, which the user had and the CV did not name)
+# were at 21-23 % of a search; every later question was at 5-11 %, which the user found not
+# worth asking (user decision: 20 %). The share counted over one search failed: later searches
+# bring only new jobs (3 to 27), so 5 % of them was below the floor of 2 jobs.
 COMMON_GAP_MIN_JOBS = 2
-COMMON_GAP_MIN_SHARE = 0.05
+COMMON_GAP_MIN_SHARE = 0.20
 MAX_COMMON_GAPS = 5
 # The general CV review shows at most this many items: a longer list is one nobody acts on.
 MAX_CV_REVIEW_ITEMS = 5

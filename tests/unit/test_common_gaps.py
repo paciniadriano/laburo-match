@@ -104,11 +104,11 @@ def test_missing_and_listed_parts_share_the_five_questions_the_most_common_first
     ]
 
 
-def test_with_many_open_jobs_a_part_must_be_asked_by_a_twentieth_of_them():
-    """87 open jobs: 5 is the least (5 % rounded up); a part 2 of 87 jobs want is not common."""
-    jobs = [[_gap("AWS")] if n < 5 else [_gap("Spring Boot")] if n < 9 else [] for n in range(87)]
+def test_with_many_open_jobs_a_part_must_be_asked_by_a_fifth_of_them():
+    """117 open jobs: 24 is the least (20 % rounded up); 23 jobs wanting a part are not enough."""
+    jobs = [[_gap("Python")] if n < 24 else [_gap("Node.js")] if n < 47 else [] for n in range(117)]
 
-    assert [(gap.item, gap.asked_in) for gap in common_gaps(jobs)] == [("AWS", 5)]
+    assert [(gap.item, gap.asked_in) for gap in common_gaps(jobs)] == [("Python", 24)]
 
 
 def test_a_part_an_earlier_search_asked_is_not_asked_again_and_frees_its_place():

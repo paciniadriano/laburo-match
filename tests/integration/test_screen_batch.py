@@ -109,7 +109,7 @@ async def test_discards_and_not_eligible_jobs_are_counted_by_reason(committed_se
         await session.commit()
 
     async with committed_sessions() as session:
-        result = await build_screen_result(session, run_id)
+        result = await build_screen_result(session, run_id, user_id, "judged")
 
     assert result.discarded == {"too_old": 1, "not_eligible": 1}
     assert result.processed == 2  # the prefilter discard was never screened
