@@ -16,7 +16,7 @@ from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.extraction import extract_job_facts
 from src.app.matching.card_text import fit_badges, fit_summary
 from src.app.matching.job_match import level_job
-from src.config.constants import PREFILTER_REASON_TEXT
+from src.config.constants import AVOIDED_STACK, PREFILTER_REASON_TEXT
 from src.db.models import Evidence, Job, RunJob
 from src.models.explain import ExplainMatchResult, RequirementRow
 from src.models.job_facts import JobFacts, Requirement
@@ -75,9 +75,10 @@ async def details_of(
     today: date,
 ) -> Details:
     """The table and the silences of one judged job. A prefilter discard has neither: it was
-    never extracted. A job the user cannot apply to has no table: it was never matched. The
-    LLM answers behind both are cached by the verdict just read, so this normally calls none."""
-    if row.prefilter_reason:
+    never extracted (a job left out for an avoided technology was, and has both). A job the
+    user cannot apply to has no table: it was never matched. The LLM answers behind both are
+    cached by the verdict just read, so this normally calls none."""
+    if row.prefilter_reason not in ("", AVOIDED_STACK):
         return Details()
     async with sessions() as session:
         extracted = await extract_job_facts(session, job)
@@ -166,10 +167,16 @@ def not_stated(facts: JobFacts, job: Job) -> list[str]:
 
 def verdict_line(row: RunJob, filtered_text: str) -> str:
     """May the user apply, and how well they fit, in one line."""
+    if row.prefilter_reason == AVOIDED_STACK:
+        return f"Left out of your list: {filtered_text} {_may_and_fit(row)}"
     if row.prefilter_reason:
         return f"Left out before screening: {filtered_text}"
     if row.eligibility == "not_eligible":
         return f"You cannot apply from where you are: {row.eligibility_reason}"
+    return _may_and_fit(row)
+
+
+def _may_and_fit(row: RunJob) -> str:
     may = "You may apply" if row.eligibility == "eligible" else "You may be able to apply"
     if row.fit_band is None:
         return f"{may}; the posting asks for nothing the fit can be measured against."

@@ -15,7 +15,7 @@ from src.app.screening.cards import job_card
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
-from src.db.models import Job, RunJob, SearchRun
+from src.db.models import Job, Profile, RunJob, SearchRun
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.job_facts import Flag
@@ -150,6 +150,48 @@ async def test_a_part_common_in_a_small_search_but_rare_among_the_open_jobs_is_n
 
     assert result.processed == 2 and result.eligible_total == 2  # the totals are this search's
     assert result.common_gaps == []
+
+
+async def test_a_job_that_requires_an_avoided_technology_is_judged_and_left_out(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 1, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        profile = await session.get_one(Profile, user_id)
+        profile.preferences = {**profile.preferences, "avoided_stack": ["Java"]}
+        await session.commit()
+    fake = FakeLLM()
+    fake.script(
+        "job_extraction",
+        make_facts(
+            restrictions=[make_restriction()],
+            requirements=[make_requirement(text="Java and Spring Boot")],
+        ),
+    )
+    fake.script(
+        "requirement_split",
+        RequirementSplit(
+            groups=[AtomGroup(key="r0", combinator="all", atoms=["Java", "Spring Boot"])]
+        ),
+    )
+    fake.script(
+        "requirement_linking",
+        AtomLinking(
+            results=[AtomAnswer(atom_id="a1", links=[]), AtomAnswer(atom_id="a2", links=[])]
+        ),
+    )
+
+    with use_backend(fake):
+        await _round(committed_sessions, user_id, run_id)
+    async with committed_sessions() as session:
+        result = await build_screen_result(session, run_id, user_id, "judged")
+    (row,) = await _rows(committed_sessions, run_id)
+
+    assert row.prefilter_reason == "avoided_stack"
+    assert (row.eligibility, row.fit_band) == ("eligible", "low")  # judged all the same
+    assert result.processed == 1 and result.eligible_total == 0
+    assert result.discarded == {"avoided_stack": 1}
+    assert result.common_gaps == []  # a job left out is not one of the user's open jobs
 
 
 async def _judged_earlier(sessions: Sessions, user_id: UUID, run_id: UUID, jobs: int) -> None:

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.eligibility.result import DISCLAIMER
 from src.app.matching.common_gaps import common_gaps
 from src.app.screening.listing import open_verdicts
+from src.config.constants import AVOIDED_STACK
 from src.db.models import RunJob
 from src.models.matching import Gap
 from src.models.screening import ScreenBatchResult
@@ -59,11 +60,13 @@ async def build_screen_result(
     judged with the profile of `current_hash`, since a question is worth asking for what their
     market asks, not for what one search brought. `asked_before` holds the common gaps earlier
     searches asked, never asked again."""
-    # Rows a prefilter already discarded are `done` too, but nobody screened them.
-    screening_rows = RunJob.prefilter_reason == ""
+    # Rows a prefilter already discarded are `done` too, but nobody screened them; a job left
+    # out for requiring an avoided technology was screened, and is counted as a discard.
+    screened_rows = RunJob.prefilter_reason.in_(("", AVOIDED_STACK))
+    open_rows = RunJob.prefilter_reason == ""
     by_status = await _counts(
         session,
-        select(RunJob.status, func.count()).where(RunJob.run_id == run_id, screening_rows),
+        select(RunJob.status, func.count()).where(RunJob.run_id == run_id, screened_rows),
         RunJob.status,
     )
     processed = by_status.get("done", 0)
@@ -73,7 +76,7 @@ async def build_screen_result(
     totals = await _counts(
         session,
         select(RunJob.eligibility, func.count()).where(
-            RunJob.run_id == run_id, RunJob.status == "done", screening_rows
+            RunJob.run_id == run_id, RunJob.status == "done", open_rows
         ),
         RunJob.eligibility,
     )

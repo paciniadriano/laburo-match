@@ -14,6 +14,7 @@ import json
 from typing import Any
 
 from src.app.profile.store import JudgingProfile
+from src.core.text import fold
 from src.models.profile import Constraints, Exclusions
 
 
@@ -44,4 +45,6 @@ def screening_hash(judging: JudgingProfile) -> str:
         "seniority": judging.seniority,
         "evidence": judging.evidence_set_hash,
     }
+    if judging.avoided_stack:  # only when set: every fingerprint stored before it stays valid
+        payload["avoided_stack"] = sorted(fold(name) for name in judging.avoided_stack)
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

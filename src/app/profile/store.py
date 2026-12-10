@@ -29,14 +29,15 @@ async def load_constraints(session: AsyncSession, user_id: UUID) -> Constraints:
 @dataclass(frozen=True)
 class JudgingProfile:
     """The parts of a complete profile that decide which jobs a search keeps and how they are
-    judged: eligibility (constraints), the search (roles, exclusions) and the fit (evidence,
-    seniority)."""
+    judged: eligibility (constraints), the search (roles, exclusions), the fit (evidence,
+    seniority) and the technologies whose jobs the user does not want (avoided stack)."""
 
     constraints: Constraints
     target_roles: tuple[str, ...]
     exclusions: Exclusions
     seniority: Seniority | None
     evidence: tuple[Evidence, ...]  # active items only
+    avoided_stack: tuple[str, ...] = ()
 
     @property
     def evidence_set_hash(self) -> str:
@@ -56,6 +57,7 @@ async def load_judging_profile(session: AsyncSession, user_id: UUID) -> JudgingP
         Exclusions.model_validate(profile.exclusions),
         preferences.seniority,
         tuple(await active_evidence(session, user_id)),
+        tuple(preferences.avoided_stack or ()),
     )
 
 

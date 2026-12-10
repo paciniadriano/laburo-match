@@ -94,6 +94,10 @@ PASTED_SOURCE = "pasted"
 PASTED_SOURCE_LABEL = "Pasted by you"
 
 # Why the search prefilter left a job out, in words for the host to pass on.
+# The one reason a job gets after it was judged: it requires a technology of the user's avoided
+# stack, which only the split of its requirements can tell. It is stored with the prefilter's
+# reasons, so the job is left out and listed under `filtered` the same way.
+AVOIDED_STACK = "avoided_stack"
 PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
@@ -102,6 +106,7 @@ PREFILTER_REASON_TEXT = {
     "excluded_company": "An employer you excluded in your profile.",
     "excluded_keyword": "Mentions a word you excluded in your profile.",
     "duplicate": "Another posting of the same opening was kept.",
+    AVOIDED_STACK: "Requires a technology you said you do not want to work with.",
 }
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.

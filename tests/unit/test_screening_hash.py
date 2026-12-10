@@ -97,3 +97,11 @@ def test_office_areas_hash_and_their_order_does_not_matter():
 
     assert first == _hash(constraints=_constraints(office_areas=[lanus, quilmes]))
     assert first != _hash(constraints=_constraints(office_areas=[_area("Quilmes", 20), lanus]))
+
+
+def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes():
+    # Pinned: computed before the avoided stack existed; an empty one must leave every stored
+    # fingerprint valid, or setting nothing would make every verdict look old.
+    assert _hash() == "bbd4c245380bfa1a15b2e281fdd94213e7cbcbf3a975efd74d6c0d1bcec4e6ac"
+    assert _hash(avoided_stack=("Java",)) != _hash()
+    assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))

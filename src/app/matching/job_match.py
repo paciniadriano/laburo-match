@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.extraction import Extracted
 from src.app.matching.atom_links import link_atoms
+from src.app.matching.avoided import avoided_parts
 from src.app.matching.band import CREDIT, FitBand, fit_band
 from src.app.matching.match import atom_needs, level_requirements, professional_years
 from src.app.matching.seniority import SeniorityBadge, seniority_badge
@@ -23,6 +24,7 @@ from src.llm.backend import Usage
 from src.models.job_facts import Requirement
 from src.models.matching import Gap, RequirementLevel
 from src.models.profile import Seniority
+from src.models.requirement_split import AtomGroup
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,7 @@ class JobMatch:
     scored: int  # requirements that count for the band (not soft skills or conditions)
     llm_calls: int = 0
     usage: Usage = Usage()
+    avoided: tuple[str, ...] = ()  # technologies of the user's avoided stack the job requires
 
 
 @dataclass(frozen=True)
@@ -42,6 +45,7 @@ class Levelled:
     # The split's atoms of each requirement, in the same order; [] for one never split
     # (languages, studies, soft skills): what a draft names when it talks about the job.
     atoms: list[list[str]]
+    groups: dict[str, AtomGroup]  # the split itself, by requirement key ("r3")
     llm_calls: int
     usage: Usage
 
@@ -68,6 +72,7 @@ async def level_job(
             groups[key].atoms if (key := requirement_key(index)) in groups else []
             for index in range(len(requirements))
         ],
+        groups=groups,
         llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
         usage=split.usage + (linked.usage if linked else Usage()),
     )
@@ -81,8 +86,10 @@ async def match_job(
     evidence: Sequence[Evidence],
     seniority: Seniority | None,
     today: date,
+    avoided_stack: tuple[str, ...] = (),
 ) -> JobMatch:
-    """`evidence` is the user's active evidence; `seniority` the level they confirmed."""
+    """`evidence` is the user's active evidence; `seniority` the level they confirmed;
+    `avoided_stack` the technologies whose jobs they do not want."""
     requirements = extracted.facts.requirements
     levelled = await level_job(session, user_id, job, extracted, evidence, today)
     levels = levelled.levels
@@ -99,6 +106,7 @@ async def match_job(
         scored=len(scored),
         llm_calls=levelled.llm_calls,
         usage=levelled.usage,
+        avoided=tuple(avoided_parts(requirements, levelled.groups, avoided_stack)),
     )
 
 
