@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from src.app.profile.store import JudgingProfile
 from src.app.screening.screening_hash import screening_hash
 from src.db.models import Evidence
@@ -105,3 +107,15 @@ def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes(
     assert _hash() == "bbd4c245380bfa1a15b2e281fdd94213e7cbcbf3a975efd74d6c0d1bcec4e6ac"
     assert _hash(avoided_stack=("Java",)) != _hash()
     assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))
+
+
+def test_a_new_avoided_stack_rule_judges_again_only_the_users_who_avoid_something(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    import src.app.screening.screening_hash as module
+
+    before = (_hash(), _hash(avoided_stack=("Java",)))
+    monkeypatch.setattr(module, "AVOIDED_STACK_RULE_VERSION", 99)
+
+    assert _hash() == before[0]
+    assert _hash(avoided_stack=("Java",)) != before[1]

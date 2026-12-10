@@ -106,7 +106,7 @@ async def match_job(
         scored=len(scored),
         llm_calls=levelled.llm_calls,
         usage=levelled.usage,
-        avoided=tuple(avoided_parts(requirements, levelled.groups, avoided_stack)),
+        avoided=tuple(avoided_parts(requirements, levelled.groups, avoided_stack, job.title)),
     )
 
 

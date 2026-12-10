@@ -14,6 +14,7 @@ import json
 from typing import Any
 
 from src.app.profile.store import JudgingProfile
+from src.config.constants import AVOIDED_STACK_RULE_VERSION
 from src.core.text import fold
 from src.models.profile import Constraints, Exclusions
 
@@ -46,5 +47,10 @@ def screening_hash(judging: JudgingProfile) -> str:
         "evidence": judging.evidence_set_hash,
     }
     if judging.avoided_stack:  # only when set: every fingerprint stored before it stays valid
-        payload["avoided_stack"] = sorted(fold(name) for name in judging.avoided_stack)
+        payload["avoided_stack"] = {
+            "names": sorted(fold(name) for name in judging.avoided_stack),
+            # Bumped when the rule changes, so the jobs of users who avoid something are judged
+            # again by the next search instead of keeping a verdict the rule no longer gives.
+            "rule": AVOIDED_STACK_RULE_VERSION,
+        }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

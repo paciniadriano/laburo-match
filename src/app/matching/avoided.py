@@ -9,7 +9,10 @@ counts: "Java or TypeScript" leaves the user a way in. The split has one combina
 requirement, so a requirement that mixes both ("Python and TypeScript; working knowledge of
 Java, C#, or Go", a real posting) reads as all of them: an "or" in the same sentence as the
 technology keeps the job too (in an "all" group only: an "any" group already is the choice).
-Every mistake falls on the safe side: a part the posting calls
+A technology in the job's title is central to it, whatever the requirements say ("Software
+Developer (Java)" whose text says "Java preferred"), unless the title itself offers a choice
+("Java or Kotlin Developer"); a slash is not one ("Java/Spring" means both). Every mistake
+falls on the safe side: a part the posting calls
 nice to have, or one offered next to an "or", keeps the job.
 """
 
@@ -26,11 +29,14 @@ def avoided_parts(
     requirements: Sequence[Requirement],
     groups: Mapping[str, AtomGroup],
     avoided: tuple[str, ...],
+    title: str = "",
 ) -> list[str]:
     """The avoided technologies the job requires, as the user wrote them; [] keeps the job."""
     if not avoided:
         return []
     found: list[str] = []
+    if not has_word(title, _OR):
+        found += [name for name in avoided if has_word(title, (name,))]
     for index, requirement in enumerate(requirements):
         group = groups.get(requirement_key(index))
         if group is None or requirement.required == "nice_to_have":

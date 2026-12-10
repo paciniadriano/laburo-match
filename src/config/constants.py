@@ -98,6 +98,9 @@ PASTED_SOURCE_LABEL = "Pasted by you"
 # stack, which only the split of its requirements can tell. It is stored with the prefilter's
 # reasons, so the job is left out and listed under `filtered` the same way.
 AVOIDED_STACK = "avoided_stack"
+# Part of the screening fingerprint of a profile with an avoided stack: 2 = the title rule and
+# the matcher that keeps the symbols of names (2026-12-10).
+AVOIDED_STACK_RULE_VERSION = 2
 PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",

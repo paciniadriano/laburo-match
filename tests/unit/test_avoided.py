@@ -99,3 +99,18 @@ def test_a_choice_between_avoided_technologies_only_leaves_the_job_out():
 
     assert avoided_parts([requirement], groups, ("Java", "Kotlin")) == ["Java", "Kotlin"]
     assert avoided_parts([requirement], groups, ("Java",)) == []
+
+
+def test_a_technology_in_the_title_leaves_the_job_out_whatever_the_requirements_say():
+    """The title says the job is about it, even when the text only says "Java preferred"."""
+    requirements, groups = _job(("any", ["software development", "Java"], "required"))
+
+    assert avoided_parts(requirements, groups, ("Java",), "Software Developer (Java) |") == ["Java"]
+    assert avoided_parts([], {}, ("Java",), "Mid-Senior Full-Stack (Java /Python + React)") == [
+        "Java"
+    ]  # a slash is no choice: "Java/Spring" means both
+
+
+def test_a_title_that_offers_a_choice_or_names_another_language_keeps_the_job():
+    assert avoided_parts([], {}, ("Java",), "Java or Kotlin Developer") == []
+    assert avoided_parts([], {}, ("Java",), "Senior JavaScript Full-Stack Developer") == []
