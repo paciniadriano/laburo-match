@@ -2,8 +2,8 @@
 
 The path is the tool's, without the database: requirements written by hand (the matching
 dataset's, or the item's own) -> the product's split, linking and levels -> `draft_context`
-with the sample CV's text, read as the upload reads it -> `draft_workflow` (write, review
-rounds, safety net) on an in-memory checkpointer with no time limit -> the CV additions code
+with the sample CV's text, read as the upload reads it -> `draft_workflow` (write, checks
+and edits, safety net) on an in-memory checkpointer with no time limit -> the CV additions code
 finds. What is measured is in `evals/metrics/drafts`; the drafts themselves are written to a
 Markdown file next to the results, because a person reading them is half of this eval.
 
@@ -202,7 +202,7 @@ async def write_draft(
 
 
 def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutcome) -> str:
-    """One draft as the user would see it, then what the checks, the net and the reviewer did."""
+    """One draft as the user would see it, then what the checks, the editor and the net did."""
     styled = " — with style examples" if outcome.job.endswith(WITH_EXAMPLES) else ""
     title = f"{posting.job.title} ({posting.job.company}) — run {outcome.run + 1}{styled}"
     lines = [f"### {title}", ""]
