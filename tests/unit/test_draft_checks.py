@@ -344,7 +344,7 @@ def test_a_gap_sentence_may_write_the_numbers_the_jobs_gaps_carry():
         TODAY,
     )
     gap = _draft(
-        _s("I have not worked with Java 8; I built the checkout in React.", "E1", gap="Java")
+        _s("I have not worked with Java 8, but I built the checkout in React.", "E1", gap="Java")
     )
     claim = _draft(_s("I worked with Java 8.", "E1"))
 
@@ -440,7 +440,7 @@ def test_the_language_is_told_only_when_the_text_says_it_clearly():
 def test_a_sentence_that_tells_a_proof_again_fails_as_form():
     proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
     retold = _s(
-        "I have not used Kubernetes; I built the checkout used by 10,000 merchants.",
+        "I have not used Kubernetes, but I built the checkout used by 10,000 merchants.",
         "E1",
         gap="Kubernetes",
     )
@@ -457,7 +457,9 @@ def test_a_sentence_that_tells_a_proof_again_fails_as_form():
 
 def test_pointing_back_or_a_shared_opening_pass():
     proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
-    back = _s("I have not used Kubernetes; that checkout ran on Docker.", "E1", gap="Kubernetes")
+    back = _s(
+        "I have not used Kubernetes, but that checkout ran on Docker.", "E1", gap="Kubernetes"
+    )
     opening = _s("At Nimbus I built the checkout in React.", "E1")  # 4 shared words, then facts
 
     assert "retells" not in _rules(_draft(proof, back))
@@ -469,7 +471,9 @@ def test_pointing_back_or_a_shared_opening_pass():
 
 def test_a_lack_is_said_only_in_the_gap_sentence_next_to_the_experience_it_cites():
     bridged = _s(
-        "I have not used Kubernetes; I shipped the checkout with Docker.", "E1", gap="Kubernetes"
+        "I have not used Kubernetes, but I shipped the checkout with Docker.",
+        "E1",
+        gap="Kubernetes",
     )
     bare = _s("I have not used Kubernetes.", gap="Kubernetes")
     elsewhere = _s("I have not worked with Go, but I learn fast.")
@@ -527,7 +531,7 @@ def test_a_link_the_user_gave_passes_and_its_words_are_not_names_or_numbers():
     # Read as words, the path would name Docker (not in E1), "CheckoutDemo" (in nothing) and
     # 2024 (a number E1 does not state): three truthfulness failures for the user's own link.
     link = "https://github.com/martina/docker-CheckoutDemo-2024"
-    sentence = _s(f"At Nimbus I built the checkout; the demo is at {link}.", "E1")
+    sentence = _s(f"At Nimbus I built the checkout, and the demo is at {link}.", "E1")
 
     assert _link_rules(sentence, given=f"add my demo: {link}") == set()
 
@@ -596,3 +600,14 @@ def test_a_link_in_the_cv_or_the_style_is_given():
 )
 def test_names_with_dots_and_placeholders_are_not_links(text: str):
     assert "invented_link" not in _link_rules(_s(text))
+
+
+def test_a_semicolon_is_sent_to_the_editor_and_never_deleted():
+    # Marked by the user in every variant of the first letter experiment (2026-12-11).
+    joined = _s("At Nimbus I built the checkout; 10,000 merchants use it.", "E1")
+    failures = check_draft(_draft(joined), CONTEXT, WritingStyle())
+    semicolons = [f for f in failures if f.rule == "semicolon"]
+    assert [(f.place.index, f.place.sentence) for f in semicolons] == [(1, 1)]
+    assert not semicolons[0].truthfulness
+    plain = _s("At Nimbus I built the checkout, and 10,000 merchants use it.", "E1")
+    assert "semicolon" not in _sentence_rules(plain)

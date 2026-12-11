@@ -137,6 +137,7 @@ def check_draft(
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
     failures += _years_twice(draft, context)
+    failures += _semicolons(draft)
     failures += _form(draft, context)
     return failures
 
@@ -525,6 +526,21 @@ def _shared_run(told: Sentence, sentence: Sentence) -> str:
         if (run := tuple(words[i : i + _RETOLD_WORDS])) in told_runs:
             return " ".join(run)
     return ""
+
+
+def _semicolons(draft: DraftContent) -> list[CheckFailure]:
+    """A letter is plain sentences: a semicolon reads like a document, and the user marked it
+    in every variant of the first letter experiment (2026-12-11). Form, never deleted."""
+    return [
+        CheckFailure(
+            "semicolon",
+            place,
+            "Uses a semicolon: write two sentences, or join the parts with a word "
+            "(and, but, so / y, pero, así que).",
+        )
+        for place, sentence in sentences_of(draft)
+        if ";" in checkable(sentence.text)
+    ]
 
 
 def _form(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
