@@ -494,3 +494,85 @@ def test_a_doubt_about_the_candidate_is_never_written_whatever_it_cites(text: st
 )
 def test_sentences_that_lack_or_doubt_nothing_pass(text: str):
     assert not _sentence_rules(_s(text)) & {"lack_without_bridge", "self_doubt"}
+
+
+# --- links -------------------------------------------------------------------------------------
+
+
+def _link_rules(sentence: Sentence, given: str = "") -> set[str]:
+    return {f.rule for f in check_draft(_draft(sentence), CONTEXT, WritingStyle(), given)}
+
+
+def test_a_link_the_user_gave_passes_and_its_words_are_not_names_or_numbers():
+    # Read as words, the path would name Docker (not in E1), "CheckoutDemo" (in nothing) and
+    # 2024 (a number E1 does not state): three truthfulness failures for the user's own link.
+    link = "https://github.com/martina/docker-CheckoutDemo-2024"
+    sentence = _s(f"At Nimbus I built the checkout; the demo is at {link}.", "E1")
+
+    assert _link_rules(sentence, given=f"add my demo: {link}") == set()
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "github.com/martina/demo",
+        "https://www.GitHub.com/martina/demo/",
+        "www.github.com/martina/demo",
+    ],
+)
+def test_a_given_link_matches_with_or_without_scheme_www_case_or_final_slash(written: str):
+    sentence = _s(f"The demo is at {written}.")
+
+    assert _link_rules(sentence, given="https://github.com/martina/demo") == set()
+
+
+def test_a_link_nobody_gave_is_a_truthfulness_failure_that_names_it_as_written():
+    sentence = _s("My portfolio is at https://martina.dev/Portfolio.", "E1")
+
+    [failure] = check_draft(_draft(sentence), CONTEXT, WritingStyle())
+
+    assert failure.rule == "invented_link" and failure.truthfulness
+    assert "https://martina.dev/Portfolio," in failure.problem  # as written, without the "."
+
+
+def test_a_longer_link_than_the_one_given_is_invented():
+    sentence = _s("The code is at github.com/martina/demo/tree/main.")
+
+    assert "invented_link" in _link_rules(sentence, given="github.com/martina/demo")
+
+
+def test_a_link_in_the_signature_is_checked_like_a_sentence():
+    draft = _draft().model_copy(update={"signature": "Martina Gómez · github.com/martina"})
+
+    assert "invented_link" in {f.rule for f in check_draft(draft, CONTEXT, WritingStyle())}
+
+
+def test_a_link_in_the_cv_or_the_style_is_given():
+    style = WritingStyle(signature="Martina Gómez · github.com/martina")
+    context = draft_context(
+        POSTING,
+        [],
+        [],
+        [],
+        EVIDENCE,
+        style,
+        f"{CV}\nPortfolio: https://martina.dev/work",
+        "en",
+        TODAY,
+    )
+    draft = _draft(_s("Some of my work is at martina.dev/work."))
+    draft = draft.model_copy(update={"signature": style.signature})
+
+    assert check_draft(draft, context, style) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I built services in Node.js/Express and Vue.js.",
+        "I used ASP.NET/C# and Socket.io at Nimbus.",
+        "My demo: [To fill in: link to https://my-project.dev/demo].",
+    ],
+)
+def test_names_with_dots_and_placeholders_are_not_links(text: str):
+    assert "invented_link" not in _link_rules(_s(text))

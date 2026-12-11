@@ -117,7 +117,10 @@ def draft_workflow(
             previous = DraftContent.model_validate(start["previous"])
             fix = f"source: user | the draft | {start['feedback']}"
             draft = await step(edit_step, _edit_input(context, previous, [fix]), tally)
-            return finished(draft, context, style, 1, tally)
+            # A link the user gives in their feedback, or gave in an earlier round (it is in the
+            # draft they correct), is theirs to use.
+            given = f"{start['feedback']}\n{previous.model_dump_json()}"
+            return finished(draft, context, style, 1, tally, given)
 
         draft = await step(write_step, context.text, tally)
         written = draft
@@ -141,7 +144,12 @@ def draft_workflow(
 
 
 def finished(
-    draft: DraftContent, context: DraftContext, style: WritingStyle, edits: int, tally: _Tally
+    draft: DraftContent,
+    context: DraftContext,
+    style: WritingStyle,
+    edits: int,
+    tally: _Tally,
+    given: str = "",
 ) -> dict[str, Any]:
     """The draft after the safety net, and what the eval and the measurement read.
 
@@ -149,7 +157,7 @@ def finished(
     checked version failed, the writer's first (`first_draft`, `checked`): what the drafts eval
     reads to tell what the writer got wrong and what the edits fixed.
     """
-    failures = check_draft(draft, context, style)
+    failures = check_draft(draft, context, style, given)
     net = apply_safety_net(draft, failures)
     return {
         "content": net.draft.model_dump(mode="json"),

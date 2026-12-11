@@ -48,6 +48,7 @@ TRUTH_RULES = frozenset(
         "unknown_evidence",
         "unsupported_name",
         "unknown_name",
+        "invented_link",
         "years_overstated",
         "number_not_in_evidence",
         "salary_mentioned",
@@ -66,6 +67,11 @@ FRAME = ("greeting", "sign_off", "signature")
 
 PLACEHOLDER = re.compile(r"\[[^\]]*\]")
 LABELS = re.compile(r"\s*\(\s*E\d+(?:\s*[,;]\s*E\d+)*\s*\)")
+# A link: with its scheme, from "www.", or a lowercase host followed by a path
+# ("github.com/user/repo"). A bare host ("martina.dev") is not read as one: telling it from a
+# name needs a list of domain endings, and names have them too ("Socket.io", "ASP.NET").
+LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s<>\"]*")
+_LINK_END = ".,;:!?)]'\"”»"  # punctuation after a link belongs to the sentence
 # "5 years", "4.9 years", "3+ años" (accents removed first, so "años" reads "anos").
 _YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
 _STANDALONE_NUMBER = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)")
@@ -114,19 +120,25 @@ class CheckFailure:
 
 
 def check_draft(
-    draft: DraftContent, context: DraftContext, style: WritingStyle
+    draft: DraftContent, context: DraftContext, style: WritingStyle, given: str = ""
 ) -> list[CheckFailure]:
+    """`given` is what the user wrote for this version besides the profile: their feedback and
+    the draft it corrects, whose links already passed. A link may come from there or from what
+    the model read, and from nowhere else."""
     vocabulary = _alnum(context.text)
+    links = links_in(context.text) | links_in(given)
     avoided = (*BANNED_PHRASES, *(style.phrases_to_avoid or ()))
     failures: list[CheckFailure] = []
     questions = {a: answer.question for a, answer in enumerate(draft.answers, 1)}
     for place, sentence in sentences_of(draft):
         topic = questions.get(place.index, "") if place.part == "answer" else ""
         failures += _check_sentence(sentence, place, topic, context, vocabulary, avoided)
+        failures += _invented_links(sentence.text, place, links)
     for part in FRAME:
         line = Sentence(text=getattr(draft, part), evidence_ids=[], gap="")
         if line.text.strip():
             failures += _check_sentence(line, Place(part), "", context, vocabulary, avoided)
+            failures += _invented_links(line.text, Place(part), links)
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
     failures += _form(draft, context, style)
@@ -143,8 +155,26 @@ def sentences_of(draft: DraftContent) -> Iterator[tuple[Place, Sentence]]:
 
 
 def checkable(text: str) -> str:
-    """The text code judges: without placeholders and without evidence labels."""
-    return LABELS.sub("", PLACEHOLDER.sub(" ", text))
+    """The text code judges: without placeholders, evidence labels or links. A link is checked
+    whole by `invented_link`; read as words, "github.com/ana/docker-demo" would name Docker."""
+    without_links = LINK.sub(lambda link: " " + _link_tail(link.group(0)), text)
+    return LABELS.sub("", PLACEHOLDER.sub(" ", without_links))
+
+
+def links_in(text: str) -> set[str]:
+    """The links of a text, in the form they are compared in: "https://www.GitHub.com/ana/"
+    and "github.com/ana" are one link."""
+    keys: set[str] = set()
+    for match in LINK.finditer(text):
+        link = match.group(0).rstrip(_LINK_END).lower()
+        link = re.sub(r"^https?://", "", link).removeprefix("www.")
+        keys.add(link.rstrip("/"))
+    return keys
+
+
+def _link_tail(link: str) -> str:
+    """The sentence's punctuation the link pattern took ("…/repo." ends the clause)."""
+    return link[len(link.rstrip(_LINK_END)) :]
 
 
 # --- sentences -------------------------------------------------------------------------------
@@ -565,6 +595,25 @@ def _has_term(folded: str, term: str) -> bool:
     if term.endswith("*"):
         return re.search(rf"(?<![a-z0-9]){re.escape(term[:-1])}[a-z0-9]*", folded) is not None
     return bool(term) and f" {term} " in f" {folded} "
+
+
+def _invented_links(text: str, place: Place, links: set[str]) -> list[CheckFailure]:
+    """A link nobody gave: a recruiter who clicks it finds nothing, or someone else's page."""
+    written = (
+        match.group(0).rstrip(_LINK_END) for match in LINK.finditer(PLACEHOLDER.sub(" ", text))
+    )
+    invented = list(dict.fromkeys(link for link in written if not links_in(link) <= links))
+    if not invented:
+        return []
+    return [
+        CheckFailure(
+            "invented_link",
+            place,
+            f"Gives {', '.join(invented)}, a link found nowhere in the CV, the evidence, the "
+            "posting or what the user said. Copy a link whole from there, or leave a "
+            "placeholder such as [To fill in: link to the project] for the user.",
+        )
+    ]
 
 
 def _has_any(folded: str, terms: Sequence[str]) -> bool:

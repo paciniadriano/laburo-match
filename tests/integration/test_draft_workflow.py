@@ -170,6 +170,40 @@ async def test_feedback_is_one_editof_the_previous_draft_then_the_checks_and_the
     assert result["llm_calls"] == 1
 
 
+LINKED = Sentence(
+    text="The code is public at github.com/ana/checkout-demo.", evidence_ids=[], gap=""
+)
+
+
+async def test_a_link_the_user_gives_in_feedback_stays(saver, thread, fake_llm: FakeLLM):
+    previous = _draft(TRUE).model_dump(mode="json")
+    fake_llm.script("draft_edit", _draft(TRUE, LINKED))
+    feedback = "Add the link to my demo: https://github.com/ana/checkout-demo"
+
+    result = await _run(saver, thread, {"previous": previous, "feedback": feedback})
+
+    assert _letter(result) == [TRUE.text, LINKED.text]
+
+
+async def test_a_link_from_an_earlier_round_stays_in_the_next_one(saver, thread, fake_llm: FakeLLM):
+    previous = _draft(TRUE, LINKED).model_dump(mode="json")  # the link came in an earlier round
+    fake_llm.script("draft_edit", _draft(LINKED, TRUE))
+
+    result = await _run(saver, thread, {"previous": previous, "feedback": "Link first"})
+
+    assert _letter(result) == [LINKED.text, TRUE.text]
+
+
+async def test_a_link_nobody_gave_is_removed_by_the_net(saver, thread, fake_llm: FakeLLM):
+    previous = _draft(TRUE).model_dump(mode="json")
+    fake_llm.script("draft_edit", _draft(TRUE, LINKED))
+
+    result = await _run(saver, thread, {"previous": previous, "feedback": "Show my work"})
+
+    assert _letter(result) == [TRUE.text]
+    assert [removed["rule"] for removed in result["removed"]] == ["invented_link"]
+
+
 async def test_a_paused_draft_resumes_without_paying_for_its_finished_steps(
     saver, thread, fake_llm: FakeLLM
 ):

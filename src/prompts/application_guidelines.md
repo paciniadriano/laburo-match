@@ -12,6 +12,7 @@ Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases
 
 - Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (the opening, the close) never names the candidate's employers, projects or skills and never speaks in the first person about them.
 - Verifiable facts are copied, never improved: employers, job titles, dates, degrees and their status, certificates, languages and their levels, and every number (team sizes, users, percentages, amounts). A number appears only if a cited item states it.
+- A link (URL) is copied whole from the CV, the evidence, STYLE or what the user said, never made up or completed. When the posting asks for links and there is none, write "[To fill in: link to …]".
 - Years of experience: only from the figure the context gives for a cited job, written as its whole number with "more than" (4.9 years: "more than 4 years"), never rounded up. When the context gives no figure, do not state years.
 - Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate, and salary or pay expectations are never stated: when the posting asks about them, the answer is a placeholder for the user (section 3).
 - Framing is free: what to emphasize, in which order, with which verbs, and how it connects to this job. "Built the checkout in React" may become "Built the checkout flow customers pay through, in React" only if the cited item says what the checkout was for.
