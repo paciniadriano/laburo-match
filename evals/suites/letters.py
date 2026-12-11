@@ -211,13 +211,14 @@ def blind_document(
         "# Letter experiment: which one would you send?",
         "",
         "For each posting, write the number of the letter you would send after the `Pick:`",
-        "(`none` if you would send none without real changes). Then run",
+        "(`none` if you would send none without real changes), and after `Why:` one line on",
+        "what the others lack (no thread, sounds robotic, repeats itself...). Then run",
         "`uv run python -m evals.letter_picks <this file>`.",
         "",
     ]
     for posting in postings:
         lines += [f"## {posting.name}: {posting.job.title} ({posting.job.company})", ""]
-        lines += ["Pick: ", ""]
+        lines += ["Pick: ", "", "Why: ", ""]
         for number, variant in enumerate(key[posting.name], start=1):
             lines += [f"### Letter {number}", "", shown[(posting.name, variant)], ""]
     return "\n".join(lines)

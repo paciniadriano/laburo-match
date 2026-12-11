@@ -7,7 +7,8 @@ filled in for each posting (a letter's number, or `none`); the key is in the res
 the same name. The rule: the cheapest variant picked in at least half of the postings wins,
 provided it adds no truthfulness failure to the base variant and costs under 10 s more per
 letter. When the user would send none of the letters in at least 2 of 3 postings, the next
-step is plan B (one style-polish pass), whatever won.
+step is plan B (an LLM critic for thread, flow and voice in the edit loop), whatever won.
+The `Why:` lines are printed with the picks: they are the first labels for that critic.
 """
 
 import json
@@ -21,6 +22,7 @@ BASE = "A"
 MAX_EXTRA_SECONDS = 10.0
 _HEADING = re.compile(r"^## (\S+?):", re.MULTILINE)
 _PICK = re.compile(r"^Pick:[ \t]*(\S*)", re.MULTILINE)
+_WHY = re.compile(r"^Why:[ \t]*(.*)$", re.MULTILINE)
 
 
 class PicksError(ValueError):
@@ -102,8 +104,12 @@ def main(path: Path) -> int:
             f"{summary.truth_failures}"
         )
     print()
+    reasons = dict(
+        zip(picks, (why.strip() for why in _WHY.findall(path.read_text())), strict=False)
+    )
     for posting, pick in picks.items():
-        print(f"{posting}: {pick or 'none'}")
+        why = reasons.get(posting, "")
+        print(f"{posting}: {pick or 'none'}" + (f" ({why})" if why else ""))
     print()
     won = winner(summaries, len(picks))
     print(f"winner: {won or 'none meets the rule'}")
