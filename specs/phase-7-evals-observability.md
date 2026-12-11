@@ -34,7 +34,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] Style examples from user-written paragraphs (≥ 30 words) next to corrected letters; tests.
 - [x] Learned length cap in STYLE (300 → median of last 3 sent + 20 %), `length` field removed, feedback versions capped at 500; tests.
 - [ ] `system.md` §8, §11.7 and §18 and the `CLAUDE.md` lines that change, in the same commits.
-- [ ] Phase 6 carry-over: the checklist's interview item does not repeat a gap's parts.
+- [x] Phase 6 carry-over: the checklist's interview item does not repeat a gap's parts.
 - [ ] Drafts dataset to ~10 dev postings (test = the 5 matching test postings).
 - [ ] Letter experiment A / B / C on the user's real profile without example letters (the user first adds 2–3 achievements at Publicis and, optionally, an "about me"); outputs only in `evals/results/` (git-ignored); the user picks blind; the winner is adopted.
 
