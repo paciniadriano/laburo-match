@@ -20,7 +20,7 @@ from datetime import date
 
 from src.app.profile.cv_review import ShownPart, unwritten_terms
 from src.app.profile.evidence import intervals_of, union_years, years_of
-from src.config.constants import LETTER_MAX_WORDS
+from src.config.constants import LETTER_MAX_WORDS, MAX_OWN_PARAGRAPHS, OWN_PARAGRAPH_MIN_WORDS
 from src.core.text import stated_years
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
@@ -107,7 +107,13 @@ def draft_context(
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
-        # Last, right before the model writes: what it reads last weighs most.
+        # Last, right before the model writes: what it reads last weighs most, and the letters
+        # they corrected are closer to a letter than their own paragraphs.
+        *(
+            ["## THEIR WRITING\n" + "\n\n---\n\n".join(own)]
+            if (own := own_paragraphs(active))
+            else []
+        ),
         *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
     ]
     return DraftContext(
@@ -155,6 +161,25 @@ def _shown_parts(
         for requirement, level in zip(requirements, levels, strict=True)
         for term, labels in level.cv_shown.items()
     ]
+
+
+def own_paragraphs(active: Sequence[Evidence]) -> list[str]:
+    """What the user wrote about themselves, for their voice: their "about me" first, then the
+    longest of what they told in conversation, newest first; never the CV (written as a
+    résumé) and never a letter the model wrote."""
+    about = [item.quote for item in active if item.kind == "about" and item.quote.strip()]
+    told = [
+        item.quote
+        for item in sorted(active, key=lambda item: _label_number(item.label), reverse=True)
+        if item.source == "user"
+        and item.kind != "about"
+        and len(item.quote.split()) >= OWN_PARAGRAPH_MIN_WORDS
+    ]
+    return [*about, *told][:MAX_OWN_PARAGRAPHS]
+
+
+def _label_number(label: str) -> int:
+    return int(label[1:]) if label[1:].isdigit() else 0
 
 
 def _introduction_lines(

@@ -149,3 +149,32 @@ def test_the_sign_off_of_the_corrected_letters_is_a_fact_of_the_style():
         "(unless the style notes say otherwise)"
     )
     assert "Sign-off" not in _context().text
+
+
+def test_their_own_paragraphs_show_their_voice_before_the_letters_they_corrected():
+    told = " ".join(["Llevé el checkout de punta a punta y aprendí a hablar con negocio."] * 3)
+    short = _item("E6", "skill", "Python", source="user", quote="Python lo usé en Publicis")
+    long_told = _item("E7", "skill", "Payments", source="user", quote=told)
+    about = _item("E8", "about", "About me", source="user", quote="Armo sitios que usa gente.")
+    cv_long = _item("E9", "project", "Shop", quote=told)  # the CV's words are a résumé's
+    context = draft_context(
+        POSTING,
+        [],
+        [],
+        [],
+        [JOB_ITEM, short, long_told, about, cv_long],
+        WritingStyle(),
+        "CV",
+        "es",
+        TODAY,
+        ("Hola equipo:",),
+    )
+
+    headers = [line for line in context.text.splitlines() if line.startswith("## ")]
+    assert headers[-3:] == ["## POSTING", "## THEIR WRITING", "## STYLE EXAMPLES"]
+    own = context.text.split("## THEIR WRITING\n")[1].split("\n\n## ")[0]
+    assert own == f"Armo sitios que usa gente.\n\n---\n\n{told}"  # about first; no short answer
+
+
+def test_without_paragraphs_of_their_own_there_is_no_such_section():
+    assert "## THEIR WRITING" not in _context().text

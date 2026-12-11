@@ -4,7 +4,7 @@ These rules guide the writer and the editor of an application draft. They are of
 
 1. Truthfulness and gaps (sections 1 and 2): never broken, whatever the style.
 2. Form (section 3): how every letter is built, whoever writes it.
-3. Voice (section 4): how the candidate sounds. It is theirs: their writing style (STYLE) first, then the letters they corrected and sent (STYLE EXAMPLES), and the defaults only for what neither shows.
+3. Voice (section 4): how the candidate sounds. It is theirs: their writing style (STYLE) first, then the letters they corrected and sent (STYLE EXAMPLES) and the paragraphs they wrote about themselves (THEIR WRITING), and the defaults only for what none shows.
 
 Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases) after every step: a sentence that breaks one is sent back to be fixed, and one still unsupported at the end is deleted.
 
@@ -59,9 +59,11 @@ The signature is the one in the user's style; without one, the candidate's name 
 
 ## 4. Voice: the candidate's
 
-Take the voice from STYLE first, then from STYLE EXAMPLES, and use the defaults below only for what neither shows.
+Take the voice from STYLE first, then from STYLE EXAMPLES (letters they corrected) and THEIR WRITING (paragraphs they wrote about themselves), and use the defaults below only for what none shows.
 
 From STYLE EXAMPLES take: how they greet and sign off (their very words, when the example is in the posting's language), how they word the opening and the close, the length of their sentences and paragraphs, how they state a gap, and their tone. An example in another language gives its form, not its words. Never take their facts, companies, technologies or sentences: those belong to other jobs.
+
+From THEIR WRITING take their tone, the words they choose and the length of their sentences; never its structure (it is not a letter) or its sentences whole. Its facts come only through EVIDENCE, cited. A paragraph in another language gives its tone, not its words.
 
 Defaults: sound like a person who knows their work telling a colleague about it: plain, specific, calm.
 

@@ -64,6 +64,11 @@ MAX_JOB_SENTENCES = 2
 # The user's letters the writer reads as style examples (drafts of jobs they applied to): two
 # show a voice without filling the input with another job's facts.
 MAX_STYLE_EXAMPLES = 2
+# Paragraphs the user wrote about themselves (their "about me", then what they told in
+# conversation), shown to the writer for their voice. A short answer ("Python at Publicis")
+# shows no voice, so only texts of at least this many words count.
+MAX_OWN_PARAGRAPHS = 3
+OWN_PARAGRAPH_MIN_WORDS = 30
 # Edits after the first draft when a check fails; the safety net runs after the last one.
 MAX_DRAFT_ITERATIONS = 2
 
