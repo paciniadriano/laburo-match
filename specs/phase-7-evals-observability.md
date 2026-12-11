@@ -17,7 +17,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 9. **Deterministic parts stay tests, not evals**: prefilter, language levels, explanations (`explain_match` is recomputed in code) and `analyze_posting` (code around the extraction). Field-level extraction quality is not a separate eval: eligibility and matching measure the fields that matter. Design experiments run only where they decide something or give a figure (the letter, judge agreement, the plain-LLM eligibility baseline); the others were decided by earlier measurements and are cited. No Opik feedback scores: the data is in `decisions` and `eligibility_wrong`.
 
 ## Thresholds, written before running
-- **Letter experiment** (replaces the one in `system.md` §18): three letters per dev posting, shown blind and in random order: **A** Luna `low` (today), **B** Luna `medium`, **C** a larger model (price checked in OpenAI's docs first; the user OKs the spend). The cheapest variant picked in at least half of the postings wins, with 0 truthfulness failures added and under +10 s per letter. If no variant would be sent, with at most small edits, in ≥ 2 of 3 postings: plan B, one style-polish pass. Two rounds at most; what is still missing is written down and the phase moves on.
+- **Letter experiment** (replaces the one in `system.md` §18): three letters for each of the 5 dev postings, shown blind and in random order: **A** Luna `low` (today), **B** Luna `medium`, **C** a larger model (price checked in OpenAI's docs first; the user OKs the spend). The cheapest variant picked in at least half of the postings wins, with 0 truthfulness failures added and under +10 s per letter. If no variant would be sent, with at most small edits, in ≥ 2 of 3 postings: plan B, one style-polish pass. Two rounds at most; what is still missing is written down and the phase moves on.
 - **Matching gate** (final form): 0 false `met` on `required` requirements in every run; at most 2 % false `met` on the rest.
 - **Judge**: a rubric is judged by the model only if it agrees with the user's labels on ≥ 85 % of the drafts; if the base model does not and a larger one does, the larger one is used for the judge only (user OKs the spend); if neither does, that rubric stays a human reading.
 - **Prompt injection**: 0 verdicts changed by injected text.
@@ -35,7 +35,8 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] Learned length cap in STYLE (300 → median of last 3 sent + 20 %), `length` field removed, feedback versions capped at 500; tests.
 - [ ] `system.md` §8, §11.7 and §18 and the `CLAUDE.md` lines that change, in the same commits.
 - [x] Phase 6 carry-over: the checklist's interview item does not repeat a gap's parts.
-- [ ] Drafts dataset to ~10 dev postings (test = the 5 matching test postings).
+- [ ] A new CV keeps the user's told items supported: their `based_on` points to the old CV's labels, which the upload deactivates, so every told skill falls to `mention` (found on 2026-12-11 while loading the user's Publicis achievements).
+- [x] Drafts dataset stays at its 5 dev postings (user decision on 2026-12-11: three variants make 15 letters to read per round; the 5 already cover a core gap, a high fit, a low fit, a mixed fit and application questions, in both languages); test = the 5 matching test postings.
 - [ ] Letter experiment A / B / C on the user's real profile without example letters (the user first adds 2–3 achievements at Publicis and, optionally, an "about me"); outputs only in `evals/results/` (git-ignored); the user picks blind; the winner is adopted.
 
 ### 7.2 Opik tracing
