@@ -21,6 +21,7 @@ from datetime import date
 from src.app.profile.cv_review import ShownPart, unwritten_terms
 from src.app.profile.evidence import intervals_of, union_years, years_of
 from src.config.constants import LETTER_MAX_WORDS
+from src.core.text import stated_years
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
@@ -163,18 +164,27 @@ def _introduction_lines(
     total_years: float | None,
 ) -> str:
     """Who the candidate is, computed so the model never adds up years itself: the years of all
-    their dated jobs (overlaps once), the latest job and the longest one. "" without dated jobs."""
+    their dated jobs (overlaps once), the latest job and the longest one. "" without dated jobs.
+
+    When the user's "about me" states years, the total is left out: their own figure ("almost
+    20 years") is the one the letter says, and two figures for one career would be told twice."""
     if not job_years or total_years is None:
         return ""
     by_label = {item.label: item for item in active}
+    about = next((item.quote for item in active if item.kind == "about"), "")
     # Latest: the one that ends last (an ongoing job ends today), then the one that started last.
     latest = max(
         job_intervals, key=lambda label: max((end, start) for start, end in job_intervals[label])
     )
     longest = max(job_years, key=lambda label: job_years[label])
+    total = (
+        []
+        if stated_years(about)
+        else [f"Years of work in total: {total_years} (every dated job, overlaps counted once)"]
+    )
     return "\n".join(
         [
-            f"Years of work in total: {total_years} (every dated job, overlaps counted once)",
+            *total,
             f"Latest job: {latest} | {by_label[latest].name}",
             f"Longest job: {longest} | {by_label[longest].name} | {job_years[longest]} years",
         ]

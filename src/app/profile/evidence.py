@@ -70,7 +70,11 @@ def evidence_set_hash(items: Sequence[Evidence]) -> str:
 
     It joins the fingerprint of the profile a job was judged with (`screening_hash`), so a
     corrected CV makes the next search judge the jobs again with the new fit."""
-    pairs = sorted((item.label, item.content_hash) for item in items if item.active)
+    pairs = sorted(
+        (item.label, item.content_hash)
+        for item in items
+        if item.active and item.kind != "about"  # it judges nothing: a new text re-judges nothing
+    )
     return hashlib.sha256(json.dumps(pairs).encode()).hexdigest()
 
 

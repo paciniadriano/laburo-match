@@ -258,3 +258,35 @@ async def test_two_yes_at_once_apply_the_change_once(
     async with committed_sessions() as check:
         profile = await check.get(Profile, user_id)
         assert profile is not None and profile.profile_version == 2  # one apply, one bump
+
+
+async def test_an_about_me_is_kept_word_for_word_and_a_new_one_replaces_it(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    first = "Hace más de 40 años que armo sitios y me interesan los productos simples."
+    second = "Armo sitios y me interesa enseñar."
+    with clock.freeze(NOW):
+        fake_llm.script(TASK, make_diff(about=first))
+        preview = await preview_profile_change_tool(session, user_id, f"Mi about: {first}")
+        assert f'About me: "{first}"' in preview.evidence_changes
+        # Its years are the user's: one note, and the text is still saved as written.
+        assert any("says 40 years" in note for note in preview.notes)
+        await apply_profile_change_tool(session, user_id, preview.change_id)
+
+        fake_llm.script(TASK, make_diff(about=second))
+        replaced = await preview_profile_change_tool(session, user_id, f"Cambiá mi about: {second}")
+        assert not any("years" in note for note in replaced.notes)
+        await apply_profile_change_tool(session, user_id, replaced.change_id)
+
+    about = (
+        await session.scalars(
+            select(Evidence)
+            .where(Evidence.user_id == user_id, Evidence.kind == "about")
+            .order_by(Evidence.label)
+            .execution_options(populate_existing=True)
+        )
+    ).all()
+    assert [(row.label, row.quote, row.active) for row in about] == [
+        ("E32", first, False),
+        ("E33", second, True),
+    ]

@@ -61,6 +61,9 @@ def build_parse_input(
     )
     if open_ones is not None:
         sections.append("CV suggestions:\n" + _suggestion_lines(open_ones))
+    about = next((row.quote for row in evidence if row.kind == "about" and row.active), "")
+    if about:
+        sections.append("Current about me:\n" + about)
     if pending is not None:
         sections.append(
             "Pending preview (already shown to the user, not saved):\n" + _pending_json(pending)

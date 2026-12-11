@@ -1,5 +1,17 @@
 """Small text helpers shared by several domains."""
 
+import re
+import unicodedata
+
+# "14 years", "5+ yrs", "20 años" (read on accent-free, lowercase text: "años" -> "anos").
+YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
+
+
+def stated_years(text: str) -> list[float]:
+    """Every "N years" a text states, in any of the languages drafts are written in."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return [float(match.group(1).replace(",", ".")) for match in YEARS.finditer(plain)]
+
 
 def normalize_name(name: str) -> str:
     """Lowercase with collapsed spaces: the key used to compare names."""

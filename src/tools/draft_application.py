@@ -48,6 +48,11 @@ _DONE_HINT = (
     "where they live. Ask whether they want changes (call again with them in `feedback`) or "
     "whether it is ready. When they say they applied, call record_decision with status 'applied'."
 )
+_NO_ABOUT_HINT = (
+    " The profile has no 'about me': offer once, in one line, to add a few lines in their own "
+    "words about who they are, what they mostly did and what interests them, for their "
+    "letters (update_profile, their text word for word). Never wait for it to show the draft."
+)
 _IN_PROGRESS_HINT = (
     "The draft is still being written. Tell the user it takes a few more seconds and call "
     "draft_application again with the same job_id."
@@ -80,10 +85,13 @@ async def draft_application_tool(
             raise ApprovalRequiredError()
         draft = await ensure_draft(session, user_id, job.id, now)
         await session.commit()
+    # Each time they use the letter, while their profile has no "about me", it is offered.
+    has_about = any(item.kind == "about" for item in judging.evidence)
+    done_hint = _DONE_HINT + ("" if has_about else _NO_ABOUT_HINT)
 
     # 2. A finished draft and no changes asked: the stored one, with no model call.
     if draft.status == "done" and not feedback:
-        return draft_result(job, draft.content, _DONE_HINT)
+        return draft_result(job, draft.content, done_hint)
 
     # 3. One call at a time per draft: a held one is being written right now.
     async with draft_lease(sessions, draft.id, now) as held:
@@ -95,7 +103,7 @@ async def draft_application_tool(
         async with sessions() as session:
             draft = await read_draft(session, draft.id)
             if draft.status == "done" and not feedback:
-                return draft_result(job, draft.content, _DONE_HINT)
+                return draft_result(job, draft.content, done_hint)
             new_round = draft.status == "done"
             if new_round:
                 await start_new_version(session, draft, now)
@@ -152,4 +160,4 @@ async def draft_application_tool(
         async with sessions() as session:
             await save_finished(session, await read_draft(session, draft.id), output, now)
             await session.commit()
-        return draft_result(job, output, _DONE_HINT + later)
+        return draft_result(job, output, done_hint + later)

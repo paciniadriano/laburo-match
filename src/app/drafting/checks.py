@@ -32,7 +32,7 @@ from src.config.data.draft_terms import (
     SALARY,
     STOPWORDS,
 )
-from src.core.text import fold
+from src.core.text import YEARS, fold, stated_years
 from src.db.models import Evidence
 from src.models.drafting import DraftContent, Sentence
 from src.models.profile import WritingStyle
@@ -68,7 +68,7 @@ LABELS = re.compile(r"\s*\(\s*E\d+(?:\s*[,;]\s*E\d+)*\s*\)")
 LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s<>\"]*")
 _LINK_END = ".,;:!?)]'\"”»"  # punctuation after a link belongs to the sentence
 # "5 years", "4.9 years", "3+ años" (accents removed first, so "años" reads "anos").
-_YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
+_YEARS = YEARS
 _STANDALONE_NUMBER = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)")
 _ANY_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _CURRENCY_AMOUNT = re.compile(
@@ -263,11 +263,15 @@ def _years_rule(
     general, the union of the cited jobs' periods, or the total of every dated job the
     introduction gives (INTRODUCTION), the larger. Accepted limit: a figure up to that total
     passes even when the sentence ties it to one job; the model reads each job's own years in
-    EVIDENCE, and a career's total is never more than the career.
+    EVIDENCE, and a career's total is never more than the career. A figure the user wrote in
+    their "about me", cited by the sentence, is theirs to round and always passes.
     """
+    # The user's own figure, cited from their "about me", stands as they wrote it.
+    own = {years for item in items if item.kind == "about" for years in stated_years(item.quote)}
     stated = [
-        (match.group(0), float(match.group(1).replace(",", ".")))
+        (match.group(0), years)
         for match in _YEARS.finditer(_deaccent(text).lower())
+        if (years := float(match.group(1).replace(",", "."))) not in own
     ]
     if not stated:
         return []

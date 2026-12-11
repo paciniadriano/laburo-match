@@ -30,7 +30,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 ### 7.1 A better letter
 - [x] Guidelines: structure "open, introduce, proofs with a thread, gap, close"; good/bad tone pairs in en/es; each paragraph picks up the previous one; no list of technologies without what was done with them; slop words (en/es) added to `config/data/banned_phrases.py`.
 - [x] Introduction facts from code (total years, latest title, longest job) in the writer's input; `years_twice` form check; tests.
-- [ ] Evidence kind `about`: stored through `update_profile`, cited and checked like any item, ignored by matching; offered through `draft_application`'s hint and the recipe while missing; its own years accepted as written and the code's total left out when it states one; the preview notes when they differ from the CV's dates; tests.
+- [x] Evidence kind `about`: stored through `update_profile`, cited and checked like any item, ignored by matching; offered through `draft_application`'s hint and the recipe while missing; its own years accepted as written and the code's total left out when it states one; the preview notes when they differ from the CV's dates; tests.
 - [ ] Style examples from user-written paragraphs (≥ 30 words) next to corrected letters; tests.
 - [x] Learned length cap in STYLE (300 → median of last 3 sent + 20 %), `length` field removed, feedback versions capped at 500; tests.
 - [ ] `system.md` §8, §11.7 and §18 and the `CLAUDE.md` lines that change, in the same commits.

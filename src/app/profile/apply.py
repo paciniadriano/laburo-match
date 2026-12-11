@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.about import ABOUT_NAME
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import content_hash
 from src.app.profile.store import active_evidence, next_label_number
@@ -88,6 +89,12 @@ async def apply_evidence_edits(session: AsyncSession, user_id: UUID, diff: Profi
         row.education_status = edit.status
         _rehash(row)
     new_rows += [_user_evidence(user_id, item) for item in diff.evidence_added]
+    if diff.about is not None:  # one "about me": the new text replaces the old one
+        for row in by_label.values():
+            if row.kind == "about":
+                row.active = False
+        if diff.about:
+            new_rows.append(_about(user_id, diff.about))
 
     number = await next_label_number(session, user_id)
     for offset, row in enumerate(new_rows):
@@ -141,6 +148,22 @@ def _user_evidence(user_id: UUID, item: UserEvidenceItem) -> Evidence:
         based_on=list(item.based_on),
         quote=item.statement,
         strength=item.strength,
+        source="user",
+        active=True,
+    )
+
+
+def _about(user_id: UUID, text: str) -> Evidence:
+    """The user's text about themselves, as they wrote it: letters cite it, matching ignores it."""
+    return Evidence(
+        user_id=user_id,
+        kind="about",
+        name=ABOUT_NAME,
+        normalized_name=normalize_name(ABOUT_NAME),
+        periods=[],
+        based_on=[],
+        quote=text,
+        strength="detailed",
         source="user",
         active=True,
     )

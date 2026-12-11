@@ -106,6 +106,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         everything they said before that still stands, not the correction alone. The server
         reads it next to the preview it answers, but do not rely on that. On
         PROFILE_CHANGED, preview again.
+        An "about me" for their letters goes exactly as the user wrote it: never summarize,
+        translate or improve it.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):

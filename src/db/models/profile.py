@@ -48,7 +48,7 @@ class Evidence(Base):
         Index("ix_evidence_user_id_active", "user_id", "active"),
         CheckConstraint(
             "kind IN ('experience','skill','project','education','certification',"
-            "'language','other')",
+            "'language','other','about')",
             name="kind",
         ),
         CheckConstraint("strength IN ('detailed','mention','weak')", name="strength"),

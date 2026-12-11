@@ -131,7 +131,9 @@ REVIEW_STEPS = (
     "is not saved, record_decision with status 'saved' first: asking to apply is their "
     "choice. Then draft_application with its job_id; while it returns in_progress, tell the "
     f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
-    "Ask whether they want changes or it is ready. STOP. Wait for the user's answer.",
+    "Ask whether they want changes or it is ready; when the result says their profile has no "
+    "'about me', offer it in the same message, in one line (their text, word for word, through "
+    "update_profile). STOP. Wait for the user's answer.",
     "- Changes to a draft: draft_application with the same job_id and their words in "
     "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "

@@ -28,6 +28,8 @@ Background items are named only by the labels listed in the input; never invent 
 - education_status: a study whose outcome they state, by the label of the education item: "completed" (graduated, degree obtained, finished), "in_progress" (still studying) or "incomplete" (left it unfinished). Only studies they talk about; the input shows which ones have no known status.
 - evidence_added: something they did that supports a skill or project, in their own words ("I used Docker at Nimbus to ship every service"). name = its usual name in English, whatever language they speak ("Vector databases" for "bases de datos vectoriales", "API development" for "desarrollo de APIs"; a product keeps its own name: "Docker"); statement = their words, never extended; strength "weak" if they rate their own level as basic ("a little", "beginner"), "detailed" if they used it at a job, learned it in a course or study, used it in a project, or say what they did with it, "mention" if they only say they have it; how long or how much they used it at a job is not their level. based_on = labels of the jobs, studies or projects where they say they used or learned it, [] if they name none.
 
+about: the user's text about themselves for their application letters (who they are, what they mostly did, what interests them), when they give one or change it ("about me: …", "add to my about that…"). Copy their words exactly, every character, never summarized, translated or improved; when they add to or change the current text (shown as "Current about me"), the whole new text. null when they say nothing about it.
+
 not_understood: every part of the request that fits no field, in the user's words, so they can rephrase it. Never drop a part silently and never squeeze it into a field it does not belong to."""
 
 EXAMPLE_INPUT = """Current profile:
@@ -96,6 +98,7 @@ EXAMPLE_OUTPUT = json.dumps(
                 "based_on": ["E1"],
             }
         ],
+        "about": None,
         "not_understood": ["I'd love a dog-friendly office."],
     }
 )

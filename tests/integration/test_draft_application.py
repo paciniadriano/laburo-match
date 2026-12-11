@@ -23,7 +23,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ApprovalRequiredError, DraftFailedError
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
-from src.db.models import Draft, RunJob
+from src.db.models import Draft, Evidence, RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.decisions import DecisionStatus
@@ -155,6 +155,36 @@ async def test_a_finished_draft_is_kept_and_costs_nothing_the_second_time(
     assert (row.version, row.status, row.lease_until) == (1, "done", None)
     thread = RunnableConfig(configurable={"thread_id": thread_id(row.id, 1)})
     assert await saver.aget_tuple(thread) is None  # no CV or posting text left behind
+
+
+async def test_the_about_me_is_offered_each_time_while_the_profile_has_none(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+
+    first = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "no 'about me'" in first.next_step_hint
+    async with committed_sessions() as session:
+        session.add(
+            Evidence(
+                user_id=user_id,
+                label="E99",
+                kind="about",
+                name="About me",
+                normalized_name="about me",
+                quote="Armo sitios.",
+                strength="detailed",
+                source="user",
+                content_hash="h",
+                periods=[],
+                based_on=[],
+            )
+        )
+        await session.commit()
+
+    again = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "about me" not in again.next_step_hint.lower()
 
 
 async def test_changes_write_a_new_version_from_the_previous_draft(
