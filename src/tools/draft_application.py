@@ -111,7 +111,12 @@ async def draft_application_tool(
         judgement = await judge_with_current_profile(sessions, settings, user_id, job_id, now)
         async with sessions() as session:
             inputs = await load_draft_inputs(
-                session, user_id, judgement.job, judgement.judging.evidence, now.date()
+                session,
+                user_id,
+                judgement.job,
+                judgement.judging.evidence,
+                now.date(),
+                from_feedback=draft.version > 1,  # the user asked for this version's changes
             )
             await session.commit()
 

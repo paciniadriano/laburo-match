@@ -171,6 +171,10 @@ async def test_changes_write_a_new_version_from_the_previous_draft(
     edit_input = fake_llm.calls_for("draft_edit")[0].messages[-1][1]
     assert "Thank you." in edit_input and "source: user | the draft | Shorter, please" in edit_input
     assert (await _row(committed_sessions, user_id)).version == 2
+    # The first version takes the default cap; the user's version, only the safety cap.
+    write_input = fake_llm.calls_for("draft_write")[0].messages[-1][1]
+    assert "Length: at most 300 words" in write_input
+    assert "Length: at most 500 words" in edit_input
 
 
 async def test_a_draft_another_call_holds_is_in_progress(

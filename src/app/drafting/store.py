@@ -60,6 +60,28 @@ async def approved_drafts(
     return [(language, content) for language, content in rows]
 
 
+async def sent_letters(
+    session: AsyncSession, user_id: UUID, job_id: UUID, limit: int
+) -> list[dict[str, Any]]:
+    """The stored drafts of the user's latest jobs marked `applied` (other than this one),
+    newest decision first: the letters they sent, corrected or not, whose length the next letter
+    takes. Unlike style examples, a letter sent as written counts: sending it says its length
+    was right."""
+    rows = await session.scalars(
+        select(Draft.content)
+        .join(Decision, (Decision.user_id == Draft.user_id) & (Decision.job_id == Draft.job_id))
+        .where(
+            Draft.user_id == user_id,
+            Draft.job_id != job_id,
+            Decision.status == "applied",
+            Draft.content.has_key("content"),
+        )
+        .order_by(Decision.updated_at.desc())
+        .limit(limit)
+    )
+    return list(rows)
+
+
 async def start_new_version(session: AsyncSession, draft: Draft, now: datetime) -> None:
     """A round of feedback: a new version on a new thread. The finished draft stays in
     `content` until the new one replaces it, as the edit's starting point and as what the

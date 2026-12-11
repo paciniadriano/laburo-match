@@ -1,6 +1,7 @@
 """The letters the writer reads as style examples: the user's drafts of jobs they applied to that
 went through feedback, the posting's language first, then the newest; never one sent as
-written, never this job's, never another user's."""
+written, never this job's, never another user's. And the letters whose length the next one
+takes: every letter sent, corrected or not, the latest decisions first."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
@@ -10,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.drafting.load import sign_off_in
 from src.app.drafting.result import letter_text
-from src.app.drafting.store import approved_drafts
+from src.app.drafting.store import approved_drafts, sent_letters
 from src.db.models import Decision, Draft, Job, User
 from src.models.drafting import DraftContent, Paragraph, Sentence
 
@@ -114,6 +115,30 @@ async def test_another_users_letters_are_never_read(session: AsyncSession, user_
 
     assert await _letters(session, user_id, uuid4(), limit=5) == ["Mine"]
     assert await _letters(session, other.id, uuid4(), limit=5) == ["Someone else's letter"]
+
+
+async def test_the_length_comes_from_every_letter_sent_the_latest_decisions_first(
+    session: AsyncSession, user_id: UUID
+):
+    this_job = await _drafted(session, user_id, "This job")
+    await _drafted(session, user_id, "Sent as written", version=1)
+    await _drafted(session, user_id, "Corrected")
+    await _drafted(session, user_id, "Only saved", status="saved")
+    oldest = await _drafted(session, user_id, "Applied long ago")
+    decision = await session.get(Decision, (user_id, oldest))
+    assert decision is not None
+    decision.updated_at = NOW - timedelta(days=30)
+    await session.flush()
+
+    async def sent(limit: int) -> list[str]:
+        stored = await sent_letters(session, user_id, this_job, limit)
+        return [letter_text(DraftContent.model_validate(s["content"])) for s in stored]
+
+    # Both of the same day come first, in either order; the one applied long ago last.
+    latest = await sent(3)
+    assert set(latest[:2]) == {"Sent as written", "Corrected"}
+    assert latest[2] == "Applied long ago"
+    assert len(await sent(2)) == 2
 
 
 def test_the_sign_off_comes_from_the_newest_corrected_letter_in_the_postings_language():

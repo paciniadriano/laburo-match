@@ -49,7 +49,14 @@ DRAFT_LEASE_SECONDS = 120
 # enforce them, so each number lives here only.
 # The most words a letter may have, given to the writer in STYLE (not in the cached guidelines,
 # since it is the user's): the user changes a letter's length through feedback.
-LETTER_MAX_WORDS = 300
+LETTER_MAX_WORDS = 300  # until the user has sent a letter
+# Then the length is learned from what they sent: the median of their last letters (as the
+# check counts words), with room to spare, so the cap follows them without fitting exactly.
+LETTER_LEARNED_FROM = 3
+LETTER_LEARNED_MARGIN = 1.2
+# A version written from the user's feedback ("longer", "shorter") is read by them as it is
+# written, so only this safety cap applies.
+LETTER_FEEDBACK_MAX_WORDS = 500
 MAX_CV_SUGGESTIONS = 5
 # Letter sentences that cite no evidence may name what the posting asks for ("your team works
 # in React Native") only this many times: the letter talks about the candidate, not the role.
