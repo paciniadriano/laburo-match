@@ -57,7 +57,7 @@ async def test_the_profile_resource_and_build_profile_show_the_same_saved_profil
         await session.execute(
             update(Profile)
             .where(Profile.user_id == user_id)
-            .values(writing_style={"length": "long", "signature": "Ana"})
+            .values(writing_style={"tone": "casual", "signature": "Ana"})
         )
         await session.commit()
         with clock.freeze(NOW):
@@ -66,7 +66,7 @@ async def test_the_profile_resource_and_build_profile_show_the_same_saved_profil
     profile = json.loads(await _read(engine, "profile://me"))
 
     assert profile["saved"] == built.model_dump(mode="json")["saved"]
-    assert profile["saved"]["writing_style"]["length"] == "long"
+    assert profile["saved"]["writing_style"]["tone"] == "casual"
 
 
 async def test_the_job_resource_carries_the_posting_fenced_as_untrusted(

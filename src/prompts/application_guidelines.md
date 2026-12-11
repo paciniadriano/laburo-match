@@ -33,7 +33,7 @@ Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases
 
 ## 3. Form: every letter
 
-### Letter or message: at most {letter_max_words} words ({letter_short_max_words} when the user's style is "short", {letter_long_max_words} when it is "long")
+### Letter or message: at most the words STYLE gives
 
 The greeting, the sign-off and the signature are their own fields; code puts the greeting on its own line and the name under the sign-off. The body, in paragraphs:
 

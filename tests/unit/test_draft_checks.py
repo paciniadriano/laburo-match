@@ -8,6 +8,7 @@ import pytest
 
 from src.app.drafting.checks import _mentions, check_draft, language_of
 from src.app.drafting.inputs import draft_context
+from src.config.constants import LETTER_MAX_WORDS
 from src.db.models import Evidence, Job
 from src.models.drafting import Answer, DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel
@@ -401,11 +402,9 @@ def test_only_two_sentences_without_evidence_may_talk_about_the_jobs_stack():
 
 
 def test_length_and_language():
-    long_letter = _draft(_s("React " * 181))
-    assert "letter_too_long" in _rules(long_letter)
-    assert "letter_too_long" in _rules(_draft(_s("React " * 121)), WritingStyle(length="short"))
-    assert "letter_too_long" not in _rules(long_letter, WritingStyle(length="long"))
-    assert "letter_too_long" in _rules(_draft(_s("React " * 251)), WritingStyle(length="long"))
+    # The cap is the context's, the number the writer was shown in STYLE.
+    assert "letter_too_long" in _rules(_draft(_s("React " * (LETTER_MAX_WORDS + 1))))
+    assert "letter_too_long" not in _rules(_draft(_s("React " * LETTER_MAX_WORDS)))
     spanish = _draft(_s("Me gusta el producto y los desafíos con mi equipo en la empresa."))
     assert "wrong_language" in _rules(spanish)  # the posting is in English
 

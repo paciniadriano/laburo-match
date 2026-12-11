@@ -20,6 +20,7 @@ from datetime import date
 
 from src.app.profile.cv_review import ShownPart, unwritten_terms
 from src.app.profile.evidence import intervals_of, years_of
+from src.config.constants import LETTER_MAX_WORDS
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
@@ -50,6 +51,9 @@ class DraftContext:
     cv_text: str
     posting_text: str  # with the job's title and company: where a job sentence's facts come from
     title: str  # the job's title: a technology inside it ("Engineer (React)") is the job's
+    # The most words the letter may have: shown to the writer in STYLE and enforced by the
+    # checks, one number for both.
+    letter_cap: int = LETTER_MAX_WORDS
     # The posting's names for parts the CV shows but never writes, the most needed first
     # (`unwritten_terms`): CV suggestions code makes, never the model.
     unwritten: tuple[ShownPart, ...] = ()
@@ -77,6 +81,7 @@ def draft_context(
     today: date,
     examples: Sequence[str] = (),  # letters the user corrected and sent for other jobs
     sign_off: str = "",  # the one in their corrected letters in the posting's language
+    letter_cap: int = LETTER_MAX_WORDS,
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
     job_years = {
@@ -91,7 +96,7 @@ def draft_context(
     triples = list(zip(requirements, atoms, levels, strict=True))
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
-        "## STYLE\n" + _style_lines(style, sign_off),
+        "## STYLE\n" + _style_lines(style, sign_off, letter_cap),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
@@ -115,6 +120,7 @@ def draft_context(
         cv_text=cv_text,
         posting_text="\n".join([job.title, job.company or "", job.raw_text]),
         title=job.title,
+        letter_cap=letter_cap,
         unwritten=tuple(
             unwritten_terms(
                 _shown_parts(requirements, levels, {item.label: item for item in active}),
@@ -162,8 +168,8 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     return " | ".join([item.label, item.kind, item.name, "; ".join(details), words])
 
 
-def _style_lines(style: WritingStyle, sign_off: str) -> str:
-    lines = [f"Tone {style.tone or 'default'}, length {style.length or 'default'}"]
+def _style_lines(style: WritingStyle, sign_off: str, letter_cap: int) -> str:
+    lines = [f"Tone {style.tone or 'default'}", f"Length: at most {letter_cap} words"]
     if style.phrases_to_avoid:
         lines.append("Phrases the user avoids: " + ", ".join(style.phrases_to_avoid))
     if style.signature:

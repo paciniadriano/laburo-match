@@ -23,12 +23,7 @@ from typing import Literal
 from src.app.drafting.inputs import DraftContext
 from src.app.drafting.result import letter_text
 from src.app.profile.evidence import union_years
-from src.config.constants import (
-    LETTER_LONG_MAX_WORDS,
-    LETTER_MAX_WORDS,
-    LETTER_SHORT_MAX_WORDS,
-    MAX_JOB_SENTENCES,
-)
+from src.config.constants import MAX_JOB_SENTENCES
 from src.config.data.banned_phrases import BANNED_PHRASES
 from src.config.data.draft_terms import (
     AUTHORIZATION_OR_LOCATION,
@@ -141,7 +136,7 @@ def check_draft(
             failures += _invented_links(line.text, Place(part), links)
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
-    failures += _form(draft, context, style)
+    failures += _form(draft, context)
     return failures
 
 
@@ -490,17 +485,10 @@ def _shared_run(told: Sentence, sentence: Sentence) -> str:
     return ""
 
 
-def letter_limit(style: WritingStyle) -> int:
-    """The most words the user's style allows a letter."""
-    return {"short": LETTER_SHORT_MAX_WORDS, "long": LETTER_LONG_MAX_WORDS}.get(
-        style.length or "", LETTER_MAX_WORDS
-    )
-
-
-def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> list[CheckFailure]:
+def _form(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
     failures: list[CheckFailure] = []
     letter = letter_text(draft)
-    limit = letter_limit(style)
+    limit = context.letter_cap
     words = len(letter.split())
     if words > limit:
         failures.append(

@@ -85,7 +85,6 @@ class ExclusionsChange(BaseModel):
 
 class WritingStyleChange(BaseModel):
     tone: Literal["formal", "neutral", "casual"] | None
-    length: Literal["short", "standard", "long"] | None
     phrases_to_avoid: list[str] | None
     signature: str | None
     notes: str | None

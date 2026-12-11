@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any
 
 from src.app.drafting.inputs import draft_context
+from src.config.constants import LETTER_MAX_WORDS
 from src.db.models import Evidence, Job
 from src.models.matching import RequirementLevel
 from src.models.profile import WritingStyle
@@ -104,9 +105,10 @@ def test_requirements_cite_labels_and_only_unmet_ones_are_gaps():
 
 def test_the_style_is_passed_and_where_the_user_may_work_is_not():
     # A draft never states authorization or location: a model without them cannot.
-    text = _context(WritingStyle(length="short", signature="Ana")).text
+    text = _context(WritingStyle(tone="casual", signature="Ana")).text
 
-    assert "length short" in text and "Signature: Ana" in text
+    assert "Tone casual" in text and "Signature: Ana" in text
+    assert f"Length: at most {LETTER_MAX_WORDS} words" in text
     assert "Citizenships" not in text and "authorization" not in text.lower()
 
 

@@ -47,9 +47,9 @@ DRAFT_LEASE_SECONDS = 120
 
 # The draft's limits. The guidelines the model reads are filled in from these, and the checks
 # enforce them, so each number lives here only.
-LETTER_MAX_WORDS = 180
-LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
-LETTER_LONG_MAX_WORDS = 250  # when it is "long"
+# The most words a letter may have, given to the writer in STYLE (not in the cached guidelines,
+# since it is the user's): the user changes a letter's length through feedback.
+LETTER_MAX_WORDS = 300
 MAX_CV_SUGGESTIONS = 5
 # Letter sentences that cite no evidence may name what the posting asks for ("your team works
 # in React Native") only this many times: the letter talks about the candidate, not the role.
