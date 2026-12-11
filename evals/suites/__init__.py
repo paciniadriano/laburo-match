@@ -7,13 +7,14 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from evals.result import SuiteResult
-from evals.suites import drafts, eligibility, matching, profile_build
+from evals.suites import drafts, eligibility, letters, matching, profile_build
 
 Suite = Callable[[dict[str, Any], int], Awaitable[SuiteResult]]
 
 SUITES: dict[str, Suite] = {
     "drafts": drafts.run,
     "eligibility": eligibility.run,
+    "letters": letters.run,
     "matching": matching.run,
     "profile_build": profile_build.run,
 }

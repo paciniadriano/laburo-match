@@ -1,0 +1,10 @@
+{
+  "dataset": "letters",
+  "split": "dev",
+  "source": "phase 7.1: the letter experiment, on the drafts dataset's postings and the user's own profile in the development database (read only); the 5 postings are the drafts dataset's, kept at 5 by the user on 2026-12-11",
+  "postings_from": "drafts",
+  "notes": [
+    "No items of its own: the letters are judged by the user, blind, with `python -m evals.letter_picks <file.md>`.",
+    "Everything this eval writes holds the user's data and stays in evals/results/, which git ignores."
+  ]
+}

@@ -37,7 +37,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] Phase 6 carry-over: the checklist's interview item does not repeat a gap's parts.
 - [ ] A new CV keeps the user's told items supported: their `based_on` points to the old CV's labels, which the upload deactivates, so every told skill falls to `mention` (found on 2026-12-11 while loading the user's Publicis achievements).
 - [x] Drafts dataset stays at its 5 dev postings (user decision on 2026-12-11: three variants make 15 letters to read per round; the 5 already cover a core gap, a high fit, a low fit, a mixed fit and application questions, in both languages); test = the 5 matching test postings.
-- [ ] Letter experiment A / B / C on the user's real profile without example letters (the user first adds 2–3 achievements at Publicis and, optionally, an "about me"); outputs only in `evals/results/` (git-ignored); the user picks blind; the winner is adopted.
+- [ ] Letter experiment A / B / C (`make eval DATASET=letters ARGS="--budget 1.00"`, then `python -m evals.letter_picks <file.md>`; C = `gpt-6.2-sol`, $2 / $10 per million tokens on 2026-12-11) on the user's real profile without example letters (the user first adds 2–3 achievements at Publicis and, optionally, an "about me"); outputs only in `evals/results/` (git-ignored); the user picks blind; the winner is adopted.
 
 ### 7.2 Opik tracing
 - [ ] `src/core/observability.py`: on only with `OPIK_API_KEY`, else a no-op.
