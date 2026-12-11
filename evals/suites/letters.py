@@ -53,9 +53,9 @@ class Variant:
 
 
 VARIANTS = (
-    Variant("A", "", "low"),  # the product today
+    Variant("A", "", "low"),  # the base model
     Variant("B", "", "medium"),
-    Variant("C", "gpt-6.2-sol", "low"),  # price checked on 2026-12-11 (`core/usage.py`)
+    Variant("C", "gpt-6.2-sol", "low"),  # the product since round 2 (2026-12-11)
 )
 DRAFT_TASKS = (DRAFT_WRITE.name, DRAFT_EDIT.name)
 

@@ -5,6 +5,8 @@ import pytest
 from evals.letter_picks import PicksError, needs_plan_b, read_picks, summarize, winner
 from evals.suites.letters import VARIANTS, blind_document, draft_tasks
 from src.config.settings import get_settings
+from src.core.usage import cost_usd
+from src.llm.backend import Usage
 from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE, LLM_TASKS, get_task
 from src.llm.versioning import resolve_model, version_hash
 
@@ -14,20 +16,26 @@ KEY = {"11": ["B", "A", "C"], "04": ["C", "B", "A"]}
 def test_a_variant_changes_the_writer_and_the_editor_only_inside_its_block():
     settings = get_settings()
     before = {name: version_hash(get_task(name), settings) for name in LLM_TASKS}
-    larger = next(variant for variant in VARIANTS if variant.model)
+    base = VARIANTS[0]  # "" = the base model, which the draft tasks no longer use
 
-    with draft_tasks(larger):
+    with draft_tasks(base):
         for task in (DRAFT_WRITE, DRAFT_EDIT):
-            assert resolve_model(get_task(task.name), settings) == larger.model
+            assert resolve_model(get_task(task.name), settings) == settings.llm_base_model
             assert version_hash(get_task(task.name), settings) != before[task.name]
         assert get_task("job_extraction") is LLM_TASKS["job_extraction"]
 
     assert {name: version_hash(get_task(name), settings) for name in LLM_TASKS} == before
 
 
-def test_the_base_variant_is_the_product_setting():
-    base = VARIANTS[0]
-    assert (base.model, base.reasoning_effort) == (DRAFT_WRITE.model, DRAFT_WRITE.reasoning_effort)
+def test_the_adopted_variant_is_the_product_setting_and_every_model_is_priced():
+    adopted = VARIANTS[2]
+    assert (adopted.model, adopted.reasoning_effort) == (
+        DRAFT_WRITE.model,
+        DRAFT_WRITE.reasoning_effort,
+    )
+    assert DRAFT_EDIT.model == DRAFT_WRITE.model
+    for variant in VARIANTS:
+        cost_usd(variant.model or get_settings().llm_base_model, Usage(1, 1, 0))  # never raises
 
 
 def _document(picks: dict[str, str]) -> str:

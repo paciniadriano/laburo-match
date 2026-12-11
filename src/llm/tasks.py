@@ -97,12 +97,17 @@ JOB_QA = LLMTask(
 )
 
 # The draft tasks run on request, one job at a time, never inside a screening round. Their caps
-# only stop a runaway answer; the 6.4 measurement with the real model may tighten them.
+# only stop a runaway answer. They run on a larger model: in the letter experiment (phase 7.1,
+# 2026-12-11) the user, reading blind, would send its letter in 5 of 5 postings and none of the
+# base model's, for about $0.04 and 10 s more per letter.
+DRAFT_MODEL = "gpt-6.2-sol"
+
 DRAFT_WRITE = LLMTask(
     name="draft_write",
     system_prompt=draft_write.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
+    model=DRAFT_MODEL,
     max_output_tokens=6000,
 )
 
@@ -111,6 +116,7 @@ DRAFT_EDIT = LLMTask(
     system_prompt=draft_edit.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
+    model=DRAFT_MODEL,
     max_output_tokens=6000,
 )
 
