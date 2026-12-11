@@ -26,9 +26,10 @@ class UpdateProfileResult(BaseModel):
     not_applied: list[str] = []  # parts taken out, with the reason
     not_understood: list[str] = []  # parts that fit no field, in the user's words
     notes: list[str] = []  # what the user should know about the change ("only 5 roles…")
-    # After applying:
+    # In a preview, for the profile as it would be once confirmed; after applying, as saved.
     is_complete: bool = False
     missing_required_fields: list[str] = []
+    # After applying:
     earlier_results_stale: bool = False  # verdicts of earlier searches used the old profile
     # What the CV should now say, after a job ended, a study's outcome or a language level.
     cv_updates: list[str] = []

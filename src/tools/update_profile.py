@@ -22,6 +22,7 @@ from src.app.profile.changes import (
     read_profile,
     store_preview,
 )
+from src.app.profile.completeness import missing_required_fields
 from src.app.profile.cv_review import cv_updates
 from src.app.profile.diff import (
     ProfileBlocks,
@@ -33,6 +34,7 @@ from src.app.profile.labels import check_labels
 from src.app.profile.store import (
     active_cv_text,
     active_evidence,
+    has_active_cv,
     refresh_completeness,
     stored_suggestions,
 )
@@ -52,7 +54,8 @@ PREVIEW_HINT = (
     "notes, and anything not applied or not understood, and ask them to confirm. Only after "
     "they say yes, call update_profile with apply=true and this change_id. If they correct "
     "something, call update_profile again with their whole answer, corrected: the new preview "
-    "replaces this one."
+    "replaces this one. If missing_required_fields is not empty, the profile will still lack "
+    "them once confirmed: ask for them in the same message."
 )
 APPLIED_HINT = (
     "Saved. Tell the user in one line. If earlier_results_stale is true and they are reviewing "
@@ -118,6 +121,10 @@ async def preview_profile_change_tool(
     if profile.profile_version != read_version:
         raise ProfileChangedError()
     stored = await store_preview(session, profile, diff, clock.now())
+    # What would still be missing once confirmed, so the host can ask for it in this message.
+    missing = missing_required_fields(
+        updated.constraints, updated.preferences, await has_active_cv(session, user_id)
+    )
 
     # 6. Shape it for the person who confirms.
     return UpdateProfileResult(
@@ -130,6 +137,8 @@ async def preview_profile_change_tool(
         not_applied=not_applied,
         not_understood=diff.not_understood,
         notes=_notes(updated),
+        is_complete=not missing,
+        missing_required_fields=missing,
         next_step_hint=PREVIEW_HINT,
     )
 
