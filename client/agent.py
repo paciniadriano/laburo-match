@@ -12,6 +12,8 @@ from fastmcp.client.client import CallToolResult
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from mcp.types import TextContent
 
+from client.display import for_model
+
 # One user request needs about 4 calls (search, screen, screen, answer); this is the safety net
 # against a model that keeps calling tools forever.
 MAX_STEPS = 12
@@ -35,13 +37,14 @@ class ToolCaller(Protocol):
     ) -> Any: ...
 
 
-def result_text(result: CallToolResult) -> str:
-    """What the model reads back: the structured result when there is one, else the text.
+def result_text(name: str, result: CallToolResult) -> str:
+    """What the model reads back: the structured result when there is one, without what the
+    program prints (`for_model`), else the text.
 
     A tool error is returned as text too, so the model can react to it instead of crashing the loop.
     """
-    if result.structured_content is not None:
-        return json.dumps(result.structured_content)
+    if result.structured_content is not None and not result.is_error:
+        return json.dumps(for_model(name, result.structured_content))
     return "\n".join(b.text for b in result.content if isinstance(b, TextContent))
 
 
@@ -65,6 +68,10 @@ async def run_turn(
             if on_tool_result:
                 on_tool_result(call["name"], result)
             history.append(
-                ToolMessage(content=result_text(result), tool_call_id=call["id"], name=call["name"])
+                ToolMessage(
+                    content=result_text(call["name"], result),
+                    tool_call_id=call["id"],
+                    name=call["name"],
+                )
             )
     return STEP_LIMIT_MESSAGE

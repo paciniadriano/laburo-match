@@ -1,6 +1,6 @@
 """What the terminal prints: totals after a screening round, cards from list_jobs, drafts."""
 
-from client.display import format_draft, format_listing, format_screening
+from client.display import PRINTED, for_model, format_draft, format_listing, format_screening
 from src.models.drafting import CvSuggestionOut, DraftAnswerOut, DraftApplicationResult
 from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
@@ -147,3 +147,59 @@ def test_a_draft_still_being_written_says_so_in_one_line():
     assert format_draft(_draft(status="in_progress", letter="")) == (
         "Draft for Frontend Engineer - Acme: still being written. Ask again to continue."
     )
+
+
+# --- what the model reads of a printed result ---------------------------------------------------
+
+
+def test_the_model_reads_a_printed_draft_only_as_its_status_and_ids():
+    draft = _draft().model_dump(mode="json")
+
+    seen = for_model("draft_application", draft)
+
+    assert seen == {
+        "printed": PRINTED,
+        "job_id": draft["job_id"],
+        "title": "Frontend Engineer",
+        "company": "Acme",
+        "status": "done",
+        "next_step_hint": draft["next_step_hint"],
+    }  # no letter, answers, CV suggestions, summary or checklist to repeat
+
+
+def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
+    listing = ListJobsResult(
+        status="to_review",
+        items=[_card(1, eligibility="eligible", fit_band="high", new=True, quotes=["Remote"])],
+        total=11,
+        offset=0,
+        has_more=True,
+        next_step_hint="Call list_jobs with offset=10 for the next page.",
+        disclaimer="Eligibility is an estimate.",
+    ).model_dump(mode="json")
+
+    seen = for_model("list_jobs", listing)
+
+    assert seen["cards"] == [
+        {
+            "job_id": "1",
+            "title": "Role 1",
+            "company": "Acme",
+            "new": True,
+            "eligibility": "eligible",
+            "fit_band": "high",
+            "decision": None,
+        }
+    ]
+    assert (seen["printed"], seen["has_more"], seen["next_step_hint"]) == (
+        PRINTED,
+        True,
+        "Call list_jobs with offset=10 for the next page.",
+    )
+    assert "items" not in seen and "disclaimer" not in seen
+
+
+def test_results_the_program_does_not_print_reach_the_model_whole():
+    data = {"job_id": "1", "requirements": ["React"], "next_step_hint": "Explain it."}
+
+    assert for_model("explain_match", data) == data

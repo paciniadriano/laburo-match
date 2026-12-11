@@ -131,6 +131,31 @@ def format_draft(result: DraftApplicationResult) -> str:
     return "\n\n".join(parts)
 
 
+# Printed results reach the model reduced to what it acts on: ids to call the next tool with,
+# and short facts to pick jobs by. With the whole result it showed it again under the printout
+# (the draft, its CV suggestions and checklist, an applied card translated), and once described
+# the letter wrongly; a prompt rule against repeating lost to the server's "show it" hints.
+PRINTED = (
+    "The program already printed this result to the user exactly as the server returned it. "
+    "Do not repeat, quote or describe it: where next_step_hint says to show it, that is done."
+)
+_CARD_FACTS = ("job_id", "title", "company", "new", "eligibility", "fit_band", "decision")
+_LIST_PRINTED = ("items", "disclaimer")
+_DRAFT_KEPT = ("job_id", "title", "company", "status", "next_step_hint")
+
+
+def for_model(name: str, data: Any) -> Any:
+    """What the model reads of a tool's structured result: everything, except for the results
+    the program prints, where it gets only what it needs to act."""
+    if name == "draft_application":
+        return {"printed": PRINTED, **{key: data[key] for key in _DRAFT_KEPT if key in data}}
+    if name == "list_jobs":
+        cards = [{key: card.get(key) for key in _CARD_FACTS} for card in data.get("items", [])]
+        rest = {key: value for key, value in data.items() if key not in _LIST_PRINTED}
+        return {"printed": PRINTED, **rest, "cards": cards}
+    return data
+
+
 def show_tool_result(name: str, result: CallToolResult, out: Printer = print) -> None:
     """Print a line for each search, the totals after every screening round and the cards of
     every list_jobs page, and every draft."""
