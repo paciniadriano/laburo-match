@@ -32,6 +32,11 @@ BANNED_PHRASES: tuple[str, ...] = (
     "perfect fit",
     "fast learner",
     "quick learner",
+    # Words that mark text as machine-written and that people hardly use in a letter
+    "delve",
+    "tapestry",
+    "realm",
+    "embark on",
     # Spanish
     "me dirijo a ustedes",
     "me dirijo a usted",

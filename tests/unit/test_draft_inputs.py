@@ -64,7 +64,14 @@ def test_the_sections_come_in_the_order_the_prompts_describe():
     text = _context().text
 
     headers = [line for line in text.splitlines() if line.startswith("## ")]
-    assert headers == ["## EVIDENCE", "## STYLE", "## JOB", "## CV", "## POSTING"]
+    assert headers == [
+        "## EVIDENCE",
+        "## INTRODUCTION",
+        "## STYLE",
+        "## JOB",
+        "## CV",
+        "## POSTING",
+    ]
 
 
 def test_the_letters_the_user_corrected_come_last_and_only_when_there_are_any():
@@ -83,6 +90,27 @@ def test_a_jobs_years_are_never_rounded_up():
         context.text
     )
     assert "years asked 3, counted 4.9" in context.text  # 4.96 counted, shown as 4.9
+
+
+def test_the_introduction_gives_the_years_of_every_job_together_and_the_main_jobs():
+    # The model never adds years up: 2016–2019 and 2019–2022 overlap in nothing, 2022 on with
+    # Nimbus; the latest job is the one that ends last, the longest the one with most years.
+    pampa = _item("E6", "experience", "Developer at Pampa", periods=[["2016-06-01", "2022-01-01"]])
+    delta = _item("E7", "experience", "Intern at Delta", periods=[["2016-01-01", "2016-07-01"]])
+    context = draft_context(
+        POSTING, [], [], [], [JOB_ITEM, pampa, delta], WritingStyle(), "CV", "en", TODAY
+    )
+
+    assert context.total_years == 10.9  # 2016-01-01 to 2026-12-01, the overlap counted once
+    assert "Years of work in total: 10.9" in context.text
+    assert "Latest job: E1 | Frontend Engineer at Nimbus" in context.text
+    assert "Longest job: E6 | Developer at Pampa | 5.5 years" in context.text
+
+
+def test_without_dated_jobs_there_is_no_introduction():
+    context = draft_context(POSTING, [], [], [], [REACT], WritingStyle(), "CV", "en", TODAY)
+
+    assert "## INTRODUCTION" not in context.text and context.total_years is None
 
 
 def test_evidence_lines_say_where_a_skill_was_used_how_basic_it_is_and_who_said_it():

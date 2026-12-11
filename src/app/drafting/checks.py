@@ -136,6 +136,7 @@ def check_draft(
             failures += _invented_links(line.text, Place(part), links)
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
+    failures += _years_twice(draft, context)
     failures += _form(draft, context)
     return failures
 
@@ -259,7 +260,10 @@ def _years_rule(
     requirement such as "web applications with React" counts every web job, React or not);
     about a technology no requirement counts, none (a skill has no years of its own, and the
     jobs it was used at may have been spent mostly on other things); about experience in
-    general, the union of the cited jobs' periods.
+    general, the union of the cited jobs' periods, or the total of every dated job the
+    introduction gives (INTRODUCTION), the larger. Accepted limit: a figure up to that total
+    passes even when the sentence ties it to one job; the model reads each job's own years in
+    EVIDENCE, and a career's total is never more than the career.
     """
     stated = [
         (match.group(0), float(match.group(1).replace(",", ".")))
@@ -294,8 +298,13 @@ def _years_rule(
         limit, why = None, f"no years are counted for {', '.join(skills)}; leave the years out"
     else:
         intervals = [i for item in items for i in context.job_intervals.get(item.label, [])]
-        limit = math.floor(union_years(intervals) * 10) / 10 if intervals else None
-        why = f"the cited jobs add up to {limit}" if intervals else "it cites no dated job"
+        cited = math.floor(union_years(intervals) * 10) / 10 if intervals else None
+        limit = max((y for y in (cited, context.total_years) if y is not None), default=None)
+        why = (
+            f"the candidate's jobs add up to {limit} in all"
+            if limit is not None
+            else "it cites no dated job"
+        )
     return [
         CheckFailure("years_overstated", place, f"States {words}, but {why}.")
         for words, years in stated
@@ -469,6 +478,35 @@ def _retells(draft: DraftContent) -> list[CheckFailure]:
                 )
             )
         earlier.append((place, sentence))
+    return failures
+
+
+def _years_twice(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
+    """Years of experience in general are said once, in the introduction.
+
+    Only sentences that name no technology or requirement count: "4 years of React" next to
+    "4 years at Publicis" are two facts, while "more than 14 years" next to "14 years of
+    experience" is one fact told twice, which `_retells` (5 words in a row) does not see.
+    """
+    names = _known_names(context)
+    said: dict[float, Place] = {}
+    failures: list[CheckFailure] = []
+    for place, sentence in sentences_of(draft):
+        if place.part != "letter" or _mentions(sentence.text, names):
+            continue
+        for match in _YEARS.finditer(_deaccent(sentence.text).lower()):
+            years = float(match.group(1).replace(",", "."))
+            if years in said and said[years] != place:
+                where = str(said[years])
+                failures.append(
+                    CheckFailure(
+                        "years_twice",
+                        place,
+                        f"States {match.group(0)} again ({where} already did): say the years "
+                        "of experience once, in the introduction.",
+                    )
+                )
+            said.setdefault(years, place)
     return failures
 
 

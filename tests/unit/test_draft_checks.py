@@ -244,10 +244,31 @@ def test_years_of_a_skill_no_requirement_counts_are_never_stated():
     assert "years_overstated" in _two_jobs_rules(sentence)
 
 
-def test_years_of_experience_in_general_add_up_the_cited_jobs():
+def test_years_of_experience_in_general_go_up_to_every_job_together():
+    # The introduction states the total INTRODUCTION gives (7.9 here: 2019 to 2026) while it
+    # cites only the main job, so the cited jobs alone cannot be the limit.
     general = "I have more than 7 years of experience building web products."
     assert _two_jobs_rules(_s(general, "E1", "E5")) == set()
-    assert "years_overstated" in _two_jobs_rules(_s(general, "E1"))  # 4.9 alone
+    assert _two_jobs_rules(_s(general, "E1")) == set()
+    assert TWO_JOBS_CONTEXT.total_years == 7.9
+    eight = "I have more than 8 years of experience building web products."
+    assert "years_overstated" in _two_jobs_rules(_s(eight, "E1", "E5"))
+
+
+def test_years_of_experience_in_general_are_said_once():
+    intro = _s("I have been a front-end developer for more than 7 years.", "E1")
+    again = _s("Those 7 years taught me to ship small changes.", "E1")
+    draft = _draft(intro, again)
+    failures = [f for f in check_draft(draft, TWO_JOBS_CONTEXT, WritingStyle())]
+    twice = [f for f in failures if f.rule == "years_twice"]
+    assert [(f.place.index, f.place.sentence) for f in twice] == [(1, 2)]
+    assert "letter paragraph 1, sentence 1 already did" in twice[0].problem
+    assert not any(f.truthfulness for f in twice)  # the editor fixes it; the net never deletes it
+    # A figure about a technology is another fact: "4 years at Nimbus" and "4 years of React".
+    react = _s("I have used React for more than 4 years.", "E1", "E2")
+    nimbus = _s("I spent more than 4 years at Nimbus.", "E1")
+    rules = {f.rule for f in check_draft(_draft(react, nimbus), TWO_JOBS_CONTEXT, WritingStyle())}
+    assert "years_twice" not in rules
 
 
 def test_a_name_inside_a_longer_one_the_job_asks_is_not_named():

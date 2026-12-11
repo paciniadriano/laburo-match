@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from src.app.profile.cv_review import ShownPart, unwritten_terms
-from src.app.profile.evidence import intervals_of, years_of
+from src.app.profile.evidence import intervals_of, union_years, years_of
 from src.config.constants import LETTER_MAX_WORDS
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
@@ -54,6 +54,9 @@ class DraftContext:
     # The most words the letter may have: shown to the writer in STYLE and enforced by the
     # checks, one number for both.
     letter_cap: int = LETTER_MAX_WORDS
+    # The union of every dated job, as the model sees years (INTRODUCTION): what a sentence about
+    # the candidate's experience in general may state. None without dated jobs.
+    total_years: float | None = None
     # The posting's names for parts the CV shows but never writes, the most needed first
     # (`unwritten_terms`): CV suggestions code makes, never the model.
     unwritten: tuple[ShownPart, ...] = ()
@@ -94,8 +97,11 @@ def draft_context(
     }
     pairs = list(zip(requirements, levels, strict=True))
     triples = list(zip(requirements, atoms, levels, strict=True))
+    total_years = _floor(union_years([i for p in job_intervals.values() for i in p]) or None)
+    introduction = _introduction_lines(active, job_years, job_intervals, total_years)
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
+        *(["## INTRODUCTION\n" + introduction] if introduction else []),
         "## STYLE\n" + _style_lines(style, sign_off, letter_cap),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
@@ -121,6 +127,7 @@ def draft_context(
         posting_text="\n".join([job.title, job.company or "", job.raw_text]),
         title=job.title,
         letter_cap=letter_cap,
+        total_years=total_years,
         unwritten=tuple(
             unwritten_terms(
                 _shown_parts(requirements, levels, {item.label: item for item in active}),
@@ -147,6 +154,31 @@ def _shown_parts(
         for requirement, level in zip(requirements, levels, strict=True)
         for term, labels in level.cv_shown.items()
     ]
+
+
+def _introduction_lines(
+    active: Sequence[Evidence],
+    job_years: dict[str, float],
+    job_intervals: dict[str, list[tuple[date, date]]],
+    total_years: float | None,
+) -> str:
+    """Who the candidate is, computed so the model never adds up years itself: the years of all
+    their dated jobs (overlaps once), the latest job and the longest one. "" without dated jobs."""
+    if not job_years or total_years is None:
+        return ""
+    by_label = {item.label: item for item in active}
+    # Latest: the one that ends last (an ongoing job ends today), then the one that started last.
+    latest = max(
+        job_intervals, key=lambda label: max((end, start) for start, end in job_intervals[label])
+    )
+    longest = max(job_years, key=lambda label: job_years[label])
+    return "\n".join(
+        [
+            f"Years of work in total: {total_years} (every dated job, overlaps counted once)",
+            f"Latest job: {latest} | {by_label[latest].name}",
+            f"Longest job: {longest} | {by_label[longest].name} | {job_years[longest]} years",
+        ]
+    )
 
 
 def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:

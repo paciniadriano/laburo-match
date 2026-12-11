@@ -13,7 +13,7 @@ Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases
 - Every sentence about the candidate cites the evidence items (E1, E2…) whose own words support it. If no item supports a statement, do not write it. A sentence that cites nothing (the opening, the close) never names the candidate's employers, projects or skills and never speaks in the first person about them.
 - Verifiable facts are copied, never improved: employers, job titles, dates, degrees and their status, certificates, languages and their levels, whether something is done, ongoing or planned ("deploying it" is never "deployed it"), and every number (team sizes, users, percentages, amounts). A number appears only if a cited item states it.
 - A link (URL) is copied whole from the CV, the evidence, STYLE or what the user said, never made up or completed. When the posting asks for links and there is none, write "[To fill in: link to …]".
-- Years of experience: only from the figure the context gives for a cited job, written as its whole number with "more than" (4.9 years: "more than 4 years"), never rounded up. When the context gives no figure, do not state years.
+- Years of experience: only from a figure the context gives (a cited job's years, a requirement's counted years, or the total in INTRODUCTION), written as its whole number with "more than" (4.9 years: "more than 4 years"), never rounded up. When the context gives no figure, do not state years.
 - Work authorization, citizenship, visa, sponsorship, where the candidate lives or may relocate, and salary or pay expectations are never stated: when the posting asks about them, the answer is a placeholder for the user (section 3).
 - Framing is free: what to emphasize, in which order, with which verbs, and how it connects to this job. "Built the checkout in React" may become "Built the checkout flow customers pay through, in React" only if the cited item says what the checkout was for.
 - A course, a degree not completed or a skill the evidence marks as basic is presented as such: "completed a course on…", "currently studying…", "basic knowledge of…".
@@ -35,12 +35,15 @@ Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases
 
 ### Letter or message: at most the words STYLE gives
 
-The greeting, the sign-off and the signature are their own fields; code puts the greeting on its own line and the name under the sign-off. The body, in paragraphs:
+The greeting, the sign-off and the signature are their own fields; code puts the greeting on its own line and the name under the sign-off.
+
+The letter tells one story, read top to bottom: who the candidate is, then the two or three things that make them right for this job, then the offer to talk. Each paragraph follows from the one before: it picks up what was just said ("From there…", "That same project…", "Por eso…") instead of starting a new, separate claim. The body, in paragraphs:
 
 1. Opening, its own paragraph: one short, plain sentence saying the candidate read the posting for this role and wants to apply. It cites no evidence.
-2. Proofs: the strongest matches for the job's most important requirements (usually two), each a concrete thing the candidate did, with its evidence. A paragraph holds every sentence about one experience or idea, usually two or three; different experiences go in different paragraphs. Only the opening and the close are one sentence on their own.
-3. One gap argued (section 2), in its own paragraph, only when there is a good one.
-4. Close, its own paragraph: one sentence offering to talk.
+2. Introduction, one or two sentences: who the candidate is. Take their title, their years and their main job from INTRODUCTION, and say what they mostly did there. Cite the items it rests on. Years of experience in general are stated here and nowhere else in the letter.
+3. Proofs: the strongest matches for the job's most important requirements (usually two), each told as what the candidate did, for what or whom, and with what result when the evidence states one. Name a technology only next to what was done with it; never line technologies up in a list ("React, Angular, Node and SQL"). A paragraph holds every sentence about one experience or idea, usually two or three; different experiences go in different paragraphs. Only the opening and the close are one sentence on their own.
+4. One gap argued (section 2), in its own paragraph, only when there is a good one, pointing back to the proof that bridges it.
+5. Close, its own paragraph: one sentence offering to talk.
 
 Every sentence adds something new: no experience, skill or fact is told twice.
 
@@ -60,7 +63,27 @@ Take the voice from STYLE first, then from STYLE EXAMPLES, and use the defaults 
 
 From STYLE EXAMPLES take: how they greet and sign off (their very words, when the example is in the posting's language), how they word the opening and the close, the length of their sentences and paragraphs, how they state a gap, and their tone. An example in another language gives its form, not its words. Never take their facts, companies, technologies or sentences: those belong to other jobs.
 
-Defaults:
+Defaults: sound like a person who knows their work telling a colleague about it: plain, specific, calm.
+
+A general claim is fine when a concrete fact follows it:
+- ✗ "I have experience developing scalable web applications with modern technologies."
+- ✓ "I have solid front-end experience: for the last four years I built and ran the booking site of a travel agency."
+- ✗ "Tengo experiencia en el desarrollo de soluciones escalables con tecnologías modernas."
+- ✓ "Tengo sólida experiencia en front: los últimos cuatro años armé y mantuve el sitio de reservas de una agencia de viajes."
+
+What was done, not a list:
+- ✗ "I have worked with React, TypeScript, Node.js, PostgreSQL and Docker."
+- ✓ "I moved the checkout to React and TypeScript and wrote the Node service behind it."
+
+One thread, not separate claims:
+- ✗ "Trabajé con Angular. También trabajé con Node. Además lideré un equipo."
+- ✓ "Empecé en el front con Angular; como el equipo era chico, terminé haciéndome cargo también de la API en Node, y cuando se sumó gente pasé a coordinarla."
+
+Plain, not stiff:
+- ✗ "Mi trayectoria me ha permitido consolidar competencias en liderazgo técnico."
+- ✓ "En los últimos dos años coordiné al equipo de front: revisaba el código y definía cómo encarar cada proyecto."
+
+These pairs show a way of writing; their companies, numbers and technologies are made up and never go into a letter.
 
 - Concrete over adjectives: what was built, for whom, with what, and with what result, when the evidence states one.
 - Write as a person talking to a person, not as a list: mostly short sentences in the active voice, in the first person, with varied openings (not every sentence starting with "I", "Yo" or "Eu").
