@@ -4,7 +4,7 @@ Truthfulness rules compare a sentence with the evidence it cites, never with a r
 matching level (a `met` can be wrong when a split drops a qualifier). The editor gets their
 failures to fix; whatever still fails a truthfulness rule after the last round is deleted by
 the safety net. Form rules (length, language, a gap label that is not one of the
-job's) are fixed by the editor or trimmed, and never delete a sentence.
+job's, a sentence told twice) are fixed by the editor or trimmed, and never delete a sentence.
 
 Every rule can be met by editing (reword with the item's words, cite the right item, or drop
 the sentence), so no rule can keep the loop from ending.
@@ -30,7 +30,13 @@ from src.config.constants import (
     MAX_JOB_SENTENCES,
 )
 from src.config.data.banned_phrases import BANNED_PHRASES
-from src.config.data.draft_terms import AUTHORIZATION_OR_LOCATION, SALARY, STOPWORDS
+from src.config.data.draft_terms import (
+    AUTHORIZATION_OR_LOCATION,
+    DOUBT,
+    LACK,
+    SALARY,
+    STOPWORDS,
+)
 from src.core.text import fold
 from src.db.models import Evidence
 from src.models.drafting import DraftContent, Sentence
@@ -49,6 +55,8 @@ TRUTH_RULES = frozenset(
         "banned_phrase",
         "uncited_names_evidence",
         "too_many_job_sentences",
+        "lack_without_bridge",
+        "self_doubt",
     }
 )
 
@@ -65,9 +73,10 @@ _ANY_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _CURRENCY_AMOUNT = re.compile(
     r"(?:US\$|U\$S|R\$|\$|€|\b(?:USD|ARS|BRL|EUR|MXN|CLP|COP|PEN|UYU)\b)\s?\d"
 )
-# A gap sentence sharing this many words in a row with an earlier letter sentence tells it again.
-# Read on 90 drafts (2026-12-09): 5 marked 19, all the proof retold in the gap sentence; 4 also
-# marked openings such as "At Nimbus Logistics I" followed by different facts.
+# A letter sentence sharing this many words in a row with an earlier one tells it again. Read on
+# 90 drafts (2026-12-09): 5 marked 19, all a proof retold in the gap sentence; checked on every
+# sentence it also marked 4 openings such as "At Nimbus Logistics I" followed by different
+# facts, an editor round for nothing, accepted (2026-12-10) to catch repeats anywhere.
 _RETOLD_WORDS = 5
 _SHORT_NAME = 3  # names this short ("Go", "R", "AWS") match case-sensitively: "go live" is no Go
 _END_OF_CLAUSE = (".", ":", "!", "?", ";")
@@ -119,7 +128,7 @@ def check_draft(
         if line.text.strip():
             failures += _check_sentence(line, Place(part), "", context, vocabulary, avoided)
     failures += _job_sentence_limit(draft, context)
-    failures += _gap_retells(draft)
+    failures += _retells(draft)
     failures += _form(draft, context, style)
     return failures
 
@@ -178,7 +187,40 @@ def _check_sentence(
         allowed_numbers |= _numbers_in(" ".join(context.gaps))
     failures += _years_rule(text, topic, items, place, context)
     failures += _shared_rules(text, allowed_numbers, place, vocabulary, avoided)
+    failures += _lack_rules(text, sentence, items, place)
     return failures
+
+
+def _lack_rules(
+    text: str, sentence: Sentence, items: Sequence[Evidence], place: Place
+) -> list[CheckFailure]:
+    """A draft may say what the candidate lacks only in a gap sentence that cites the real
+    experience it bridges to ("I have not used Kubernetes; I deployed our services with
+    Docker"), and never doubts them ("I am not sure", "no demostré"): a lack with nothing next
+    to it, or a doubt, only takes away from the application. Both are truthful and still
+    deleted: the draft is the user's case, and the interview checklist keeps the gaps."""
+    folded = fold(text)
+    if _has_any(folded, DOUBT):
+        return [
+            CheckFailure(
+                "self_doubt",
+                place,
+                "Doubts the candidate's own ability or understanding: say what they did "
+                "instead, citing it, or drop the sentence.",
+            )
+        ]
+    bridged = bool(sentence.gap) and bool(items)
+    if (sentence.gap or _has_any(folded, LACK)) and not bridged:
+        return [
+            CheckFailure(
+                "lack_without_bridge",
+                place,
+                "Says what the candidate lacks without the real experience that bridges it: a "
+                "lack goes only in the one gap sentence, labelled with its gap and citing that "
+                "experience; otherwise drop it.",
+            )
+        ]
+    return []
 
 
 def _years_rule(
@@ -378,31 +420,29 @@ def _job_sentence_limit(draft: DraftContent, context: DraftContext) -> list[Chec
 # --- form ------------------------------------------------------------------------------------
 
 
-def _gap_retells(draft: DraftContent) -> list[CheckFailure]:
-    """A letter's gap sentence must not tell again what an earlier sentence told: with a short
-    CV the closest related experience is often a proof the letter already gave, and a reader
-    notices it told twice. Form, never deleted: the editor points back to it instead."""
+def _retells(draft: DraftContent) -> list[CheckFailure]:
+    """A letter sentence must not tell again what an earlier one told: with a short CV the
+    model repeats a proof (in a gap sentence most of all), and a reader notices it told twice.
+    Form, never deleted: the editor points back to it or says something new."""
     failures: list[CheckFailure] = []
     earlier: list[tuple[Place, Sentence]] = []
     for place, sentence in sentences_of(draft):
         if place.part != "letter":
             continue
-        if sentence.gap:
-            retold = next(
-                ((where, run) for where, told in earlier if (run := _shared_run(told, sentence))),
-                None,
-            )
-            if retold:
-                where, run = retold
-                failures.append(
-                    CheckFailure(
-                        "gap_retells",
-                        place,
-                        f'Tells again what {where} said ("{run}"): point back to it in a few '
-                        'words ("that migration", "ese backend"), or argue the gap with another '
-                        "experience.",
-                    )
+        retold = next(
+            ((where, run) for where, told in earlier if (run := _shared_run(told, sentence))),
+            None,
+        )
+        if retold:
+            where, run = retold
+            failures.append(
+                CheckFailure(
+                    "retells",
+                    place,
+                    f'Tells again what {where} said ("{run}"): point back to it in a few words '
+                    '("that migration", "ese backend"), or say something new.',
                 )
+            )
         earlier.append((place, sentence))
     return failures
 

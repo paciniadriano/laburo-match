@@ -4,6 +4,8 @@ catch, since a false alarm costs an edit round and, at the end, a deleted senten
 from datetime import date
 from typing import Any
 
+import pytest
+
 from src.app.drafting.checks import _mentions, check_draft, language_of
 from src.app.drafting.inputs import draft_context
 from src.db.models import Evidence, Job
@@ -248,9 +250,12 @@ def test_years_of_experience_in_general_add_up_the_cited_jobs():
 
 
 def test_a_name_inside_a_longer_one_the_job_asks_is_not_named():
-    # Found by the drafts eval: the honest "No" was deleted for naming the candidate's React.
+    # Found by the drafts eval: an answer was deleted for naming the candidate's React.
+    keen = _s("I would like to ship a React Native app to both stores.")
+    assert _answer_rules("Have you shipped a React Native app?", keen) == set()
+    # A bare "No" is a lack with no bridge: the answer becomes the user's to write.
     no = _s("No, I have not shipped a React Native app to either store.")
-    assert _answer_rules("Have you shipped a React Native app?", no) == set()
+    assert _answer_rules("Have you shipped a React Native app?", no) == {"lack_without_bridge"}
     # React named on its own as well still counts as named.
     assert _mentions("React and React Native", ["React", "React Native"]) == [
         "React",
@@ -316,7 +321,9 @@ def test_a_gap_sentence_may_write_the_numbers_the_jobs_gaps_carry():
         "en",
         TODAY,
     )
-    gap = _draft(_s("I have not worked with Java 8.", gap="Java"))
+    gap = _draft(
+        _s("I have not worked with Java 8; I built the checkout in React.", "E1", gap="Java")
+    )
     claim = _draft(_s("I worked with Java 8.", "E1"))
 
     assert check_draft(gap, context, WritingStyle()) == []
@@ -410,28 +417,80 @@ def test_the_language_is_told_only_when_the_text_says_it_clearly():
     assert language_of("Construí o checkout e os pagamentos com meu time em Nimbus") == "pt"
 
 
-def test_a_gap_sentence_that_tells_a_proof_again_fails_as_form():
+def test_a_sentence_that_tells_a_proof_again_fails_as_form():
     proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
     retold = _s(
         "I have not used Kubernetes; I built the checkout used by 10,000 merchants.",
         "E1",
         gap="Kubernetes",
     )
+    again = _s("I built the checkout used by 10,000 merchants.", "E1")  # not a gap sentence
 
     [failure] = [f for f in check_draft(_draft(proof, retold), CONTEXT, WritingStyle())]
 
-    assert failure.rule == "gap_retells" and not failure.truthfulness  # never deleted
+    assert failure.rule == "retells" and not failure.truthfulness  # never deleted
     assert str(failure.place) == "letter paragraph 1, sentence 2"
     assert '"i built the checkout used"' in failure.problem
     assert "letter paragraph 1, sentence 1" in failure.problem
+    assert "retells" in _rules(_draft(proof, again))  # anywhere in the letter
 
 
-def test_pointing_back_a_shared_opening_or_a_repeat_outside_the_gap_pass():
+def test_pointing_back_or_a_shared_opening_pass():
     proof = _s("At Nimbus I built the checkout used by 10,000 merchants in React.", "E1")
     back = _s("I have not used Kubernetes; that checkout ran on Docker.", "E1", gap="Kubernetes")
     opening = _s("At Nimbus I built the checkout in React.", "E1")  # 4 shared words, then facts
-    again = _s("I built the checkout used by 10,000 merchants.", "E1")  # not a gap sentence
 
-    assert "gap_retells" not in _rules(_draft(proof, back))
-    assert "gap_retells" not in _rules(_draft(opening, back))
-    assert "gap_retells" not in _rules(_draft(proof, again))
+    assert "retells" not in _rules(_draft(proof, back))
+    assert "retells" not in _rules(_draft(opening, back))
+
+
+# --- what the candidate lacks -------------------------------------------------------------------
+
+
+def test_a_lack_is_said_only_in_the_gap_sentence_next_to_the_experience_it_cites():
+    bridged = _s(
+        "I have not used Kubernetes; I shipped the checkout with Docker.", "E1", gap="Kubernetes"
+    )
+    bare = _s("I have not used Kubernetes.", gap="Kubernetes")
+    elsewhere = _s("I have not worked with Go, but I learn fast.")
+    spanish = _s("No he trabajado con Go.")
+
+    assert not _sentence_rules(bridged) & {"lack_without_bridge", "self_doubt"}
+    for sentence in (bare, elsewhere, spanish):
+        [failure] = [
+            f
+            for f in check_draft(_draft(sentence), CONTEXT, WritingStyle())
+            if f.rule == "lack_without_bridge"
+        ]
+        assert failure.truthfulness  # deleted when it remains
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I have not yet demonstrated that I understand the code I ship.",
+        "I am not sure I can lead the migration.",
+        "No estoy seguro de poder liderar la migración.",
+        "No sé si tengo el nivel que buscan.",
+        "Não tenho certeza se atendo ao requisito.",
+    ],
+)
+def test_a_doubt_about_the_candidate_is_never_written_whatever_it_cites(text: str):
+    assert "self_doubt" in _sentence_rules(_s(text, "E1", gap="Kubernetes"))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "No tengo dudas de que vamos a llegar a buen puerto.",
+        "I have no doubt the team will ship it.",
+        "I have not stopped learning since then.",
+        "Nunca dejé de aprender.",
+        "I have never had a production outage on my watch.",
+        "Your product is not yet launched in Brazil.",
+        "No dudo que el equipo va a crecer.",
+        "Make sure the checkout works.",
+    ],
+)
+def test_sentences_that_lack_or_doubt_nothing_pass(text: str):
+    assert not _sentence_rules(_s(text)) & {"lack_without_bridge", "self_doubt"}
