@@ -3,9 +3,11 @@
 from datetime import datetime
 
 from src.app.jobs.candidate import Candidate
+from src.config.data.seniority import RANK, title_levels
 from src.core.job_age import too_old
 from src.core.places import resolve_places
 from src.core.text import has_word
+from src.models.profile import Seniority
 
 
 def _declared_elsewhere(declared: str, country: str) -> bool:
@@ -64,6 +66,16 @@ def excluded_keyword(candidate: Candidate, keywords: tuple[str, ...]) -> bool:
     return has_word(f"{candidate.title}\n{candidate.raw_text}", keywords)
 
 
+def below_seniority(candidate: Candidate, floor: Seniority | None) -> bool:
+    """The title names levels, and every one is below the lowest the user wants: "Junior
+    Developer" under a floor of mid. "Jr/SSr" names mid too, so it stays; a title that names
+    no level always stays."""
+    if floor is None:
+        return False
+    levels = title_levels(candidate.title)
+    return bool(levels) and max(RANK[level] for level in levels) < RANK[floor]
+
+
 def prefilter_reason(
     candidate: Candidate,
     now: datetime,
@@ -72,6 +84,7 @@ def prefilter_reason(
     accepted_modalities: tuple[str, ...] = (),
     excluded_companies: tuple[str, ...] = (),
     excluded_keywords: tuple[str, ...] = (),
+    min_seniority: Seniority | None = None,
 ) -> str | None:
     """Why the job is discarded, or None to keep it.
 
@@ -91,4 +104,6 @@ def prefilter_reason(
         return "excluded_company"
     if excluded_keyword(candidate, excluded_keywords):
         return "excluded_keyword"
+    if below_seniority(candidate, min_seniority):
+        return "below_seniority"
     return None

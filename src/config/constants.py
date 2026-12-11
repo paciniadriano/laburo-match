@@ -113,6 +113,7 @@ PREFILTER_REASON_TEXT = {
     "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
     "excluded_company": "An employer you excluded in your profile.",
     "excluded_keyword": "Mentions a word you excluded in your profile.",
+    "below_seniority": "Its title asks for a lower seniority than the lowest you want.",
     "duplicate": "Another posting of the same opening was kept.",
     AVOIDED_STACK: "Requires a technology you said you do not want to work with.",
 }

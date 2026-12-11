@@ -434,6 +434,27 @@ async def test_employers_and_words_the_user_excluded_are_discarded_before_screen
     assert summary.to_screen == 1
 
 
+async def test_jobs_whose_title_asks_only_for_a_level_below_the_floor_are_discarded(
+    session: AsyncSession, user_id: UUID
+):
+    profile = await session.get_one(Profile, user_id)
+    profile.exclusions = {**profile.exclusions, "min_seniority": "mid"}
+    await session.flush()
+    source = FakeSource(
+        [
+            make_source_job("a", title="Junior Frontend Developer"),
+            make_source_job("b", title="Jr/SSr Frontend Developer"),
+            make_source_job("c", title="Frontend Developer"),
+        ]
+    )
+
+    with clock.freeze(NOW):
+        summary = await search_jobs_tool(session, [source], SETTINGS, user_id)
+
+    assert summary.discarded == {"below_seniority": 1}
+    assert summary.to_screen == 2
+
+
 async def test_after_a_profile_change_the_next_search_judges_again_what_it_brings(
     session: AsyncSession, user_id: UUID
 ):

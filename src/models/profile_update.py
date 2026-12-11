@@ -80,6 +80,7 @@ class ExclusionsChange(BaseModel):
     companies: list[str] | None
     keywords: list[str] | None
     max_job_age_days: int | None
+    min_seniority: Seniority | None
 
 
 class WritingStyleChange(BaseModel):

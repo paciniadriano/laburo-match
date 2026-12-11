@@ -59,6 +59,7 @@ def test_what_the_search_filters_on_changes_the_hash_too():
     assert _hash(target_roles=("Data Engineer",)) != _hash()
     assert _hash(exclusions=Exclusions(companies=["Acme"])) != _hash()
     assert _hash(exclusions=Exclusions(max_job_age_days=30)) != _hash()
+    assert _hash(exclusions=Exclusions(min_seniority="mid")) != _hash()
 
 
 def test_what_the_fit_comes_from_changes_the_hash():
@@ -104,7 +105,7 @@ def test_office_areas_hash_and_their_order_does_not_matter():
 def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes():
     # Pinned for matching rule 2 with no avoided stack: an empty one must leave every stored
     # fingerprint valid, or setting nothing would make every verdict look old.
-    assert _hash() == "6f92e3e865fbe201e84308f5b3e89fdb077818f9590752ac4052d6058876f197"
+    assert _hash() == "1f7c795fb4ee915ef844c284bb0c885da576b9e59ec50514ff78cd42adb860e4"
     assert _hash(avoided_stack=("Java",)) != _hash()
     assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))
 

@@ -8,6 +8,7 @@ from src.app.jobs.candidate import Candidate
 from src.app.search.prefilter import prefilter_reason
 from src.app.search.relevance import rank
 from src.core.text import fold
+from src.models.profile import Seniority
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ def select_for_screening(
     accepted_modalities: tuple[str, ...] = (),
     excluded_companies: tuple[str, ...] = (),
     excluded_keywords: tuple[str, ...] = (),
+    min_seniority: Seniority | None = None,
 ) -> Selection:
     """Filter first, cap after: a discarded job never takes a place under the cap."""
     kept: list[Candidate] = []
@@ -75,6 +77,7 @@ def select_for_screening(
             accepted_modalities,
             excluded_companies,
             excluded_keywords,
+            min_seniority,
         )
         if reason:
             discarded.append((candidate, reason))

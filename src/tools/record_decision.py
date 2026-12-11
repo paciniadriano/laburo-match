@@ -18,7 +18,9 @@ _HINTS: dict[DecisionStatus, str] = {
     "saved": "Tell the user the job is saved.",
     "discarded": (
         "Tell the user the job is discarded. If their reason is the company itself, offer to "
-        "exclude that company from future searches with update_profile."
+        "exclude that company from future searches with update_profile; if it is the job's "
+        "level (too junior for them), offer to leave out jobs whose title asks for a lower "
+        "level the same way."
     ),
     "applied": "Tell the user the job is recorded as applied.",
 }

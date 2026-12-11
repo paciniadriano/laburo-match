@@ -67,6 +67,7 @@ async def search_jobs_tool(
         accepted_modalities=tuple(constraints.accepted_modalities or ()),
         excluded_companies=tuple(exclusions.companies or ()),
         excluded_keywords=tuple(exclusions.keywords or ()),
+        min_seniority=exclusions.min_seniority,
     )
 
     # 4. Save the run, take over the unfinished rows it now carries, and report.
