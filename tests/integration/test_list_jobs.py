@@ -1,14 +1,16 @@
 """`list_jobs` after real screening: what the user can look at, what was left out, and why."""
 
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.app.profile.store import load_judging_profile
+from src.app.screening.screening_hash import screening_hash
 from src.config.settings import Settings
 from src.core import clock
-from src.db.models import Job, Profile, RunJob, User
+from src.db.models import Job, Profile, RunJob, SearchRun, User
 from src.llm import use_backend
 from src.tools.list_jobs import list_jobs_tool
 from src.tools.screen_batch import screen_batch_tool
@@ -90,20 +92,58 @@ async def test_what_the_prefilter_left_out_is_listed_apart_with_its_reason(
     ]
 
 
-async def test_verdicts_from_an_older_profile_are_hidden_until_a_search_judges_them_again(
-    committed_sessions: Sessions,
-):
-    user_id, _ = await _screened_run(committed_sessions, 2)
-    async with committed_sessions() as session:
+async def _change_profile(sessions: Sessions, user_id: UUID) -> None:
+    async with sessions() as session:
         profile = await session.get_one(Profile, user_id)
         profile.constraints = {**profile.constraints, "work_authorizations": ["AR", "EU"]}
         await session.commit()
 
+
+async def test_verdicts_from_an_older_profile_are_hidden_and_the_hint_offers_a_search(
+    committed_sessions: Sessions,
+):
+    user_id, _ = await _screened_run(committed_sessions, 2)
+    await _change_profile(committed_sessions, user_id)
+
     listed = await _list(committed_sessions, user_id)
 
     assert (listed.total, listed.items) == (0, [])
-    assert "2 jobs were judged with your previous profile" in listed.next_step_hint
-    assert "the next search judges again the ones it still finds" in listed.next_step_hint
+    assert "profile changed after their last search" in listed.next_step_hint
+
+
+async def test_after_a_search_with_the_current_profile_old_verdicts_it_did_not_bring_go_unsaid(
+    committed_sessions: Sessions,
+):
+    # Found in the demo: 57 verdicts of dropped roles, closed and pasted jobs were announced as
+    # "judged with your previous profile" after every search, since no search brings them back.
+    user_id, _ = await _screened_run(committed_sessions, 2)
+    await _change_profile(committed_sessions, user_id)
+    async with committed_sessions() as session:
+        current = screening_hash(await load_judging_profile(session, user_id))
+        job_id = await session.scalar(select(Job.id).where(Job.external_id == "job-0"))
+        later = SearchRun(
+            id=uuid4(), user_id=user_id, kind="search", expires_at=NOW + timedelta(hours=24)
+        )
+        session.add(later)
+        await session.flush()
+        session.add(
+            RunJob(
+                run_id=later.id,
+                job_id=job_id,
+                user_id=user_id,
+                position=1,
+                status="done",
+                prefilter_reason="excluded_keyword",
+                screened_at=NOW,
+                screening_hash=current,
+            )
+        )
+        await session.commit()
+
+    listed = await _list(committed_sessions, user_id)
+
+    assert listed.total == 0  # job-1 still carries the old verdict, and stays hidden
+    assert "profile changed" not in listed.next_step_hint
 
 
 async def test_a_page_never_exceeds_the_limit_the_host_can_take(committed_sessions: Sessions):

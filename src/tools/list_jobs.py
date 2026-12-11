@@ -1,9 +1,10 @@
 """`list_jobs`: one page of the jobs the user already has a verdict for, or decided on.
 
 Read it as the steps of the tool. It never re-screens: in `to_review` and `filtered` a verdict
-computed with another profile is left out and counted, and the next search judges again what
-it still brings; the decision lists show it with a badge. It only confirms with their source
-the jobs that must be confirmed to be shown (Get on Board, daily).
+computed with another profile is left out, the hint says when the profile changed after the
+last search, and the next search judges again what it still brings; the decision lists show it
+with a badge. It only confirms with their source the jobs that must be confirmed to be shown
+(Get on Board, daily).
 """
 
 from uuid import UUID
@@ -69,7 +70,7 @@ async def list_jobs_tool(
 
     # 4. Say whether there is more, and what the host should do with it.
     has_more = offset + len(page.items) < page.total
-    hint = _hint(status, has_more, offset + len(page.items), page.older_profile, page.new_total)
+    hint = _hint(status, has_more, offset + len(page.items), page.profile_changed, page.new_total)
     return ListJobsResult(
         status=status,
         items=page.items,
@@ -114,7 +115,7 @@ _WHAT: dict[ListStatus, str] = {
 
 
 def _hint(
-    status: ListStatus, has_more: bool, next_offset: int, older_profile: int, new_total: int
+    status: ListStatus, has_more: bool, next_offset: int, profile_changed: bool, new_total: int
 ) -> str:
     what = _WHAT[status]
     if new_total:
@@ -125,10 +126,10 @@ def _hint(
         else "This is the last page: there are no more jobs in this list."
     )
     hint = f"{what} {page}"
-    if older_profile:
+    if profile_changed:
         hint += (
-            f" {older_profile} jobs were judged with your previous profile and are not shown; "
-            "the next search judges again the ones it still finds (a job of a role the user "
-            "dropped is not searched any more)."
+            " The user's profile changed after their last search: the jobs judged with the "
+            "previous one are not shown until a search judges them again. Offer to search "
+            "again (search_jobs, then screen_batch)."
         )
     return hint

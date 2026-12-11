@@ -2,9 +2,12 @@
 
 Each job is shown with the user's most recent finished row across all their runs, so a job
 seen in several searches appears once, with its latest judgement. A latest verdict made with
-another profile is left out and only counted: the next search judges again whatever it still
-brings, and what it no longer brings (a role the user dropped) should stop showing. So is a job
-its source no longer lists (see `freshness`), and one past the profile's maximum age.
+another profile is left out: the next search judges again whatever it still brings, and what it
+no longer brings (a role the user dropped, a closed or pasted job) should stop showing. So the
+page says only whether the profile changed after the user's last search, never how many
+verdicts it hides: most of them may never come back, and a count would never go down. A job
+its source no longer lists (see `freshness`) is left out too, and so is one past the profile's
+maximum age.
 
 A job the user decided on (saved, discarded, applied) leaves these lists for its decision's own
 list (`list_decided_jobs`), which keeps it whatever its age or the profile it was judged with:
@@ -42,7 +45,9 @@ class JudgedPage:
     items: list[JobCard]
     total: int  # in this status, all pages
     new_total: int  # cards marked new, all pages
-    older_profile: int  # left out: judged with another profile
+    # The profile changed after the user's last search: what it judged is hidden until a
+    # search judges it again.
+    profile_changed: bool
     no_longer_listed: int  # left out: their source has not confirmed them recently enough
 
 
@@ -73,11 +78,7 @@ async def list_judged_jobs(
         .join(Job, Job.id == row.job_id)
         .where(in_status, row.screening_hash == current_hash)
     )
-    older_profile = await session.scalar(
-        select(func.count())
-        .select_from(latest)
-        .where(in_status, latest.c.screening_hash != current_hash)
-    )
+    last_search = await _last_search_hash(session, user_id)
     # Ordered in Python: title relevance (the last tiebreak) is not something SQL can compute.
     # A user has at most a few hundred judged jobs, so reading them all to sort one page is cheap.
     judged = [
@@ -97,7 +98,11 @@ async def list_judged_jobs(
     page = ordered[offset : offset + limit]
     items = [job_card(run_job, job, new=job.id in new_ids) for run_job, job in page]
     return JudgedPage(
-        items, len(ordered), len(new_ids), older_profile or 0, len(judged) - len(listed)
+        items,
+        len(ordered),
+        len(new_ids),
+        last_search is not None and last_search != current_hash,
+        len(judged) - len(listed),
     )
 
 
@@ -134,7 +139,7 @@ async def list_decided_jobs(
         _decided_card(job, run_job, status, current_hash, cutoffs or {})
         for job, run_job in rows.all()
     ]
-    return JudgedPage(items, total or 0, 0, 0, 0)
+    return JudgedPage(items, total or 0, 0, False, 0)
 
 
 def _decided_card(
@@ -167,6 +172,18 @@ async def open_verdicts(session: AsyncSession, user_id: UUID, current_hash: str)
         )
     )
     return list(rows)
+
+
+async def _last_search_hash(session: AsyncSession, user_id: UUID) -> str | None:
+    """The profile fingerprint the user's last search judged with (None before any search).
+    Every row of a search records it, discards included, from the moment the search saves it."""
+    return await session.scalar(
+        select(RunJob.screening_hash)
+        .join(SearchRun, SearchRun.id == RunJob.run_id)
+        .where(RunJob.user_id == user_id, SearchRun.kind == "search", RunJob.screening_hash != "")
+        .order_by(SearchRun.created_at.desc())
+        .limit(1)
+    )
 
 
 def _latest_verdicts(user_id: UUID) -> Subquery:
