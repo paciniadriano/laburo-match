@@ -92,6 +92,13 @@ What exists: `langgraph` + `langgraph-checkpoint-postgres` in `pyproject.toml`; 
 ### 6.7 Phase close
 - [ ] Demo in the client and Claude Code (full flow with an approved draft); `system.md` (§9, §11.7, §12, roadmap: tailored `.docx` CV, translated CV, LLM review of the CV's writing) and `CLAUDE.md` decisions in the same commits as the code; PR, CI green; Current phase → 7.
 
+### Carried to phase 7
+- The letter's gap sentence can stay vague and list several requirements ("the closest part to RAG, embeddings, vector databases and model evaluation", one of them met): the style experiment's cohesion criteria.
+- The checklist's interview item repeats a gap's parts next to the requirements that hold them (the argued label and the job's main gaps are deduplicated by exact text only).
+- A letter's proof can turn into a list of technologies ("I have worked with React, Angular, ASP .NET, and Razor, and also used Python, TypeScript, C#, and SQL"): the style experiment's criterion B.
+- The extraction reads remarks as required requirements, which cards then show as missing ("Strong juniors with real Django projects", "Strong Semi Senior profiles will also be considered"): read at the next extraction change.
+- `explain_match` linked "experience in … developer infrastructure" (an industry, nice to have) to the skill CI/CD as met.
+
 ## Definition of done
 Decision → draft (letter, answers, CV suggestions, checklist) → feedback → approved → applied, in the client and in Claude Code. Draft eval gate: 0 unsupported claims. Checkpointer resume proven by a test. `make test` and `make lint` green.
 
