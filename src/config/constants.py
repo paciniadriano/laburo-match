@@ -101,6 +101,11 @@ AVOIDED_STACK = "avoided_stack"
 # Part of the screening fingerprint of a profile with an avoided stack: 2 = the title rule and
 # the matcher that keeps the symbols of names (2026-12-10).
 AVOIDED_STACK_RULE_VERSION = 2
+# Part of every screening fingerprint: bumped when code levels requirements differently, so the
+# next search judges every job again (no LLM call: the levels are code) instead of keeping a
+# band the rules no longer give. 2 = an amount of experience with no subject resolved in code
+# from the jobs behind the posting's links (2026-12-10).
+MATCHING_RULE_VERSION = 2
 PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",

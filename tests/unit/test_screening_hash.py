@@ -102,9 +102,9 @@ def test_office_areas_hash_and_their_order_does_not_matter():
 
 
 def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes():
-    # Pinned: computed before the avoided stack existed; an empty one must leave every stored
+    # Pinned for matching rule 2 with no avoided stack: an empty one must leave every stored
     # fingerprint valid, or setting nothing would make every verdict look old.
-    assert _hash() == "bbd4c245380bfa1a15b2e281fdd94213e7cbcbf3a975efd74d6c0d1bcec4e6ac"
+    assert _hash() == "6f92e3e865fbe201e84308f5b3e89fdb077818f9590752ac4052d6058876f197"
     assert _hash(avoided_stack=("Java",)) != _hash()
     assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))
 
@@ -119,3 +119,12 @@ def test_a_new_avoided_stack_rule_judges_again_only_the_users_who_avoid_somethin
 
     assert _hash() == before[0]
     assert _hash(avoided_stack=("Java",)) != before[1]
+
+
+def test_a_new_matching_rule_judges_every_job_again(monkeypatch: pytest.MonkeyPatch):
+    import src.app.screening.screening_hash as module
+
+    before = _hash()
+    monkeypatch.setattr(module, "MATCHING_RULE_VERSION", 99)
+
+    assert _hash() != before

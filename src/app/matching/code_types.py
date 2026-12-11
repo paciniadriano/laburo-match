@@ -1,19 +1,97 @@
-"""Requirements that code resolves alone, without the LLM: languages, education, soft skills and
-conditions.
+"""Requirements that code resolves alone, without the LLM: languages, education, soft skills,
+conditions and an amount of work experience that names no subject.
 
 Languages and studies are structured on both sides (an ISO code and a CEFR level; a degree
 level and its outcome), so comparing them is arithmetic, not judgement. A CV cannot show a soft
 skill, and a condition (travel, own equipment) is something to accept, not to have: neither is
-scored.
+scored. "5+ years of experience" says nothing the linker can link (it never sees years, and
+there is no subject), so it answered either way from one run to the next; its subject is the
+job itself, so the years are those of the user's jobs that the linker linked `direct` to the
+job's other requirements.
 """
 
 from collections.abc import Sequence
+from datetime import date
 
+from src.app.matching.levels import gap_size
+from src.app.profile.evidence import intervals_of, union_years
+from src.core.text import fold
 from src.db.models import Evidence
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
 
 CODE_TYPES = frozenset({"language", "education", "soft", "condition"})
+# The words an amount of experience is written with when it names no subject, folded (no
+# accents, lowercase), in English, Spanish and Portuguese: "5+ years of professional
+# experience", "0 a 3 años de experiencia", "mínimo 3 anos de experiência". "relevant" and
+# "related" are here because the jobs counted are the ones related to this posting. Any other
+# word ("5 years of Python experience") leaves the requirement to the linker.
+_EXPERIENCE_WORDS = frozenset({"experience", "experiencia"})
+_GENERAL_EXPERIENCE_WORDS = _EXPERIENCE_WORDS | frozenset(
+    {
+        # English
+        *("year", "years", "yr", "yrs", "of", "a", "an", "at", "least", "minimum", "min"),
+        *("more", "than", "over", "up", "to", "plus", "or", "and", "between", "total"),
+        *("overall", "professional", "work", "working", "relevant", "related", "industry"),
+        *("prior", "previous", "proven", "required"),
+        *("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"),
+        # Spanish and Portuguese, folded ("años" -> "anos", "mínimo" -> "minimo")
+        *("ano", "anos", "de", "al", "menos", "mas", "hasta", "entre", "y", "o", "como"),
+        *("minimo", "profesional", "laboral", "relevante", "comprobable", "requerida"),
+        *("previa", "pelo", "ate", "e", "ou", "profissional", "comprovada", "anterior"),
+        *("uno", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"),
+        *("diez", "um", "dois", "quatro", "sete", "oito", "nove", "dez"),
+    }
+)
+
+
+def resolved_in_code(requirement: Requirement) -> bool:
+    """True for a requirement code levels alone, which is never split or linked."""
+    return requirement.type in CODE_TYPES or is_general_experience(requirement)
+
+
+def is_general_experience(requirement: Requirement) -> bool:
+    """An amount of work experience with no subject: "10 years of experience"."""
+    if requirement.type != "experience":
+        return False
+    words = fold(requirement.text).split()
+    return any(word in _EXPERIENCE_WORDS for word in words) and all(
+        word.isdigit() or word in _GENERAL_EXPERIENCE_WORDS for word in words
+    )
+
+
+def relevant_years(jobs: Sequence[Evidence], today: date) -> float:
+    """Years of the given jobs, overlaps counted once."""
+    intervals = [span for job in jobs for span in intervals_of(job, today)]
+    return union_years(intervals) if intervals else 0.0
+
+
+def general_experience_level(
+    requirement: Requirement, relevant_jobs: Sequence[Evidence], today: date
+) -> RequirementLevel:
+    """No minimum ("0 to 3 years", "up to 2 years") asks for nothing, so it is not scored: the
+    upper end is a level, which the seniority badge shows. Otherwise the years of the user's
+    jobs linked to this posting's other requirements: enough -> met, some -> partial, none ->
+    missing (the safe side when nothing else of the posting is linked)."""
+    if not requirement.min_years:
+        return RequirementLevel(level="not_assessable", reason="no_minimum")
+    labels = [job.label for job in relevant_jobs]
+    years = relevant_years(relevant_jobs, today)
+    if not years:
+        return RequirementLevel(level="missing", reason="no_relevant_work")
+    if years >= requirement.min_years:
+        return RequirementLevel(
+            level="met", reason="relevant_years_enough", years=years, evidence=labels
+        )
+    return RequirementLevel(
+        level="partial",
+        reason="relevant_years_short",
+        gap_size=gap_size(years, requirement.min_years),
+        years=years,
+        evidence=labels,
+    )
+
+
 CEFR_ORDER = ("A1", "A2", "B1", "B2", "C1", "C2")
 # A course is not on the scale: it never satisfies a degree requirement.
 EDUCATION_ORDER = ("secondary", "technical", "bachelor", "master", "doctorate")
@@ -28,7 +106,8 @@ def code_level(
     requirement: Requirement, evidence: Sequence[Evidence], experience_years: float
 ) -> RequirementLevel:
     """The level of a requirement of a code-only type. `evidence` is the user's active
-    evidence; `experience_years` their years of paid work, overlaps counted once."""
+    evidence; `experience_years` the years of their jobs linked to this posting's other
+    requirements (`relevant_years`), overlaps counted once."""
     if requirement.type == "language":
         return language_level(requirement, [e for e in evidence if e.kind == "language"])
     if requirement.type == "education":

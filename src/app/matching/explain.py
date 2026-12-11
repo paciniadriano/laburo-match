@@ -51,7 +51,13 @@ REASON_TEXT: dict[str, str] = {
     "education_absent": "No studies of that kind in your profile",
     "education_unfinished": "Your studies of that level are not finished",
     "education_status_unknown": "Whether you finished those studies is not known yet",
-    "equivalent_experience": "Your years of work count as the equivalent experience it accepts",
+    "equivalent_experience": (
+        "Your years in jobs that match this posting count as the equivalent experience it accepts"
+    ),
+    "no_minimum": "It asks for no minimum of years, so it is not scored",
+    "relevant_years_enough": "Enough years in your jobs that match this posting",
+    "relevant_years_short": "Fewer years than asked in your jobs that match this posting",
+    "no_relevant_work": "None of your jobs matches the rest of this posting",
     "soft_skill": "A soft skill: a CV cannot show it, so it is not scored",
     "condition": "A condition of the job (travel, hours...), not scored",
     "not_assessable": "Could not be assessed",
