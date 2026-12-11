@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from src.config.settings import Settings
 from src.core.http import make_http_client
 from src.core.usage import reserve
+from src.db.checkpointer import open_checkpointer
 from src.db.session import make_server_engine, make_session_factory
 from src.prompts.workflow import server_instructions
 from src.routers.context import AppState
@@ -63,10 +64,12 @@ def create_mcp_server(
             active_sources = build_sources(context)
         else:
             http_client, active_sources = None, sources
-        state = AppState(sessions, settings, active_sources)
-        running.append(state)
+        database_url = own_engine.url.render_as_string(hide_password=False)
         try:
-            yield {"app": state}
+            async with open_checkpointer(database_url) as checkpointer:
+                state = AppState(sessions, settings, active_sources, checkpointer)
+                running.append(state)
+                yield {"app": state}
         finally:
             running.clear()
             if http_client is not None:

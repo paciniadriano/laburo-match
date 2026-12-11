@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from src.app.matching.explain import REASON_TEXT, _years, not_stated
-from src.db.models import Job
+from src.app.matching.explain import REASON_TEXT, _years, not_stated, verdict_line
+from src.config.constants import AVOIDED_STACK, PREFILTER_REASON_TEXT
+from src.db.models import Job, RunJob
 from tests.factories import make_facts, make_requirement, make_restriction
 
 LEVEL_CODE = Path(__file__).resolve().parents[2] / "src" / "app" / "matching"
@@ -54,3 +55,21 @@ def test_years_column_says_when_the_cv_shows_no_years():
     assert _years(None, 3, "partial") == "asks for 3 years; your CV does not show how many"
     assert _years(None, 3, "missing") == "asks for 3 years"
     assert _years(None, 0, "missing") == ""
+
+
+def test_a_job_left_out_for_an_avoided_technology_still_says_whether_the_user_fits():
+    """It was judged, unlike a prefilter discard: the verdict line keeps what the user may want
+    to know about a posting they paste on purpose."""
+    row = RunJob(
+        prefilter_reason=AVOIDED_STACK,
+        eligibility="eligible",
+        fit_band="medium",
+        requirements_met=3,
+        requirements_scored=5,
+        gaps=[],
+    )
+
+    line = verdict_line(row, PREFILTER_REASON_TEXT[AVOIDED_STACK])
+
+    assert line.startswith("Left out of your list: Requires a technology you said you do not")
+    assert "You may apply; medium fit." in line

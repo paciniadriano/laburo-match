@@ -10,7 +10,6 @@ from uuid import UUID
 import anyio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.jobs.freshness import unseen_cutoffs
 from src.app.matching.common_gaps import asked_keys
 from src.app.profile.store import load_judging_profile
 from src.app.screening.report import build_screen_result
@@ -72,11 +71,9 @@ async def screen_batch_tool(
     #    gaps no earlier search asked; remember the ones asked now.
     async with sessions() as session:
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
-        target_roles = tuple(run.plan.get("target_roles") or ())  # what this search looked for
-        cutoffs = unseen_cutoffs(sources, now)
         asked = await gaps_asked_before(session, user_id, run.id)
         result = await build_screen_result(
-            session, run.id, target_roles, cutoffs, warnings, asked_before=asked
+            session, run.id, user_id, judged_hash, warnings, asked_before=asked
         )
         await record_asked_gaps(session, run.id, asked_keys(result.common_gaps))
         if result.status == "done":

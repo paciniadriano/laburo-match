@@ -276,3 +276,25 @@ async def test_another_users_preview_is_not_context(
 
     assert PENDING not in _last_input(fake_llm)
     assert "UY" not in _last_input(fake_llm)
+
+
+async def test_a_preview_says_whether_the_profile_will_be_complete_once_confirmed(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    # Found in the demo: the preview always said is_complete=false, which only applying set.
+    fake_llm.script(TASK, make_diff(preferences={"target_roles": ROLES}))
+
+    result = await preview_profile_change_tool(session, user_id, "add React Developer")
+
+    assert (result.is_complete, result.missing_required_fields) == (True, [])
+
+
+async def test_a_preview_that_accepts_office_work_with_no_area_says_what_will_be_missing(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    fake_llm.script(TASK, make_diff(constraints={"accepted_modalities": ["remote", "hybrid"]}))
+
+    result = await preview_profile_change_tool(session, user_id, "hybrid is fine too")
+
+    assert result.status == "preview"
+    assert (result.is_complete, result.missing_required_fields) == (False, ["office_areas"])

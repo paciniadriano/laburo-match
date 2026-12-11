@@ -15,6 +15,7 @@ text, so nothing the posting asks for disappears from the fit.
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from uuid import UUID
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -160,3 +161,18 @@ def _extraction_row(job: Job, extracted: Extracted) -> tuple:
         JobExtraction.content_hash == job.content_hash,
         JobExtraction.chars_read == len(posting_text(job)),
     )
+
+
+async def stored_atom_keys(session: AsyncSession, job_ids: Sequence[UUID]) -> dict[UUID, set[str]]:
+    """The atom keys every stored split of each job holds: what the job asks for, part by part.
+    Any stored version counts, since this only counts jobs and never decides a level."""
+    rows = await session.execute(
+        select(JobExtraction.job_id, JobExtraction.split).where(
+            JobExtraction.job_id.in_(job_ids), JobExtraction.split.is_not(None)
+        )
+    )
+    keys: dict[UUID, set[str]] = {job_id: set() for job_id in job_ids}
+    for job_id, split in rows.all():
+        for group in RequirementSplit.model_validate(split).groups:
+            keys[job_id].update(atom_key(atom) for atom in group.atoms)
+    return keys

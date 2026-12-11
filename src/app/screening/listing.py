@@ -2,9 +2,16 @@
 
 Each job is shown with the user's most recent finished row across all their runs, so a job
 seen in several searches appears once, with its latest judgement. A latest verdict made with
-another profile is left out and only counted: the next search judges again whatever it still
-brings, and what it no longer brings (a role the user dropped) should stop showing. So is a job
-its source no longer lists (see `freshness`), and one past the profile's maximum age.
+another profile is left out: the next search judges again whatever it still brings, and what it
+no longer brings (a role the user dropped, a closed or pasted job) should stop showing. So the
+page says only whether the profile changed after the user's last search, never how many
+verdicts it hides: most of them may never come back, and a count would never go down. A job
+its source no longer lists (see `freshness`) is left out too, and so is one past the profile's
+maximum age.
+
+A job the user decided on (saved, discarded, applied) leaves these lists for its decision's own
+list (`list_decided_jobs`), which keeps it whatever its age or the profile it was judged with:
+the user's own record must not lose a job to either.
 
 A card is `new` when it arrived with the user's latest search that brought new jobs: a search
 that only judged known jobs again (after the user answered questions) must not take the mark
@@ -13,20 +20,24 @@ away from jobs they have not seen yet. Nothing is new on the user's first search
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
+from sqlalchemy.sql import Subquery
 
 from src.app.jobs.freshness import Cutoffs, still_listed
-from src.app.screening.cards import job_card
+from src.app.screening.cards import OLDER_PROFILE_BADGE, job_card, title_only_card
 from src.core.job_age import too_old
 from src.core.job_order import most_useful_first
-from src.db.models import Job, RunJob, SearchRun
+from src.db.models import Decision, Job, RunJob, SearchRun
+from src.models.decisions import DecisionStatus
 from src.models.job_card import JobCard
-from src.models.listing import ListStatus
+
+TriageStatus = Literal["to_review", "filtered"]
 
 
 @dataclass(frozen=True)
@@ -34,14 +45,16 @@ class JudgedPage:
     items: list[JobCard]
     total: int  # in this status, all pages
     new_total: int  # cards marked new, all pages
-    older_profile: int  # left out: judged with another profile
+    # The profile changed after the user's last search: what it judged is hidden until a
+    # search judges it again.
+    profile_changed: bool
     no_longer_listed: int  # left out: their source has not confirmed them recently enough
 
 
 async def list_judged_jobs(
     session: AsyncSession,
     user_id: UUID,
-    status: ListStatus,
+    status: TriageStatus,
     limit: int,
     offset: int,
     current_hash: str,
@@ -50,31 +63,22 @@ async def list_judged_jobs(
     cutoffs: Cutoffs | None = None,
     max_age_days: int | None = None,
 ) -> JudgedPage:
-    """One page of jobs in `status`, with what was left out and why.
+    """One page of the undecided jobs in `status`, with what was left out and why.
 
-    `all`: most useful first (`core.job_order`). `filtered`: the newest first.
+    `to_review`: most useful first (`core.job_order`). `filtered`: the newest first.
     """
-    latest = (
-        select(RunJob)
-        .ext(distinct_on(RunJob.job_id))
-        .where(RunJob.user_id == user_id, RunJob.status == "done")
-        .order_by(RunJob.job_id, RunJob.screened_at.desc().nulls_last())
-        .subquery()
-    )
+    latest = _latest_verdicts(user_id)
     row = aliased(RunJob, latest)
     left_out = or_(row.prefilter_reason != "", row.eligibility == "not_eligible")
-    in_status = left_out if status == "filtered" else ~left_out
+    decided = select(Decision.job_id).where(Decision.user_id == user_id)
+    in_status = (left_out if status == "filtered" else ~left_out) & row.job_id.not_in(decided)
 
     rows = await session.execute(
         select(row, Job)
         .join(Job, Job.id == row.job_id)
         .where(in_status, row.screening_hash == current_hash)
     )
-    older_profile = await session.scalar(
-        select(func.count())
-        .select_from(latest)
-        .where(in_status, latest.c.screening_hash != current_hash)
-    )
+    last_search = await _last_search_hash(session, user_id)
     # Ordered in Python: title relevance (the last tiebreak) is not something SQL can compute.
     # A user has at most a few hundred judged jobs, so reading them all to sort one page is cheap.
     judged = [
@@ -88,13 +92,108 @@ async def list_judged_jobs(
     ordered = sorted(listed, key=lambda pair: _order(*pair, status, target_roles))
     new_ids = (
         await _newest_batch(session, user_id, [job.id for _, job in ordered])
-        if status == "all"
+        if status == "to_review"
         else set()
     )
     page = ordered[offset : offset + limit]
     items = [job_card(run_job, job, new=job.id in new_ids) for run_job, job in page]
     return JudgedPage(
-        items, len(ordered), len(new_ids), older_profile or 0, len(judged) - len(listed)
+        items,
+        len(ordered),
+        len(new_ids),
+        last_search is not None and last_search != current_hash,
+        len(judged) - len(listed),
+    )
+
+
+async def list_decided_jobs(
+    session: AsyncSession,
+    user_id: UUID,
+    status: DecisionStatus,
+    limit: int,
+    offset: int,
+    current_hash: str,
+    cutoffs: Cutoffs | None = None,
+) -> JudgedPage:
+    """One page of the jobs the user decided on with `status`, the latest decision first.
+
+    No maximum age, and a verdict made with another profile is shown with a badge: this is the
+    user's record of what they did. A job its source no longer lists (or one never judged)
+    shows only what it can: its title, and while listed, its company and link.
+    """
+    latest = _latest_verdicts(user_id)
+    row = aliased(RunJob, latest)
+    mine = (Decision.user_id == user_id) & (Decision.status == status)
+    total = await session.scalar(select(func.count()).select_from(Decision).where(mine))
+    rows = await session.execute(
+        select(Job, row)
+        .select_from(Decision)
+        .join(Job, Job.id == Decision.job_id)
+        .outerjoin(row, row.job_id == Decision.job_id)
+        .where(mine)
+        .order_by(Decision.updated_at.desc(), Decision.job_id)
+        .limit(limit)
+        .offset(offset)
+    )
+    items = [
+        _decided_card(job, run_job, status, current_hash, cutoffs or {})
+        for job, run_job in rows.all()
+    ]
+    return JudgedPage(items, total or 0, 0, False, 0)
+
+
+def _decided_card(
+    job: Job, run_job: RunJob | None, decision: DecisionStatus, current_hash: str, cutoffs: Cutoffs
+) -> JobCard:
+    listed = still_listed(job.source, job.last_seen_at, cutoffs)
+    if run_job is None or not listed:
+        return title_only_card(job, decision, no_longer_listed=not listed)
+    card = job_card(run_job, job)
+    card.decision = decision
+    if run_job.screening_hash != current_hash:
+        card.badges = [OLDER_PROFILE_BADGE, *card.badges]
+    return card
+
+
+async def open_verdicts(session: AsyncSession, user_id: UUID, current_hash: str) -> list[RunJob]:
+    """The user's current verdicts on the jobs they may apply to, without the discarded ones:
+    what a count of "your open jobs" is about. No source is asked, so it never shows a job."""
+    latest = _latest_verdicts(user_id)
+    row = aliased(RunJob, latest)
+    discarded = select(Decision.job_id).where(
+        Decision.user_id == user_id, Decision.status == "discarded"
+    )
+    rows = await session.scalars(
+        select(row).where(
+            row.screening_hash == current_hash,
+            row.prefilter_reason == "",
+            row.eligibility.in_(("eligible", "doubtful")),
+            row.job_id.not_in(discarded),
+        )
+    )
+    return list(rows)
+
+
+async def _last_search_hash(session: AsyncSession, user_id: UUID) -> str | None:
+    """The profile fingerprint the user's last search judged with (None before any search).
+    Every row of a search records it, discards included, from the moment the search saves it."""
+    return await session.scalar(
+        select(RunJob.screening_hash)
+        .join(SearchRun, SearchRun.id == RunJob.run_id)
+        .where(RunJob.user_id == user_id, SearchRun.kind == "search", RunJob.screening_hash != "")
+        .order_by(SearchRun.created_at.desc())
+        .limit(1)
+    )
+
+
+def _latest_verdicts(user_id: UUID) -> Subquery:
+    """The user's most recent finished row for each job, across all their runs."""
+    return (
+        select(RunJob)
+        .ext(distinct_on(RunJob.job_id))
+        .where(RunJob.user_id == user_id, RunJob.status == "done")
+        .order_by(RunJob.job_id, RunJob.screened_at.desc().nulls_last())
+        .subquery()
     )
 
 
@@ -132,9 +231,9 @@ async def _newest_batch(session: AsyncSession, user_id: UUID, job_ids: list[UUID
 
 
 def _order(
-    run_job: RunJob, job: Job, status: ListStatus, target_roles: tuple[str, ...]
+    run_job: RunJob, job: Job, status: TriageStatus, target_roles: tuple[str, ...]
 ) -> tuple[tuple[int, int, float, int], str, str]:
-    """`filtered`: the newest first. `all`: as `core.job_order` says."""
+    """`filtered`: the newest first. `to_review`: as `core.job_order` says."""
     if status == "filtered":
         newest = -(job.posted_at.timestamp() if job.posted_at else 0.0)
         return (0, 0, newest, 0), job.title, str(job.id)

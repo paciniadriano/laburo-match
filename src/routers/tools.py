@@ -12,6 +12,8 @@ from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
 from src.models.build_profile import BuildProfileResult
+from src.models.decisions import DecisionStatus, RecordDecisionResult
+from src.models.drafting import DraftApplicationResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
 from src.models.posting_qa import AskPostingResult
@@ -25,8 +27,10 @@ from src.routers.error_mapping import maps_domain_errors
 from src.tools.analyze_posting import analyze_posting_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
+from src.tools.draft_application import draft_application_tool
 from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
+from src.tools.record_decision import record_decision_tool
 from src.tools.screen_batch import screen_batch_tool
 from src.tools.search_jobs import search_jobs_tool
 from src.tools.update_profile import update_profile_tool
@@ -70,7 +74,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         and call again once they say it is uploaded. With a CV it returns what the CV shows
         (experience, skills, education, languages), the profile as it is saved now (`saved`)
         and the questions to ask, all at once. Use it too when the user asks what their profile
-        holds. It saves nothing: answers go through update_profile. Set
+        holds, or how to improve their CV: `cv_review` lists changes to their base CV that
+        their open jobs reward. It saves nothing: answers go through update_profile. Set
         `new_upload_link=true` only when the user wants to replace their CV.
         """
         state = app_state(ctx)
@@ -162,14 +167,15 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def list_jobs(
-        ctx: Context, status: ListStatus = "all", limit: int = 10, offset: int = 0
+        ctx: Context, status: ListStatus = "to_review", limit: int = 10, offset: int = 0
     ) -> ListJobsResult:
-        """Show the user's judged jobs as cards: the one place jobs are shown.
+        """Show the user's jobs as cards: the one place jobs are shown.
 
-        `status="all"` lists the jobs the user may apply to, the most useful first, with
-        `new=true` on those their latest search brought; `"filtered"` lists what was left out,
-        each with the reason, so the user can check it. Pages of `limit` cards (at most 50):
-        pass `offset` from the hint for the next one. Read-only.
+        `status="to_review"` lists the jobs the user may apply to and has not decided on, the
+        most useful first, with `new=true` on those their latest search brought; `"filtered"`
+        lists what was left out, each with the reason, so the user can check it; `"saved"`,
+        `"applied"` and `"discarded"` list the user's own decisions, the latest first. Pages
+        of `limit` cards (at most 50): pass `offset` from the hint for the next one. Read-only.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
@@ -238,6 +244,70 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         user_id = await current_user_id(state)
         return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+
+    @tool(
+        name="record_decision",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,  # recording again restores any earlier decision
+            idempotentHint=True,  # the same decision twice leaves the same record
+            openWorldHint=False,
+        ),
+    )
+    async def record_decision(
+        ctx: Context,
+        job_id: str,
+        status: DecisionStatus,
+        reason: str = "",
+        eligibility_wrong: bool = False,
+    ) -> RecordDecisionResult:
+        """Record what the user did with a job: 'saved' (interested), 'discarded' (not
+        interested) or 'applied' (they sent their application).
+
+        Call it when the user says so about a card ("save the 3", "discard the Acme one",
+        "I applied to that one"). Pass the job_id from the card, never its position. `reason`
+        is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
+        only when the user says the verdict on whether they can apply is wrong. Recording
+        again replaces the earlier decision about the same job.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return await record_decision_tool(
+                session, user_id, job_id, status, reason, eligibility_wrong
+            )
+
+    @tool(
+        name="draft_application",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,  # stores the draft
+            destructiveHint=False,  # changes replace the draft the user asked to change
+            idempotentHint=False,  # each round of changes writes a new version
+            openWorldHint=True,  # may confirm with Get on Board that the job is still listed
+        ),
+    )
+    async def draft_application(
+        ctx: Context, job_id: str, feedback: str = ""
+    ) -> DraftApplicationResult:
+        """Write the application for a job the user saved: a cover letter, answers to the
+        questions the posting asks, and suggestions for their CV, all from their own profile.
+
+        Call it when the user asks to prepare or write the application for a saved job. Pass
+        the job_id from the card, never its position; save the job first with record_decision
+        if it is not saved. With status 'in_progress', call again with the same job_id. To
+        change a finished draft, pass the user's requests in `feedback`, in their words.
+        Calling again without feedback returns the stored draft.
+        """
+        state = app_state(ctx)
+        user_id = await current_user_id(state)
+        return await draft_application_tool(
+            state.sessions,
+            state.sources,
+            state.settings,
+            state.checkpointer,
+            user_id,
+            job_id,
+            feedback,
+        )
 
     @tool(
         name="get_workflow_instructions",

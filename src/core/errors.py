@@ -77,6 +77,28 @@ class JobNoLongerListedError(DomainError):
         )
 
 
+class ApprovalRequiredError(DomainError):
+    error_code = "APPROVAL_REQUIRED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "A draft is written only for a job the user chose: save it with record_decision "
+            "first (status 'saved'), once the user says they want to apply."
+        )
+
+
+class DraftFailedError(DomainError):
+    error_code = "DRAFT_FAILED"
+
+    def __init__(self, kept_previous: bool) -> None:
+        previous = (
+            " The previous draft is kept; the changes were not applied." if kept_previous else ""
+        )
+        super().__init__(
+            f"The draft could not be written right now.{previous} Try again in a moment."
+        )
+
+
 class JobNotJudgedError(DomainError):
     error_code = "JOB_NOT_JUDGED"
 

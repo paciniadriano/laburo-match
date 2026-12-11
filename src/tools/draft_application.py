@@ -1,0 +1,150 @@
+"""`draft_application`: a cover letter, answers to the posting's questions and CV suggestions
+for a job the user chose, written from their evidence and checked sentence by sentence.
+
+Read it as the steps of the tool. One call at a time works on a draft (the lease); a call that
+runs out of time returns `in_progress` and the next one resumes from the checkpoint. It manages
+its own sessions, so none stays open while the model answers.
+"""
+
+from datetime import timedelta
+from typing import Any
+from uuid import UUID
+
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from src.app.decisions.store import get_decision
+from src.app.drafting.checklist import application_checklist
+from src.app.drafting.lease import draft_lease
+from src.app.drafting.load import load_draft_inputs
+from src.app.drafting.result import additions_of, draft_result, in_progress_result
+from src.app.drafting.run import run_version, thread_id
+from src.app.drafting.store import (
+    ensure_draft,
+    read_draft,
+    save_failed,
+    save_finished,
+    start_new_version,
+)
+from src.app.jobs.showing import job_to_show
+from src.app.profile.store import load_judging_profile
+from src.app.screening.refresh import judge_with_current_profile
+from src.app.search.plan import source_query
+from src.config.constants import (
+    DRAFT_CALL_SECONDS,
+    DRAFT_FEEDBACK_MAX_CHARS,
+    DRAFT_STEP_EXPECTED_SECONDS,
+)
+from src.config.settings import Settings
+from src.core import clock
+from src.core.errors import ApprovalRequiredError, DraftFailedError
+from src.models.drafting import DraftApplicationResult, DraftContent
+from src.sources.base import JobSource
+
+_DONE_HINT = (
+    "Show the user the letter, the answers, the CV suggestions and the checklist as written. "
+    "An addition (kind 'add') is theirs to write in their CV from their own words in `told`. "
+    "Text in [brackets] is theirs to fill in: the draft never states pay, work authorization or "
+    "where they live. Ask whether they want changes (call again with them in `feedback`) or "
+    "whether it is ready. When they say they applied, call record_decision with status 'applied'."
+)
+_IN_PROGRESS_HINT = (
+    "The draft is still being written. Tell the user it takes a few more seconds and call "
+    "draft_application again with the same job_id."
+)
+_FEEDBACK_LATER = (
+    " The user's changes were not applied: the draft before them was still being written. "
+    "Once it is done, call again with them in `feedback`."
+)
+
+
+async def draft_application_tool(
+    sessions: async_sessionmaker[AsyncSession],
+    sources: list[JobSource],
+    settings: Settings,
+    checkpointer: AsyncPostgresSaver,
+    user_id: UUID,
+    job_id: str,
+    feedback: str = "",
+) -> DraftApplicationResult:
+    now = clock.now()
+    feedback = feedback.strip()[:DRAFT_FEEDBACK_MAX_CHARS]
+
+    # 1. A job the user chose (saved or applied), still listed by its source.
+    async with sessions() as session:
+        judging = await load_judging_profile(session, user_id)
+        query = source_query(judging.target_roles, judging.constraints)
+        job = await job_to_show(session, sources, query, user_id, job_id, now)
+        decision = await get_decision(session, user_id, job.id)
+        if decision is None or decision.status == "discarded":
+            raise ApprovalRequiredError()
+        draft = await ensure_draft(session, user_id, job.id, now)
+        await session.commit()
+
+    # 2. A finished draft and no changes asked: the stored one, with no model call.
+    if draft.status == "done" and not feedback:
+        return draft_result(job, draft.content, _DONE_HINT)
+
+    # 3. One call at a time per draft: a held one is being written right now.
+    async with draft_lease(sessions, draft.id, now) as held:
+        if not held:
+            return in_progress_result(job, _IN_PROGRESS_HINT)
+
+        # 4. Read the row again under the lease; changes asked of a finished draft start a
+        #    new version from it.
+        async with sessions() as session:
+            draft = await read_draft(session, draft.id)
+            if draft.status == "done" and not feedback:
+                return draft_result(job, draft.content, _DONE_HINT)
+            new_round = draft.status == "done"
+            if new_round:
+                await start_new_version(session, draft, now)
+            await session.commit()
+        later = _FEEDBACK_LATER if feedback and not new_round else ""
+        start: dict[str, Any] = {
+            "previous": draft.content.get("content"),
+            "feedback": feedback if new_round else "",
+        }
+
+        # 5. The verdict made with today's profile (the job is judged again if the profile
+        #    changed), and what the draft is written from.
+        judgement = await judge_with_current_profile(sessions, settings, user_id, job_id, now)
+        async with sessions() as session:
+            inputs = await load_draft_inputs(
+                session, user_id, judgement.job, judgement.judging.evidence, now.date()
+            )
+            await session.commit()
+
+        # 6. Write, or resume, while a whole step fits in this call's time.
+        last_start = now + timedelta(seconds=DRAFT_CALL_SECONDS - DRAFT_STEP_EXPECTED_SECONDS)
+        thread = thread_id(draft.id, draft.version)
+        try:
+            output = await run_version(
+                checkpointer,
+                thread,
+                start,
+                inputs.context,
+                inputs.style,
+                lambda: clock.now() <= last_start,
+            )
+        except Exception as error:
+            async with sessions() as session:
+                kept = await save_failed(session, await read_draft(session, draft.id), now)
+                await session.commit()
+            raise DraftFailedError(kept_previous=kept) from error
+        if output is None:
+            return in_progress_result(job, _IN_PROGRESS_HINT + later)
+
+        # 7. Add the CV additions code found and what to do before sending it, keep the
+        #    finished draft and show it.
+        output["additions"] = additions_of(inputs.context)
+        output["checklist"] = application_checklist(
+            judgement.job,
+            judgement.row,
+            inputs.apply_email,
+            DraftContent.model_validate(output["content"]),
+        )
+        async with sessions() as session:
+            await save_finished(session, await read_draft(session, draft.id), output, now)
+            await session.commit()
+        return draft_result(job, output, _DONE_HINT + later)

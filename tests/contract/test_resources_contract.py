@@ -12,5 +12,5 @@ async def test_the_server_offers_the_resources_of_this_phase():
         fixed = {str(r.uri): r.mimeType for r in await client.list_resources()}
         templates = {t.uriTemplate: t.mimeType for t in await client.list_resource_templates()}
 
-    assert fixed == {"profile://me": "application/json"}
+    assert fixed == {"profile://me": "application/json", "pipeline://me": "application/json"}
     assert templates == {"jobs://{job_id}": "text/markdown"}

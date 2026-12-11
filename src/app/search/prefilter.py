@@ -1,12 +1,13 @@
 """Deterministic filters that discard a job only when it cannot be useful."""
 
-import re
 from datetime import datetime
 
 from src.app.jobs.candidate import Candidate
+from src.config.data.seniority import RANK, title_levels
 from src.core.job_age import too_old
 from src.core.places import resolve_places
-from src.core.text import fold
+from src.core.text import has_word
+from src.models.profile import Seniority
 
 
 def _declared_elsewhere(declared: str, country: str) -> bool:
@@ -53,26 +54,26 @@ def modality_not_accepted(candidate: Candidate, accepted: tuple[str, ...]) -> bo
     )
 
 
-def _has_word(text: str, words: tuple[str, ...]) -> bool:
-    """Any of the words, whole and ignoring case and accents: "crypto" is not "cryptography"."""
-    folded = fold(text)
-    return any(
-        re.search(rf"(?<![a-z0-9]){re.escape(fold(word))}(?![a-z0-9])", folded)
-        for word in words
-        if fold(word)
-    )
-
-
 def excluded_company(candidate: Candidate, companies: tuple[str, ...]) -> bool:
     """The employer is one the user excluded: their name as whole words in the employer's
     ("Acme" excludes "Acme Corp", not "Acmetrics"). No employer named, nothing to compare."""
-    return bool(candidate.company) and _has_word(candidate.company, companies)
+    return bool(candidate.company) and has_word(candidate.company, companies)
 
 
 def excluded_keyword(candidate: Candidate, keywords: tuple[str, ...]) -> bool:
     """A word the user excluded appears in the title or the posting text. The user chose these
     words, so a mention anywhere is enough."""
-    return _has_word(f"{candidate.title}\n{candidate.raw_text}", keywords)
+    return has_word(f"{candidate.title}\n{candidate.raw_text}", keywords)
+
+
+def below_seniority(candidate: Candidate, floor: Seniority | None) -> bool:
+    """The title names levels, and every one is below the lowest the user wants: "Junior
+    Developer" under a floor of mid. "Jr/SSr" names mid too, so it stays; a title that names
+    no level always stays."""
+    if floor is None:
+        return False
+    levels = title_levels(candidate.title)
+    return bool(levels) and max(RANK[level] for level in levels) < RANK[floor]
 
 
 def prefilter_reason(
@@ -83,6 +84,7 @@ def prefilter_reason(
     accepted_modalities: tuple[str, ...] = (),
     excluded_companies: tuple[str, ...] = (),
     excluded_keywords: tuple[str, ...] = (),
+    min_seniority: Seniority | None = None,
 ) -> str | None:
     """Why the job is discarded, or None to keep it.
 
@@ -102,4 +104,6 @@ def prefilter_reason(
         return "excluded_company"
     if excluded_keyword(candidate, excluded_keywords):
         return "excluded_keyword"
+    if below_seniority(candidate, min_seniority):
+        return "below_seniority"
     return None

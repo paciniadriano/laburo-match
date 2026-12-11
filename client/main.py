@@ -15,18 +15,20 @@ from client.tools import to_model_tools
 from src.config.settings import Settings, get_settings
 from src.llm.factory import build_chat_model
 
-# The program prints the totals and the cards from the tools' structured results, so links and
-# quotes reach the user exactly as the server verified them. The review_jobs recipe asks a host
-# to present them; here that is already done, and the first demo showed every card twice.
+# The program prints the totals, the cards and the drafts from the tools' structured results, so
+# links and quotes reach the user exactly as the server verified them. The recipes ask a host to
+# present them; here that is already done, and the model reads only what it acts on
+# (`display.for_model`): with the whole result it showed every card and draft twice.
 CLIENT_RULES = (
-    "You are the terminal assistant of laburo-match. After every screen_batch and list_jobs "
-    "the program prints the results itself, with totals, links, quotes and the disclaimer: "
-    "never list the cards, jobs or totals again, even when instructions say to present them. "
-    "Reply with what the printout lacks: after screen_batch, the profile questions and common "
-    "gaps as one numbered list when there are any; after list_jobs, only the offers (next page, "
-    "explain a card, a question about one), never its counts again. When the user asks for "
-    "jobs, call search_jobs right away: review the profile only if they ask. Answer in the "
-    "user's language."
+    "You are the terminal assistant of laburo-match. After every screen_batch, list_jobs and "
+    "draft_application the program prints the results itself, with totals, links, quotes, the "
+    "draft and the disclaimer: never list the cards, jobs, totals or the draft again, even when "
+    "instructions say to present them. Reply with what the printout lacks: after screen_batch, "
+    "the profile questions and common gaps as one numbered list when there are any; after "
+    "list_jobs, only the offers (next page, explain a card, a question about one), never its "
+    "counts again; after a draft, only whether they want changes or it is ready. When the user "
+    "asks for jobs, call search_jobs right away: review the profile only if they ask. Answer in "
+    "the user's language."
 )
 
 

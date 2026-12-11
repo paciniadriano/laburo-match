@@ -77,6 +77,8 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
                 "explain_match",
                 "ask_posting",
                 "analyze_posting",
+                "record_decision",
+                "draft_application",
                 "get_workflow_instructions",
             }
             assert mcp.initialize_result is not None
@@ -93,7 +95,7 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
     assert answer == "Found 3 jobs you can look at."
     assert model.calls == 5  # search, screen (in progress), screen (done), list, answer
     listing = printed[-1]
-    assert listing.startswith("Jobs (all): 1-3 of 3")
+    assert listing.startswith("Jobs (to review): 1-3 of 3")
     assert listing.count("Apply (") == 3  # every card carries its apply link
     assert any("not checked yet" in line for line in printed)  # a partial round came first
     assert not any("Apply (" in line for line in printed[:-1])  # rounds print no jobs

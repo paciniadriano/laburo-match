@@ -78,6 +78,7 @@ async def screen_one(
                 judging.evidence,
                 judging.seniority,
                 now.date(),
+                judging.avoided_stack,
             )
         await save_verdict(
             session,

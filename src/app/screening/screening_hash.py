@@ -2,7 +2,8 @@
 
 Every `run_jobs` row stores the fingerprint of the profile that judged it: the constraints
 screening compares, the roles and exclusions the search filters and ranks with, and the
-evidence and seniority the fit band and the seniority badge come from. When it differs from
+evidence and seniority the fit band and the seniority badge come from, and the version of the
+rules that level requirements. When it differs from
 today's, the verdict belongs to a profile the user no longer has: the next search judges the
 job again (cheap: the extracted facts, the split and most atom links are cached, and the rules
 are code), and until then `list_jobs` leaves it out. The column keeps its first name,
@@ -14,6 +15,8 @@ import json
 from typing import Any
 
 from src.app.profile.store import JudgingProfile
+from src.config.constants import AVOIDED_STACK_RULE_VERSION, MATCHING_RULE_VERSION
+from src.core.text import fold
 from src.models.profile import Constraints, Exclusions
 
 
@@ -43,5 +46,13 @@ def screening_hash(judging: JudgingProfile) -> str:
         "exclusions": _block(judging.exclusions),
         "seniority": judging.seniority,
         "evidence": judging.evidence_set_hash,
+        "matching_rule": MATCHING_RULE_VERSION,
     }
+    if judging.avoided_stack:  # only when set: every fingerprint stored before it stays valid
+        payload["avoided_stack"] = {
+            "names": sorted(fold(name) for name in judging.avoided_stack),
+            # Bumped when the rule changes, so the jobs of users who avoid something are judged
+            # again by the next search instead of keeping a verdict the rule no longer gives.
+            "rule": AVOIDED_STACK_RULE_VERSION,
+        }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

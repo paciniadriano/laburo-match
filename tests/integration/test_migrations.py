@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, inspect
 from alembic import command
 from src.config.settings import get_settings
 from src.db.base import Base
+from src.db.checkpointer import CHECKPOINTER_TABLES
 from src.db.migrate import alembic_config
 from tests.guards import ensure_test_database
 
@@ -10,7 +11,8 @@ from tests.guards import ensure_test_database
 def _tables(url: str) -> set[str]:
     engine = create_engine(url)
     try:
-        return set(inspect(engine).get_table_names()) - {"alembic_version"}
+        # LangGraph's tables are not Alembic's: startup creates them with `setup()`.
+        return set(inspect(engine).get_table_names()) - {"alembic_version", *CHECKPOINTER_TABLES}
     finally:
         engine.dispose()
 

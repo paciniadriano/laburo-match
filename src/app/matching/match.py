@@ -9,7 +9,13 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 
 from src.app.matching.atom_links import AtomNeed
-from src.app.matching.code_types import CODE_TYPES, code_level
+from src.app.matching.code_types import (
+    code_level,
+    general_experience_level,
+    is_general_experience,
+    relevant_years,
+    resolved_in_code,
+)
 from src.app.matching.levels import atom_level, requirement_level
 from src.app.matching.split import atom_key, requirement_key
 from src.app.profile.evidence import intervals_of, union_years
@@ -34,11 +40,15 @@ def level_requirements(
     skipped it) as missing: both err on the side of a lower fit, never a higher one."""
     active = [item for item in evidence if item.active]
     by_label = {item.label: item for item in evidence}
-    work_years = professional_years(evidence, today)
+    jobs = relevant_jobs(requirements, groups, links, by_label)
+    job_years = relevant_years(jobs, today)
     levels: list[RequirementLevel] = []
     for index, requirement in enumerate(requirements):
-        if requirement.type in CODE_TYPES:
-            levels.append(code_level(requirement, active, work_years))
+        if is_general_experience(requirement):
+            levels.append(general_experience_level(requirement, jobs, today))
+            continue
+        if resolved_in_code(requirement):
+            levels.append(code_level(requirement, active, job_years))
             continue
         group = group_of(index, requirement, groups)
         atoms = [
@@ -55,6 +65,7 @@ def level_requirements(
         parts = {
             "missing": missing_parts(group, atoms),
             "listed_only": listed_only_parts(group, atoms),
+            "cv_shown": cv_shown_parts(group, atoms, by_label),
         }
         levels.append(level.model_copy(update=parts))
     return levels
@@ -88,6 +99,21 @@ def listed_only_parts(group: AtomGroup, atoms: Sequence[RequirementLevel]) -> li
     ]
 
 
+def cv_shown_parts(
+    group: AtomGroup, atoms: Sequence[RequirementLevel], by_label: Mapping[str, Evidence]
+) -> dict[str, list[str]]:
+    """Each atom an item read from the CV shows, with its labels. Per atom, so in "React or
+    Vue" only the one the CV shows is here; a basic item shows nothing."""
+    shown: dict[str, list[str]] = {}
+    for atom, level in zip(group.atoms, atoms, strict=True):
+        if level.reason == "weak_mention":
+            continue
+        labels = [label for label in level.evidence if by_label[label].source == "cv"]
+        if labels:
+            shown[atom] = labels
+    return shown
+
+
 def group_of(index: int, requirement: Requirement, groups: Mapping[str, AtomGroup]) -> AtomGroup:
     """The atoms of one requirement; one atom of its own text when the split lacks it."""
     key = requirement_key(index)
@@ -102,7 +128,7 @@ def atom_needs(
     most demanding one."""
     needs: dict[str, AtomNeed] = {}
     for index, requirement in enumerate(requirements):
-        if requirement.type in CODE_TYPES:
+        if resolved_in_code(requirement):
             continue
         for atom in group_of(index, requirement, groups).atoms:
             key = atom_key(atom)
@@ -115,8 +141,35 @@ def atom_needs(
     return needs
 
 
+def relevant_jobs(
+    requirements: Sequence[Requirement],
+    groups: Mapping[str, AtomGroup],
+    links: Mapping[str, list[EvidenceLink]],
+    by_label: Mapping[str, Evidence],
+) -> list[Evidence]:
+    """The user's active jobs behind the `direct` links of this posting's linked requirements:
+    a job linked itself, or one a linked skill rests on (its `based_on`), since the linker
+    links a requirement to the most specific item, usually a skill ("React", used at E1). A
+    job of another field is behind none, so it never counts toward "5+ years of experience"
+    or "equivalent experience"."""
+    labels: dict[str, None] = {}
+    for index, requirement in enumerate(requirements):
+        if resolved_in_code(requirement):
+            continue
+        for atom in group_of(index, requirement, groups).atoms:
+            for link in links.get(atom_key(atom), []):
+                item = by_label.get(link.evidence_id)
+                if link.relation != "direct" or item is None or not item.active:
+                    continue
+                labels.update(dict.fromkeys([item.label, *(item.based_on or [])]))
+    items = (by_label.get(label) for label in labels)
+    return [
+        item for item in items if item is not None and item.active and item.kind == "experience"
+    ]
+
+
 def professional_years(evidence: Sequence[Evidence], today: date) -> float:
-    """Years of paid work, overlaps counted once: what "or equivalent experience" weighs."""
+    """Years of paid work, overlaps counted once: the user's level when they confirmed none."""
     jobs = [item for item in evidence if item.active and item.kind == "experience"]
     intervals = [span for job in jobs for span in intervals_of(job, today)]
     return union_years(intervals) if intervals else 0.0

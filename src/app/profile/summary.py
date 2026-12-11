@@ -10,12 +10,15 @@ still missing.
 from collections.abc import Sequence
 from datetime import date, timedelta
 
+from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
 from src.db.models import Evidence
 from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    SavedConstraints,
+    SavedProfile,
     SkillLine,
     VagueMention,
 )
@@ -23,6 +26,19 @@ from src.models.cv_profile import CvInferredFields
 
 MAX_TOP_SKILLS = 12
 MAX_VAGUE_MENTIONS = 3
+
+
+def saved_profile(blocks: ProfileBlocks) -> SavedProfile:
+    """The profile as the user confirmed it, the one shape `build_profile` and `profile://me`
+    both show, so the two can never disagree."""
+    return SavedProfile(
+        constraints=SavedConstraints.of(blocks.constraints),
+        preferences=blocks.preferences,
+        exclusions=blocks.exclusions,
+        writing_style=blocks.writing_style,
+    )
+
+
 MAX_ONGOING_QUESTIONS = 3
 MAX_EDUCATION_QUESTIONS = 4
 _STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}

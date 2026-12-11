@@ -9,6 +9,7 @@ from fastmcp.exceptions import ResourceError
 
 from src.core import clock
 from src.resources.job import read_job_resource
+from src.resources.pipeline import read_pipeline_resource
 from src.resources.profile import read_profile_resource
 from src.routers.context import app_state, user_session
 from src.routers.error_mapping import maps_domain_errors
@@ -19,6 +20,11 @@ def register_mcp_resources(mcp: FastMCP) -> None:
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return (await read_profile_resource(session, user_id)).model_dump_json()
+
+    async def pipeline(ctx: Context) -> str:
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            return (await read_pipeline_resource(session, user_id)).model_dump_json()
 
     async def job(job_id: str, ctx: Context) -> str:
         state = app_state(ctx)
@@ -32,6 +38,14 @@ def register_mcp_resources(mcp: FastMCP) -> None:
         description="Your profile as you confirmed it and what your CV shows. No contact data.",
         mime_type="application/json",
     )(maps_domain_errors(profile, raising=ResourceError))
+    mcp.resource(
+        "pipeline://me",
+        name="pipeline",
+        title="My applications",
+        description="How many jobs you saved, applied to and discarded, and the saved and "
+        "applied ones by title, the latest first.",
+        mime_type="application/json",
+    )(maps_domain_errors(pipeline, raising=ResourceError))
     mcp.resource(
         "jobs://{job_id}",
         name="job",

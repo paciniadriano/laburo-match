@@ -53,14 +53,18 @@ async def test_prompt_and_instructions_share_the_same_rules():
 
 async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_change():
     """Questions before any job (their answers change the cards), a stop before applying a
-    change, and one after the jobs are shown."""
+    change, one after the jobs are shown, and one after each draft, so the user approves or
+    changes what they will send."""
     text = await _prompt_text("review_jobs")
 
-    assert text.count("STOP.") == 3
-    questions, preview, jobs = (i for i, _ in enumerate(text) if text.startswith("STOP.", i))
+    assert text.count("STOP.") == 5
+    stops = [i for i, _ in enumerate(text) if text.startswith("STOP.", i)]
+    questions, preview, jobs, draft, changed = stops
     assert text.index("screen_batch") < questions < text.index("update_profile") < preview
     assert preview < text.index("apply=true") < text.index("Call list_jobs") < jobs
     assert jobs < text.index("explain_match")
+    assert jobs < text.index("draft_application") < draft < text.index("`feedback`") < changed
+    assert changed < text.index("record_decision with status 'applied'")
 
 
 async def test_both_workflows_ask_to_spell_out_numbered_answers():
@@ -80,7 +84,7 @@ async def test_the_workflow_tool_returns_exactly_the_prompt():
 
 async def test_no_text_names_a_tool_the_server_does_not_offer():
     """A recipe naming a later phase's tool would send the host into an error."""
-    later = {"record_decision", "draft_application", "delete_my_data"}
+    later = {"delete_my_data"}
     texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
     async with Client(_server()) as client:
         offered = {tool.name for tool in await client.list_tools()}

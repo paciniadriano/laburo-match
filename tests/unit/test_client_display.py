@@ -1,6 +1,7 @@
-"""What the terminal prints: totals after a screening round, cards from list_jobs."""
+"""What the terminal prints: totals after a screening round, cards from list_jobs, drafts."""
 
-from client.display import format_listing, format_screening
+from client.display import PRINTED, for_model, format_draft, format_listing, format_screening
+from src.models.drafting import CvSuggestionOut, DraftAnswerOut, DraftApplicationResult
 from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
 from src.models.screening import ScreenBatchResult
@@ -59,13 +60,13 @@ def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_on
         _card(12),
     ]
     result = ListJobsResult(
-        status="all", items=cards, total=25, new_total=4, offset=10, has_more=True,
+        status="to_review", items=cards, total=25, new_total=4, offset=10, has_more=True,
         next_step_hint="", disclaimer="An estimate, not legal advice.",
     )  # fmt: skip
 
     text = format_listing(result)
 
-    assert text.startswith("Jobs (all): 11-12 of 25, 4 new")
+    assert text.startswith("Jobs (to review): 11-12 of 25, 4 new")
     assert "11. [DOUBTFUL] NEW Role 11 - Acme" in text
     assert '"Remote in LATAM"' in text and "Fit: Medium. Meets 3" in text
     assert "12. [DOUBTFUL] Role 12 - Acme" in text
@@ -84,3 +85,121 @@ def test_a_left_out_job_says_why():
     assert "1. [LEFT OUT] Role 1 - Acme\n    Older than the maximum job age." in format_listing(
         result
     )
+
+
+def test_a_decision_list_shows_the_decision_and_only_the_title_of_a_closed_job():
+    saved = _card(1, decision="applied")
+    closed = JobCard(
+        job_id="2", title="Role 2", source="Get on Board", decision="applied", no_longer_listed=True
+    )
+    result = ListJobsResult(
+        status="applied", items=[saved, closed], total=2, offset=0, has_more=False,
+        next_step_hint="", disclaimer="",
+    )  # fmt: skip
+
+    text = format_listing(result)
+
+    assert "1. [DOUBTFUL] (APPLIED) Role 1 - Acme" in text
+    assert text.endswith(" 2. (APPLIED) Role 2 - no longer listed by Get on Board")
+
+
+def _draft(**changes: object) -> DraftApplicationResult:
+    fields: dict[str, object] = {
+        "job_id": "1", "title": "Frontend Engineer", "company": "Acme", "status": "done",
+        "letter": "Hola equipo de Acme:\n\nTrabajo con React hace seis años.",
+        "answers": [DraftAnswerOut(question="Expected salary?", answer="[To fill in: salary]")],
+        "cv_suggestions": [
+            CvSuggestionOut(kind="add", place="Front-End Developer at Nimbus",
+                            items=["Python", "Kafka"],
+                            told=["I used it for data imports", "Event streams"]),
+            CvSuggestionOut(kind="add", items=["Go"], told=["A CLI side project"]),
+            CvSuggestionOut(kind="term", items=["JavaScript"],
+                            shown_by=["Front-End Developer at Nimbus"]),
+        ],
+        "checklist": ["Apply at https://example.com/1", "Fill in the [To fill in: ...] parts"],
+        "next_step_hint": "",
+    }  # fmt: skip
+    return DraftApplicationResult.model_validate(fields | changes)
+
+
+def test_a_draft_prints_letter_answers_suggestions_and_checklist_as_returned():
+    text = format_draft(_draft())
+
+    assert text.startswith("Draft for Frontend Engineer - Acme\n\nHola equipo de Acme:\n\n")
+    assert "Q: Expected salary?\nA: [To fill in: salary]" in text
+    assert (
+        '- In "Front-End Developer at Nimbus", add Python, Kafka, in your own words: the job '
+        'asks for them. You told me: Python: "I used it for data imports"; Kafka: "Event streams"'
+    ) in text
+    assert (
+        "- Add Go to your CV, in a projects or courses section: the job asks for it and nothing "
+        'in your CV shows where you used it. You told me: Go: "A CLI side project"'
+    ) in text
+    assert (
+        '- Write "JavaScript" in your CV: the job asks for it, and your CV shows it in '
+        '"Front-End Developer at Nimbus" without naming it.'
+    ) in text
+    assert text.endswith("Before sending:\n[ ] Apply at https://example.com/1\n"
+                         "[ ] Fill in the [To fill in: ...] parts")  # fmt: skip
+
+
+def test_a_draft_still_being_written_says_so_in_one_line():
+    assert format_draft(_draft(status="in_progress", letter="")) == (
+        "Draft for Frontend Engineer - Acme: still being written. Ask again to continue."
+    )
+
+
+# --- what the model reads of a printed result ---------------------------------------------------
+
+
+def test_the_model_reads_a_printed_draft_only_as_its_status_and_ids():
+    draft = _draft().model_dump(mode="json")
+
+    seen = for_model("draft_application", draft)
+
+    assert seen == {
+        "printed": PRINTED,
+        "job_id": draft["job_id"],
+        "title": "Frontend Engineer",
+        "company": "Acme",
+        "status": "done",
+        "next_step_hint": draft["next_step_hint"],
+    }  # no letter, answers, CV suggestions, summary or checklist to repeat
+
+
+def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
+    listing = ListJobsResult(
+        status="to_review",
+        items=[_card(1, eligibility="eligible", fit_band="high", new=True, quotes=["Remote"])],
+        total=11,
+        offset=0,
+        has_more=True,
+        next_step_hint="Call list_jobs with offset=10 for the next page.",
+        disclaimer="Eligibility is an estimate.",
+    ).model_dump(mode="json")
+
+    seen = for_model("list_jobs", listing)
+
+    assert seen["cards"] == [
+        {
+            "job_id": "1",
+            "title": "Role 1",
+            "company": "Acme",
+            "new": True,
+            "eligibility": "eligible",
+            "fit_band": "high",
+            "decision": None,
+        }
+    ]
+    assert (seen["printed"], seen["has_more"], seen["next_step_hint"]) == (
+        PRINTED,
+        True,
+        "Call list_jobs with offset=10 for the next page.",
+    )
+    assert "items" not in seen and "disclaimer" not in seen
+
+
+def test_results_the_program_does_not_print_reach_the_model_whole():
+    data = {"job_id": "1", "requirements": ["React"], "next_step_hint": "Explain it."}
+
+    assert for_model("explain_match", data) == data

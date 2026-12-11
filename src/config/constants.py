@@ -9,19 +9,56 @@ PASTED_URL_MAX_CHARS = 2000
 QUESTION_MAX_CHARS = 500
 
 
-# A part the CV does not show becomes a question when at least this many of the user's open jobs
-# ask for it, and at least this share of them; at most this many such questions per review, the
-# most common first. Measured on 2026-12-04: of a search with 87 open jobs, 134 parts were asked
-# by 2 jobs or more and 1 by 5 or more, so a fixed 2 kept asking about what 2 of 87 jobs want.
+# A part the CV does not show becomes a question when at least this share of the user's open jobs
+# (all their current verdicts, not one search's) ask for it, and at least this many; at most this
+# many such questions per review, the most common first. Measured on 2026-12-10 over 20 searches:
+# the parts worth asking (Python, TypeScript, Git, which the user had and the CV did not name)
+# were at 21-23 % of a search; every later question was at 5-11 %, which the user found not
+# worth asking (user decision: 20 %). The share counted over one search failed: later searches
+# bring only new jobs (3 to 27), so 5 % of them was below the floor of 2 jobs.
 COMMON_GAP_MIN_JOBS = 2
-COMMON_GAP_MIN_SHARE = 0.05
+COMMON_GAP_MIN_SHARE = 0.20
 MAX_COMMON_GAPS = 5
+# The general CV review shows at most this many items: a longer list is one nobody acts on.
+MAX_CV_REVIEW_ITEMS = 5
 
 # Posting text is cut here before it reaches the LLM (cost and prompt-injection surface).
 JOB_TEXT_MAX_CHARS = 30_000
 
 # Arbitrary app-wide number for the Postgres advisory lock that serializes container startup.
 MIGRATION_LOCK_KEY = 727_001
+
+# The draft workflow's checkpointer has its own autocommit connections (LangGraph requires
+# them), opened only when a draft runs; counted with DB_POOL_SIZE in Azure's ~50.
+CHECKPOINTER_POOL_SIZE = 2
+
+# A draft_application call starts a model step only while this many seconds of its budget are
+# left for a whole step, so it returns `in_progress` after about DRAFT_CALL_SECONDS (hosts cut
+# at 60 s). A step that started is never cut: a cut one would be paid for again by the next
+# call, forever if it always took longer than the budget. Measured on 2026-12-09 with the base
+# model over 2 drafts: write 4.5–5.8 s, review 2.1–4.1 s, edit 4.7–5.3 s; 8 leaves room for a
+# slower answer and lets a whole draft (~20 s) fit in one call.
+DRAFT_CALL_SECONDS = 25
+DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
+DRAFT_STEP_EXPECTED_SECONDS = 8
+# Longer than any live call (a step that started late, up to its output cap and one retry), so
+# only a dead process loses its lease, and the next call resumes after this long.
+DRAFT_LEASE_SECONDS = 120
+
+# The draft's limits. The guidelines the model reads are filled in from these, and the checks
+# enforce them, so each number lives here only.
+LETTER_MAX_WORDS = 180
+LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
+LETTER_LONG_MAX_WORDS = 250  # when it is "long"
+MAX_CV_SUGGESTIONS = 5
+# Letter sentences that cite no evidence may name what the posting asks for ("your team works
+# in React Native") only this many times: the letter talks about the candidate, not the role.
+MAX_JOB_SENTENCES = 2
+# The user's letters the writer reads as style examples (drafts of jobs they applied to): two
+# show a voice without filling the input with another job's facts.
+MAX_STYLE_EXAMPLES = 2
+# Edits after the first draft when a check fails; the safety net runs after the last one.
+MAX_DRAFT_ITERATIONS = 2
 
 # One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).
 LLM_REQUEST_TIMEOUT_SECONDS = 45
@@ -57,6 +94,18 @@ PASTED_SOURCE = "pasted"
 PASTED_SOURCE_LABEL = "Pasted by you"
 
 # Why the search prefilter left a job out, in words for the host to pass on.
+# The one reason a job gets after it was judged: it requires a technology of the user's avoided
+# stack, which only the split of its requirements can tell. It is stored with the prefilter's
+# reasons, so the job is left out and listed under `filtered` the same way.
+AVOIDED_STACK = "avoided_stack"
+# Part of the screening fingerprint of a profile with an avoided stack: 2 = the title rule and
+# the matcher that keeps the symbols of names (2026-12-10).
+AVOIDED_STACK_RULE_VERSION = 2
+# Part of every screening fingerprint: bumped when code levels requirements differently, so the
+# next search judges every job again (no LLM call: the levels are code) instead of keeping a
+# band the rules no longer give. 2 = an amount of experience with no subject resolved in code
+# from the jobs behind the posting's links (2026-12-10).
+MATCHING_RULE_VERSION = 2
 PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
@@ -64,7 +113,9 @@ PREFILTER_REASON_TEXT = {
     "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
     "excluded_company": "An employer you excluded in your profile.",
     "excluded_keyword": "Mentions a word you excluded in your profile.",
+    "below_seniority": "Its title asks for a lower seniority than the lowest you want.",
     "duplicate": "Another posting of the same opening was kept.",
+    AVOIDED_STACK: "Requires a technology you said you do not want to work with.",
 }
 
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.

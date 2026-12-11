@@ -80,11 +80,12 @@ class ExclusionsChange(BaseModel):
     companies: list[str] | None
     keywords: list[str] | None
     max_job_age_days: int | None
+    min_seniority: Seniority | None
 
 
 class WritingStyleChange(BaseModel):
     tone: Literal["formal", "neutral", "casual"] | None
-    length: Literal["short", "standard"] | None
+    length: Literal["short", "standard", "long"] | None
     phrases_to_avoid: list[str] | None
     signature: str | None
     notes: str | None

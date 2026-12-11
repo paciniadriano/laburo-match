@@ -77,3 +77,19 @@ async def test_a_model_that_never_stops_calling_tools_is_cut_off():
 
     assert answer == STEP_LIMIT_MESSAGE
     assert model.calls == 3
+
+
+async def test_the_model_never_reads_the_letter_the_program_printed():
+    def policy(history: list[BaseMessage]) -> AIMessage:
+        if isinstance(history[-1], ToolMessage):
+            return AIMessage(content="Any changes?")
+        return call("draft_application", "c1", job_id="j1")
+
+    letter = {"job_id": "j1", "title": "Dev", "company": "Acme", "status": "done"}
+    tools = FakeTools(_result({**letter, "letter": "Hola equipo", "next_step_hint": "Show it."}))
+    history: list[BaseMessage] = [SystemMessage("rules")]
+
+    await run_turn(ScriptedChatModel(policy), tools, history, "draft the 2")
+
+    read = str(history[3].content)
+    assert "Hola equipo" not in read and '"job_id": "j1"' in read

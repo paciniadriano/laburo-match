@@ -27,7 +27,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -45,7 +45,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E6"
         ],
         "doubt": "Accepts deep TypeScript (4.7y, detailed) instead of Go, but 'proven ability to pick up Go fast' is not verifiable",
@@ -63,7 +63,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E5",
           "E7"
         ]
@@ -111,7 +111,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E10"
         ],
         "doubt": "PostgreSQL / SQL at Pampa Fintech (live product); 'operating in production' is not written in the CV"
@@ -185,7 +185,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E10"
         ]
       }
@@ -210,7 +210,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E13"
         ],
         "doubt": "Consumed GraphQL APIs (accepted as integration, see p04-r03); 'knows what happens when they fail' not shown"
@@ -225,7 +225,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E11",
           "E20"
         ],
@@ -287,7 +287,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E2"
         ],
         "doubt": "Pampa Fintech: 'onboarding and payments flows' (E2 note); no Stripe or invoicing mentioned",
@@ -316,7 +316,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E14"
         ]
       }
@@ -343,7 +343,7 @@
       "min_years": 4,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -375,7 +375,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E10"
         ],
         "doubt": "the CV shows PostgreSQL in use, not query optimization"
@@ -401,7 +401,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E21",
           "E9"
         ]
@@ -461,7 +461,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E22",
           "E14"
         ]
@@ -487,7 +487,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E9",
           "E16"
         ],
@@ -517,7 +517,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E19",
           "E20"
         ],
@@ -557,7 +557,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E11",
           "E12"
         ]
@@ -583,7 +583,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E27",
           "E11",
           "E12",
@@ -602,7 +602,7 @@
       "min_years": 4,
       "label": {
         "level": "met",
-        "strong": [
+        "direct": [
           "E1",
           "E2",
           "E3",
@@ -641,7 +641,7 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "partial",
-        "strong": [
+        "direct": [
           "E16"
         ]
       }

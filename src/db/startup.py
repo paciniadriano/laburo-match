@@ -1,4 +1,5 @@
-"""Container-start routine: migrations and the GeoNames load under one advisory lock.
+"""Container-start routine: migrations, the GeoNames load and the LangGraph checkpointer's tables
+under one advisory lock.
 
 With several replicas starting at once, exactly one migrates and the others wait. Run it with
 `python -m src.db.startup` (the container entrypoint and `make migrate`).
@@ -11,21 +12,16 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
-from sqlalchemy.engine import make_url
 
 from src.app.geo.load import load_snapshot
 from src.app.geo.snapshot import SNAPSHOT_DIR
 from src.config.constants import MIGRATION_LOCK_KEY
 from src.config.settings import get_settings
 from src.core.logging import configure_logging
+from src.db.checkpointer import psycopg_url, setup_checkpointer
 from src.db.migrate import upgrade_to_head
 
 logger = logging.getLogger(__name__)
-
-
-def psycopg_url(url: str) -> str:
-    """psycopg does not understand SQLAlchemy's `postgresql+psycopg://` driver suffix."""
-    return make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
 
 
 @contextmanager
@@ -62,7 +58,8 @@ def run_startup(url: str, geonames_dir: Path = SNAPSHOT_DIR) -> None:
         # After the migrations, which create `geo_places`; a no-op when the snapshot is unchanged.
         with psycopg.connect(psycopg_url(url)) as connection:
             load_snapshot(connection, geonames_dir)
-        # The LangGraph checkpointer `setup()` joins here in phase 6.
+        setup_checkpointer(url)
+        logger.info("checkpointer tables ready")
 
 
 if __name__ == "__main__":

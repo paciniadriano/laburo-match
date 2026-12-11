@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from src.app.matching.code_types import code_level
+from src.app.matching.code_types import code_level, is_general_experience
 from src.db.models import Evidence
 from tests.factories import make_requirement
 
@@ -134,3 +134,36 @@ def test_soft_skills_and_conditions_are_never_scored():
 def test_a_linked_type_is_not_resolved_here():
     with pytest.raises(ValueError):
         code_level(make_requirement(type="skill"), LANGUAGES, 0)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "5+ years of experience",
+        "0 a 3 años de experiencia",
+        "A minimum of 3 years of relevant experience",
+        "1 to 3 years of related work experience",
+        "More than three years of experience",
+        "Up to 2 years of experience",
+        "Mínimo 3 anos de experiência profissional",
+        "10 years of professional experience",
+    ],
+)
+def test_an_amount_of_experience_with_no_subject_is_general(text: str):
+    assert is_general_experience(make_requirement(text=text, type="experience"))
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("5 years of Python experience", "experience"),
+        ("3+ years of experience with Vue", "experience"),
+        ("4+ years of experience as a full-stack developer", "experience"),
+        ("5 years of full-stack development experience", "experience"),
+        ("2+ years of hands-on experience with", "experience"),
+        ("3 years leading teams", "experience"),
+        ("5+ years of experience", "skill"),
+    ],
+)
+def test_experience_with_a_subject_or_another_type_is_left_to_the_linker(text: str, kind: str):
+    assert not is_general_experience(make_requirement(text=text, type=kind))

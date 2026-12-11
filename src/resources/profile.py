@@ -12,7 +12,6 @@ from src.app.profile import summary
 from src.app.profile.changes import profile_blocks, read_profile
 from src.app.profile.store import active_evidence
 from src.core import clock
-from src.models.build_profile import SavedConstraints, SavedProfile
 from src.models.resources import ProfileResource
 
 
@@ -22,12 +21,7 @@ async def read_profile_resource(session: AsyncSession, user_id: UUID) -> Profile
     today = clock.now().date()
     top_skills, skills_total = summary.skill_lines(rows, today)
     return ProfileResource(
-        saved=SavedProfile(
-            constraints=SavedConstraints.of(blocks.constraints),
-            preferences=blocks.preferences,
-            exclusions=blocks.exclusions,
-        ),
-        writing_style=blocks.writing_style,
+        saved=summary.saved_profile(blocks),
         experiences=summary.experience_lines(rows, today),
         top_skills=top_skills,
         skills_total=skills_total,

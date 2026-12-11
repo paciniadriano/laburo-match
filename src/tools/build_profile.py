@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.profile import summary
 from src.app.profile.build import build_from_cv
 from src.app.profile.changes import profile_blocks, read_profile
+from src.app.profile.cv_review import load_cv_review
 from src.app.profile.store import (
     active_evidence,
     ensure_profile,
@@ -23,7 +24,7 @@ from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import UploadNotConfiguredError
 from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
-from src.models.build_profile import BuildProfileResult, SavedConstraints, SavedProfile
+from src.models.build_profile import BuildProfileResult
 
 UPLOAD_HINT = (
     "Give the user this link to upload their CV as a PDF; it works for {minutes} minutes and "
@@ -41,6 +42,12 @@ COMPLETE_HINT = (
     "whether they want to change anything. If they do, call update_profile with their words, "
     "show its preview, and apply it only after they confirm. Never present the CV as a source "
     "of pending suggestions: what is saved is what they decided."
+)
+
+
+_CV_REVIEW_HINT = (
+    " When the user asks how to improve their CV, or after the profile part, show cv_review: "
+    "changes to their base CV, each with its advice; the words in `told` are theirs."
 )
 
 
@@ -73,6 +80,11 @@ async def build_profile_tool(
     questions = summary.review_questions(
         experiences, languages, education, vague, inferred, missing
     )
+
+    # 5. What to change in the base CV, counted over the open jobs: nothing before a search,
+    #    and nothing while the profile is incomplete, since no verdict is current then.
+    review = [] if missing else await load_cv_review(session, user_id)
+    hint = READY_HINT if missing or questions else COMPLETE_HINT
     return BuildProfileResult(
         status="ready",
         experiences=experiences,
@@ -81,16 +93,13 @@ async def build_profile_tool(
         education=education,
         languages=languages,
         vague_mentions=vague,
-        saved=SavedProfile(
-            constraints=SavedConstraints.of(blocks.constraints),
-            preferences=blocks.preferences,
-            exclusions=blocks.exclusions,
-        ),
+        saved=summary.saved_profile(blocks),
         suggested=open_suggestions(inferred, blocks.constraints, blocks.preferences),
         missing_required_fields=missing,
         questions=questions,
         items_dropped=inferred.dropped_unverified + inferred.dropped_personal,
-        next_step_hint=READY_HINT if missing or questions else COMPLETE_HINT,
+        cv_review=review,
+        next_step_hint=hint + (_CV_REVIEW_HINT if review else ""),
     )
 
 

@@ -14,21 +14,11 @@ Years map to levels by a common industry convention (`LEVEL_FROM_YEARS`), not by
 from collections.abc import Sequence
 from typing import Literal
 
+from src.config.data.seniority import RANK
 from src.models.job_facts import Requirement
 from src.models.profile import Seniority
 
 SeniorityBadge = Literal["under", "fit", "over"]
-
-# Staff and lead are one step: "lead" names a role more than a level above staff, so a staff
-# engineer is not "under" a lead position.
-RANK: dict[Seniority, int] = {
-    "intern": 0,
-    "junior": 1,
-    "mid": 2,
-    "senior": 3,
-    "staff": 4,
-    "lead": 4,
-}
 
 # The fewest years each level starts at, highest first.
 LEVEL_FROM_YEARS: tuple[tuple[float, Seniority], ...] = (

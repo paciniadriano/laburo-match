@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.models.profile import Constraints, Exclusions, Preferences
+from src.models.profile import Constraints, Exclusions, Preferences, WritingStyle
 
 
 class ExperienceLine(BaseModel):
@@ -85,6 +85,31 @@ class SavedProfile(BaseModel):
     constraints: SavedConstraints
     preferences: Preferences
     exclusions: Exclusions
+    writing_style: WritingStyle  # how drafts should read: the user can see and change it
+
+
+class ToldLine(BaseModel):
+    """One thing the user told that their open jobs ask for and the CV does not show."""
+
+    name: str
+    told: str  # the user's own words
+    asked_in: int  # open jobs that ask for it
+    named_in_cv: bool  # the CV names it, but not where it was used
+
+
+class CvReviewItem(BaseModel):
+    """One change to the base CV, counted over the user's open jobs."""
+
+    # told: what the user told, grouped by the CV's job, study or project where they used it;
+    # listed_only: the CV only lists it and many jobs ask a level of it.
+    kind: Literal["told", "listed_only"]
+    # told: the CV's job, study or project to write it in, "" when none (a projects or courses
+    # section can hold it); listed_only: the part.
+    item: str
+    asked_in: int  # open jobs that ask for it; for told, for the most asked of its lines
+    open_jobs: int
+    told: list[ToldLine] = []
+    advice: str  # in English: what to change in the CV and why
 
 
 class BuildProfileResult(BaseModel):
@@ -104,4 +129,6 @@ class BuildProfileResult(BaseModel):
     # Everything to ask, in one message: the review stop never asks item by item.
     questions: list[str] = []
     items_dropped: int = 0  # proposed by the model but not kept (unverifiable or personal)
+    # Changes to the base CV that the user's open jobs reward; empty before any search.
+    cv_review: list[CvReviewItem] = []
     next_step_hint: str

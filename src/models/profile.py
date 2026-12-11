@@ -75,11 +75,13 @@ class Exclusions(BaseModel):
     companies: list[str] | None = None
     keywords: list[str] | None = None
     max_job_age_days: int | None = None
+    # The lowest level they want: a job whose title names only lower levels is left out.
+    min_seniority: Seniority | None = None
 
 
 class WritingStyle(BaseModel):
     tone: Literal["formal", "neutral", "casual"] | None = None
-    length: Literal["short", "standard"] | None = None
+    length: Literal["short", "standard", "long"] | None = None
     phrases_to_avoid: list[str] | None = None
     signature: str | None = None
     notes: str | None = Field(default=None, max_length=500)

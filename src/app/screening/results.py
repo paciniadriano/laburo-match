@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.eligibility.result import EligibilityResult
 from src.app.matching.job_match import JobMatch
-from src.config.constants import MAX_SCREEN_ATTEMPTS
+from src.config.constants import AVOIDED_STACK, MAX_SCREEN_ATTEMPTS
 from src.db.models import RunJob
 
 
@@ -22,8 +22,10 @@ async def save_verdict(
     now: datetime,
 ) -> None:
     """Mark the job `done` with its verdict and, for a job the user may apply to, its fit. A
-    row that is not `processing` is left as it is, so a result can never overwrite one another
-    call already finished."""
+    job that requires a technology the user avoids keeps both and is left out like a prefilter
+    discard (`AVOIDED_STACK`), so it shows under `filtered` with its reason. A row that is not
+    `processing` is left as it is, so a result can never overwrite one another call already
+    finished."""
     await session.execute(
         update(RunJob)
         .where(RunJob.run_id == run_id, RunJob.job_id == job_id, RunJob.status == "processing")
@@ -31,6 +33,7 @@ async def save_verdict(
             status="done",
             claimed_at=None,
             last_error="",
+            prefilter_reason=AVOIDED_STACK if match and match.avoided else "",
             eligibility=result.verdict,
             eligibility_reason=result.reason,
             eligibility_quotes=result.quotes,

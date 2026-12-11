@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from src.app.profile.store import JudgingProfile
 from src.app.screening.screening_hash import screening_hash
 from src.db.models import Evidence
@@ -57,6 +59,7 @@ def test_what_the_search_filters_on_changes_the_hash_too():
     assert _hash(target_roles=("Data Engineer",)) != _hash()
     assert _hash(exclusions=Exclusions(companies=["Acme"])) != _hash()
     assert _hash(exclusions=Exclusions(max_job_age_days=30)) != _hash()
+    assert _hash(exclusions=Exclusions(min_seniority="mid")) != _hash()
 
 
 def test_what_the_fit_comes_from_changes_the_hash():
@@ -97,3 +100,32 @@ def test_office_areas_hash_and_their_order_does_not_matter():
 
     assert first == _hash(constraints=_constraints(office_areas=[lanus, quilmes]))
     assert first != _hash(constraints=_constraints(office_areas=[_area("Quilmes", 20), lanus]))
+
+
+def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes():
+    # Pinned for matching rule 2 with no avoided stack: an empty one must leave every stored
+    # fingerprint valid, or setting nothing would make every verdict look old.
+    assert _hash() == "1f7c795fb4ee915ef844c284bb0c885da576b9e59ec50514ff78cd42adb860e4"
+    assert _hash(avoided_stack=("Java",)) != _hash()
+    assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))
+
+
+def test_a_new_avoided_stack_rule_judges_again_only_the_users_who_avoid_something(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    import src.app.screening.screening_hash as module
+
+    before = (_hash(), _hash(avoided_stack=("Java",)))
+    monkeypatch.setattr(module, "AVOIDED_STACK_RULE_VERSION", 99)
+
+    assert _hash() == before[0]
+    assert _hash(avoided_stack=("Java",)) != before[1]
+
+
+def test_a_new_matching_rule_judges_every_job_again(monkeypatch: pytest.MonkeyPatch):
+    import src.app.screening.screening_hash as module
+
+    before = _hash()
+    monkeypatch.setattr(module, "MATCHING_RULE_VERSION", 99)
+
+    assert _hash() != before

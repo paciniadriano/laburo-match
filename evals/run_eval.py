@@ -67,6 +67,10 @@ async def main(args: argparse.Namespace) -> int:
     path = RESULTS_DIR / f"{args.dataset}-{args.split}-{stamp}.json"
     path.write_text(json.dumps({**extra, **result.payload}, indent=2))
     print(f"\nsaved: {path.relative_to(REPO_ROOT)}")
+    if result.readable:
+        document = path.with_suffix(".md")
+        document.write_text(result.readable)
+        print(f"to read: {document.relative_to(REPO_ROOT)}")
     return 0 if result.passed else 1
 
 

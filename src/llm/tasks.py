@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.llm.prompts import profile_update_parse
+from src.llm.prompts import draft_edit, draft_write, profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
 from src.llm.prompts.job_qa import SYSTEM_PROMPT as JOB_QA_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
@@ -18,6 +18,7 @@ from src.llm.prompts.requirement_linking import SYSTEM_PROMPT as REQUIREMENT_LIN
 from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT_PROMPT
 from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
+from src.models.drafting import DraftContent
 from src.models.job_facts import JobFacts
 from src.models.posting_qa import PostingAnswer
 from src.models.profile_update import ProfileDiff
@@ -95,6 +96,24 @@ JOB_QA = LLMTask(
     max_output_tokens=1500,  # a short answer and up to 3 quotes; the rest is reasoning
 )
 
+# The draft tasks run on request, one job at a time, never inside a screening round. Their caps
+# only stop a runaway answer; the 6.4 measurement with the real model may tighten them.
+DRAFT_WRITE = LLMTask(
+    name="draft_write",
+    system_prompt=draft_write.SYSTEM_PROMPT,
+    output_schema=DraftContent,
+    input_tag="draft",
+    max_output_tokens=6000,
+)
+
+DRAFT_EDIT = LLMTask(
+    name="draft_edit",
+    system_prompt=draft_edit.SYSTEM_PROMPT,
+    output_schema=DraftContent,
+    input_tag="draft",
+    max_output_tokens=6000,
+)
+
 LLM_TASKS: dict[str, LLMTask] = {
     task.name: task
     for task in (
@@ -104,6 +123,8 @@ LLM_TASKS: dict[str, LLMTask] = {
         REQUIREMENT_SPLIT,
         REQUIREMENT_LINKING,
         JOB_QA,
+        DRAFT_WRITE,
+        DRAFT_EDIT,
     )
 }
 

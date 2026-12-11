@@ -61,7 +61,24 @@ READ_A_LINK = (
 
 REVIEW_SUMMARY = (
     "Reviewing: explain_match when the user asks why about a card, ask_posting for a question "
-    f"about one job, and for a posting or a link the user shares, {READ_A_LINK}."
+    "about one job, record_decision when they save, discard or apply to one (list_jobs with "
+    "status='saved', 'applied' or 'discarded' shows them), and for a posting or a link the "
+    f"user shares, {READ_A_LINK}."
+)
+
+DRAFT_SUMMARY = (
+    "Applying: draft_application writes the application for a saved job (letter, answers to "
+    "the posting's questions, CV suggestions, checklist); call it again while it says "
+    "in_progress, show it as returned, and pass the user's changes in `feedback`."
+)
+
+# The draft is checked sentence by sentence: retold in other words, it could say again what
+# the checks removed.
+SHOW_DRAFT = (
+    "Show the letter, the answers, the CV suggestions (an 'add' is theirs to write, from their "
+    "own words in `told`, in the CV's `place`, or in a projects or courses section without "
+    "one; a 'term' is a word to write in the `shown_by` items) and the checklist exactly as "
+    "returned, never reworded"
 )
 
 WORKFLOW_SUMMARY = (
@@ -90,7 +107,9 @@ REVIEW_STEPS = (
     "card: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
     "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
-    "said remaining > 0), explain any card, or answer a question about one.",
+    "said remaining > 0), explain any card, answer a question about one, or save, discard or "
+    "mark as applied any of them, or prepare the application for one. Once per conversation, "
+    "also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
@@ -99,6 +118,28 @@ REVIEW_STEPS = (
     "a letter or an interview.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
+    "- Save, discard or 'I applied': record_decision with that card's job_id, the status and "
+    "their reason in their words, if they gave one. If the reason for a discard is the company "
+    "itself, offer to exclude that company from future searches; if it is the job's level "
+    "(too junior for them), offer to leave out jobs whose title asks for a lower level "
+    "(update_profile: preview, then apply when they confirm).",
+    "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
+    "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
+    "did not say).",
+    "- 'What did I save?' or 'where did I apply?': list_jobs with status='saved' or 'applied'.",
+    "- Prepare the application for a card ('apply to the 2', 'write the letter'): if the job "
+    "is not saved, record_decision with status 'saved' first: asking to apply is their "
+    "choice. Then draft_application with its job_id; while it returns in_progress, tell the "
+    f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
+    "Ask whether they want changes or it is ready. STOP. Wait for the user's answer.",
+    "- Changes to a draft: draft_application with the same job_id and their words in "
+    "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
+    "write in general rather than this job ('less formal', 'never say passionate'), offer once "
+    "to save it as their writing style (update_profile, preview first). STOP.",
+    "- A draft is ready: remind them to send it through the checklist's apply route and to "
+    "tell you once they applied; then record_decision with status 'applied'.",
+    "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
+    "each change with its advice; the words in `told` are theirs.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",

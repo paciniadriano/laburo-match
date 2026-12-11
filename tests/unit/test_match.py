@@ -5,6 +5,7 @@ from src.app.matching.job_match import gap_entries
 from src.app.matching.match import atom_needs, level_requirements, professional_years
 from src.db.models import Evidence
 from src.models.atom_linking import EvidenceLink
+from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
 from src.models.requirement_split import AtomGroup
 from tests.factories import make_requirement
@@ -87,10 +88,19 @@ def test_the_parts_without_evidence_are_what_the_user_can_be_asked_about():
     ]
 
 
-def test_equivalent_experience_weighs_every_paid_job_once():
-    # 2018-12 to today with the overlap counted once: 8 years.
-    assert round(professional_years(EVIDENCE, TODAY)) == 8
-    degree = make_requirement(
+# "Software development" linked to both jobs: the work this posting is about.
+DEVELOPMENT = make_requirement(text="Software development")
+DEVELOPMENT_SPLIT = {"r0": AtomGroup(key="r0", combinator="all", atoms=["Software development"])}
+DIRECT_JOBS = {
+    "softwaredevelopment": [
+        EvidenceLink(evidence_id="E1", relation="direct"),
+        EvidenceLink(evidence_id="E2", relation="direct"),
+    ]
+}
+
+
+def _degree() -> Requirement:
+    return make_requirement(
         text="Bachelor's degree",
         type="education",
         education_level="bachelor",
@@ -98,9 +108,105 @@ def test_equivalent_experience_weighs_every_paid_job_once():
         min_years=6,
     )
 
-    [level] = level_requirements([degree], {}, {}, EVIDENCE, TODAY)
 
-    assert (level.level, level.reason) == ("met", "equivalent_experience")
+def test_equivalent_experience_weighs_the_jobs_linked_to_the_posting_once():
+    # 2018-12 to today with the overlap counted once: 8 years.
+    levels = level_requirements(
+        [DEVELOPMENT, _degree()], DEVELOPMENT_SPLIT, DIRECT_JOBS, EVIDENCE, TODAY
+    )
+
+    assert (levels[1].level, levels[1].reason) == ("met", "equivalent_experience")
+
+
+def test_a_job_the_posting_links_to_nothing_is_not_equivalent_experience():
+    # Eight years of paid work, none of it linked to anything this posting asks.
+    assert round(professional_years(EVIDENCE, TODAY)) == 8
+
+    [level] = level_requirements([_degree()], {}, {}, EVIDENCE, TODAY)
+
+    assert level.level == "missing"
+
+
+def _general(text: str = "5+ years of experience", min_years: float = 5) -> Requirement:
+    return make_requirement(text=text, type="experience", min_years=min_years)
+
+
+def test_years_of_experience_with_no_subject_count_the_jobs_linked_to_the_posting():
+    levels = level_requirements(
+        [DEVELOPMENT, _general()], DEVELOPMENT_SPLIT, DIRECT_JOBS, EVIDENCE, TODAY
+    )
+
+    assert (levels[1].level, levels[1].reason) == ("met", "relevant_years_enough")
+    assert round(levels[1].years or 0) == 8
+    assert levels[1].evidence == ["E1", "E2"]
+
+
+def test_fewer_relevant_years_than_asked_is_partial_and_none_is_missing():
+    only_new = {"softwaredevelopment": [EvidenceLink(evidence_id="E1", relation="direct")]}
+
+    short = level_requirements(
+        [DEVELOPMENT, _general("10 years of experience", 10)],
+        DEVELOPMENT_SPLIT,
+        only_new,
+        EVIDENCE,
+        TODAY,
+    )[1]
+    none = level_requirements([_general()], {}, {}, EVIDENCE, TODAY)[0]
+
+    assert (short.level, short.reason, short.gap_size) == (
+        "partial",
+        "relevant_years_short",
+        "small",
+    )
+    assert (none.level, none.reason) == ("missing", "no_relevant_work")
+
+
+def test_a_linked_skill_brings_the_jobs_it_was_used_at():
+    # React rests on E1 (6 years): the linker links the skill, the years are E1's.
+    react_split = {"r0": AtomGroup(key="r0", combinator="all", atoms=["React"])}
+
+    level = level_requirements(
+        [make_requirement(text="React"), _general()],
+        react_split,
+        {"react": DIRECT_REACT},
+        EVIDENCE,
+        TODAY,
+    )[1]
+
+    assert (level.level, level.evidence) == ("met", ["E1"])
+    assert round(level.years or 0) == 6
+
+
+def test_a_related_job_or_a_skill_used_nowhere_never_counts_as_relevant_work():
+    links = {
+        "softwaredevelopment": [
+            EvidenceLink(evidence_id="E1", relation="related"),
+            EvidenceLink(evidence_id="L1", relation="direct"),
+        ]
+    }
+
+    level = level_requirements(
+        [DEVELOPMENT, _general()], DEVELOPMENT_SPLIT, links, EVIDENCE, TODAY
+    )[1]
+
+    assert level.level == "missing"
+
+
+def test_a_range_from_zero_asks_for_nothing_and_is_not_scored():
+    [level] = level_requirements(
+        [_general("0 a 3 años de experiencia", 0)], {}, {}, EVIDENCE, TODAY
+    )
+
+    assert (level.level, level.reason) == ("not_assessable", "no_minimum")
+
+
+def test_years_of_experience_with_no_subject_are_never_sent_to_the_linker():
+    split = {
+        **DEVELOPMENT_SPLIT,
+        "r1": AtomGroup(key="r1", combinator="all", atoms=["5+ years of experience"]),
+    }
+
+    assert list(atom_needs([DEVELOPMENT, _general()], split)) == ["softwaredevelopment"]
 
 
 def test_the_requirement_qualifier_reaches_the_atoms():
@@ -140,6 +246,35 @@ def test_parts_the_cv_only_lists_at_a_level_asked_are_what_the_user_can_be_asked
 
     assert [level.listed_only for level in levels] == [["HTML", "CSS"], [], []]
     assert levels[0].level == "partial" and levels[0].missing == []
+
+
+def test_parts_an_item_read_from_the_cv_shows_carry_its_labels():
+    """A front-end job read from the CV shows JavaScript; in "Vue or Svelte" only the one
+    linked; a basic item, an item the user told and a related one show nothing."""
+    front_end = _evidence("E7", "experience", source="cv")
+    basic = _evidence("E8", source="user", strength="weak")
+    told = _evidence("E9", source="user")
+    requirements = [
+        make_requirement(text="JavaScript and Docker"),
+        make_requirement(text="Vue or Svelte"),
+        make_requirement(text="Azure"),
+    ]
+    groups = {
+        "r0": AtomGroup(key="r0", combinator="all", atoms=["JavaScript", "Docker"]),
+        "r1": AtomGroup(key="r1", combinator="any", atoms=["Vue", "Svelte"]),
+        "r2": AtomGroup(key="r2", combinator="all", atoms=["Azure"]),
+    }
+    links = {
+        "javascript": [EvidenceLink(evidence_id="E7", relation="direct")],
+        "docker": [EvidenceLink(evidence_id="E8", relation="direct")],
+        "vue": [EvidenceLink(evidence_id="E7", relation="direct")],
+        "svelte": [EvidenceLink(evidence_id="E7", relation="related")],
+        "azure": [EvidenceLink(evidence_id="E9", relation="direct")],
+    }
+
+    levels = level_requirements(requirements, groups, links, [front_end, basic, told], TODAY)
+
+    assert [level.cv_shown for level in levels] == [{"JavaScript": ["E7"]}, {"Vue": ["E7"]}, {}]
 
 
 def test_atom_needs_lists_each_atom_once_with_the_most_years_asked():
