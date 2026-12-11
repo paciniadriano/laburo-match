@@ -188,7 +188,7 @@ def _may_and_fit(row: RunJob) -> str:
         return f"{may}; the posting asks for nothing the fit can be measured against."
     gaps = [Gap.model_validate(gap) for gap in row.gaps]
     summary = fit_summary(row.requirements_met, row.requirements_scored, gaps)
-    return f"{may}; {row.fit_band} fit. {summary}."
+    return f"{may}; {row.fit_band} fit. {summary.rstrip('.')}."  # a requirement may end in "."
 
 
 def _years(counted: float | None, asked: float, level: str) -> str:
