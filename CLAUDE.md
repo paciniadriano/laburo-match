@@ -5,7 +5,7 @@
 
 Capstone project for the Agentic AI Engineering course (MCP server track). The full system specification lives in `specs/system.md`; read it when you need details. This file holds the rules, conventions and decisions that apply to every session. Testing rules live in `.claude/rules/testing.md` and load when working on tests, evals or fixtures.
 
-**Current phase: 6 — Decisions and drafts**
+**Current phase: 7 — Complete evals and observability**
 
 ---
 
