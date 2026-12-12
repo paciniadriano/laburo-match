@@ -44,7 +44,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 
 ### 7.2 Opik tracing
 - [x] `src/core/observability.py`: on only with `OPIK_API_KEY`, else a no-op (the SDK traces by default, so the module turns it off when imported; config in memory, never `~/.opik.config`).
-- [ ] One trace per tool call (a decorator applied in `register_mcp_tools` next to `maps_domain_errors`); metadata: tool, user HMAC, `run_id` / `draft_id` as thread.
+- [x] One trace per tool call (a decorator applied in `register_mcp_tools` next to `maps_domain_errors`); metadata: tool, user HMAC, `run_id` / `draft_id` as thread (the draft tool names its own: its result carries only the job); without PII capture the trace keeps only IDs, numbers and switches, never text or the result; errors keep their code, anything else is masked.
 - [ ] LLM spans only from the LangChain tracer (`llm_callbacks(task)` in `src/llm/openai_backend.py`): model, effort, version hash, tokens, cache.
 - [ ] PII: each `LLM_TASKS` entry declares whether its input is public (extraction and split of source postings); the others send metadata and usage only unless `OBS_CAPTURE_PII=true`.
 - [ ] Day-1 check: spans nest correctly inside `asyncio.gather` (a test with a fake client, then one real run by the user).

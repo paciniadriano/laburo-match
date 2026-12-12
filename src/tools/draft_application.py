@@ -38,6 +38,7 @@ from src.config.constants import (
 from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import ApprovalRequiredError, DraftFailedError
+from src.core.observability import name_trace_thread
 from src.models.drafting import DraftApplicationResult, DraftContent
 from src.sources.base import JobSource
 
@@ -85,6 +86,7 @@ async def draft_application_tool(
             raise ApprovalRequiredError()
         draft = await ensure_draft(session, user_id, job.id, now)
         await session.commit()
+    name_trace_thread(draft.id)  # every call on this draft, in one Opik thread
     # Each time they use the letter, while their profile has no "about me", it is offered.
     has_about = any(item.kind == "about" for item in judging.evidence)
     done_hint = _DONE_HINT + ("" if has_about else _NO_ABOUT_HINT)

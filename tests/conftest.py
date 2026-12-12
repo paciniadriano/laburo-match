@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 
 import pytest
+from opik.api_objects.local_recording import _LocalRecordingHandle
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
@@ -17,6 +18,7 @@ from src.db.migrate import upgrade_to_head
 from src.db.session import make_engine
 from src.llm import use_backend
 from tests.fakes.fake_llm import FakeLLM
+from tests.fakes.opik_recorder import recording_traces
 from tests.guards import ensure_test_database
 
 
@@ -66,6 +68,13 @@ def fake_llm() -> Iterator[FakeLLM]:
     fake = FakeLLM()
     with use_backend(fake):
         yield fake
+
+
+@pytest.fixture
+def opik_traces() -> Iterator[_LocalRecordingHandle]:
+    """Tracing on, with the traces kept in memory and nothing sent (`recording_traces`)."""
+    with recording_traces() as recorded:
+        yield recorded
 
 
 SAMPLES = Path(__file__).resolve().parents[1] / "data" / "samples"

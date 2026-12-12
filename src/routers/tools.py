@@ -11,6 +11,7 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
+from src.core.observability import traced_tool
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
@@ -51,10 +52,13 @@ def _analyze_posting_description() -> str:
 
 def register_mcp_tools(mcp: FastMCP) -> None:
     def tool(**options: Any) -> Callable[[Callable[..., Awaitable[Any]]], Any]:
-        """`mcp.tool` plus the error translation, so no tool can be registered without it."""
+        """`mcp.tool` plus the error translation and the call's trace, so no tool can be
+        registered without them. The trace wraps the translation, so it records the stable
+        error code the host sees."""
 
         def register(function: Callable[..., Awaitable[Any]]) -> Any:
-            return mcp.tool(**options)(maps_domain_errors(function))
+            traced = traced_tool(options["name"], maps_domain_errors(function))
+            return mcp.tool(**options)(traced)
 
         return register
 

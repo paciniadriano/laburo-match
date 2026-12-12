@@ -30,6 +30,16 @@ def current_subject() -> str:
     return LOCAL_SUBJECT
 
 
+def user_hash(subject: str, secret: str) -> str:
+    """How a user appears in traces: an HMAC of their subject, never the subject itself.
+
+    The same user always gets the same hash, so their traces can be followed, while only the
+    server's secret can link it back to an account (a plain hash of an email can be reversed by
+    hashing guesses). The purpose prefix keeps it from ever equalling an upload signature."""
+    digest = hmac.new(secret.encode(), f"trace_user:{subject}".encode(), hashlib.sha256)
+    return digest.hexdigest()[:16]
+
+
 def sign_upload_token(user_id: UUID, secret: str, now: datetime) -> str:
     """A token that lets its holder upload a CV for `user_id` until `now + UPLOAD_LINK_TTL`."""
     expires = int((now + UPLOAD_LINK_TTL).timestamp())
