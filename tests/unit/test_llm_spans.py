@@ -7,7 +7,7 @@ from opik.api_objects.local_recording import _LocalRecordingHandle
 
 from src import llm
 from src.core.errors import LLMOutputError
-from src.core.observability import traced_tool
+from src.core.observability import observed_tool
 from src.core.usage import cost_usd
 from src.llm.backend import Usage
 from tests.factories import make_facts
@@ -25,7 +25,7 @@ async def test_a_model_call_is_a_span_of_its_tool_with_tokens_and_cost_but_no_te
 ):
     fake_llm.script("job_extraction", make_facts())
 
-    await traced_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
+    await observed_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
 
     (trace,) = opik_traces.trace_trees
     (span,) = trace.spans
@@ -45,7 +45,7 @@ async def test_a_retry_stays_one_span_and_counts_both_attempts(
 ):
     fake_llm.script("job_extraction", InvalidOutput(), make_facts())
 
-    await traced_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
+    await observed_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
 
     (span,) = opik_traces.trace_trees[0].spans
     assert span.metadata is not None and span.metadata["attempts"] == 2
@@ -58,7 +58,7 @@ async def test_a_failed_call_keeps_what_it_cost(
     fake_llm.script("job_extraction", InvalidOutput(), InvalidOutput())
 
     with pytest.raises(LLMOutputError):
-        await traced_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
+        await observed_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
 
     (span,) = opik_traces.trace_trees[0].spans
     assert span.error_info is not None and span.error_info["exception_type"] == "LLMOutputError"
@@ -72,7 +72,7 @@ async def test_with_pii_capture_the_span_keeps_what_the_model_read_and_answered(
     fake_llm.script("job_extraction", facts)
 
     with recording_traces(capture_pii=True) as recorded:
-        await traced_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
+        await observed_tool("screen_batch", _extract)(ctx=None, run_id="run-1")
         (span,) = recorded.trace_trees[0].spans
 
     assert span.input == {"text": "Frontend developer at Acme, remote from anywhere"}
@@ -90,8 +90,8 @@ async def test_parallel_calls_of_a_round_all_hang_from_its_trace(
         await asyncio.gather(*(llm.run("job_extraction", f"posting {i}") for i in range(5)))
         return "done"
 
-    await traced_tool("screen_batch", _round)(ctx=None, run_id="run-1")
-    await traced_tool("screen_batch", _round)(ctx=None, run_id="run-1")  # the next round
+    await observed_tool("screen_batch", _round)(ctx=None, run_id="run-1")
+    await observed_tool("screen_batch", _round)(ctx=None, run_id="run-1")  # the next round
 
     first, second = opik_traces.trace_trees
     assert [len(first.spans), len(second.spans)] == [5, 5]

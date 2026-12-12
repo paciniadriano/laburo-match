@@ -10,7 +10,7 @@ from opik.config import OpikConfig
 from pydantic import SecretStr
 
 from src.config.settings import Settings
-from src.core.observability import setup_tracing, tracing_on
+from src.core.observability import setup_observability, tracing_on
 
 SAMPLE = Settings.from_env_file(Path(__file__).parents[2] / ".env.sample")
 
@@ -20,7 +20,7 @@ def _fresh_opik_state(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """The SDK's config and switch are global to the process: leave them as found (off)."""
     monkeypatch.setattr(opik_config, "_SESSION_CACHE_DICT", {})
     yield
-    setup_tracing(SAMPLE)  # no key: off again
+    setup_observability(SAMPLE)  # no key: off again
 
 
 def _with(**fields: object) -> Settings:
@@ -29,7 +29,7 @@ def _with(**fields: object) -> Settings:
 
 def test_tracing_is_off_without_a_key():
     assert tracing_on() is False  # off from import, before any setup
-    assert setup_tracing(_with(opik_api_key=SecretStr(""))) is False
+    assert setup_observability(_with(opik_api_key=SecretStr(""))) is False
     assert tracing_on() is False
 
 
@@ -40,7 +40,7 @@ def test_a_key_turns_it_on_with_the_settings_workspace_and_project():
         opik_workspace="ws",
     )
 
-    assert setup_tracing(settings) is True
+    assert setup_observability(settings) is True
 
     config = OpikConfig()
     assert tracing_on() is True
@@ -54,22 +54,25 @@ def test_a_key_turns_it_on_with_the_settings_workspace_and_project():
 def test_evals_trace_to_their_own_project_and_the_environment_names_the_default():
     key = SecretStr("opik-test-key")
 
-    setup_tracing(_with(opik_api_key=key, opik_project=""))
+    setup_observability(_with(opik_api_key=key, opik_project=""))
     assert OpikConfig().project_name == "laburo-match-local"
 
-    setup_tracing(_with(opik_api_key=key, opik_project="laburo-match-dev"), "laburo-match-eval")
+    setup_observability(
+        _with(opik_api_key=key, opik_project="laburo-match-dev"), "laburo-match-eval"
+    )
     assert OpikConfig().project_name == "laburo-match-eval"
 
 
-def test_importing_the_server_never_starts_opiks_error_reporting_or_analytics():
+def test_importing_the_server_starts_no_reporting_analytics_or_update_check():
     """`import opik` starts Sentry outside pytest, so this runs in a plain subprocess."""
     probe = (
-        "import src.server, sentry_sdk\n"
+        "import src.server, sentry_sdk, fastmcp\n"
         "from opik.config import OpikConfig\n"
-        "print(sentry_sdk.is_initialized(), OpikConfig().analytics_enable)"
+        "print(sentry_sdk.is_initialized(), OpikConfig().analytics_enable,"
+        " fastmcp.settings.check_for_updates)"
     )
     env = {key: value for key, value in os.environ.items() if not key.startswith("PYTEST")}
     result = subprocess.run(
         [sys.executable, "-c", probe], capture_output=True, text=True, env=env, check=True
     )
-    assert result.stdout.split() == ["False", "False"]
+    assert result.stdout.split() == ["False", "False", "off"]

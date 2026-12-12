@@ -17,7 +17,7 @@ from opik.message_processing.processors.online_message_processor import OpikMess
 from pydantic import SecretStr
 
 from src.config.settings import Settings
-from src.core.observability import setup_tracing
+from src.core.observability import setup_observability
 
 SAMPLE_ENV = Path(__file__).resolve().parents[2] / ".env.sample"
 
@@ -33,7 +33,7 @@ def recording_traces(capture_pii: bool = False) -> Iterator[_LocalRecordingHandl
         }
     )
     update_session_config("url_override", "http://127.0.0.1:9/")
-    setup_tracing(settings)
+    setup_observability(settings)
     client = opik.get_global_client()
     for processor in client.__internal_api__message_processor__._processors:  # noqa: SLF001
         if isinstance(processor, OpikMessageProcessor):
@@ -42,4 +42,4 @@ def recording_traces(capture_pii: bool = False) -> Iterator[_LocalRecordingHandl
         with opik.record_traces_locally(client) as recorded:
             yield recorded
     finally:
-        setup_tracing(Settings.from_env_file(SAMPLE_ENV))  # no key: off again
+        setup_observability(Settings.from_env_file(SAMPLE_ENV))  # no key: off again

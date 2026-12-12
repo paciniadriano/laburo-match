@@ -471,12 +471,12 @@ Both prompts are built from shared fragments in `src/prompts/fragments.py`; `get
 ## 15. Observability
 
 - Opik projects per environment (`laburo-match-dev`, `-eval`, `-prod`); client traces in their own project to separate orchestration cost from server cost.
-- Thread = `run_id` (screening) or `draft_id` (drafts); the MCP session id is optional metadata only. Trace = tool call (`traced_tool`, applied by `register_mcp_tools`); one span per model call, opened by `llm.run` and named after the task: model, effort, tokens (cached included), our price, version hash, attempts (LangChain's tracer is not used, so no duplicates). A model call outside a tool (the CV reading in `/upload`) gets a trace of its own. Without `OBS_CAPTURE_PII` a trace keeps only IDs, numbers and switches, and spans no text.
+- Thread = `run_id` (screening) or `draft_id` (drafts); the MCP session id is optional metadata only. Trace = tool call (`observed_tool`, applied by `register_mcp_tools`, which also puts a correlation id, the tool and the trace id on every log line of the call and warns past `SLOW_TOOL_WARNING_SECONDS`); one span per model call, opened by `llm.run` and named after the task: model, effort, tokens (cached included), our price, version hash, attempts (LangChain's tracer is not used, so no duplicates). A model call outside a tool (the CV reading in `/upload`) gets a trace of its own. Without `OBS_CAPTURE_PII` a trace keeps only IDs, numbers and switches, and spans no text.
 - Metadata: task, model, reasoning effort, version hash, cache hit/miss, user HMAC, profile version, run id, batch/chunk sizes.
 - Quality metrics: validation retries, citation verification failures, unsupported claims removed by the draft safety net, unknown evidence IDs dropped, contradictions detected, `apply_email` values rejected by verification.
 - Feedback scores: user saved a job (1/0); user corrected a requirement; user reported a wrong eligibility verdict.
 - PII off by default; jobs from sources (public) captured fully; pasted jobs follow `OBS_CAPTURE_PII`.
-- Opik is off without `OPIK_API_KEY` (no-op, no network); the SDK's own Sentry error reporting and usage analytics are always off (`src/__init__.py`, before the first `import opik`).
+- Opik is off without `OPIK_API_KEY` (no-op, no network); the SDK's own Sentry error reporting and usage analytics, and FastMCP's update check, are always off (`src/__init__.py`, before the first `import opik` or `fastmcp`).
 - JSON logs to stdout with correlation id and Opik trace id; warning when a tool exceeds `SLOW_TOOL_WARNING_SECONDS`.
 - Day-1 check: LangChain spans nest correctly inside `asyncio.gather`.
 - README figures: cost per search (first vs repeated) and per job, % of eligibility verdicts without LLM, % of requirements resolved by code or cache, % cached prompt tokens, eligibility distribution and top discard reasons, hallucination guardrail rates, experiment tables, p50/p95 latency per tool.

@@ -14,7 +14,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from src.app.drafting.graph import DraftPaused, draft_workflow
 from src.app.drafting.inputs import draft_context
-from src.core.observability import traced_tool
+from src.core.observability import observed_tool
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
 from src.db.models import Evidence, Job
 from src.models.drafting import DraftContent, Paragraph, Sentence
@@ -230,7 +230,7 @@ async def test_the_drafts_model_calls_are_spans_of_the_tools_trace(saver, thread
         return await _run(saver, thread, FIRST)
 
     with recording_traces() as recorded:
-        await traced_tool("draft_application", _tool)(ctx=None, job_id="job-1")
+        await observed_tool("draft_application", _tool)(ctx=None, job_id="job-1")
         (trace,) = recorded.trace_trees
 
     assert [span.name for span in trace.spans] == ["draft_write", "draft_edit"]

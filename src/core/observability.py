@@ -1,27 +1,32 @@
-"""Opik tracing: on only when `OPIK_API_KEY` is set, a no-op otherwise.
+"""Observability of tool calls: Opik traces, log fields and a warning for slow calls.
 
-The Opik SDK traces by default and would try to send to its cloud even without a key, so this
-module turns it off as soon as it is imported; only `setup_tracing` turns it on. The server,
-tests, CI and a user without an Opik account then run the same code with no network traffic.
-(Its own error reporting and analytics are switched off in `src/__init__.py`.)
+Opik is on only when `OPIK_API_KEY` is set, a no-op otherwise. The SDK traces by default and
+would try to send to its cloud even without a key, so this module turns it off as soon as it
+is imported; only `setup_observability` turns it on. The server, tests, CI and a user without
+an Opik account then run the same code with no network traffic. (Its own error reporting and
+analytics are switched off in `src/__init__.py`.) The configuration goes into the SDK's
+in-memory session config, never into `~/.opik.config`: the key stays where every other secret
+is, in the `.env` outside the repository.
 
-The configuration goes into the SDK's in-memory session config, never into `~/.opik.config`:
-the key stays where every other secret is, in the `.env` outside the repository.
-
-One trace per tool call (`traced_tool`), one span per model call (`llm_span`, opened by
-`llm.run`, the only path to a model; LangChain's tracer is not used, since it always sends
-the prompt and the answer whole). Calls that belong to one story share a thread: a
-search's rounds by `run_id`, a draft's calls by `draft_id` (`name_trace_thread`). The model
-calls inside become spans of that trace because the SDK keeps the current trace in a context
-variable, which every task `asyncio.gather` starts copies.
+`observed_tool` wraps every tool: its log lines carry a correlation id, the tool's name and
+the trace id, a call slower than `SLOW_TOOL_WARNING_SECONDS` logs a warning, and with Opik on
+the call is a trace. One span per model call (`llm_span`, opened by `llm.run`, the only path
+to a model; LangChain's tracer is not used, since it always sends the prompt and the answer
+whole). Calls that belong to one story share a thread: a search's rounds by `run_id`, a
+draft's calls by `draft_id` (`name_trace_thread`). The model calls inside become spans of the
+trace because the SDK keeps the current trace in a context variable, which every task
+`asyncio.gather` starts copies.
 """
 
 import functools
+import logging
 import re
+import time
 from collections.abc import Awaitable, Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Protocol, cast
+from uuid import uuid4
 
 import opik
 from opik.api_objects.span import SpanData
@@ -31,38 +36,42 @@ from opik.types import ErrorInfoDict
 from pydantic import BaseModel
 
 from src.config.settings import Settings
+from src.core.logging import log_fields
 from src.core.security import current_subject, user_hash
 
-set_tracing_active(False)  # off until `setup_tracing` finds a key
+logger = logging.getLogger(__name__)
+
+set_tracing_active(False)  # off until `setup_observability` finds a key
 
 
 @dataclass(frozen=True)
 class _Options:
     capture_pii: bool = False  # OBS_CAPTURE_PII: tool arguments and results in full
     user_key: str = ""  # the secret behind the user's hash
+    slow_seconds: float = 30.0  # SLOW_TOOL_WARNING_SECONDS
 
 
 _options = _Options()  # process-wide configuration, like the SDK's own; set at startup
 
-# Without PII capture a trace keeps only the arguments that cannot carry the user's words.
 _THREAD_FIELD = "run_id"
 _ERROR_CODE = re.compile(r"^\[([A-Z_]+)\]")
 
 
-def setup_tracing(settings: Settings, project: str = "") -> bool:
-    """Send traces to Opik when there is a key; True when tracing is on.
+def setup_observability(settings: Settings, project: str = "") -> bool:
+    """Read the settings, and send traces to Opik when there is a key; True when tracing is on.
 
     `project` overrides the settings' one (the evals trace to their own project), and with
     neither the environment names it, so local runs never mix with production's."""
     global _options
+    _options = _Options(
+        capture_pii=settings.obs_capture_pii,
+        user_key=settings.upload_signing_secret.get_secret_value(),
+        slow_seconds=settings.slow_tool_warning_seconds,
+    )
     key = settings.opik_api_key.get_secret_value()
     if not key:
         set_tracing_active(False)
         return False
-    _options = _Options(
-        capture_pii=settings.obs_capture_pii,
-        user_key=settings.upload_signing_secret.get_secret_value(),
-    )
     update_session_config("api_key", key)
     if settings.opik_workspace:
         update_session_config("workspace", settings.opik_workspace)
@@ -90,21 +99,39 @@ def name_trace_thread(thread: object) -> None:
         opik.update_current_trace(thread_id=str(thread))
 
 
-def traced_tool[F: Callable[..., Awaitable[Any]]](name: str, tool: F) -> F:
-    """One Opik trace per call of `tool`, named as the host sees it.
+def observed_tool[F: Callable[..., Awaitable[Any]]](name: str, tool: F) -> F:
+    """Every call of `tool`: log fields, a warning when slow, and an Opik trace when on."""
+
+    @functools.wraps(tool)
+    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        started = time.monotonic()
+        with log_fields(call_id=uuid4().hex[:12], tool=name):
+            try:
+                if not tracing_on():
+                    return await tool(*args, **kwargs)
+                return await _traced_call(name, tool, args, kwargs)
+            finally:
+                seconds = time.monotonic() - started
+                if seconds > _options.slow_seconds:
+                    # A host cuts a call at about 60 s: one past the threshold is near that.
+                    logger.warning("slow tool call", extra={"seconds": round(seconds, 1)})
+
+    return cast(F, wrapper)  # same signature (`wraps`), which is what FastMCP reads
+
+
+async def _traced_call(
+    name: str, tool: Callable[..., Awaitable[Any]], args: tuple[Any, ...], kwargs: dict[str, Any]
+) -> Any:
+    """One Opik trace for the call, named as the host sees the tool.
 
     Errors are recorded and raised again outside the trace block: the SDK logs a whole
     traceback for any exception raised inside it, and a domain error such as JOB_NOT_FOUND is
     an ordinary answer, not a crash."""
-
-    @functools.wraps(tool)
-    async def wrapper(*args: Any, **kwargs: Any) -> Any:
-        if not tracing_on():
-            return await tool(*args, **kwargs)
-        failure: Exception | None = None
-        result: Any = None
-        metadata = {"tool": name, "user": user_hash(current_subject(), _options.user_key)}
-        with opik.start_as_current_trace(name, input=_traced_input(kwargs)) as trace:
+    failure: Exception | None = None
+    result: Any = None
+    metadata = {"tool": name, "user": user_hash(current_subject(), _options.user_key)}
+    with opik.start_as_current_trace(name, input=_traced_input(kwargs)) as trace:
+        with log_fields(trace_id=trace.id):
             try:
                 result = await tool(*args, **kwargs)
             except Exception as error:
@@ -113,13 +140,11 @@ def traced_tool[F: Callable[..., Awaitable[Any]]](name: str, tool: F) -> F:
                 metadata["error_code"] = _error_code(error)
             else:
                 trace.output = _traced_output(result)
-            trace.metadata = metadata
-            trace.thread_id = trace.thread_id or _thread_id(kwargs, result)
-        if failure is not None:
-            raise failure
-        return result
-
-    return cast(F, wrapper)  # same signature (`wraps`), which is what FastMCP reads
+        trace.metadata = metadata
+        trace.thread_id = trace.thread_id or _thread_id(kwargs, result)
+    if failure is not None:
+        raise failure
+    return result
 
 
 def _traced_input(arguments: Mapping[str, Any]) -> dict[str, Any]:
@@ -216,7 +241,7 @@ def llm_span(task: str, model: str, reasoning_effort: str, text: str) -> Iterato
     The text the model reads (a CV, a profile answer, a pasted posting, a letter) is sent only
     with `OBS_CAPTURE_PII`: a task cannot know whether its input is public, since the same
     extraction reads Get on Board's postings and the ones a user pasted. An error is recorded
-    and raised again outside the span block, as in `traced_tool`."""
+    and raised again outside the span block, as in `observed_tool`."""
     if not tracing_on():
         yield LLMSpan()
         return

@@ -11,7 +11,7 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
-from src.core.observability import traced_tool
+from src.core.observability import observed_tool
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
@@ -57,7 +57,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         error code the host sees."""
 
         def register(function: Callable[..., Awaitable[Any]]) -> Any:
-            traced = traced_tool(options["name"], maps_domain_errors(function))
+            traced = observed_tool(options["name"], maps_domain_errors(function))
             return mcp.tool(**options)(traced)
 
         return register

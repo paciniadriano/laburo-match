@@ -48,7 +48,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] One span per model call, opened by `llm.run` (changed from the LangChain tracer, which always sends the prompt and answer whole): model, effort, version hash, tokens, cache, price, attempts.
 - [x] PII: no text reaches Opik without `OBS_CAPTURE_PII=true` (changed from a per-task "public input" flag: the same extraction and split read Get on Board's postings and private pasted ones).
 - [ ] Day-1 check: spans nest correctly inside `asyncio.gather` (a test with a fake client, then one real run by the user). Tests done: a round's parallel calls and the draft's LangGraph tasks hang from their tool's trace; the user's real run is pending.
-- [ ] Logs: correlation id and Opik trace id on every line; a warning when a tool exceeds `SLOW_TOOL_WARNING_SECONDS`.
+- [x] Logs: correlation id and Opik trace id on every line; a warning when a tool exceeds `SLOW_TOOL_WARNING_SECONDS` (the server had never configured its JSON logs: `src/main.py` now does).
 
 ### 7.3 Evals in Opik
 - [ ] Each `make eval` with a key creates an Opik experiment in `laburo-match-eval` with every item's scores; the JSON in `evals/results/` stays the source of truth.
