@@ -163,7 +163,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 
 ## 7. LLM layer
 
-All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, optional model override (default `LLM_BASE_MODEL`), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), attaches Opik tags, records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
+All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, optional model override (default `LLM_BASE_MODEL`), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), opens the call's Opik span (`core/observability.llm_span`), records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
 
 | Task | Input (variable part) | Output | Notes |
 |---|---|---|---|
@@ -471,7 +471,7 @@ Both prompts are built from shared fragments in `src/prompts/fragments.py`; `get
 ## 15. Observability
 
 - Opik projects per environment (`laburo-match-dev`, `-eval`, `-prod`); client traces in their own project to separate orchestration cost from server cost.
-- Thread = `run_id` (screening) or `draft_id` (drafts); the MCP session id is optional metadata only. Trace = tool call; spans = handler steps + LLM calls (LLM spans only from the LangChain tracer via `llm_callbacks(task)`; no duplicates).
+- Thread = `run_id` (screening) or `draft_id` (drafts); the MCP session id is optional metadata only. Trace = tool call (`traced_tool`, applied by `register_mcp_tools`); one span per model call, opened by `llm.run` and named after the task: model, effort, tokens (cached included), our price, version hash, attempts (LangChain's tracer is not used, so no duplicates). A model call outside a tool (the CV reading in `/upload`) gets a trace of its own. Without `OBS_CAPTURE_PII` a trace keeps only IDs, numbers and switches, and spans no text.
 - Metadata: task, model, reasoning effort, version hash, cache hit/miss, user HMAC, profile version, run id, batch/chunk sizes.
 - Quality metrics: validation retries, citation verification failures, unsupported claims removed by the draft safety net, unknown evidence IDs dropped, contradictions detected, `apply_email` values rejected by verification.
 - Feedback scores: user saved a job (1/0); user corrected a requirement; user reported a wrong eligibility verdict.

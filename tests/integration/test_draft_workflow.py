@@ -14,6 +14,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from src.app.drafting.graph import DraftPaused, draft_workflow
 from src.app.drafting.inputs import draft_context
+from src.core.observability import traced_tool
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
 from src.db.models import Evidence, Job
 from src.models.drafting import DraftContent, Paragraph, Sentence
@@ -21,6 +22,7 @@ from src.models.matching import RequirementLevel
 from src.models.profile import WritingStyle
 from tests.factories import make_requirement
 from tests.fakes.fake_llm import FakeLLM
+from tests.fakes.opik_recorder import recording_traces
 
 CHECKOUT = Evidence(
     label="E1",
@@ -217,3 +219,18 @@ async def test_a_paused_draft_resumes_without_paying_for_its_finished_steps(
 
     assert [call.task for call in fake_llm.calls] == ["draft_write", "draft_edit"]
     assert result["llm_calls"] == 2  # the replayed write counts: it was paid in the first call
+
+
+async def test_the_drafts_model_calls_are_spans_of_the_tools_trace(saver, thread, fake_llm):
+    """LangGraph runs each `@task` in its own task: the trace must still reach it."""
+    fake_llm.script("draft_write", _draft(TRUE, OVERSTATED))
+    fake_llm.script("draft_edit", _draft(TRUE))
+
+    async def _tool(ctx: object, job_id: str) -> dict[str, Any]:
+        return await _run(saver, thread, FIRST)
+
+    with recording_traces() as recorded:
+        await traced_tool("draft_application", _tool)(ctx=None, job_id="job-1")
+        (trace,) = recorded.trace_trees
+
+    assert [span.name for span in trace.spans] == ["draft_write", "draft_edit"]

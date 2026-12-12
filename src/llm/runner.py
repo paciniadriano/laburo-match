@@ -7,7 +7,9 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from src.config.settings import get_settings
+from src.core import usage as pricing  # a module: `core.usage` imports this package back
 from src.core.errors import LLMOutputError, LLMOutputTruncatedError
+from src.core.observability import llm_span
 from src.llm.backend import LLMBackend, Usage
 from src.llm.messages import build_messages
 from src.llm.tasks import get_task
@@ -61,26 +63,31 @@ async def run(task_name: str, variable_input: str) -> LLMResult:
 
     usage = Usage()
     error = ""
-    for attempt in (1, 2):
-        response = await backend.complete(task=task, model=model, messages=messages)
-        usage += response.usage
-        if response.parsed is not None:
-            return LLMResult(
-                output=response.parsed,
-                usage=usage,
-                attempts=attempt,
-                model=model,
-                version_hash=version_hash(task, settings),
-            )
-        if response.truncated:
-            raise LLMOutputTruncatedError(task_name)
-        error = response.error
-        messages = [
-            *messages,
-            (
-                "user",
-                f"Your previous answer was not valid: {error}\n"
-                "Answer again, following the schema exactly.",
-            ),
-        ]
-    raise LLMOutputError(task_name)
+    with llm_span(task.name, model, task.reasoning_effort, variable_input) as span:
+        for attempt in (1, 2):
+            response = await backend.complete(task=task, model=model, messages=messages)
+            usage += response.usage
+            if span.recording:  # priced only for the trace: the budget guard prices its own
+                span.used(model, usage, pricing.cost_usd(model, usage))
+            if response.parsed is not None:
+                result = LLMResult(
+                    output=response.parsed,
+                    usage=usage,
+                    attempts=attempt,
+                    model=model,
+                    version_hash=version_hash(task, settings),
+                )
+                span.answered(result.output, attempt, result.version_hash)
+                return result
+            if response.truncated:
+                raise LLMOutputTruncatedError(task_name)
+            error = response.error
+            messages = [
+                *messages,
+                (
+                    "user",
+                    f"Your previous answer was not valid: {error}\n"
+                    "Answer again, following the schema exactly.",
+                ),
+            ]
+        raise LLMOutputError(task_name)

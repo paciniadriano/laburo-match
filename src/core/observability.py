@@ -8,19 +8,23 @@ tests, CI and a user without an Opik account then run the same code with no netw
 The configuration goes into the SDK's in-memory session config, never into `~/.opik.config`:
 the key stays where every other secret is, in the `.env` outside the repository.
 
-One trace per tool call (`traced_tool`). Calls that belong to one story share a thread: a
-search's rounds by `run_id`, a draft's calls by `draft_id` (`name_trace_thread`). The LLM
+One trace per tool call (`traced_tool`), one span per model call (`llm_span`, opened by
+`llm.run`, the only path to a model; LangChain's tracer is not used, since it always sends
+the prompt and the answer whole). Calls that belong to one story share a thread: a
+search's rounds by `run_id`, a draft's calls by `draft_id` (`name_trace_thread`). The model
 calls inside become spans of that trace because the SDK keeps the current trace in a context
 variable, which every task `asyncio.gather` starts copies.
 """
 
 import functools
 import re
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
 import opik
+from opik.api_objects.span import SpanData
 from opik.config import update_session_config
 from opik.tracing_runtime_config import is_tracing_active, set_tracing_active
 from opik.types import ErrorInfoDict
@@ -158,3 +162,79 @@ def _error_info(error: Exception) -> ErrorInfoDict:
     code = _error_code(error)
     message = str(error) if code != "INTERNAL" else "masked"
     return {"exception_type": type(error).__name__, "message": message, "traceback": ""}
+
+
+class LLMSpan:
+    """What `llm.run` tells the span of one model call as it goes; a no-op without tracing."""
+
+    def __init__(self, span: SpanData | None = None) -> None:
+        self._span = span
+
+    @property
+    def recording(self) -> bool:
+        return self._span is not None
+
+    def used(self, model: str, usage: _UsageLike, cost_usd: float) -> None:
+        """Tokens and cost so far, every attempt included: a failed call is paid too."""
+        if self._span is None:
+            return
+        self._span.usage = {
+            "prompt_tokens": usage.input_tokens,
+            "completion_tokens": usage.output_tokens,
+            "total_tokens": usage.input_tokens + usage.output_tokens,
+        }
+        self._span.total_cost = cost_usd
+        self._span.metadata = (self._span.metadata or {}) | {
+            "cached_tokens": usage.cached_tokens,
+            "model": model,
+        }
+
+    def answered(self, output: BaseModel, attempts: int, version_hash: str) -> None:
+        if self._span is None:
+            return
+        self._span.metadata = (self._span.metadata or {}) | {
+            "attempts": attempts,
+            "version_hash": version_hash,
+        }
+        if _options.capture_pii:
+            self._span.output = output.model_dump(mode="json")
+
+
+class _UsageLike(Protocol):  # `llm.backend.Usage`, without `core` importing the LLM package
+    @property
+    def input_tokens(self) -> int: ...
+    @property
+    def output_tokens(self) -> int: ...
+    @property
+    def cached_tokens(self) -> int: ...
+
+
+@contextmanager
+def llm_span(task: str, model: str, reasoning_effort: str, text: str) -> Iterator[LLMSpan]:
+    """One span per model call, named after the task, inside the current tool's trace.
+
+    The text the model reads (a CV, a profile answer, a pasted posting, a letter) is sent only
+    with `OBS_CAPTURE_PII`: a task cannot know whether its input is public, since the same
+    extraction reads Get on Board's postings and the ones a user pasted. An error is recorded
+    and raised again outside the span block, as in `traced_tool`."""
+    if not tracing_on():
+        yield LLMSpan()
+        return
+    failure: Exception | None = None
+    with opik.start_as_current_span(
+        task,
+        type="llm",
+        model=model,
+        provider="openai",
+        input={"text": text} if _options.capture_pii else None,
+    ) as span:
+        # Set on the span itself: the SDK keeps a `metadata=` argument only if nothing else
+        # wrote metadata by the end, and `used` does.
+        span.metadata = {"reasoning_effort": reasoning_effort}
+        try:
+            yield LLMSpan(span)
+        except Exception as error:
+            failure = error
+            span.error_info = _error_info(error)
+    if failure is not None:
+        raise failure
