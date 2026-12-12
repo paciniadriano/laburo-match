@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -56,3 +59,17 @@ def test_evals_trace_to_their_own_project_and_the_environment_names_the_default(
 
     setup_tracing(_with(opik_api_key=key, opik_project="laburo-match-dev"), "laburo-match-eval")
     assert OpikConfig().project_name == "laburo-match-eval"
+
+
+def test_importing_the_server_never_starts_opiks_error_reporting_or_analytics():
+    """`import opik` starts Sentry outside pytest, so this runs in a plain subprocess."""
+    probe = (
+        "import src.server, sentry_sdk\n"
+        "from opik.config import OpikConfig\n"
+        "print(sentry_sdk.is_initialized(), OpikConfig().analytics_enable)"
+    )
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PYTEST")}
+    result = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, env=env, check=True
+    )
+    assert result.stdout.split() == ["False", "False"]

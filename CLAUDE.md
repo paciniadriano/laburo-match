@@ -386,5 +386,6 @@ alembic/                 # migrations
 - Tests run on a separate `laburo_test` database and abort on any other name → the real profile in the dev database is never touched.
 - Fixtures from real postings are scrubbed of contact data (script + test) → no third-party PII in a public repo.
 - Observability: Opik projects per environment, trace = tool call, LLM spans only from the LangChain tracer, funnel counters stored in `search_runs` → measurable cost and LLM-vs-deterministic share, no duplicate spans.
+- Opik's own error reporting (Sentry) and usage analytics are switched off in `src/__init__.py`, and tracing is off unless `setup_tracing` finds `OPIK_API_KEY` → read in the SDK on 2026-12-12: `import opik` starts Sentry outside pytest and analytics are on by default, and its tracing is on even without a key; nothing leaves the server unless we chose it, and only a switch set before the first import stops Sentry.
 - No OpenTelemetry, Grafana, Redis, queues or PgBouncer → no benefit at this scale.
 - Development in WSL2 → same environment as Docker and Azure; `make` and bash work for everyone.

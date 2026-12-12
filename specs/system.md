@@ -476,6 +476,7 @@ Both prompts are built from shared fragments in `src/prompts/fragments.py`; `get
 - Quality metrics: validation retries, citation verification failures, unsupported claims removed by the draft safety net, unknown evidence IDs dropped, contradictions detected, `apply_email` values rejected by verification.
 - Feedback scores: user saved a job (1/0); user corrected a requirement; user reported a wrong eligibility verdict.
 - PII off by default; jobs from sources (public) captured fully; pasted jobs follow `OBS_CAPTURE_PII`.
+- Opik is off without `OPIK_API_KEY` (no-op, no network); the SDK's own Sentry error reporting and usage analytics are always off (`src/__init__.py`, before the first `import opik`).
 - JSON logs to stdout with correlation id and Opik trace id; warning when a tool exceeds `SLOW_TOOL_WARNING_SECONDS`.
 - Day-1 check: LangChain spans nest correctly inside `asyncio.gather`.
 - README figures: cost per search (first vs repeated) and per job, % of eligibility verdicts without LLM, % of requirements resolved by code or cache, % cached prompt tokens, eligibility distribution and top discard reasons, hallucination guardrail rates, experiment tables, p50/p95 latency per tool.
