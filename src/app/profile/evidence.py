@@ -111,3 +111,19 @@ def content_hash(
         "education_status": education_status,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def rehash(row: Evidence) -> None:
+    """Refresh a stored item's `content_hash` after an edit, so cached links notice it."""
+    row.content_hash = content_hash(
+        kind=row.kind,
+        name=row.name,
+        strength=row.strength,
+        periods=row.periods,
+        quote=row.quote,
+        based_on=row.based_on,
+        counted_until=row.counted_until,
+        cefr=row.cefr,
+        education_level=row.education_level,
+        education_status=row.education_status,
+    )

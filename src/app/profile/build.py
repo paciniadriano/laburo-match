@@ -14,8 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import llm
 from src.app.profile.cv_verify import EvidenceDraft, verify_cv_draft
-from src.app.profile.evidence import content_hash
+from src.app.profile.evidence import content_hash, rehash
 from src.app.profile.store import bump_profile_version, next_label_number
+from src.app.profile.told_support import repoint, successor
 from src.config.constants import CV_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.text import normalize_name
@@ -92,9 +93,36 @@ async def _replace_cv_evidence(
     numbered = [(f"E{next_number + i}", item) for i, item in enumerate(items)]
     # A skill names the items it rests on by ref; stored, they are named by label.
     label_of = {item.ref: label for label, item in numbered if item.ref}
-    session.add_all(
-        _evidence_row(user_id, cv_file_id, label, item, label_of) for label, item in numbered
+    fresh = [_evidence_row(user_id, cv_file_id, label, item, label_of) for label, item in numbered]
+    session.add_all(fresh)
+    await session.flush()
+    await _repoint_told_items(session, user_id, fresh)
+
+
+async def _repoint_told_items(session: AsyncSession, user_id: UUID, fresh: list[Evidence]) -> None:
+    """What the user told keeps resting on their jobs: see `told_support`."""
+    told = list(
+        await session.scalars(
+            select(Evidence).where(
+                Evidence.user_id == user_id, Evidence.source == "user", Evidence.active
+            )
+        )
     )
+    active_labels = set(
+        await session.scalars(
+            select(Evidence.label).where(Evidence.user_id == user_id, Evidence.active)
+        )
+    )
+    dead = {label for item in told for label in item.based_on if label not in active_labels}
+    if not dead:
+        return
+    old_rows = await session.scalars(
+        select(Evidence).where(Evidence.user_id == user_id, Evidence.label.in_(dead))
+    )
+    moves = {row.label: successor(row, fresh) for row in old_rows}
+    for item in told:
+        if repoint(item, moves, active_labels):
+            rehash(item)
 
 
 def _evidence_row(

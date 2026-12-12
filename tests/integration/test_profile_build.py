@@ -181,3 +181,51 @@ async def test_storing_a_reading_bumps_the_profile_version_and_a_cached_one_does
 
     await build_from_cv(session, user_id)
     assert await version() == before + 1
+
+
+async def _told_python(session: AsyncSession, user_id: uuid.UUID, based_on: list[str]) -> Evidence:
+    told = Evidence(
+        user_id=user_id, label="E90", kind="skill", name="Python", normalized_name="python",
+        periods=[], based_on=based_on, quote="I used Python at Nimbus", strength="detailed",
+        source="user", active=True, content_hash="before",
+    )  # fmt: skip
+    session.add(told)
+    await session.flush()
+    return told
+
+
+async def test_a_new_cv_moves_what_the_user_told_to_the_same_job(
+    session: AsyncSession, fake_llm: FakeLLM
+):
+    user_id = await _user_with_cv(session)
+    renamed = sample_reading()
+    nimbus = renamed.experiences[0].model_copy(update={"title": "Staff Engineer"})
+    renamed = renamed.model_copy(update={"experiences": [nimbus, *renamed.experiences[1:]]})
+    fake_llm.script("profile_build", sample_reading(), renamed)
+    await build_from_cv(session, user_id)  # E1 = Nimbus Logistics, since 2022-03
+    told = await _told_python(session, user_id, ["E1"])
+
+    # Another file with the same text: the quotes of the reading are still in it.
+    await store_cv(session, user_id, SAMPLE_CV.read_bytes() + b"\n% re-saved\n")
+    await build_from_cv(session, user_id)
+
+    # The new reading stored Nimbus as E91 (labels count on after E90), titled otherwise but
+    # started the same month.
+    await session.refresh(told)
+    assert (told.based_on, told.strength) == (["E91"], "detailed")
+    assert told.content_hash != "before"  # cached links notice the change
+
+
+async def test_a_told_skill_whose_job_left_the_cv_becomes_a_mention(
+    session: AsyncSession, fake_llm: FakeLLM
+):
+    user_id = await _user_with_cv(session)
+    fake_llm.script("profile_build", sample_reading(), example_studio_reading())
+    await build_from_cv(session, user_id)
+    told = await _told_python(session, user_id, ["E1"])
+
+    await store_cv(session, user_id, make_pdf([CV_PAGE]))
+    await build_from_cv(session, user_id)
+
+    await session.refresh(told)
+    assert (told.based_on, told.strength) == ([], "mention")
