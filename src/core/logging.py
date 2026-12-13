@@ -66,3 +66,6 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
+    # httpx logs every request at INFO with its whole URL, and SerpApi takes its key in the
+    # query string; the requests that matter are already measured (model spans, search funnel).
+    logging.getLogger("httpx").setLevel(logging.WARNING)

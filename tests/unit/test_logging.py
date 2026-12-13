@@ -2,6 +2,7 @@ import json
 import logging
 from datetime import UTC, datetime
 
+import httpx
 import pytest
 
 from src.core import clock
@@ -44,6 +45,21 @@ def test_exception_detail_is_logged_server_side():
     line = json.loads(JsonFormatter().format(record))
 
     assert "KeyError" in line["exception"]
+
+
+def test_request_urls_are_not_logged(capsys: pytest.CaptureFixture[str]):
+    """SerpApi takes its key in the query string, and httpx logs every URL it requests."""
+    root, httpx_logger = logging.getLogger(), logging.getLogger("httpx")
+    saved = root.handlers, root.level, httpx_logger.level
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={}))
+    try:
+        configure_logging("INFO")
+        with httpx.Client(transport=transport) as client:
+            client.get("https://serpapi.com/search.json", params={"api_key": "serp-secret"})
+        assert "serp-secret" not in capsys.readouterr().out
+    finally:
+        root.handlers, root.level, _ = saved
+        httpx_logger.setLevel(saved[2])
 
 
 def test_configure_logging_writes_json_to_stdout(capsys: pytest.CaptureFixture[str]):
