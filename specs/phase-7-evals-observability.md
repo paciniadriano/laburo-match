@@ -51,7 +51,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] Logs: correlation id and Opik trace id on every line; a warning when a tool exceeds `SLOW_TOOL_WARNING_SECONDS` (the server had never configured its JSON logs: `src/main.py` now does).
 
 ### 7.3 Evals in Opik
-- [ ] Each `make eval` with a key creates an Opik experiment in `laburo-match-eval` with every item's scores; the JSON in `evals/results/` stays the source of truth.
+- [x] Each `make eval` with a key creates an Opik experiment in `laburo-match-eval` with every item's scores; the JSON in `evals/results/` stays the source of truth. Eligibility, matching and drafts publish (ids and scores only, runs averaged per labelled case); `profile_build` and `letters` do not; the header (JSON and Opik) gained `commit`, `versions` and `items_scored`. Still to see: the user's first real run in Opik.
 
 ### 7.4 Eligibility
 - [ ] 3–5 synthetic prompt-injection postings.

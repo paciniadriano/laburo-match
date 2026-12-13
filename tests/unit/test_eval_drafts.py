@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from evals.metrics.drafts import DraftOutcome, item_scores
 from evals.suites import drafts
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.drafting import DraftContent, Paragraph, Sentence
@@ -132,3 +133,29 @@ async def test_with_style_examples_each_posting_is_drafted_without_and_with_them
     assert styled_outcome["output"] is not None
     assert "with examples: the example's sign-off 0 of 1 (misses at least 1)" in result.report
     assert "without examples: proofs in 2+ paragraphs 0 of 1 (misses at least 1)" in result.report
+
+
+# --- Opik items -----------------------------------------------------------------------------
+def _finished(job: str, run: int, *, writer: list[str], left: list[str], removed: int, untrue=()):
+    output = {
+        "checked": [[{"rule": rule} for rule in writer]],
+        "form_failures": [{"rule": rule} for rule in left],
+        "removed": [{"rule": "unsupported_name"}] * removed,
+    }
+    return DraftOutcome(job, run, output, list(untrue), 200, 9.0)
+
+
+def test_each_posting_is_an_opik_item_averaged_over_its_finished_runs():
+    outcomes = [
+        _finished("p1", 0, writer=["unsupported_name"], left=["too_long"], removed=1),
+        _finished("p1", 1, writer=[], left=[], removed=0, untrue=["unknown_name"]),
+        DraftOutcome("p1", 2, None, [], 0, 1.0, error="timeout"),  # no draft: not scored
+        _finished("p1+s", 0, writer=[], left=[], removed=0),  # with style examples: its own
+    ]
+
+    scores = {item.item: item.scores for item in item_scores(outcomes)}
+
+    assert scores == {
+        "p1": {"truthful": 0.5, "writer_truthful": 0.5, "form_left": 0.5, "removed": 0.5},
+        "p1+s": {"truthful": 1.0, "writer_truthful": 1.0, "form_left": 0.0, "removed": 0.0},
+    }

@@ -1,8 +1,13 @@
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from evals.opik_experiment import publish
 from evals.result import ItemScore
+from evals.run_eval import code_version, task_versions
+from src.config.settings import Settings
+from src.llm.tasks import LLM_TASKS
 
 
 @dataclass
@@ -116,3 +121,13 @@ def test_a_suite_without_scores_publishes_nothing():
 
     assert not _publish(client, "letters-dev", [])
     assert client.experiments == [] and client.datasets == {}
+
+
+def test_the_run_header_names_the_code_and_every_tasks_model_and_version():
+    settings = Settings.from_env_file(Path(__file__).parents[2] / ".env.sample")
+
+    versions = task_versions(settings)
+
+    assert set(versions) == set(LLM_TASKS)  # the split and the editor too, not only main tasks
+    assert all(re.fullmatch(r"\S+ [0-9a-f]{12}", value) for value in versions.values())
+    assert re.fullmatch(r"[0-9a-f]{7,}(\+dirty)?", code_version())

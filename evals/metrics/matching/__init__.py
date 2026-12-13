@@ -9,7 +9,10 @@ The gate is 0 false `met`: the product must never tell a user they meet what the
 """
 
 from dataclasses import dataclass, field
+from statistics import fmean
 from typing import Any
+
+from evals.result import ItemScore
 
 LINKED_TYPES = frozenset({"skill", "experience", "credential"})
 ACCURACY_TARGET = 0.80
@@ -105,6 +108,28 @@ def score(
         if not same_level:
             scores.unstable.append(item["key"])
     return scores
+
+
+def item_scores(
+    items: list[dict[str, Any]], runs: list[dict[str, Outcome]], conflicts: list[str]
+) -> list[ItemScore]:
+    """Each measured requirement for Opik, its scores the share of runs: the item is the labelled
+    requirement and the runs are repetitions of it, so two evals compare item by item."""
+    scored = []
+    for item in items:
+        if item["label"]["level"] is None or item["key"] in conflicts:
+            continue
+        levels = [run[item["key"]].level for run in runs]
+        scores = {
+            "correct": fmean(acceptable(item["label"], level) for level in levels),
+            "false_met": fmean(
+                level == "met" and not acceptable(item["label"], "met") for level in levels
+            ),
+        }
+        if item["type"] in LINKED_TYPES:  # only the model's links can vary between runs
+            scores["stable"] = float(len(set(levels)) == 1)
+        scored.append(ItemScore(item["key"], scores))
+    return scored
 
 
 def format_report(

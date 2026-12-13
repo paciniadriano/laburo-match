@@ -532,6 +532,8 @@ Matching gate and split quality (decided in phase 7, before running): the phase 
 
 Design experiments (Opik experiments, dev split): split reasoning effort `low` vs `medium` on the whole matching dataset (identical split, level accuracy, false `met`, round time); extraction batch size {1, 5, 25}; linking chunk size {1, 15, all}; few-shots on/off in extraction; base model alternatives; per-task model overrides (e.g. drafts); judge agreement with hand labels for the base model vs a larger candidate (e.g. Sol). Judge: `LLM_JUDGE_MODEL` (base model by default), 1–2 pass/fail examples per criterion; known limitation documented when judge and base share a model family.
 
+Runs in Opik: with `OPIK_API_KEY`, `run_eval.py` publishes each finished run as an experiment in `laburo-match-eval` (`evals/opik_experiment.py`), after the results file is saved and with tracing off during the run. The Opik dataset is `{eval}-{split}`, its items the labelled cases (an eligibility job and profile `07@AR`, a matching requirement `p03-r02`, a drafts posting `p03`, or `p03+s` with the style examples), each linked to a trace that carries only the item's id and scores, repeated runs averaged into them (eligibility `correct`, `wrongly_discarded`; matching `correct`, `false_met`, `stable`; drafts `truthful`, `writer_truthful`, `form_left`, `removed`). The experiment's configuration is the run header, which the results file also stores: dataset, model, cost, cache, gate, `commit` (with `+dirty`), `versions` (every task's model and version hash) and `items_scored`. No text reaches Opik, and `profile_build` and `letters` publish nothing. The results file stays the source of truth.
+
 ---
 
 ## 19. Testing strategy

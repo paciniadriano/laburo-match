@@ -28,7 +28,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from client.display import format_suggestion
 from evals.eligibility_run import REPO_ROOT, load_dataset, posting_text_as_served
-from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, score
+from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, item_scores, score
 from evals.result import SuiteResult
 from evals.suites.matching import DatasetJob, jobs_of, sample_evidence, split_and_link
 from src.app.drafting.checks import check_draft
@@ -95,6 +95,7 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         passed=scores.passed,
         task=DRAFT_WRITE,
         readable=readable(scores, postings, shown),
+        items=item_scores(scores.outcomes),
     )
 
 

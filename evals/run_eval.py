@@ -10,8 +10,10 @@ What is measured, and what makes a run fail, belongs to each suite in `evals/sui
 import argparse
 import asyncio
 import json
+import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import opik
 
@@ -19,7 +21,7 @@ from evals.eligibility_run import REPO_ROOT, load_dataset
 from evals.opik_experiment import publish
 from evals.suites import SUITES
 from src import llm
-from src.config.settings import get_settings
+from src.config.settings import Settings, get_settings
 from src.core import clock
 from src.core.observability import setup_observability
 from src.core.usage import BudgetGuard
@@ -27,6 +29,7 @@ from src.llm.backend import LLMBackend
 from src.llm.budget import BudgetedBackend
 from src.llm.eval_cache import CachingBackend
 from src.llm.runner import get_backend
+from src.llm.tasks import LLM_TASKS
 from src.llm.versioning import resolve_model, version_hash
 
 CACHE_DIR = REPO_ROOT / ".cache" / "evals" / "llm"
@@ -40,6 +43,27 @@ def build_backend(
     """Budget closest to the provider, cache outside it: a cache hit never reaches the guard."""
     budgeted = BudgetedBackend(real, guard)
     return CachingBackend(budgeted, cache_dir) if cache_dir else budgeted
+
+
+def code_version() -> str:
+    """The commit the run used, `+dirty` with uncommitted changes: verdicts and levels are
+    computed in code, so a rule change moves scores with no prompt changing."""
+
+    def git(*arguments: str) -> str:
+        done = subprocess.run(["git", *arguments], cwd=REPO_ROOT, capture_output=True, text=True)
+        return done.stdout.strip()
+
+    commit = git("rev-parse", "--short", "HEAD") or "unknown"
+    return commit + ("+dirty" if git("status", "--porcelain") else "")
+
+
+def task_versions(settings: Settings) -> dict[str, str]:
+    """Every task's model and version hash, not only the suite's main one: matching also
+    depends on the split, drafts on the editor."""
+    return {
+        name: f"{resolve_model(task, settings)} {version_hash(task, settings)[:12]}"
+        for name, task in LLM_TASKS.items()
+    }
 
 
 async def main(args: argparse.Namespace) -> int:
@@ -57,15 +81,18 @@ async def main(args: argparse.Namespace) -> int:
         if isinstance(backend, BudgetedBackend)
         else (f"{backend.hits} hits, {backend.misses} misses")
     )
-    extra = {
+    extra: dict[str, Any] = {
         "dataset": f"{args.dataset} / {args.split}",
         "model": resolve_model(result.task, settings),
         "version_hash": version_hash(result.task, settings)[:12],
         "cache": cache_note,
         "cost": f"${guard.spent_usd:.4f} of ${guard.limit_usd:.2f}",
+        "commit": code_version(),
     }
     print("\n".join(f"{key}: {value}" for key, value in extra.items()))
     print(result.report)
+    # What a comparison of runs needs to explain a change; too long for the printed header.
+    extra |= {"items_scored": len(result.items), "versions": task_versions(settings)}
 
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = clock.now().strftime("%Y%m%d-%H%M%S")
@@ -83,7 +110,7 @@ async def main(args: argparse.Namespace) -> int:
                 opik.get_global_client(),
                 dataset=f"{args.dataset}-{args.split}",
                 experiment=path.stem,
-                config={**extra, "passed": result.passed},
+                config=extra | {"passed": result.passed},
                 items=result.items,
             )
             if published:

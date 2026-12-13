@@ -3,7 +3,7 @@ own split, linking and levels together, and that the metrics count what the spik
 
 import re
 
-from evals.metrics.matching import Outcome, score
+from evals.metrics.matching import Outcome, item_scores, score
 from evals.suites import matching
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.requirement_split import AtomGroup, RequirementSplit
@@ -133,6 +133,28 @@ def test_a_second_level_the_labeller_accepted_counts_as_right():
     scores = score(items, [{"k": _outcome("met")}], conflicts=[])
 
     assert scores.passed and scores.correct == [1]
+
+
+def test_each_measured_requirement_is_an_opik_item_scored_over_its_runs():
+    items = [
+        {"key": "skill", "type": "skill", "text": "React", "label": {"level": "partial"}},
+        {"key": "language", "type": "language", "text": "English B2", "label": {"level": "met"}},
+        {"key": "conflict", "type": "skill", "text": "Advanced Go", "label": {"level": "partial"}},
+        {"key": "soft", "type": "soft", "text": "Teamwork", "label": {"level": None}},
+    ]
+    runs = [
+        {"skill": _outcome("partial"), "language": _outcome("met"), "conflict": _outcome("met")},
+        {"skill": _outcome("met"), "language": _outcome("met"), "conflict": _outcome("met")},
+    ]
+
+    scores = {i.item: i.scores for i in item_scores(items, runs, conflicts=["conflict"])}
+
+    # One run of two said `met` for a `partial`; the language, resolved in code, has no
+    # stability to measure; the conflict and the unscored soft requirement are left out.
+    assert scores == {
+        "skill": {"correct": 0.5, "false_met": 0.5, "stable": 0.0},
+        "language": {"correct": 1.0, "false_met": 0.0},
+    }
 
 
 def test_a_rule_conflict_is_left_out_of_the_thresholds():

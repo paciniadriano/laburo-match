@@ -17,11 +17,13 @@ drafts:
 
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from itertools import pairwise
+from statistics import fmean
 from typing import Any
 
+from evals.result import ItemScore
 from src.app.drafting.checks import TRUTH_RULES
 from src.config.constants import LETTER_MAX_WORDS
 from src.core.text import fold
@@ -126,6 +128,28 @@ class DraftScores:
 
 def score(outcomes: list[DraftOutcome]) -> DraftScores:
     return DraftScores(sorted(outcomes, key=lambda o: (o.job, o.run)))
+
+
+def item_scores(outcomes: list[DraftOutcome]) -> list[ItemScore]:
+    """Each posting for Opik (written with the style examples, an item of its own: `p03+s`),
+    averaged over its runs that finished: runs are repetitions of one case, and a failed run
+    has no draft to score (the gate already fails on it)."""
+    finished: defaultdict[str, list[DraftOutcome]] = defaultdict(list)
+    for outcome in outcomes:
+        if outcome.output is not None:
+            finished[outcome.job].append(outcome)
+    return [
+        ItemScore(
+            job,
+            {
+                "truthful": fmean(not o.truth_after_net for o in done),
+                "writer_truthful": fmean(not o.writer_truth_failures for o in done),
+                "form_left": fmean(len(o.form_left) for o in done),
+                "removed": fmean(len(o.removed) for o in done),
+            },
+        )
+        for job, done in sorted(finished.items())
+    ]
 
 
 def format_report(scores: DraftScores) -> str:
