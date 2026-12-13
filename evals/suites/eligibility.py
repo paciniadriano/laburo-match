@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from evals.eligibility_run import RunReport, run_items
-from evals.metrics.eligibility import CLASSES, Scores, score
+from evals.metrics.eligibility import CLASSES, Scores, item_scores, score
 from evals.result import SuiteResult
 from src.config.settings import get_settings
 from src.db.session import make_engine
@@ -65,4 +65,5 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         },
         passed=not scores.wrongly_discarded and not report.skipped_for_budget,
         task=JOB_EXTRACTION,
+        items=item_scores(report.outcomes),
     )

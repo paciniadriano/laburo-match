@@ -13,7 +13,7 @@ from evals.eligibility_run import (
     posting_text_as_served,
     run_items,
 )
-from evals.metrics.eligibility import Outcome, score
+from evals.metrics.eligibility import Outcome, item_scores, score
 from evals.suites.eligibility import format_report
 from src import llm
 from src.core.usage import BudgetGuard
@@ -85,6 +85,22 @@ def test_a_class_nobody_predicted_has_no_precision_instead_of_a_fake_zero():
     assert scores.per_class["eligible"].precision is None
     assert scores.per_class["eligible"].recall == 0.0
     assert scores.per_class["not_eligible"].recall is None  # no such items in the dataset
+
+
+def test_each_job_and_profile_is_an_opik_item_with_its_two_scores():
+    outcomes = [
+        Outcome("1@AR", "eligible", "eligible"),
+        Outcome("2@AR", "doubtful", "not_eligible"),  # a valid job discarded: the gate
+        Outcome("3@BR", "not_eligible", "doubtful"),  # wrong, but on the safe side
+    ]
+
+    scores = {item.item: item.scores for item in item_scores(outcomes)}
+
+    assert scores == {
+        "1@AR": {"correct": 1.0, "wrongly_discarded": 0.0},
+        "2@AR": {"correct": 0.0, "wrongly_discarded": 1.0},
+        "3@BR": {"correct": 0.0, "wrongly_discarded": 0.0},
+    }
 
 
 # --- runner ---------------------------------------------------------------------------------

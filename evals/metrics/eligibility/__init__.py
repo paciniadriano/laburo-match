@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from evals.result import ItemScore
+
 CLASSES = ("eligible", "doubtful", "not_eligible")
 
 
@@ -35,6 +37,10 @@ class Scores:
         return self.correct / self.total if self.total else 0.0
 
 
+def _wrongly_discarded(outcome: Outcome) -> bool:
+    return outcome.predicted == "not_eligible" and outcome.expected != "not_eligible"
+
+
 def _ratio(part: int, whole: int) -> float | None:
     return part / whole if whole else None
 
@@ -54,9 +60,20 @@ def score(outcomes: list[Outcome]) -> Scores:
         correct=sum(confusion[c][c] for c in CLASSES),
         per_class=per_class,
         confusion=confusion,
-        wrongly_discarded=[
-            o.job
-            for o in outcomes
-            if o.predicted == "not_eligible" and o.expected != "not_eligible"
-        ],
+        wrongly_discarded=[o.job for o in outcomes if _wrongly_discarded(o)],
     )
+
+
+def item_scores(outcomes: list[Outcome]) -> list[ItemScore]:
+    """Each job and profile ("07@AR") for Opik: whether the verdict matched its label, and
+    whether it was the gate's failure, a valid job discarded."""
+    return [
+        ItemScore(
+            o.job,
+            {
+                "correct": float(o.predicted == o.expected),
+                "wrongly_discarded": float(_wrongly_discarded(o)),
+            },
+        )
+        for o in outcomes
+    ]
