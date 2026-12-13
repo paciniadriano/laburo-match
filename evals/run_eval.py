@@ -13,11 +13,15 @@ import json
 import sys
 from pathlib import Path
 
+import opik
+
 from evals.eligibility_run import REPO_ROOT, load_dataset
+from evals.opik_experiment import publish
 from evals.suites import SUITES
 from src import llm
 from src.config.settings import get_settings
 from src.core import clock
+from src.core.observability import setup_observability
 from src.core.usage import BudgetGuard
 from src.llm.backend import LLMBackend
 from src.llm.budget import BudgetedBackend
@@ -27,6 +31,7 @@ from src.llm.versioning import resolve_model, version_hash
 
 CACHE_DIR = REPO_ROOT / ".cache" / "evals" / "llm"
 RESULTS_DIR = REPO_ROOT / "evals" / "results"
+OPIK_PROJECT = "laburo-match-eval"
 
 
 def build_backend(
@@ -71,6 +76,20 @@ async def main(args: argparse.Namespace) -> int:
         document = path.with_suffix(".md")
         document.write_text(result.readable)
         print(f"to read: {document.relative_to(REPO_ROOT)}")
+    # Only now: with tracing on during the run, every model call would be a trace of its own.
+    if setup_observability(settings, OPIK_PROJECT):
+        try:
+            published = publish(
+                opik.get_global_client(),
+                dataset=f"{args.dataset}-{args.split}",
+                experiment=path.stem,
+                config={**extra, "passed": result.passed},
+                items=result.items,
+            )
+            if published:
+                print(f"opik: experiment {path.stem} in {OPIK_PROJECT}")
+        except Exception as error:  # the run is paid for and saved; Opik is only its view
+            print(f"opik: not published ({type(error).__name__})")
     return 0 if result.passed else 1
 
 
