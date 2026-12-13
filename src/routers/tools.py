@@ -52,13 +52,13 @@ def _analyze_posting_description() -> str:
 
 def register_mcp_tools(mcp: FastMCP) -> None:
     def tool(**options: Any) -> Callable[[Callable[..., Awaitable[Any]]], Any]:
-        """`mcp.tool` plus the error translation and the call's trace, so no tool can be
-        registered without them. The trace wraps the translation, so it records the stable
-        error code the host sees."""
+        """`mcp.tool` plus the error translation and the call's observation (log fields, slow
+        warning, Opik trace), so no tool can be registered without them. The observation wraps
+        the translation, so the trace records the stable error code the host sees."""
 
         def register(function: Callable[..., Awaitable[Any]]) -> Any:
-            traced = observed_tool(options["name"], maps_domain_errors(function))
-            return mcp.tool(**options)(traced)
+            observed = observed_tool(options["name"], maps_domain_errors(function))
+            return mcp.tool(**options)(observed)
 
         return register
 
