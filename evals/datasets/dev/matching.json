@@ -14,7 +14,10 @@
     "13": "fixtures/postings/getonbrd/13.txt",
     "flux": "fixtures/sources/google_jobs/search-1-page-2.json: React Developer Ssr. (Flux IT SA)",
     "avalith": "fixtures/sources/google_jobs/search-1.json: Front end developer Vue.js (Avalith)",
-    "3it": "fixtures/sources/getonbrd/programming/page-1.json: Desarrollador Front-end (Remplazo 1 Mes) (3IT)"
+    "3it": "fixtures/sources/getonbrd/programming/page-1.json: Desarrollador Front-end (Remplazo 1 Mes) (3IT)",
+    "lifeblood": "fixtures/sources/google_jobs/search-7.json: Frontend Developer (Lifeblood)",
+    "sapling": "fixtures/sources/getonbrd/machine-learning-ai/page-1.json: Founding AI Engineer (Sapling)",
+    "variants": "variants of the lifeblood and sapling requirements, written to tell the cases apart on the sample profile"
   },
   "excluded_from_thresholds": [
     "p01-r04"
@@ -30,7 +33,8 @@
     "phase 5 (5.12): 8 items whose requirements give examples ('e.g.', 'such as'), from stored real requirements, added 2026-12-04 with labels written before any run; pex1-r03, pex1-r04 and pex2-r03 are doubtful; the user kept all three labels before any run",
     "phase 6 (6.0): `related` labels written 2026-12-05 with the user before any run, to measure related recall: p3it-r01 added (Angular <- React, Vue: the Vue <- React miss of the phase 5 demo, which this profile cannot show because it has Vue), p02-r06 (Kubernetes <- Docker, the prompt's own example), p02-r02 (Java/Spring <- ASP.NET MVC), p11-r01 (Contentful <- WordPress, another CMS); levels unchanged. Rejected: `related` where a `direct` link already gives the argument (p02-r07), and links of another kind (p14-r07, p11-r02)",
     "phase 6 (6.0): the label key for expected `direct` links renamed from `strong` (spike 1.7's name) to `direct`, in both splits; no result changed (re-run from the cache)",
-    "phase 6 (6.0): p01-r05, p14-r03 and p14-r04 relabelled after the baseline (see `reviewed`): 5 links labelled `related` are the very thing an atom names, so `direct`, as every run linked them; levels unchanged; recorded as such"
+    "phase 6 (6.0): p01-r05, p14-r03 and p14-r04 relabelled after the baseline (see `reviewed`): 5 links labelled `related` are the very thing an atom names, so `direct`, as every run linked them; levels unchanged; recorded as such",
+    "phase 7 (7.5): 4 items added 2026-12-14 with labels agreed with the user before any run. An activity joined with a technology: plifeblood-r01 (real text, met: React rests on E1 and E2, 7.5 years) and pvariants-r01 (the same with 8+ years, partial: the 10.7 years of every web job are not years of React, the false met of phase 6's card). An industry: psapling-r01 (real text, met through Pampa Fintech) and pvariants-r02 (without fintech and payments, missing: an `any` group shows its best atom, so only this one can show developer infrastructure linked to Git or CI/CD)"
   ],
   "items": [
     {
@@ -1297,6 +1301,65 @@
           "E5",
           "E15"
         ]
+      }
+    },
+    {
+      "key": "plifeblood-r01",
+      "job": "lifeblood",
+      "type": "experience",
+      "required": "required",
+      "text": "3-5 years of professional experience developing web applications with React",
+      "min_years": 3,
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E1",
+          "E2",
+          "E5"
+        ]
+      }
+    },
+    {
+      "key": "psapling-r01",
+      "job": "sapling",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Experience in healthcare, fintech, payments, developer infrastructure, or an early-stage startup",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E2"
+        ]
+      }
+    },
+    {
+      "key": "pvariants-r01",
+      "job": "variants",
+      "type": "experience",
+      "required": "required",
+      "text": "8+ years of professional experience developing web applications with React",
+      "min_years": 8,
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "partial",
+        "direct": [
+          "E1",
+          "E2",
+          "E5"
+        ]
+      }
+    },
+    {
+      "key": "pvariants-r02",
+      "job": "variants",
+      "type": "experience",
+      "required": "nice_to_have",
+      "text": "Experience in healthcare, developer infrastructure, or an early-stage startup",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
       }
     }
   ]
