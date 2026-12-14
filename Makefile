@@ -40,6 +40,9 @@ record-google-jobs:  ## Record a few real Google Jobs searches as scrubbed fixtu
 update-geonames:  ## Download GeoNames and rewrite the pinned snapshot in data/geonames (420 MB download, manual only)
 	uv run python -m scripts.update_geonames
 
+figures:  ## Print the evaluation report's figures from the dev DB, Opik and the eval runs (free, read-only; ARGS="--since 2026-12-15T10:00")
+	uv run python -m scripts.figures $(ARGS)
+
 migrate:  ## Apply migrations and load the GeoNames snapshot if it changed (same routine as container start)
 	uv run python -m src.db.startup
 
