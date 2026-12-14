@@ -149,6 +149,14 @@ def test_a_draft_still_being_written_says_so_in_one_line():
     )
 
 
+def test_a_closed_jobs_draft_prints_only_the_letter_the_user_sent():
+    closed = _draft(company="", no_longer_listed=True, letter="Hi,\n\nAs I sent it.")
+
+    assert format_draft(closed) == (
+        "The letter you sent for Frontend Engineer (no longer listed)\n\nHi,\n\nAs I sent it."
+    )
+
+
 # --- what the model reads of a printed result ---------------------------------------------------
 
 
@@ -163,6 +171,7 @@ def test_the_model_reads_a_printed_draft_only_as_its_status_and_ids():
         "title": "Frontend Engineer",
         "company": "Acme",
         "status": "done",
+        "no_longer_listed": False,
         "next_step_hint": draft["next_step_hint"],
     }  # no letter, answers, CV suggestions, summary or checklist to repeat
 

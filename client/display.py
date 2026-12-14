@@ -118,9 +118,11 @@ def format_suggestion(suggestion: CvSuggestionOut) -> str:
 
 def format_draft(result: DraftApplicationResult) -> str:
     """The draft as the server checked it: letter, answers, CV suggestions and checklist."""
-    title = f"{result.title} - {result.company}"
+    title = f"{result.title} - {result.company}" if result.company else result.title
     if result.status == "in_progress":
         return f"Draft for {title}: still being written. Ask again to continue."
+    if result.no_longer_listed:
+        return f"The letter you sent for {title} (no longer listed)\n\n{result.letter}"
     parts = [f"Draft for {title}", result.letter]
     parts += [f"Q: {a.question}\nA: {a.answer}" for a in result.answers]
     if result.cv_suggestions:
@@ -141,7 +143,7 @@ PRINTED = (
 )
 _CARD_FACTS = ("job_id", "title", "company", "new", "eligibility", "fit_band", "decision")
 _LIST_PRINTED = ("items", "disclaimer")
-_DRAFT_KEPT = ("job_id", "title", "company", "status", "next_step_hint")
+_DRAFT_KEPT = ("job_id", "title", "company", "status", "no_longer_listed", "next_step_hint")
 
 
 def for_model(name: str, data: Any) -> Any:

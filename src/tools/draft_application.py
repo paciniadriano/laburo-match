@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.decisions.store import get_decision
 from src.app.drafting.checklist import application_checklist
+from src.app.drafting.closed import closed_job_letter
 from src.app.drafting.lease import draft_lease
 from src.app.drafting.load import load_draft_inputs
 from src.app.drafting.result import additions_of, draft_result, in_progress_result
@@ -38,7 +39,12 @@ from src.config.constants import (
 )
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import ApprovalRequiredError, DraftFailedError, InvalidInputError
+from src.core.errors import (
+    ApprovalRequiredError,
+    DraftFailedError,
+    InvalidInputError,
+    JobNoLongerListedError,
+)
 from src.core.observability import name_trace_thread
 from src.models.drafting import DraftApplicationResult, DraftContent
 from src.sources.base import JobSource
@@ -103,11 +109,20 @@ async def draft_application_tool(
     if feedback and sent_letter.strip():
         raise InvalidInputError(_BOTH)
 
-    # 1. A job the user chose (saved or applied), still listed by its source.
+    # 1. A job the user chose (saved or applied), still listed by its source; a closed one
+    #    only shows the letter they sent.
     async with sessions() as session:
         judging = await load_judging_profile(session, user_id)
         query = source_query(judging.target_roles, judging.constraints)
-        job = await job_to_show(session, sources, query, user_id, job_id, now)
+        try:
+            job = await job_to_show(session, sources, query, user_id, job_id, now)
+        except JobNoLongerListedError:
+            # Only to read the letter they sent: a closed job is never written for again.
+            if feedback or sent_letter.strip():
+                raise
+            if (sent := await closed_job_letter(session, user_id, job_id)) is None:
+                raise
+            return sent
         decision = await get_decision(session, user_id, job.id)
         if decision is None or decision.status == "discarded":
             raise ApprovalRequiredError()

@@ -71,4 +71,6 @@ class DraftApplicationResult(BaseModel):
     cv_suggestions: list[CvSuggestionOut] = []
     summary: list[str] = []  # in English: what the draft emphasizes and which gap it argues
     checklist: list[str] = []  # what to do before sending it
+    # Its source stopped listing the job: only the title and the letter as the user sent it.
+    no_longer_listed: bool = False
     next_step_hint: str
