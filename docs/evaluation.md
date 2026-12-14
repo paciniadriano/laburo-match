@@ -126,26 +126,72 @@ Every miss is on a label marked doubtful before the run. The prompt was not tune
 
 ## Production figures
 
-_To be completed after the measured session (end of phase 7): one session in the terminal client covering every tool, read with `make figures --since <start>`._
+Read with `make figures` from the dev database and Opik. **The session** is one measured run in the terminal client on 12-14: 32 minutes, 20 turns, 10 of the 11 tools and the `review_jobs` prompt (the client reads the workflow from the server's instructions, so it never needed `get_workflow_instructions`), on the author's own profile with live Get on Board. **The traced period** (12-12 to 12-14) adds one earlier full search, which gives the unit costs.
 
-The session will fill in:
+### The session
 
-- Server cost per model task and per tool.
-- Cost of a search (the first and a repeated one) and per job.
-- Share of eligibility verdicts with no new model call; share of requirements resolved by code or by the link cache; share of cached prompt tokens.
-- Tool times (p50, p95, max) against the 60 s host cut.
-- The terminal client's orchestration cost per turn.
-- SerpApi credits used.
-- Letters sent as written, and feedback rounds per sent letter.
-- A typical month's cost.
+| | Server | Terminal client |
+|---|---|---|
+| OpenAI cost | $0.082 (22 model calls) | $0.013 (43 model calls, 2.1 per turn) |
+| Prompt tokens served from the provider's cache | 28 % | 96 % |
+| SerpApi credits | 0 | |
 
-**First reading** (12-12 to 12-14, before the session: one search, n = 1, not yet representative):
+- **SerpApi:** Google Jobs had been asked two days earlier. The search said so, naming each role with the day it was asked and the next day it will be.
+- **Total:** $0.096 for the session. With Claude Code or another host, only the server's part is ours.
+- **Biggest cost, the letter:** $0.076, more than everything else together. That covers the first version (writer plus one edit, about $0.04) and two feedback rounds (longer; another sign-off) at about $0.018 each, on `gpt-6.2-sol`.
 
-- One search judged 442 jobs and cost $0.07 on the server: 296 left out by the prefilter, 146 with cached extractions, 200 linking calls.
-- All 203 model calls hang from their tool's trace.
-- 0 of 209 traces and spans carry text (the default, without `OBS_CAPTURE_PII`).
-- The slowest tool call took 15.4 s.
-- The whole evaluation so far is 61 saved eval runs, $1.49 in all.
+**Time per tool call** (no p50 or p95 below 5 calls):
+
+| Tool | Calls | Max s |
+|---|---|---|
+| `analyze_posting` | 2 | 25.0 (cut, see below) |
+| `screen_batch` | 2 | 23.2 |
+| `draft_application` | 4 | 14.2 |
+| `explain_match` | 1 | 12.5 |
+| `update_profile` | 1 | 12.4 |
+| `ask_posting` | 2 | 5.6 |
+| `search_jobs` | 2 | 3.3 |
+| `list_jobs`, `build_profile`, `record_decision` | 10 | 0.2 |
+
+- Every call stayed under the 30 s design target, against a 60 s host cut.
+- The user's wait per turn, end to end in the client: p50 6.7 s, p95 34.3 s, max 61.6 s. The max is the turn where the pasted posting needed two calls.
+
+**What the session showed:**
+
+- **A long pasted posting can need two calls.** A 7,000-character posting, new to the server: extraction took 10 s and the split 8.5 s. Its linking calls were still running when the 25 s budget ended, so the call returned `JOB_NOT_JUDGED` ("try again in a moment"). The host called again at once. The extraction and split were cached, so the second call finished in 15 s. This is the design's rule for long work: take no work without time to finish it, and keep the progress. It is the session's one error in 24 tool calls; internal errors: 0.
+- **The host can resolve a place before the server asks.** Asked to add "Victoria" to the office areas, the client's model passed "Victoria, Buenos Aires, Argentina", reading the province from the user's other areas. The server's question (which Victoria?) never came. The preview named the place it found ("Victoria, Buenos Aires, AR + 10 km"), which is the confirmation the design asks for.
+- **The prompt cache works on the larger model.** The draft edits got 33 % of their prompt tokens from OpenAI's cache. The one draft write had no earlier call to reuse.
+- **Text in traces follows the switch.** With `OBS_CAPTURE_PII=true` for the session, 46 of 46 traces and spans carry text. In the days before it, with the default, 0 of 209 did. Every model call hangs from the trace of the tool that made it.
+
+The letter was rewritten twice through feedback and then edited by hand and pasted back, so it counts as not sent as written. With n = 1 that is a count, not a rate.
+
+### Unit costs and scenarios (the traced period)
+
+Unit costs, from 225 model calls:
+
+- **Per job:** extraction $0.0009 and split $0.0003, paid once and shared by every user. Linking costs $0.0005 per matched job, paid per user (138 jobs).
+- **Per letter:** about $0.04, plus about $0.018 per feedback round.
+
+| Scenario | Server cost |
+|---|---|
+| A job nobody screened before | $0.0017 |
+| A job another user already screened | $0.0005 |
+| A first search with 100 new jobs, on an empty server | $0.17 |
+| The same search on a server others already use | $0.05 |
+| A search, as measured (n = 3; most jobs already seen) | $0.023 |
+| A month: 8 searches and 8 letters, each with 2 feedback rounds as measured | $0.80 |
+
+**Code and caches:**
+- 445 of 446 eligibility verdicts needed no new model call: left out by the prefilter, or extraction already cached.
+- Requirements resolved in code: 5 of 11, from the one job matched since the counter exists, so only a count.
+- Prompt tokens served from the provider's cache: 4 % overall. Linking, the most frequent call, is uncached by design: it carries the candidate's evidence, untrusted text, which stays in the user message, and OpenAI caches only instruction messages.
+
+**The terminal client** costs about $0.0007 per turn on top, since 96 % of its prompt is cached.
+
+**SerpApi:**
+- Each role is asked at most once every 6 days, up to 3 pages: at most 75 credits a month for 5 roles, shared by every user searching the same role in the same country.
+- This plan period so far: 22 of the 250 free credits.
+- Get on Board is free, Opik runs on its free tier, and hosting costs nothing until the Azure deploy.
 
 ## What the evaluation cost
 
@@ -158,4 +204,5 @@ The session will fill in:
   - A job title quoted in part can name a technology the job's requirements do not ask for.
   - A true years-of-experience sentence can match a requirement written with exactly its words.
 - **Eligibility:** verdicts are estimates from the posting's text, never legal advice. Places the map lacks, and regions such as "Americas", stay `doubtful`.
+- **A long posting new to the server** can need two `analyze_posting` calls (about 25 s, then 15 s): the first is cut at its time budget and the second finishes from the cached extraction.
 - **Data size:** 10 to 50 items per dataset. Each figure states its n, and a percentage on a few items is read as counts.

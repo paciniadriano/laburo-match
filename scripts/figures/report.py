@@ -362,7 +362,7 @@ def scenarios(
     search_costs = [
         sum(costs.get(t.id, 0) for t in server.traces if t.thread_id == s.id) for s in traced
     ]
-    letter_costs = [row.cost for row in db.letters if row.cost is not None]
+    letter_costs = _letter_costs(server) or [row.cost for row in db.letters if row.cost is not None]
     turns = [t for t in client_project.traces if t.name == "turn"]
     client_per_turn = (
         _cost(s for s in client_project.spans if s.type == "llm") / len(turns) if turns else 0
@@ -388,7 +388,8 @@ def scenarios(
             month += assumptions.letters_per_month * sum(letter_costs) / len(letter_costs)
         lines.append(
             f"- A month ({assumptions.searches_per_month} searches, "
-            f"{assumptions.letters_per_month} letters): {money(month)} on the server"
+            f"{assumptions.letters_per_month} letters, each with its feedback rounds as measured): "
+            f"{money(month)} on the server"
             + (
                 f", plus about {money(client_per_turn)} per turn of the terminal client."
                 if turns
@@ -402,6 +403,18 @@ def scenarios(
         "shared by every user searching the same role in the same country."
     )
     return lines
+
+
+def _letter_costs(server: OpikProject) -> list[float]:
+    """What each letter cost in all, from Opik: every `draft_application` call of one draft
+    shares its thread (the draft's id), so the first version, its edits and each feedback
+    round add up. The stored draft keeps only its latest version's usage."""
+    costs = _cost_by_trace(server.spans)
+    by_draft: dict[str, float] = defaultdict(float)
+    for trace in server.traces:
+        if trace.name == "draft_application" and trace.thread_id:
+            by_draft[trace.thread_id] += costs.get(trace.id, 0)
+    return [cost for cost in by_draft.values() if cost]
 
 
 def checks(server: OpikProject) -> list[str]:

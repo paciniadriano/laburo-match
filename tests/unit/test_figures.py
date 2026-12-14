@@ -185,3 +185,35 @@ def test_links_per_job_divide_only_by_the_jobs_of_traced_rounds():
 
     assert "links $0.0010 per matched job (per user; 2 jobs matched in 1 traced searches)" in report
     assert "A job nobody screened before: $0.0018" in report
+
+
+def test_a_letter_costs_every_call_of_its_draft_not_only_its_latest_version():
+    traces = [
+        TraceRow(f"d-{n}", "draft_application", 10.0, "", thread_id="draft-1", has_text=False)
+        for n in range(3)  # the first version, then two feedback rounds
+    ]
+    round_trace = TraceRow("t-1", "screen_batch", 15.0, "", thread_id="run-1", has_text=False)
+    search = SearchRow("run-1", SINCE, {})
+    server = OpikProject(
+        "server",
+        traces=[round_trace, *traces],
+        spans=[
+            _span("t-1", "job_extraction", 0.0006),
+            _span("t-1", "requirement_split", 0.0002),
+            _span("t-1", cost=0.0005),
+            *(_span(f"d-{n}", "draft_edit", 0.02) for n in range(3)),
+        ],
+        read=True,
+    )
+    stored = LetterRow(True, 3, False, edit_rounds=1, removed=0, cost=0.02, seconds=9)
+
+    report = "\n".join(
+        scenarios(
+            _db(searches=[search], matched={"run-1": 1}, letters=[stored]),
+            server,
+            OpikProject("client"),
+            Assumptions(searches_per_month=1, letters_per_month=1),
+        )
+    )
+
+    assert "): $0.0613 on the server" in report  # one search $0.0013 + one letter $0.06
