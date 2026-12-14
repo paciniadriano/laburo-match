@@ -186,13 +186,18 @@ async def _office(
 ) -> JobOffice:
     """`country_hint`: the job's country, the only one looked in ("Santiago" in a job declared in
     Chile). A name not found there is not in the map: found in another country, it would only
-    be a homonym, and an office abroad is out of everyone's reach."""
+    be a homonym, and an office abroad is out of everyone's reach. A name the map lacks whose
+    hint it knows ("Nordelta, Buenos Aires" before Nordelta was in it) is not placed: the hint's
+    centre is not the office, and measured from it the office could seem reachable when it is
+    not. Only its country is kept, so an office abroad is still out of reach."""
     text = _commas(written)
     resolution = await resolve_place(session, text, country_hint)
-    place = resolution.place
-    if place is None and not resolution.choices:
+    if resolution.place is None and not resolution.choices:
         # Nothing to measure from: a region named as an office ("Biobío") is still an area.
-        place = (await resolve_place(session, text, country_hint, as_area=True)).place
+        resolution = await resolve_place(session, text, country_hint, as_area=True)
+    place = resolution.place
+    if place is not None and resolution.approximate:
+        return JobOffice(written, None, "area", place.country_code, declared, verified)
     if place is None:
         country = await _country_named(session, written) or await country_of(session, written)
         return JobOffice(written, None, "area", country, declared, verified)
