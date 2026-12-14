@@ -81,13 +81,15 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 
 ### 7.8 Test split
 - [ ] The user runs eligibility, matching and drafts on the test split, and `eligibility_baseline` (the report's baseline figure: its prompt was revised on dev).
+- [x] The drafts test split (`evals/datasets/test/drafts.json`): the 5 matching test postings, one a recorded Google Jobs posting, read as the eligibility eval reads it; no style examples (it measures a new user's letter). Drafts dev runs again first: its last run (2026-12-09) predates Sol and the new guidelines.
+- [x] Matching test runs from the cache and its FAIL is reported (user decision on 2026-12-14): the cached third split of p10-r02 lost "HubSpot", a false `met` on a required requirement. Rerunning without the cache would pick the result. A code guard was measured and rejected: a split whose atoms lose a name the text writes would become the requirement's own text; counting any capitalised word, 151 of 1,437 stored split requirements (plurals, "Agile/Scrum", expanded acronyms); counting mixed-case names only, 16 (7 false alarms), but the whole text turns illustrative examples into parts the avoided stack reads ("testing frameworks (e.g., pytest, Jest, JUnit, xUnit, Go testing)" would drop the job for someone avoiding Go, as would 2 more of the 16), a silent loss against one card's visible `met`, which a letter never states.
 
 ### 7.9 Report and close
 - [ ] `make figures` (`scripts/figures.py`): cost per search (first vs repeated) and per job, % of verdicts without an LLM call, % of requirements resolved by code or cache, % of cached prompt tokens, verdict distribution and top discard reasons, guardrail rates, p50/p95 per tool; letters sent as written (no feedback, no edited letter pasted back) and feedback rounds per sent letter, the signal of whether letters improve with use.
 - [ ] `docs/evaluation.md` (no personal data); `system.md` §15/§18 and `CLAUDE.md` where a contract or decision changed; PR, CI green; Current phase → 8.
 
 ## Definition of done
-The improved letter adopted from the experiment; Opik traces with nested LLM spans and no PII by default; every eval suite run on dev and test with its gate PASS; the letter the user sent stored and learned from; `docs/evaluation.md` with the figures. `make test` and `make lint` green.
+The improved letter adopted from the experiment; Opik traces with nested LLM spans and no PII by default; every eval suite run on dev and test with its gate PASS, but matching test (the HubSpot split, a known limit reported as it ran); the letter the user sent stored and learned from; `docs/evaluation.md` with the figures. `make test` and `make lint` green.
 
 ## Verification
 - Each task: `make test-fast` / `make test` and `make lint` output shown.
