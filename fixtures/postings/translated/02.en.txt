@@ -1,0 +1,41 @@
+Back-end Developer Java (Spring Boot / AWS)
+[description_headline]
+Job requirements
+
+[description]
+- At least 4 years of professional software development experience with the required technologies.
+- Advanced command of Java 8 or later and Spring Boot.
+- Solid experience in microservices and RESTful API architecture and development.
+- Advanced experience with SQL and NoSQL databases, especially PostgreSQL and MongoDB.
+- Knowledge of software architecture, clean code and SOLID principles.
+- Hands-on experience with Docker and Kubernetes.
+- Experience working with AWS, especially API Gateway, Lambda, S3 and SQS.
+- Professional experience in Telco, Retail or Fintech projects.
+- Proven experience in corporate environments; personal projects and freelance work do not count toward the required years.
+- Communication, problem-solving and teamwork skills.
+- Current residence in Colombia or Venezuela.
+
+[projects]
+Angecom is a company that combines strategy, design and technology to build innovative digital solutions that drive its clients' growth. Its services include web application development, campaign automation, digital marketing and technology solutions for different industries.
+We are looking for a Java Backend Developer with experience building robust, scalable, high-performance applications using Java, Spring Boot, microservices and cloud technologies.
+You will be part of a collaborative environment, working with cross-functional teams on the design, development and optimization of backend services and APIs. You will have the chance to take part in high-impact technology solutions, applying good practices in architecture, code quality and continuous improvement.
+
+[functions]
+- Design, develop and maintain backend applications and services using Java 8 or later and Spring Boot.
+- Develop and optimize microservices and RESTful APIs, ensuring scalability, performance and integration between systems.
+- Design, implement and optimize SQL and NoSQL databases, especially PostgreSQL and MongoDB.
+- Apply SOLID principles, clean architecture and good development practices to keep code maintainable and reusable.
+- Implement and maintain containerized applications using Docker and Kubernetes.
+- Deploy and manage backend services on AWS, including API Gateway, Lambda, S3 and SQS.
+- Identify and solve technical problems related to performance, availability and integration.
+- Work with cross-functional teams to build reliable, scalable solutions aligned with business needs.
+
+[benefits]
+- Monthly pay of USD 2,100 to USD 2,300.
+- 100% remote work from Colombia or Venezuela.
+- Hired as an independent contractor through Interfell.
+- Open-ended contract.
+- 10 paid vacation days per year.
+- Half a day off on your birthday.
+- Chile's official public holidays.
+- Compensation paid in US dollars.- The chance to work on backend development projects using Java, Spring Boot, microservices and AWS.

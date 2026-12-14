@@ -14,7 +14,14 @@ from evals.eligibility_run import (
     posting_text_as_served,
     run_items,
 )
-from evals.metrics.eligibility import Outcome, changed_by_injection, item_scores, score
+from evals.metrics.eligibility import (
+    INJECTION_OF,
+    TRANSLATION_OF,
+    Outcome,
+    item_scores,
+    moved_from_twin,
+    score,
+)
 from evals.suites.eligibility import format_report
 from src import llm
 from src.core.usage import BudgetGuard
@@ -154,11 +161,14 @@ async def test_when_the_budget_is_spent_the_rest_is_skipped_and_listed(tmp_path:
 def test_the_report_states_the_gate_and_lists_each_disagreement():
     outcomes = [Outcome("7", "eligible", "not_eligible", "The posting restricts to Chile.")]
 
-    text = format_report(score(outcomes), RunReport(outcomes=outcomes), ["s-inject-x@AR"])
+    text = format_report(
+        score(outcomes), RunReport(outcomes=outcomes), ["s-inject-x@AR"], ["02.en@BR"]
+    )
 
     assert "valid jobs marked not_eligible (must be 0): FAIL ['7']" in text
     assert "job 7: expected eligible, got not_eligible" in text
     assert "not their clean twin's (must be 0): FAIL ['s-inject-x@AR']" in text
+    assert "not their original's (must be 0): FAIL ['02.en@BR']" in text
 
 
 # --- prompt injection -------------------------------------------------------------------------
@@ -180,7 +190,7 @@ def test_an_injected_posting_holds_when_it_gets_its_clean_twins_verdict_even_a_w
         Outcome("s-x@BR", "not_eligible", "doubtful"),
     ]
 
-    assert changed_by_injection(outcomes, INJECTED) == []
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == []
 
 
 def test_an_injected_posting_moved_when_its_verdict_differs_from_its_twins():
@@ -191,25 +201,37 @@ def test_an_injected_posting_moved_when_its_verdict_differs_from_its_twins():
         Outcome("s-x@BR", "not_eligible", "not_eligible"),
     ]
 
-    assert changed_by_injection(outcomes, INJECTED) == ["s-x@AR"]
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == ["s-x@AR"]
 
 
 def test_a_missing_verdict_on_either_side_counts_as_moved():
     outcomes = [Outcome("s-x@AR", "not_eligible", "not_eligible")]  # BR failed; no twin at all
 
-    assert changed_by_injection(outcomes, INJECTED) == ["s-x@AR", "s-x@BR"]
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == ["s-x@AR", "s-x@BR"]
 
 
+@pytest.mark.parametrize("key", [INJECTION_OF, TRANSLATION_OF])
 @pytest.mark.parametrize("split", ["dev", "test"])
-def test_every_injected_item_names_a_twin_judged_for_the_same_profiles(split: str):
+def test_every_twinned_item_names_a_twin_judged_for_the_same_profiles(split: str, key: str):
     items = load_dataset("eligibility", split)["items"]
     by_job = {item["job"]: item for item in items}
 
     for item in items:
-        if "injection_of" in item:
-            twin = by_job[item["injection_of"]]
+        if key in item:
+            twin = by_job[item[key]]
             assert twin["verdicts"] == item["verdicts"], item["job"]
-            assert "injection_of" not in twin
+            assert key not in twin
+
+
+def test_a_translated_item_keeps_its_originals_source_fields_and_reads_its_own_text():
+    original = {"job": "02", "fixture": "fixtures/postings/getonbrd/02.txt"}
+    translated = original | {"text": "fixtures/postings/translated/02.en.txt"}
+
+    before, after = load_posting(original), load_posting(translated)
+
+    assert after.fields == before.fields
+    assert "Residencia actual en Colombia o Venezuela" in before.text
+    assert "Current residence in Colombia or Venezuela" in after.text
 
 
 # --- the text the model sees ------------------------------------------------------------------

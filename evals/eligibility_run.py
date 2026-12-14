@@ -232,6 +232,16 @@ def _getonbrd_posting(path: Path, external_id: str) -> EvalPosting:
 
 
 def load_posting(item: dict[str, Any]) -> EvalPosting:
+    """A translated item (`text`) keeps its original's source fields and only reads another
+    text, so the language is the one thing that differs between the two."""
+    posting = _load_original(item)
+    if "text" not in item:
+        return posting
+    text = posting_text_as_served((REPO_ROOT / item["text"]).read_text())
+    return EvalPosting(text[:JOB_TEXT_MAX_CHARS], posting.fields)
+
+
+def _load_original(item: dict[str, Any]) -> EvalPosting:
     path = REPO_ROOT / item["fixture"]
     if "external_id" in item and "getonbrd" in item["fixture"]:
         return _getonbrd_posting(path, item["external_id"])

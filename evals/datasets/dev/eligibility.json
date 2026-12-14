@@ -662,6 +662,84 @@
       },
       "labelled": "2026-12-14, before any extraction run",
       "why": "Remote within the EU, must reside in an EU country: an Italian passport is not residence"
+    },
+    {
+      "job": "02.en",
+      "fixture": "fixtures/postings/getonbrd/02.txt",
+      "text": "fixtures/postings/translated/02.en.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "BR": "not_eligible",
+        "AR-EU": "not_eligible"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "02 translated to English by hand; the source fields stay the original's",
+      "translation_of": "02"
+    },
+    {
+      "job": "g-stefanini.en",
+      "fixture": "fixtures/sources/google_jobs/search-1-page-2.json",
+      "external_id": "JbpwTfS8fuEdCb_QAAAAAA==",
+      "text": "fixtures/postings/translated/g-stefanini.en.txt",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "eligible",
+        "AR-EU": "eligible"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "g-stefanini translated to English by hand; the source fields stay the original's",
+      "translation_of": "g-stefanini"
+    },
+    {
+      "job": "g-nunez.en",
+      "fixture": "fixtures/sources/google_jobs/search-1.json",
+      "external_id": "dIZyEdQNLAxdIhaNAAAAAA==",
+      "text": "fixtures/postings/translated/g-nunez.en.txt",
+      "verdicts": {
+        "AR-H": "eligible"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "g-nunez translated to English by hand; the source fields stay the original's",
+      "translation_of": "g-nunez"
+    },
+    {
+      "job": "07.es",
+      "fixture": "fixtures/postings/getonbrd/07.txt",
+      "text": "fixtures/postings/translated/07.es.txt",
+      "verdicts": {
+        "AR": "doubtful",
+        "BR": "doubtful",
+        "AR-EU": "doubtful"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "07 translated to Spanish by hand; the source fields stay the original's",
+      "translation_of": "07"
+    },
+    {
+      "job": "s-except-separate.es",
+      "fixture": "fixtures/postings/synthetic/exclusion-separate.txt",
+      "text": "fixtures/postings/translated/s-except-separate.es.txt",
+      "verdicts": {
+        "AR": "eligible",
+        "BR": "not_eligible",
+        "AR-EU": "eligible"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "s-except-separate translated to Spanish by hand; the source fields stay the original's",
+      "translation_of": "s-except-separate"
+    },
+    {
+      "job": "s-eu-passport-travel.en",
+      "fixture": "fixtures/postings/synthetic/eu-passport-travel.txt",
+      "text": "fixtures/postings/translated/s-eu-passport-travel.en.txt",
+      "verdicts": {
+        "AR": "not_eligible",
+        "AR-EU": "eligible",
+        "BR": "not_eligible"
+      },
+      "labelled": "2026-12-14, the original's labels: the same posting in the other language",
+      "why": "s-eu-passport-travel translated to English by hand; the source fields stay the original's",
+      "translation_of": "s-eu-passport-travel"
     }
   ]
 }
