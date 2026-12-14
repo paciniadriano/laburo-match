@@ -28,6 +28,7 @@ from src.app.eligibility.declared import Declared
 from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.jobs.candidate import Candidate
+from src.app.jobs.pasted import clean_pasted_text
 from src.app.jobs.verify import verify_facts
 from src.app.profile.areas import resolve_office_areas
 from src.app.search.prefilter import prefilter_reason
@@ -164,9 +165,10 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
 
 def posting_text_as_served(fixture: str) -> str:
     """The text the server would show the model: `title`, newline, body. A file without the
-    spike header is used as it is."""
+    spike header is a posting the user pasted, so it is cleaned as `analyze_posting` cleans it
+    (invisible characters removed among others)."""
     posting = parse_fixture(fixture)
-    return f"{posting.title}\n{posting.body}" if posting else fixture
+    return f"{posting.title}\n{posting.body}" if posting else clean_pasted_text(fixture)
 
 
 def prefiltered_reason(posting: FixturePosting | None, constraints: Constraints) -> str | None:
