@@ -76,7 +76,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [ ] Judge agreement: the user labels ~20 drafts (a Markdown to mark yes/no); base model vs a larger one.
 
 ### 7.8 Test split
-- [ ] The user runs eligibility, matching and drafts on the test split.
+- [ ] The user runs eligibility, matching and drafts on the test split, and `eligibility_baseline` (the report's baseline figure: its prompt was revised on dev).
 
 ### 7.9 Report and close
 - [ ] `make figures` (`scripts/figures.py`): cost per search (first vs repeated) and per job, % of verdicts without an LLM call, % of requirements resolved by code or cache, % of cached prompt tokens, verdict distribution and top discard reasons, guardrail rates, p50/p95 per tool.
