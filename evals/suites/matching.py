@@ -52,6 +52,9 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         report=format_report(scores, dataset["items"], runs),
         payload={
             "false_met": scores.false_met,
+            "asked_false_met": scores.asked_false_met,
+            "rest_false_met": scores.rest_false_met,
+            "rest_judgements": scores.rest_judgements,
             "correct": scores.correct,
             "measured": len(scores.measured),
             "same_level": scores.same_level,

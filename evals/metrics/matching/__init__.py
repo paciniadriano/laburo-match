@@ -5,7 +5,12 @@ first run: thresholds count the requirements without a rule conflict (a label th
 give even from the labelled links, such as a qualifier they do not read); conflicts are shown
 apart. A label may accept a second level (`also_ok`) when the labeller doubted.
 
-The gate is 0 false `met`: the product must never tell a user they meet what they do not.
+The gate is about false `met`, the product telling a user they meet what they do not: none on
+a requirement the posting asks for (`required`, and `unspecified`, which many postings use for
+everything they ask) in any run; on the rest (nice to have), at most 2 % of every judgement of
+every run pooled, so one rare random error does not fail a growing dataset. Written before the
+phase 7 run. With today's sizes the rate is in effect a count (at most 1 on dev, 0 on test), and
+the report says so.
 """
 
 from dataclasses import dataclass, field
@@ -15,6 +20,10 @@ from typing import Any
 from evals.result import ItemScore
 
 LINKED_TYPES = frozenset({"skill", "experience", "credential"})
+# Requirements whose false `met` fails the gate on its own. An item without the field counts as
+# asked: the strict side is the safe one.
+ASKED = frozenset({"required", "unspecified"})
+REST_FALSE_MET_MAX = 0.02
 ACCURACY_TARGET = 0.80
 STABILITY_TARGET = 0.90
 
@@ -37,7 +46,9 @@ class MatchingScores:
     conflicts: list[str]
     doubtful: list[str]
     linked: list[str]  # measured requirements whose level comes from the LLM's links
-    false_met: list[list[str]] = field(default_factory=list)  # per run
+    rest: list[str] = field(default_factory=list)  # measured requirements not ASKED
+    false_met: list[list[str]] = field(default_factory=list)  # per run, every measured one
+    asked_false_met: list[list[str]] = field(default_factory=list)  # per run, ASKED only
     correct: list[int] = field(default_factory=list)  # per run
     exact_links: list[int] = field(default_factory=list)  # per run, over `linked`
     same_level: int = 0  # linked requirements with one level across every run
@@ -51,8 +62,32 @@ class MatchingScores:
     related_extra: list[int] = field(default_factory=list)  # per run
 
     @property
+    def rest_false_met(self) -> int:
+        """False `met` on the rest, over every run."""
+        return sum(len(keys) for keys in self.false_met) - sum(
+            len(keys) for keys in self.asked_false_met
+        )
+
+    @property
+    def rest_judgements(self) -> int:
+        return len(self.rest) * len(self.false_met)
+
+    @property
+    def rest_allowed(self) -> int:
+        """The most false `met` on the rest the rate lets through at this dataset's size."""
+        return int(REST_FALSE_MET_MAX * self.rest_judgements + 1e-9)
+
+    @property
+    def asked_passed(self) -> bool:
+        return all(not keys for keys in self.asked_false_met)
+
+    @property
+    def rest_passed(self) -> bool:
+        return self.rest_false_met <= self.rest_allowed
+
+    @property
     def passed(self) -> bool:
-        return all(not keys for keys in self.false_met)
+        return self.asked_passed and self.rest_passed
 
     @property
     def worst_accuracy(self) -> float:
@@ -80,15 +115,16 @@ def score(
         conflicts=[item["key"] for item in scored if item["key"] in conflicts],
         doubtful=[item["key"] for item in measured if item["label"].get("doubt")],
         linked=[item["key"] for item in linked],
+        rest=[item["key"] for item in measured if not _asked(item)],
     )
     for run in runs:
-        scores.false_met.append(
-            [
-                item["key"]
-                for item in measured
-                if run[item["key"]].level == "met" and not acceptable(item["label"], "met")
-            ]
-        )
+        false_met = [
+            item
+            for item in measured
+            if run[item["key"]].level == "met" and not acceptable(item["label"], "met")
+        ]
+        scores.false_met.append([item["key"] for item in false_met])
+        scores.asked_false_met.append([item["key"] for item in false_met if _asked(item)])
         scores.correct.append(
             sum(acceptable(item["label"], run[item["key"]].level) for item in measured)
         )
@@ -108,6 +144,10 @@ def score(
         if not same_level:
             scores.unstable.append(item["key"])
     return scores
+
+
+def _asked(item: dict[str, Any]) -> bool:
+    return item.get("required", "required") in ASKED
 
 
 def item_scores(
@@ -141,9 +181,10 @@ def format_report(
         f"rule conflicts: {scores.conflicts}  doubtful labels: {len(scores.doubtful)}",
         "",
     ]
-    for number, (false_met, correct, exact, found, extra) in enumerate(
+    for number, (false_met, asked, correct, exact, found, extra) in enumerate(
         zip(
             scores.false_met,
+            scores.asked_false_met,
             scores.correct,
             scores.exact_links,
             scores.related_found,
@@ -153,7 +194,8 @@ def format_report(
         1,
     ):
         lines.append(
-            f"run {number}: false met {len(false_met)} {false_met} | "
+            f"run {number}: false met {len(false_met)} {false_met} "
+            f"(asked {len(asked)}) | "
             f"accuracy {_pct(correct, measured)} | links as labelled {_pct(exact, linked)} | "
             f"related recall {_pct(found, scores.related_expected)} (+{extra} unlabelled)"
         )
@@ -162,7 +204,14 @@ def format_report(
         f"identical level across runs: {_pct(scores.same_level, linked)}  "
         f"identical split: {_pct(scores.same_split, linked)}",
         "",
-        f"0 false met (gate):            {'PASS' if scores.passed else 'FAIL'}",
+        f"0 false met on required/unspecified, every run: "
+        f"{'PASS' if scores.asked_passed else 'FAIL'} "
+        f"({measured - len(scores.rest)} requirements)",
+        f"false met on the rest <= {REST_FALSE_MET_MAX:.0%}, runs pooled: "
+        f"{'PASS' if scores.rest_passed else 'FAIL'} "
+        f"({_pct(scores.rest_false_met, scores.rest_judgements)}; "
+        f"at most {scores.rest_allowed} at this size)",
+        f"gate:                           {'PASS' if scores.passed else 'FAIL'}",
         f"accuracy >= {ACCURACY_TARGET:.0%} (worst run):  "
         f"{'yes' if scores.worst_accuracy >= ACCURACY_TARGET else 'NO'} "
         f"({scores.worst_accuracy:.0%})",
