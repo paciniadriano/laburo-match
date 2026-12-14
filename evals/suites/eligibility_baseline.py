@@ -56,7 +56,7 @@ class Side:
     rounds: list[list[Outcome]] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     paid_calls: int = 0
-    failed: list[str] = field(default_factory=list)
+    failed: dict[str, str] = field(default_factory=dict)  # "01#1" (item, round) -> why
     skipped_for_budget: list[str] = field(default_factory=list)
 
     def cost_per_call(self) -> float | None:
@@ -138,8 +138,9 @@ def format_report(c: Comparison) -> str:
     if scale is None:
         lines.append("cost at scale: not computed, every call of a side was a cache hit")
     else:
-        lines.append(f"cost to judge {JOBS_AT_SCALE} jobs (one call per job for the product,")
-        lines.append("one per job and user for the baseline, again on every profile change)")
+        lines.append(f"cost to judge {JOBS_AT_SCALE} jobs: the product extracts each job once for")
+        lines.append("every user (its answer also holds the requirements matching reads); the")
+        lines.append("baseline asks once per job and user, and again on every profile change")
         for row in scale:
             lines.append(
                 f"  {row.users:>3} users: product ${row.ours:.3f}  baseline ${row.baseline:.3f}"
@@ -154,8 +155,8 @@ def format_report(c: Comparison) -> str:
     for side in sides:
         if moving := unstable(side.rounds):
             lines.append(f"{side.name}, not the same in every round: {moving}")
-        if side.failed:
-            lines.append(f"{side.name}, no verdict (model error): {side.failed}")
+        for key, why in side.failed.items():
+            lines.append(f"{side.name}, no verdict for {key} (model error): {why}")
         if side.skipped_for_budget:
             lines.append(f"{side.name}, not judged (budget spent): {side.skipped_for_budget}")
     if c.quotes.verdicts_with_a_missing_quote:
@@ -204,12 +205,12 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
             product.rounds.append(ours.outcomes)
             product.usage += ours.usage
             product.paid_calls += ours.paid_calls
-            product.failed += list(ours.failed)
+            product.failed |= {f"{k}#{number}": v for k, v in ours.failed.items()}
             product.skipped_for_budget += ours.skipped_for_budget
             baseline.rounds.append(theirs.outcomes)
             baseline.usage += theirs.usage
             baseline.paid_calls += theirs.paid_calls
-            baseline.failed += list(theirs.failed)
+            baseline.failed |= {f"{k}#{number}": v for k, v in theirs.failed.items()}
             baseline.skipped_for_budget += theirs.skipped_for_budget
             quotes |= {f"{key}#{number}": counts for key, counts in theirs.quotes.items()}
     finally:
@@ -227,6 +228,7 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
                 "moved_by_translation": comparison.moved(side, TRANSLATION_OF),
                 "unstable": unstable(side.rounds),
                 "cost_per_call": side.cost_per_call(),
+                "failed": side.failed,
                 "rounds": [[vars(o) for o in outcomes] for outcomes in side.rounds],
             }
             for side in (product, baseline)
