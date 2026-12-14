@@ -99,6 +99,38 @@ async def test_an_unclear_name_is_a_question_and_the_clear_ones_still_preview(
     assert line.after == "Quilmes, Buenos Aires, AR + 20 km"
 
 
+async def test_a_town_beaten_only_by_a_homonym_of_unknown_size_is_a_question(
+    places: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    # GeoNames gives the suburb in San Fernando population 0, so by population alone "Victoria"
+    # would be the one in Entre Ríos (25k), 250 km away.
+    asked = await _preview(
+        places, user_id, fake_llm, accepted_modalities=HYBRID, office_areas=_areas(("Victoria", 20))
+    )
+    [question] = asked.not_applied
+    assert question.startswith('"Victoria": several places have this name: ')
+    assert (
+        "Victoria, Entre Ríos Province, AR" in question and "Victoria, Buenos Aires, AR" in question
+    )
+
+    # The answer names the province, and the label it is saved by resolves back to it.
+    answered = await _preview(
+        places,
+        user_id,
+        fake_llm,
+        accepted_modalities=HYBRID,
+        office_areas=_areas(("Victoria, Buenos Aires", 20)),
+    )
+    [line] = [c for c in answered.changes if c.field == "constraints.office_areas"]
+    assert answered.not_applied == [] and line.after == "Victoria, Buenos Aires, AR + 20 km"
+    applied = await apply_profile_change_tool(places, user_id, answered.change_id)
+    assert applied.status == "applied"
+    areas = (await _saved(places, user_id)).office_areas
+    assert areas is not None and [(a.place.admin1, a.place.population) for a in areas] == [
+        ("01", 0)
+    ]
+
+
 async def test_when_no_named_area_resolves_the_current_ones_are_kept(
     places: AsyncSession, user_id: UUID, fake_llm: FakeLLM
 ):

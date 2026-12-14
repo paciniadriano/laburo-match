@@ -230,3 +230,17 @@ async def test_countries_are_never_listed_as_places_a_radius_covers(places: Asyn
     covered = {place.name for place in await places_within(places, tokyo, 300)}
 
     assert "Japan" not in covered
+
+
+async def test_a_town_of_unknown_size_is_reported_beside_the_bigger_homonym_it_lost_to(
+    places: AsyncSession,
+):
+    # Population still decides (a job's office keeps today's reading), and the suburb GeoNames
+    # records with no population comes back beside it for a person to be asked.
+    result = await resolve_place(places, "Victoria", "AR")
+    assert result.place is not None and result.place.admin1 == "08"  # Entre Ríos
+    assert [(p.admin1, p.population) for p in result.unsized_homonyms] == [("01", 0)]
+
+    hinted = await resolve_place(places, "Victoria, Buenos Aires", "AR")
+    assert hinted.place is not None and hinted.place.admin1 == "01"
+    assert hinted.unsized_homonyms == []
