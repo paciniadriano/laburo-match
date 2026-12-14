@@ -27,7 +27,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 
 from client.display import format_suggestion
-from evals.eligibility_run import REPO_ROOT, load_dataset, posting_text_as_served
+from evals.eligibility_run import REPO_ROOT, load_dataset, load_posting
 from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, item_scores, score
 from evals.result import SuiteResult
 from evals.suites.matching import DatasetJob, jobs_of, sample_evidence, split_and_link
@@ -101,11 +101,13 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
 
 
 def load_postings(dataset: dict[str, Any]) -> list[DraftPosting]:
-    """Each item's posting as a job, with its hand-written requirements."""
+    """Each item's posting as a job, with its hand-written requirements. A posting is read as
+    the eligibility eval reads it, so a recorded source answer (`external_id`, the test split's
+    Google Jobs posting) works as a fixture file does."""
     shared = jobs_of(load_dataset(dataset["requirements_from"], dataset["split"])["items"])
     postings: list[DraftPosting] = []
     for item in dataset["items"]:
-        text = posting_text_as_served((REPO_ROOT / item["fixture"]).read_text()).strip()
+        text = load_posting(item).text.strip()
         own = [{**requirement, "job": item["job"]} for requirement in item.get("requirements", [])]
         job = Job(
             id=uuid4(),
