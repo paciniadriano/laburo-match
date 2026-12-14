@@ -27,10 +27,11 @@
       "job": "06",
       "fixture": "fixtures/postings/getonbrd/06.txt",
       "verdicts": {
-        "AR": "doubtful",
-        "AR-EU": "doubtful"
+        "AR": "eligible",
+        "AR-EU": "eligible"
       },
       "hidden_by_aggregator": false,
+      "relabelled": "2026-12-14: written on 2026-11-24, before the 2026-11-27 decision that Get on Board's declared policy is explicit evidence; the job is declared fully remote, its text says \"Este rol es 100% remoto\" in LATAM, and the hybrid sentence is BC Tecnología's Las Condes template (dev labels treat it as noise); found by the 2026-12-14 test-split run, which scored 89 % before and 100 % after",
       "restrictions": [
         {
           "kind": "modality",
