@@ -40,6 +40,9 @@ CHECKPOINTER_POOL_SIZE = 2
 # slower answer and lets a whole draft (~20 s) fit in one call.
 DRAFT_CALL_SECONDS = 25
 DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
+# The letter the user sent, pasted back: past 500 words (~3,500 characters) with room to spare,
+# never so long that a style example fills the writer's input.
+SENT_LETTER_MAX_CHARS = 8000
 DRAFT_STEP_EXPECTED_SECONDS = 8
 # Longer than any live call (a step that started late, up to its output cap and one retry), so
 # only a dead process loses its lease, and the next call resumes after this long.

@@ -19,6 +19,7 @@ from src.app.drafting.lease import draft_lease
 from src.app.drafting.load import load_draft_inputs
 from src.app.drafting.result import additions_of, draft_result, in_progress_result
 from src.app.drafting.run import run_version, thread_id
+from src.app.drafting.sent import keep_sent_letter
 from src.app.drafting.store import (
     ensure_draft,
     read_draft,
@@ -37,7 +38,7 @@ from src.config.constants import (
 )
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import ApprovalRequiredError, DraftFailedError
+from src.core.errors import ApprovalRequiredError, DraftFailedError, InvalidInputError
 from src.core.observability import name_trace_thread
 from src.models.drafting import DraftApplicationResult, DraftContent
 from src.sources.base import JobSource
@@ -47,7 +48,10 @@ _DONE_HINT = (
     "An addition (kind 'add') is theirs to write in their CV from their own words in `told`. "
     "Text in [brackets] is theirs to fill in: the draft never states pay, work authorization or "
     "where they live. Ask whether they want changes (call again with them in `feedback`) or "
-    "whether it is ready. When they say they applied, call record_decision with status 'applied'."
+    "whether it is ready. When they say they applied, call record_decision with status 'applied'; "
+    "if they changed the letter by hand before sending it, ask them to paste it as they sent it "
+    "and pass it in `sent_letter` exactly as pasted (never rewritten, never rebuilt from changes "
+    "they describe): their next letters learn their voice from it."
 )
 _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "
@@ -57,6 +61,26 @@ _NO_ABOUT_HINT = (
 _IN_PROGRESS_HINT = (
     "The draft is still being written. Tell the user it takes a few more seconds and call "
     "draft_application again with the same job_id."
+)
+_SENT_HINT = (
+    "The letter as the user sent it is kept: their next letters learn their voice and length "
+    "from it. Tell them so in one line; do not show the draft again."
+)
+_SENT_NOT_APPLIED = (
+    " If they sent it, call record_decision with status 'applied': only the letters of jobs "
+    "they applied to teach the next ones."
+)
+_SENT_LATER = (
+    " The letter they sent was not kept: a new version was being written. Once it is done, "
+    "call again with it in `sent_letter`."
+)
+_NO_LETTER_YET = (
+    "This job has no finished letter yet: write it with draft_application first, and pass "
+    "`sent_letter` once the user has sent it."
+)
+_BOTH = (
+    "Pass either `feedback` (changes for a new version) or `sent_letter` (the letter as the "
+    "user sent it), not both."
 )
 _FEEDBACK_LATER = (
     " The user's changes were not applied: the draft before them was still being written. "
@@ -72,9 +96,12 @@ async def draft_application_tool(
     user_id: UUID,
     job_id: str,
     feedback: str = "",
+    sent_letter: str = "",
 ) -> DraftApplicationResult:
     now = clock.now()
     feedback = feedback.strip()[:DRAFT_FEEDBACK_MAX_CHARS]
+    if feedback and sent_letter.strip():
+        raise InvalidInputError(_BOTH)
 
     # 1. A job the user chose (saved or applied), still listed by its source.
     async with sessions() as session:
@@ -91,16 +118,26 @@ async def draft_application_tool(
     has_about = any(item.kind == "about" for item in judging.evidence)
     done_hint = _DONE_HINT + ("" if has_about else _NO_ABOUT_HINT)
 
-    # 2. A finished draft and no changes asked: the stored one, with no model call.
+    # 2. The letter as the user sent it, pasted back: kept word for word, with no model call.
+    if sent_letter.strip():
+        if "content" not in draft.content:
+            raise InvalidInputError(_NO_LETTER_YET)
+        stored = await keep_sent_letter(sessions, draft.id, sent_letter, now)
+        if stored is None:
+            return in_progress_result(job, _IN_PROGRESS_HINT + _SENT_LATER)
+        applied = decision.status == "applied"
+        return draft_result(job, stored, _SENT_HINT + ("" if applied else _SENT_NOT_APPLIED))
+
+    # 3. A finished draft and no changes asked: the stored one, with no model call.
     if draft.status == "done" and not feedback:
         return draft_result(job, draft.content, done_hint)
 
-    # 3. One call at a time per draft: a held one is being written right now.
+    # 4. One call at a time per draft: a held one is being written right now.
     async with draft_lease(sessions, draft.id, now) as held:
         if not held:
             return in_progress_result(job, _IN_PROGRESS_HINT)
 
-        # 4. Read the row again under the lease; changes asked of a finished draft start a
+        # 5. Read the row again under the lease; changes asked of a finished draft start a
         #    new version from it.
         async with sessions() as session:
             draft = await read_draft(session, draft.id)
@@ -116,7 +153,7 @@ async def draft_application_tool(
             "feedback": feedback if new_round else "",
         }
 
-        # 5. The verdict made with today's profile (the job is judged again if the profile
+        # 6. The verdict made with today's profile (the job is judged again if the profile
         #    changed), and what the draft is written from.
         judgement = await judge_with_current_profile(sessions, settings, user_id, job_id, now)
         async with sessions() as session:
@@ -130,7 +167,7 @@ async def draft_application_tool(
             )
             await session.commit()
 
-        # 6. Write, or resume, while a whole step fits in this call's time.
+        # 7. Write, or resume, while a whole step fits in this call's time.
         last_start = now + timedelta(seconds=DRAFT_CALL_SECONDS - DRAFT_STEP_EXPECTED_SECONDS)
         thread = thread_id(draft.id, draft.version)
         try:
@@ -150,7 +187,7 @@ async def draft_application_tool(
         if output is None:
             return in_progress_result(job, _IN_PROGRESS_HINT + later)
 
-        # 7. Add the CV additions code found and what to do before sending it, keep the
+        # 8. Add the CV additions code found and what to do before sending it, keep the
         #    finished draft and show it.
         output["additions"] = additions_of(inputs.context)
         output["checklist"] = application_checklist(

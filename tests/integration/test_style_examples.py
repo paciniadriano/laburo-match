@@ -1,16 +1,19 @@
 """The letters the writer reads as style examples: the user's drafts of jobs they applied to that
-went through feedback, the posting's language first, then the newest; never one sent as
-written, never this job's, never another user's. And the letters whose length the next one
-takes: every letter sent, corrected or not, the latest decisions first."""
+went through feedback or that they changed by hand and pasted back, the posting's language
+first, then the newest; never one sent as written, never this job's, never another user's.
+And the letters whose length the next one takes: every letter sent, corrected or not, the
+latest decisions first, as the user sent them."""
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.drafting.letter import letter_text
 from src.app.drafting.load import sign_off_in
-from src.app.drafting.result import letter_text
+from src.app.drafting.sent import letter_as_sent
 from src.app.drafting.store import approved_drafts, sent_letters
 from src.db.models import Decision, Draft, Job, User
 from src.models.drafting import DraftContent, Paragraph, Sentence
@@ -142,13 +145,35 @@ async def test_the_length_comes_from_every_letter_sent_the_latest_decisions_firs
 
 
 def test_the_sign_off_comes_from_the_newest_corrected_letter_in_the_postings_language():
-    def letter(sign_off: str) -> DraftContent:
-        return DraftContent(
-            greeting="", letter=[], sign_off=sign_off, signature="", answers=[], summary=[]
+    def letter(sign_off: str) -> dict[str, Any]:
+        content = DraftContent(
+            greeting="", letter=[], sign_off=sign_off, signature="Ana", answers=[], summary=[]
         )
+        return {"content": content.model_dump(mode="json")}
 
-    letters = [("es", letter("Muchas gracias")), ("en", letter(" Thank you for your time, "))]
+    edited_without_one = {**letter("Saludos"), "sent_letter": "Hola,\n\nGracias.\n\nAna Gómez"}
+    letters = [
+        ("es", edited_without_one),  # the signature changed: no sign-off can be read
+        ("es", letter("Muchas gracias")),
+        ("en", letter(" Thank you for your time, ")),
+    ]
 
     assert sign_off_in(letters, "en") == "Thank you for your time,"
-    assert sign_off_in(letters, "es") == "Muchas gracias"
+    assert sign_off_in(letters, "es") == "Muchas gracias"  # the next one that shows one
     assert sign_off_in(letters, "pt") == ""  # another language gives no words
+
+
+async def test_a_letter_sent_as_written_and_then_pasted_back_changed_is_a_style_example(
+    session: AsyncSession, user_id: UUID
+):
+    job_id = await _drafted(session, user_id, "As written", version=1)
+    draft = await session.scalar(select(Draft).where(Draft.job_id == job_id))
+    assert draft is not None
+    draft.content = {**draft.content, "sent_letter": "As I sent it"}
+    await session.flush()
+
+    approved = await approved_drafts(session, user_id, uuid4(), "en", 5)
+    assert [letter_as_sent(stored) for _, stored in approved] == ["As I sent it"]
+    assert [letter_as_sent(s) for s in await sent_letters(session, user_id, uuid4(), 5)] == [
+        "As I sent it"
+    ]

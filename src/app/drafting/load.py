@@ -3,8 +3,9 @@
 The requirement levels come from `level_job`, the computation behind the card's band and the
 `explain_match` table, so the draft never argues a fit the card contradicts. Its LLM answers
 are cached by the verdict the caller has just made current, so this normally calls no model.
-The letters the user corrected and sent for other jobs come along as style examples: their
-corrections show their voice better than any rule they could write.
+The letters the user corrected and sent for other jobs come along as style examples, as they
+sent them when they pasted them back: their corrections show their voice better than any rule
+they could write.
 """
 
 import math
@@ -12,12 +13,13 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.drafting.inputs import DraftContext, draft_context
-from src.app.drafting.result import letter_text
+from src.app.drafting.sent import letter_as_sent, sign_off_as_sent
 from src.app.drafting.store import approved_drafts, sent_letters
 from src.app.jobs.extraction import extract_job_facts
 from src.app.matching.job_match import level_job
@@ -30,15 +32,15 @@ from src.config.constants import (
     MAX_STYLE_EXAMPLES,
 )
 from src.db.models import Evidence, Job, Profile
-from src.models.drafting import DraftContent
 from src.models.profile import WritingStyle
 
 
-def sign_off_in(letters: Sequence[tuple[str, DraftContent]], language: str) -> str:
-    """The sign-off of the user's newest corrected letter in the posting's language, or "".
-    Given to the writer as a fact of their style, as the signature is: read from an example, it
-    was taken only about half the time (drafts eval, 2026-12-09)."""
-    return next((c.sign_off.strip() for lang, c in letters if lang == language), "")
+def sign_off_in(letters: Sequence[tuple[str, dict[str, Any]]], language: str) -> str:
+    """The sign-off of the user's newest corrected letter in the posting's language that shows
+    one, or "". Given to the writer as a fact of their style, as the signature is: read from an
+    example, it was taken only about half the time (drafts eval, 2026-12-09)."""
+    sign_offs = (sign_off_as_sent(stored) for lang, stored in letters if lang == language)
+    return next((sign_off for sign_off in sign_offs if sign_off), "")
 
 
 def letter_cap(sent_words: Sequence[int], from_feedback: bool) -> int:
@@ -76,14 +78,9 @@ async def load_draft_inputs(
     profile = await session.get(Profile, user_id)
     style = WritingStyle.model_validate(profile.writing_style if profile else {})
     reading = await stored_suggestions(session, user_id)
-    approved = [
-        (language, DraftContent.model_validate(stored["content"]))
-        for language, stored in await approved_drafts(
-            session, user_id, job.id, job.language, MAX_STYLE_EXAMPLES
-        )
-    ]
+    approved = await approved_drafts(session, user_id, job.id, job.language, MAX_STYLE_EXAMPLES)
     sent = [
-        len(letter_text(DraftContent.model_validate(stored["content"])).split())
+        len(letter_as_sent(stored).split())  # counted as the length check counts its words
         for stored in await sent_letters(session, user_id, job.id, LETTER_LEARNED_FROM)
     ]
     context = draft_context(
@@ -96,7 +93,7 @@ async def load_draft_inputs(
         await active_cv_text(session, user_id),
         reading.cv_language if reading else "",
         today,
-        [letter_text(content) for _, content in approved],
+        [letter_as_sent(stored) for _, stored in approved],
         sign_off_in(approved, job.language),
         letter_cap(sent, from_feedback),
     )

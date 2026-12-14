@@ -6,7 +6,8 @@ from datetime import date
 from typing import Any
 
 from src.app.drafting.inputs import draft_context
-from src.app.drafting.result import additions_of, draft_result, letter_text
+from src.app.drafting.letter import letter_text
+from src.app.drafting.result import additions_of, draft_result
 from src.db.models import Evidence, Job
 from src.models.drafting import CvSuggestionOut, DraftContent, Paragraph, Sentence
 from src.models.matching import RequirementLevel

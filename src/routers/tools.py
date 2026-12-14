@@ -292,7 +292,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def draft_application(
-        ctx: Context, job_id: str, feedback: str = ""
+        ctx: Context, job_id: str, feedback: str = "", sent_letter: str = ""
     ) -> DraftApplicationResult:
         """Write the application for a job the user saved: a cover letter, answers to the
         questions the posting asks, and suggestions for their CV, all from their own profile.
@@ -301,7 +301,10 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         the job_id from the card, never its position; save the job first with record_decision
         if it is not saved. With status 'in_progress', call again with the same job_id. To
         change a finished draft, pass the user's requests in `feedback`, in their words.
-        Calling again without feedback returns the stored draft.
+        Calling again without feedback returns the stored draft. When the user changed the
+        letter by hand before sending it, pass it in `sent_letter` exactly as they pasted it,
+        never rewritten or rebuilt from changes they describe (if they only describe them, ask
+        them to paste the letter): it is kept as their letter, with no model call.
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
@@ -313,6 +316,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             user_id,
             job_id,
             feedback,
+            sent_letter,
         )
 
     @tool(

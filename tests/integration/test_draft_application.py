@@ -21,7 +21,7 @@ from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screening_hash import screening_hash
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import ApprovalRequiredError, DraftFailedError
+from src.core.errors import ApprovalRequiredError, DraftFailedError, InvalidInputError
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
 from src.db.models import Draft, Evidence, RunJob
 from src.llm import use_backend
@@ -238,3 +238,74 @@ async def test_a_failed_round_of_changes_keeps_the_draft_the_user_had(
     assert shown.letter == "Hello, Thank you."
     thread = RunnableConfig(configurable={"thread_id": thread_id(row.id, 2)})
     assert await saver.aget_tuple(thread) is None
+
+
+async def _paste(
+    sessions: Sessions, saver: AsyncPostgresSaver, user_id: UUID, job_id: UUID, letter: str
+):  # type: ignore[no-untyped-def]
+    with clock.freeze(NOW):
+        return await draft_application_tool(
+            sessions, [], SETTINGS, saver, user_id, str(job_id), sent_letter=letter
+        )
+
+
+async def test_the_letter_the_user_sent_is_kept_as_pasted_with_no_model_call(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi,\n\nI changed it.")
+
+    assert pasted.status == "done" and pasted.letter == "Hi,\n\nI changed it."
+    assert "record_decision with status 'applied'" in pasted.next_step_hint  # only saved yet
+    row = await _row(committed_sessions, user_id)
+    assert row.content["sent_letter"] == "Hi,\n\nI changed it."
+    assert (row.version, row.status, row.lease_until) == (1, "done", None)
+    shown = await _draft(committed_sessions, saver, user_id, job_id)  # strict FakeLLM: no call
+    assert shown.letter == "Hi,\n\nI changed it." and shown.checklist == pasted.checklist
+    assert len(fake_llm.calls_for("draft_write")) == 1
+
+
+async def test_a_letter_pasted_for_a_job_applied_to_does_not_ask_to_mark_it(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions, "applied")
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
+
+    assert "kept" in pasted.next_step_hint and "record_decision" not in pasted.next_step_hint
+
+
+async def test_a_letter_is_pasted_only_after_one_was_written_and_never_with_feedback(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+
+    with pytest.raises(InvalidInputError, match="no finished letter yet"):
+        await _paste(committed_sessions, saver, user_id, job_id, "My own letter")
+    with pytest.raises(InvalidInputError, match="not both"):
+        with clock.freeze(NOW):
+            await draft_application_tool(
+                committed_sessions, [], SETTINGS, saver, user_id, str(job_id), "Shorter", "Hi"
+            )
+
+
+async def test_a_letter_pasted_while_a_new_version_is_written_is_not_kept(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+    async with committed_sessions() as session:
+        draft = await ensure_draft(session, user_id, job_id, NOW)
+        assert await take_lease(session, draft.id, NOW)  # another call writes a new version
+        await session.commit()
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
+
+    assert pasted.status == "in_progress" and "was not kept" in pasted.next_step_hint
+    assert "sent_letter" not in (await _row(committed_sessions, user_id)).content

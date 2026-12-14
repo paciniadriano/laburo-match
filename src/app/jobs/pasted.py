@@ -7,7 +7,6 @@ applying; the server never opens it.
 """
 
 import re
-import unicodedata
 from datetime import datetime
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -24,13 +23,13 @@ from src.config.constants import (
     PASTED_URL_MAX_CHARS,
 )
 from src.core.errors import InvalidInputError
+from src.core.text import visible_text
 from src.db.models import Job
 from src.sources.html_text import html_to_text
 
 _HTML_TAG = re.compile(r"<\s*(p|div|br|li|ul|ol|h[1-6]|span|table|tr|td|strong|b)\b", re.I)
 _URL_ONLY = re.compile(r"^\s*(https?://|www\.)\S+\s*$", re.I)
 _BLANK_RUNS = re.compile(r"\n{3,}")
-_KEPT_CONTROLS = {"\n", "\t"}
 
 PASTE_THE_TEXT = "Paste the posting text; the server does not open links."
 
@@ -39,15 +38,7 @@ def clean_pasted_text(text: str) -> str:
     """Plain, visible text, at most the size extraction reads."""
     if _HTML_TAG.search(text):
         text = html_to_text(text)
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    # Cf: zero-width and other format characters; Cc: control characters. Both are invisible
-    # to a person and can carry text only a model would read.
-    text = "".join(
-        char
-        for char in text
-        if char in _KEPT_CONTROLS or unicodedata.category(char) not in ("Cf", "Cc")
-    )
-    lines = [line.rstrip() for line in text.split("\n")]
+    lines = [line.rstrip() for line in visible_text(text).split("\n")]
     return _BLANK_RUNS.sub("\n\n", "\n".join(lines)).strip()[:JOB_TEXT_MAX_CHARS]
 
 

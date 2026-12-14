@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from src.app.drafting.inputs import DraftContext
-from src.app.drafting.result import letter_text
+from src.app.drafting.letter import letter_text
 from src.app.profile.evidence import union_years
 from src.config.constants import MAX_JOB_SENTENCES
 from src.config.data.banned_phrases import BANNED_PHRASES

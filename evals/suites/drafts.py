@@ -34,7 +34,8 @@ from evals.suites.matching import DatasetJob, jobs_of, sample_evidence, split_an
 from src.app.drafting.checks import check_draft
 from src.app.drafting.graph import draft_workflow
 from src.app.drafting.inputs import DraftContext, draft_context
-from src.app.drafting.result import additions_of, draft_result, letter_text
+from src.app.drafting.letter import letter_text
+from src.app.drafting.result import additions_of, draft_result
 from src.app.matching.match import level_requirements
 from src.app.matching.split import requirement_key
 from src.app.profile.cv.intake import read_cv_pages

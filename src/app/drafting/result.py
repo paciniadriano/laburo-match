@@ -8,6 +8,8 @@ MAX_CV_SUGGESTIONS.
 from typing import Any
 
 from src.app.drafting.inputs import DraftContext
+from src.app.drafting.letter import sentences_text
+from src.app.drafting.sent import letter_as_sent
 from src.app.matching.split import atom_key
 from src.app.profile.cv_review import by_place, told_additions
 from src.config.constants import MAX_CV_SUGGESTIONS
@@ -17,7 +19,6 @@ from src.models.drafting import (
     DraftAnswerOut,
     DraftApplicationResult,
     DraftContent,
-    Sentence,
 )
 
 
@@ -29,23 +30,16 @@ def draft_result(job: Job, stored: dict[str, Any], hint: str) -> DraftApplicatio
         title=job.title,
         company=job.company or "",
         status="done",
-        letter=letter_text(content),
+        letter=letter_as_sent(stored),
         answers=[
-            DraftAnswerOut(question=a.question, answer=_text(a.sentences)) for a in content.answers
+            DraftAnswerOut(question=a.question, answer=sentences_text(a.sentences))
+            for a in content.answers
         ],
         cv_suggestions=_additions(stored)[:MAX_CV_SUGGESTIONS],
         summary=content.summary,
         checklist=stored.get("checklist", []),
         next_step_hint=hint,
     )
-
-
-def letter_text(content: DraftContent) -> str:
-    """The letter as the user reads it: the greeting on its own, the body's paragraphs, then
-    the sign-off with the name on the line under it."""
-    body = [_text(paragraph.sentences) for paragraph in content.letter]
-    closing = "\n".join(part for part in (content.sign_off, content.signature) if part.strip())
-    return "\n\n".join(part.strip() for part in (content.greeting, *body, closing) if part.strip())
 
 
 def additions_of(context: DraftContext) -> list[dict[str, Any]]:
@@ -81,7 +75,3 @@ def in_progress_result(job: Job, hint: str) -> DraftApplicationResult:
         status="in_progress",
         next_step_hint=hint,
     )
-
-
-def _text(sentences: list[Sentence]) -> str:
-    return " ".join(sentence.text for sentence in sentences)
