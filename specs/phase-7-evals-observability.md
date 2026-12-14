@@ -71,7 +71,7 @@ What exists: `evals/run_eval.py` + `evals/suites/` (eligibility, matching, profi
 - [x] ~~A technology's years capped by the jobs it was used at~~ — not done (user decision on 2026-12-14): one case seen in phase 6, none in the eval, about 12 of 1,265 stored requirements ask years of a technology, and the letter is already capped; recorded as a known limit in `system.md` §18 with the fix to apply if it shows again.
 
 ### 7.6 `ask_posting` eval
-- [ ] ~15 questions (answerable, not mentioned, ambiguous, contradictory, a source-declared field): status accuracy and verified quotes.
+- [ ] 18 questions on 7 postings (`evals/suites/ask_posting.py`, labels agreed with the user before any run on 2026-12-14): 10 answered (3 from the source's own fields only), 4 not mentioned, 2 ambiguous, 2 contradictory (Datasolved's form says Mexico and its text Latin America; a synthetic pasted posting, 100 % remote and two office days), 8 in Spanish; jobs built in memory as the adapters and `analyze_posting` store them; 3 runs in their own cache rounds. Thresholds written before running: gate 0 invented answers in every run (`answered` where the posting does not answer, or an answer missing a labelled fact); targets, reported: status accuracy ≥ 80 % in the worst run, ≥ 90 % of the model's quotes found by code.
 
 ### 7.7 Drafts judge
 - [ ] Binary rubrics code cannot see: `covers_top_requirements`, `proof_not_a_list`, `cohesive_paragraphs`, `sounds_human` (`no_cliches` and truthfulness stay code checks; `addresses_location_terms` dropped).

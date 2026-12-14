@@ -8,6 +8,7 @@ from typing import Any
 
 from evals.result import SuiteResult
 from evals.suites import (
+    ask_posting,
     drafts,
     eligibility,
     eligibility_baseline,
@@ -19,6 +20,7 @@ from evals.suites import (
 Suite = Callable[[dict[str, Any], int], Awaitable[SuiteResult]]
 
 SUITES: dict[str, Suite] = {
+    "ask_posting": ask_posting.run,
     "drafts": drafts.run,
     "eligibility": eligibility.run,
     "eligibility_baseline": eligibility_baseline.run,
