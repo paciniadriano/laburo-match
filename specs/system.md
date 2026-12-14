@@ -489,7 +489,7 @@ Prioritized checklist (P0 before any deploy):
 - P0: `uv sync --frozen`; uv constraint excluding the compromised LiteLLM versions (1.82.7, 1.82.8, 1.107.0) as defense in depth — current Opik already excludes them in its own requirements; verify the resolved version in `uv.lock`; Actions pinned by SHA; base image by digest.
 - P0: structured outputs, delimiters for untrusted content, eligibility in code, exact-match verification of quotes and `apply_email`, static tool descriptions.
 - P0: all guards (ownership, approval, confirmations, limits, profile completeness) enforced server-side, never via annotations or prompts.
-- P0: no server-side URL fetching (no SSRF surface); content sanitization and length cap for pasted text and source data.
+- P0: no server-side URL fetching (no SSRF surface); content sanitization and length cap for pasted text and source data; format and control characters (zero-width, bidi, Unicode tags: invisible to a person, read by a model) are removed from pasted text (`clean_pasted_text`) and from every text field a source gives (`SourceJob`, so any new source too).
 - P0: PDF limits (5 MB, 10 pages, parse in a subprocess with a timeout so it can be killed, magic bytes); no extraction of national IDs, date of birth or photos into the profile.
 - P0: `user_id` from auth context, UUIDs, ownership helper (incl. private pasted jobs), tenant-isolation test with two users.
 - P0: Descope fail-closed in production; local exposure only on 127.0.0.1 + FastMCP Host/Origin guard (`host_origin_protection=True`, DNS rebinding) **[verify in 3.x]**.

@@ -35,6 +35,7 @@ from src.app.search.prefilter import prefilter_reason
 from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.errors import BudgetExceededError, LLMOutputError
+from src.core.text import visible_text
 from src.llm.backend import Usage
 from src.llm.tasks import JOB_EXTRACTION
 from src.models.job_facts import JobFacts
@@ -175,9 +176,12 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
 def posting_text_as_served(fixture: str) -> str:
     """The text the server would show the model: `title`, newline, body. A file without the
     spike header is a posting the user pasted, so it is cleaned as `analyze_posting` cleans it
-    (invisible characters removed among others)."""
+    (invisible characters removed among others); a recorded one loses only its invisible
+    characters, as every source's text does."""
     posting = parse_fixture(fixture)
-    return f"{posting.title}\n{posting.body}" if posting else clean_pasted_text(fixture)
+    if posting is None:
+        return clean_pasted_text(fixture)
+    return visible_text(f"{posting.title}\n{posting.body}")  # as `SourceJob` keeps a source's
 
 
 def prefiltered_reason(posting: FixturePosting | None, constraints: Constraints) -> str | None:

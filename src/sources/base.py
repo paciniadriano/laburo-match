@@ -10,6 +10,7 @@ from typing import Any, Literal, Protocol
 import httpx
 
 from src.config.settings import Settings
+from src.core.text import visible_text
 
 # Each source keeps its recorded answers in its own folder here, in its own layout.
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
@@ -43,6 +44,19 @@ class SourceJob:
     office_text: str = ""
     # The pay, as the source declares it in its own fields (never read from the text), or "".
     salary_text: str = ""
+
+    def __post_init__(self) -> None:
+        """Every text a source gives is kept as a person sees it: format and control
+        characters (zero-width, Unicode tags) are invisible on the page but a model reads
+        them, so they could carry instructions no one sees. Pasted postings get the same
+        cleaning (`clean_pasted_text`); here it covers every source, present and future."""
+        for name in _TEXT_FIELDS:
+            object.__setattr__(self, name, visible_text(getattr(self, name)))
+
+
+_TEXT_FIELDS = (
+    "title", "company", "location_text", "body", "residence_text", "office_text", "salary_text",
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
