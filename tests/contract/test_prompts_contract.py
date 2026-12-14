@@ -97,3 +97,13 @@ async def test_no_text_names_a_tool_the_server_does_not_offer():
 
 def test_the_instructions_stay_short():
     assert len(server_instructions().splitlines()) <= 8
+
+
+async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
+    """A host whose web tool answers a prompt about the page could pass a summary without the
+    one sentence that decides eligibility."""
+    async with Client(_server()) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
+        assert "full text as written, never a summary" in text
+        assert "ask the user to paste it" in text

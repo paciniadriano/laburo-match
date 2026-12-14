@@ -53,10 +53,13 @@ SEARCH_SUMMARY = (
     "again only when the user asks."
 )
 
+# Some hosts' web tools answer a prompt about the page instead of returning it, so a summary
+# could reach analyze_posting without the one line that decides where the user may work from.
 READ_A_LINK = (
-    "read the link with your own web tools if you have them, except for "
-    f"{blocked_site_names()}, where you ask the user to paste the text; then call "
-    "analyze_posting with the text (and the link as url)"
+    "read the link with your own web tools if you have them, asking them for the posting's full "
+    "text as written, never a summary (if the page cannot be read whole, ask the user to paste "
+    f"it), except for {blocked_site_names()}, where you ask the user to paste the text; then "
+    "call analyze_posting with the text (and the link as url)"
 )
 
 REVIEW_SUMMARY = (

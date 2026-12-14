@@ -44,7 +44,9 @@ def _analyze_posting_description() -> str:
         "well do they fit?\n\n"
         "Pass the posting's full text in `text`. The server never opens links: if the user "
         "shares a link, read the page with your own web tools when you have them and pass its "
-        f"text, except for {blocked_site_names()}, where you ask the user to paste it. `url` "
+        "full text as written, never a summary: one sentence can decide where they may work "
+        "from (if the page cannot be read whole, ask the user to paste it). Except for "
+        f"{blocked_site_names()}: there ask the user to paste it. `url` "
         "is kept only as the link to apply. The job stays private to the user. Returns the "
         "same full explanation as explain_match."
     )
