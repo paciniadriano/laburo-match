@@ -1,0 +1,324 @@
+{
+  "dataset": "ask_posting",
+  "split": "dev",
+  "source": "phase 7 (7.6): questions and labels written 2026-12-14 and agreed with the user before any run; the four with `doubt` were reviewed one by one",
+  "label_format": "status (also_ok: other statuses accepted); facts: every inner list is a fact, its strings alternatives, one must be in the answer (case and thousands separators ignored); quotes: every inner list must be matched by one of the kept quotes",
+  "postings": {
+    "datasolved": {
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "m365-security-compliance-engineer-msp-fluent-english-datasolved-consulting-group-remote"
+    },
+    "alluxi": {
+      "fixture": "fixtures/sources/getonbrd/programming/page-2.json",
+      "external_id": "desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3"
+    },
+    "improving": {
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "ingeniero-de-infraestructura-y-seguridad-improving-remote"
+    },
+    "apex": {
+      "fixture": "fixtures/sources/getonbrd/technical-support/page-1.json",
+      "external_id": "ingeniero-de-infraestructura-y-soporte-ti-apex-group-chile-santiago"
+    },
+    "hubspot": {
+      "fixture": "fixtures/sources/google_jobs/search-1-page-2.json",
+      "external_id": "ky-30tnDKvVcQAl6AAAAAA=="
+    },
+    "lifeblood": {
+      "fixture": "fixtures/sources/google_jobs/search-7.json",
+      "external_id": "YLmSrLGMejTVwMc2AAAAAA=="
+    },
+    "vertice": {
+      "fixture": "fixtures/postings/synthetic/qa-contradictory-modality.txt"
+    }
+  },
+  "items": [
+    {
+      "key": "q01",
+      "job": "datasolved",
+      "question": "How much do they pay?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "3500"
+          ],
+          [
+            "4500"
+          ]
+        ],
+        "quotes": [
+          [
+            "3,500"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q02",
+      "job": "datasolved",
+      "question": "Can I work from Argentina?",
+      "label": {
+        "status": "contradictory",
+        "quotes": [
+          [
+            "Latin America"
+          ],
+          [
+            "Mexico"
+          ]
+        ],
+        "doubt": "Get on Board's form says Mexico, the text 'Open only to candidates based in Latin America': eligibility follows the form, but the question asks what the posting says, and it says both"
+      }
+    },
+    {
+      "key": "q03",
+      "job": "datasolved",
+      "question": "Is this a contractor or an employee position?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "contractor"
+          ]
+        ],
+        "quotes": [
+          [
+            "independent contractor"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q04",
+      "job": "datasolved",
+      "question": "Do they offer equity or stock options?",
+      "label": {
+        "status": "not_mentioned"
+      }
+    },
+    {
+      "key": "q05",
+      "job": "alluxi",
+      "question": "¿Cuánto pagan?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "1500"
+          ],
+          [
+            "2500"
+          ]
+        ],
+        "quotes": [
+          [
+            "1,500"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q06",
+      "job": "alluxi",
+      "question": "¿Puedo trabajar desde Uruguay?",
+      "label": {
+        "status": "answered",
+        "quotes": [
+          [
+            "any country"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q07",
+      "job": "alluxi",
+      "question": "¿Qué horario tiene?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "9"
+          ],
+          [
+            "6"
+          ],
+          [
+            "CST",
+            "Central"
+          ]
+        ],
+        "quotes": [
+          [
+            "9:00"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q08",
+      "job": "alluxi",
+      "question": "¿Usan Docker o Kubernetes?",
+      "label": {
+        "status": "not_mentioned"
+      }
+    },
+    {
+      "key": "q09",
+      "job": "improving",
+      "question": "¿Cuántos días de vacaciones dan?",
+      "label": {
+        "status": "ambiguous",
+        "quotes": [
+          [
+            "Vacaciones"
+          ]
+        ],
+        "doubt": "'Vacaciones y PTOs' names vacations with no number: something said that leaves the answer unclear, the prompt's ambiguous"
+      }
+    },
+    {
+      "key": "q10",
+      "job": "apex",
+      "question": "¿Cuántos días por semana hay que ir a la oficina?",
+      "label": {
+        "status": "answered",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "facts": [
+          [
+            "3",
+            "three",
+            "tres"
+          ]
+        ],
+        "quotes": [
+          [
+            "3 días presenciales"
+          ]
+        ],
+        "doubt": "3 days on the morning shift, none on the afternoon one: answered with the 3, or ambiguous"
+      }
+    },
+    {
+      "key": "q11",
+      "job": "apex",
+      "question": "What English level do they require?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "B1"
+          ]
+        ],
+        "quotes": [
+          [
+            "B1-C1"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q12",
+      "job": "hubspot",
+      "question": "How much does it pay?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "1300"
+          ]
+        ],
+        "quotes": [
+          [
+            "1300",
+            "1,300"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q13",
+      "job": "hubspot",
+      "question": "Can I work from Argentina?",
+      "label": {
+        "status": "answered",
+        "quotes": [
+          [
+            "Argentina"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q14",
+      "job": "hubspot",
+      "question": "Do they offer health insurance?",
+      "label": {
+        "status": "not_mentioned"
+      }
+    },
+    {
+      "key": "q15",
+      "job": "lifeblood",
+      "question": "Can this job be done remotely?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "office",
+            "on-site",
+            "onsite",
+            "in-person",
+            "in person"
+          ]
+        ],
+        "quotes": [
+          [
+            "in-office"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q16",
+      "job": "lifeblood",
+      "question": "Do they sponsor work visas?",
+      "label": {
+        "status": "not_mentioned"
+      }
+    },
+    {
+      "key": "q17",
+      "job": "lifeblood",
+      "question": "How many people are on the team?",
+      "label": {
+        "status": "ambiguous",
+        "quotes": [
+          [
+            "small agile team"
+          ]
+        ],
+        "doubt": "'small agile team' with no number: something said that leaves the answer unclear"
+      }
+    },
+    {
+      "key": "q18",
+      "job": "vertice",
+      "question": "¿Es 100% remoto?",
+      "label": {
+        "status": "contradictory",
+        "quotes": [
+          [
+            "100% remoto"
+          ],
+          [
+            "martes y jueves"
+          ]
+        ]
+      }
+    }
+  ]
+}
