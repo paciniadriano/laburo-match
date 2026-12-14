@@ -88,3 +88,5 @@ The improved letter adopted from the experiment; Opik traces with nested LLM spa
 - Letter: tests for the cap (300 with no sent letter, median + 20 % with 3, no learned cap on a feedback version), the `about` item (citable, ignored by matching) and the introduction facts; then the blind experiment.
 - Opik: a test with a fake client (nested spans, no PII with `OBS_CAPTURE_PII=false`) and one real run with a key, read in the Opik UI.
 - Evals: the user runs `make eval DATASET=…`, gate PASS, cost within budget.
+
+Stopped at: 7.2 and 7.3 done (day-1 Opik check passed on a real search; evals publish to `laburo-match-eval`); pending checks by the user: `make eval DATASET=eligibility` shown in Opik, and `cached_tokens` of `draft_write` with the next letter. Next: 7.4, starting with the prompt-injection postings.
