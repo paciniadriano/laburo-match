@@ -28,6 +28,10 @@ class ScreenStats:
     llm_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    requirements: int = 0  # of the jobs matched; see `MatchWork`
+    requirements_by_code: int = 0
+    atoms_linked: int = 0
+    atoms_asked: int = 0
 
     def __add__(self, other: ScreenStats) -> ScreenStats:
         return ScreenStats(*(getattr(self, f.name) + getattr(other, f.name) for f in fields(self)))
@@ -105,4 +109,8 @@ async def screen_one(
         llm_calls=match.llm_calls,
         input_tokens=match.usage.input_tokens,
         output_tokens=match.usage.output_tokens,
+        requirements=match.work.requirements,
+        requirements_by_code=match.work.by_code,
+        atoms_linked=match.work.atoms_linked,
+        atoms_asked=match.work.atoms_asked,
     )

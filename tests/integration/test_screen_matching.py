@@ -111,6 +111,10 @@ async def test_a_second_job_asking_the_same_atoms_is_not_linked_again(
     assert [row.fit_band for row in rows] == ["low", "low"]
     assert len(fake.calls_for("requirement_linking")) == 1
     assert stats.llm_calls == 5
+    # Who resolved the 6 requirements: the soft skills in code, the 4 parts to link twice, the
+    # second job's 2 from the link cache (the report's "code or cache" share).
+    assert (stats.requirements, stats.requirements_by_code) == (6, 2)
+    assert (stats.atoms_linked, stats.atoms_asked) == (4, 2)
 
 
 async def test_a_part_missing_in_two_open_jobs_is_asked_once_at_the_review(

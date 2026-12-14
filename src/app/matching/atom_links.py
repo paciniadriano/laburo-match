@@ -50,6 +50,7 @@ class LinkedAtoms:
     links: dict[str, list[EvidenceLink]]  # atom_key -> links; an atom the model skipped is absent
     llm_calls: int
     usage: Usage
+    asked: int = 0  # atoms sent to the model; the rest came from the cache or needed no call
 
 
 def evidence_hash(block: str) -> str:
@@ -86,7 +87,9 @@ async def link_atoms(
     # not always answer alike: the stored answer is the one used, or this verdict could say what
     # an explanation read from the cache does not.
     kept = await _stored(session, current, list(new)) if new else {}
-    return LinkedAtoms(found | kept, llm_calls=asked.llm_calls, usage=asked.usage)
+    return LinkedAtoms(
+        found | kept, llm_calls=asked.llm_calls, usage=asked.usage, asked=len(to_ask)
+    )
 
 
 @dataclass(frozen=True)
