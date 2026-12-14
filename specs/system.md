@@ -176,6 +176,7 @@ All calls go through `llm.run(task, variable_input, ...)`. The registry declares
 | `draft_write` | Guidelines (prefix); evidence, job facts with each requirement's level and `argue_with`, CV and posting text fenced as untrusted, the user's style, their corrected letters as style examples (last) | Greeting, sign-off and signature; the letter sentence by sentence with cited evidence IDs and the gap each argues; answers to the posting's questions; a summary | CV suggestions are built in code, never here |
 | `draft_edit` | Draft + the checks' failures, or the user's feedback | Revised draft | Only when a check fails, or on feedback |
 | `judge_*` | Eval items | Binary criteria with one-line reasons | Eval only, `LLM_JUDGE_MODEL` |
+| `eligibility_baseline` | One posting + the source's declared fields + one candidate in prose | Verdict + reason + verbatim quote(s) | Eval only: the model alone deciding, measured against extraction + rules (phase 7.4); same base model, the §11.3 definitions in its prompt |
 
 **`JobFacts`** (quotes verbatim in the original language; normalized values in English). Phase 2 ships the subset below; the rest arrives with its phase. Strict structured output needs every field, so "nothing found" is `[]` or `""`.
 - `is_job_posting`, `language` (ISO 639-1), `work_modality` ∈ `remote` / `hybrid` / `onsite` / `unknown`.

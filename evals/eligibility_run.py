@@ -119,6 +119,7 @@ class RunReport:
     skipped_for_budget: list[str] = field(default_factory=list)  # items
     prefiltered: list[str] = field(default_factory=list)  # "01@AR": discarded before any LLM call
     usage: Usage = field(default_factory=Usage)
+    paid_calls: int = 0  # extractions that reached the provider; a cache hit reports no tokens
 
 
 def load_dataset(dataset: str, split: str) -> dict[str, Any]:
@@ -313,6 +314,7 @@ async def run_items(
             else:
                 report.outcomes.extend(outcomes)
                 report.usage += usage
+                report.paid_calls += usage.input_tokens > 0
                 report.prefiltered += [o.job for o in outcomes if o.reason.startswith(PREFILTERED)]
 
     await asyncio.gather(*(one(item) for item in items))
