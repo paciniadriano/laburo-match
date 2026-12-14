@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import time
+from functools import partial
+from uuid import uuid4
 
 from fastmcp import Client
 from langchain_core.messages import BaseMessage, SystemMessage
@@ -12,8 +14,12 @@ from client.display import show_tool_result
 from client.input import InputBox
 from client.prompts import prompt_names, prompt_text
 from client.tools import to_model_tools
+from client.tracing import CLIENT_PROJECT, TracedModel, TracedTools, traced_turn
 from src.config.settings import Settings, get_settings
+from src.core.observability import flush_traces, setup_observability
 from src.llm.factory import build_chat_model
+
+REASONING_EFFORT = "low"
 
 # The program prints the totals, the cards and the drafts from the tools' structured results, so
 # links and quotes reach the user exactly as the server verified them. The recipes ask a host to
@@ -33,13 +39,12 @@ CLIENT_RULES = (
 
 
 def build_model(settings: Settings, tools: list[dict]) -> ChatModel:
+    name = settings.llm_client_model or settings.llm_base_model
     chat = build_chat_model(
-        settings,
-        model=settings.llm_client_model or settings.llm_base_model,
-        reasoning_effort="low",
-        cache_key="client",
+        settings, model=name, reasoning_effort=REASONING_EFFORT, cache_key="client"
     )
-    return chat.bind_tools(tools)  # pyright: ignore[reportReturnType]
+    bound: ChatModel = chat.bind_tools(tools)  # pyright: ignore[reportAssignmentType]
+    return TracedModel(bound, name, REASONING_EFFORT)
 
 
 async def resolve_prompt_command(mcp: Client, line: str) -> str:
@@ -55,6 +60,8 @@ async def resolve_prompt_command(mcp: Client, line: str) -> str:
 
 async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
     history: list[BaseMessage] = [SystemMessage(system_prompt)]
+    tools = TracedTools(mcp)
+    session = uuid4().hex  # the Opik thread of this chat's turns
     box = InputBox()
     print(
         "laburo-match. /prompt setup_profile sets up your profile. Enter sends, Alt+Enter adds "
@@ -74,7 +81,8 @@ async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
                 line = await resolve_prompt_command(mcp, line)
                 if not line:
                     continue
-            answer = await run_turn(model, mcp, history, line, show_tool_result)
+            turn = partial(run_turn, model, tools, history, line, show_tool_result)
+            answer = await traced_turn(session, line, turn)
             # The wait the user felt, end to end: the number the ~30 s target is about.
             print(f"{answer}\n({time.monotonic() - started:.0f} s)")
         except Exception as error:  # keep the chat alive; never print a stack trace
@@ -87,11 +95,17 @@ async def main(url: str) -> None:
         raise SystemExit(
             "OPENAI_API_KEY is empty: set it in the .env that ENV_FILE_PATH points to."
         )
-    async with Client(url) as mcp:
-        tools = to_model_tools(await mcp.list_tools())
-        initialized = mcp.initialize_result
-        instructions = (initialized.instructions if initialized else "") or ""
-        await chat_loop(build_model(settings, tools), mcp, f"{instructions}\n\n{CLIENT_RULES}")
+    if setup_observability(settings, CLIENT_PROJECT):
+        print(f"Tracing this chat to the Opik project {CLIENT_PROJECT}.")
+    try:
+        async with Client(url) as mcp:
+            tools = to_model_tools(await mcp.list_tools())
+            initialized = mcp.initialize_result
+            instructions = (initialized.instructions if initialized else "") or ""
+            system_prompt = f"{instructions}\n\n{CLIENT_RULES}"
+            await chat_loop(build_model(settings, tools), mcp, system_prompt)
+    finally:
+        flush_traces()
 
 
 if __name__ == "__main__":

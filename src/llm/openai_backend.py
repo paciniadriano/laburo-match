@@ -40,14 +40,19 @@ def response_format(schema: type[BaseModel]) -> dict[str, Any]:
     }
 
 
-def response_from_message(message: BaseMessage, schema: type[BaseModel]) -> BackendResponse:
-    """Validate the model's answer against the task's schema, keeping its usage either way."""
+def usage_from_message(message: BaseMessage) -> Usage:
+    """The tokens of one answer; also read by the terminal client, whose model is a ChatOpenAI."""
     metadata: dict[str, Any] = getattr(message, "usage_metadata", None) or {}
-    usage = Usage(
+    return Usage(
         input_tokens=metadata.get("input_tokens", 0),
         output_tokens=metadata.get("output_tokens", 0),
         cached_tokens=(metadata.get("input_token_details") or {}).get("cache_read", 0),
     )
+
+
+def response_from_message(message: BaseMessage, schema: type[BaseModel]) -> BackendResponse:
+    """Validate the model's answer against the task's schema, keeping its usage either way."""
+    usage = usage_from_message(message)
     truncated = _hit_token_cap(message)
     if not message.text:
         return BackendResponse(None, usage, "the model returned no output", truncated)

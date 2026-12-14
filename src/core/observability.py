@@ -92,6 +92,11 @@ def flush_traces() -> None:
         opik.flush_tracker()
 
 
+def capturing_pii() -> bool:
+    """Whether text (arguments, results, what a model read and answered) may be traced."""
+    return _options.capture_pii
+
+
 def name_trace_thread(thread: object) -> None:
     """Put the current tool call in the thread `thread` (a draft's id: its result carries only
     the job's). No-op without tracing."""
@@ -130,14 +135,14 @@ async def _traced_call(
     failure: Exception | None = None
     result: Any = None
     metadata = {"tool": name, "user": user_hash(current_subject(), _options.user_key)}
-    with opik.start_as_current_trace(name, input=_traced_input(kwargs)) as trace:
+    with opik.start_as_current_trace(name, input=traced_input(kwargs)) as trace:
         with log_fields(trace_id=trace.id):
             try:
                 result = await tool(*args, **kwargs)
             except Exception as error:
                 failure = error
                 trace.error_info = _error_info(error)
-                metadata["error_code"] = _error_code(error)
+                metadata["error_code"] = error_code(str(error))
             else:
                 trace.output = _traced_output(result)
         trace.metadata = metadata
@@ -147,7 +152,7 @@ async def _traced_call(
     return result
 
 
-def _traced_input(arguments: Mapping[str, Any]) -> dict[str, Any]:
+def traced_input(arguments: Mapping[str, Any]) -> dict[str, Any]:
     """IDs, numbers and switches always; text only with PII capture (a pasted posting, a
     feedback or a profile answer is the user's own words). The MCP context is never data."""
     kept: dict[str, Any] = {}
@@ -175,16 +180,16 @@ def _thread_id(arguments: Mapping[str, Any], result: Any) -> str | None:
     return str(value) if value else None
 
 
-def _error_code(error: Exception) -> str:
+def error_code(message: str) -> str:
     """The stable code of a domain error ("[JOB_NOT_FOUND] …"); anything else is internal."""
-    found = _ERROR_CODE.match(str(error))
+    found = _ERROR_CODE.match(message)
     return found.group(1) if found else "INTERNAL"
 
 
 def _error_info(error: Exception) -> ErrorInfoDict:
     """A domain error's message is ours and meant for the user; any other, and any traceback,
     may quote data (the server log keeps the full one)."""
-    code = _error_code(error)
+    code = error_code(str(error))
     message = str(error) if code != "INTERNAL" else "masked"
     return {"exception_type": type(error).__name__, "message": message, "traceback": ""}
 
@@ -199,8 +204,9 @@ class LLMSpan:
     def recording(self) -> bool:
         return self._span is not None
 
-    def used(self, model: str, usage: _UsageLike, cost_usd: float) -> None:
-        """Tokens and cost so far, every attempt included: a failed call is paid too."""
+    def used(self, model: str, usage: _UsageLike, cost_usd: float | None) -> None:
+        """Tokens and cost so far, every attempt included: a failed call is paid too. A model
+        with no price (the client's may be any) keeps its tokens and no cost."""
         if self._span is None:
             return
         self._span.usage = {
@@ -208,7 +214,8 @@ class LLMSpan:
             "completion_tokens": usage.output_tokens,
             "total_tokens": usage.input_tokens + usage.output_tokens,
         }
-        self._span.total_cost = cost_usd
+        if cost_usd is not None:
+            self._span.total_cost = cost_usd
         self._span.metadata = (self._span.metadata or {}) | {
             "cached_tokens": usage.cached_tokens,
             "model": model,
@@ -217,10 +224,9 @@ class LLMSpan:
     def answered(self, output: BaseModel, attempts: int, version_hash: str) -> None:
         if self._span is None:
             return
-        self._span.metadata = (self._span.metadata or {}) | {
-            "attempts": attempts,
-            "version_hash": version_hash,
-        }
+        self._span.metadata = (self._span.metadata or {}) | {"attempts": attempts}
+        if version_hash:  # the client's model has no task, so no version
+            self._span.metadata["version_hash"] = version_hash
         if _options.capture_pii:
             self._span.output = output.model_dump(mode="json")
 
