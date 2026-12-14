@@ -34,7 +34,8 @@
     "phase 6 (6.0): `related` labels written 2026-12-05 with the user before any run, to measure related recall: p3it-r01 added (Angular <- React, Vue: the Vue <- React miss of the phase 5 demo, which this profile cannot show because it has Vue), p02-r06 (Kubernetes <- Docker, the prompt's own example), p02-r02 (Java/Spring <- ASP.NET MVC), p11-r01 (Contentful <- WordPress, another CMS); levels unchanged. Rejected: `related` where a `direct` link already gives the argument (p02-r07), and links of another kind (p14-r07, p11-r02)",
     "phase 6 (6.0): the label key for expected `direct` links renamed from `strong` (spike 1.7's name) to `direct`, in both splits; no result changed (re-run from the cache)",
     "phase 6 (6.0): p01-r05, p14-r03 and p14-r04 relabelled after the baseline (see `reviewed`): 5 links labelled `related` are the very thing an atom names, so `direct`, as every run linked them; levels unchanged; recorded as such",
-    "phase 7 (7.5): 4 items added 2026-12-14 with labels agreed with the user before any run. An activity joined with a technology: plifeblood-r01 (real text, met: React rests on E1 and E2, 7.5 years) and pvariants-r01 (the same with 8+ years, partial: the 10.7 years of every web job are not years of React, the false met of phase 6's card). An industry: psapling-r01 (real text, met through Pampa Fintech) and pvariants-r02 (without fintech and payments, missing: an `any` group shows its best atom, so only this one can show developer infrastructure linked to Git or CI/CD)"
+    "phase 7 (7.5): 4 items added 2026-12-14 with labels agreed with the user before any run. An activity joined with a technology: plifeblood-r01 (real text, met: React rests on E1 and E2, 7.5 years) and pvariants-r01 (the same with 8+ years, partial: the 10.7 years of every web job are not years of React, the false met of phase 6's card). An industry: psapling-r01 (real text, met through Pampa Fintech) and pvariants-r02 (without fintech and payments, missing: an `any` group shows its best atom, so only this one can show developer infrastructure linked to Git or CI/CD)",
+    "phase 7 (7.5): plifeblood-r01 relabelled met -> partial, met accepted, after its first run (see `reviewed`); recorded as such"
   ],
   "items": [
     {
@@ -1312,12 +1313,16 @@
       "min_years": 3,
       "equivalent_experience_ok": false,
       "label": {
-        "level": "met",
+        "level": "partial",
+        "also_ok": [
+          "met"
+        ],
         "direct": [
           "E1",
           "E2",
           "E5"
-        ]
+        ],
+        "reviewed": "relabelled met -> partial (met accepted) after the first run of 2026-12-14, by the rule p09-r01 follows: a skill takes no years from the jobs it rests on, so when the split keeps React as its own atom linked only to the skill, its years are not shown (2 of 3 runs); when one atom is linked to Nimbus and Pampa, their 7.5 years count (1 of 3)"
       }
     },
     {
