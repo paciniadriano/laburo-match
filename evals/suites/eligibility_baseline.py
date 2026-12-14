@@ -130,8 +130,9 @@ def format_report(c: Comparison) -> str:
         ("cost per model call", *(_cost(s.cost_per_call()) for s in sides)),
     ]
     width = max(len(row[0]) for row in rows) + 2
-    lines = [f"{'':<{width}}{'product':<26}baseline"]
-    lines += [f"{label:<{width}}{ours:<26}{theirs}" for label, ours, theirs in rows]
+    column = max(len(row[1]) for row in rows) + 2  # the product's cells, some of them words
+    lines = [f"{'':<{width}}{'product':<{column}}baseline"]
+    lines += [f"{label:<{width}}{ours:<{column}}{theirs}" for label, ours, theirs in rows]
 
     scale = c.scale()
     lines.append("")
