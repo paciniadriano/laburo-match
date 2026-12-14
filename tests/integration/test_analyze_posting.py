@@ -28,9 +28,11 @@ async def _user(sessions: Sessions) -> UUID:
     return user_id
 
 
-async def _paste(sessions: Sessions, user_id: UUID, text: str = POSTING, url: str = ""):  # type: ignore[no-untyped-def]
+async def _paste(  # type: ignore[no-untyped-def]
+    sessions: Sessions, user_id: UUID, text: str = POSTING, url: str = "", company: str = ""
+):
     with clock.freeze(NOW):
-        return await analyze_posting_tool(sessions, SETTINGS, user_id, text, url)
+        return await analyze_posting_tool(sessions, SETTINGS, user_id, text, url, company)
 
 
 async def test_a_pasted_posting_is_judged_privately_with_its_link(
@@ -104,3 +106,18 @@ async def test_without_a_complete_profile_nothing_is_stored(committed_sessions: 
         await _paste(committed_sessions, newcomer.id)
     async with committed_sessions() as session:
         assert await session.scalar(select(func.count()).select_from(Job)) == 0
+
+
+async def test_the_company_the_host_read_is_kept_only_when_the_text_writes_it(
+    committed_sessions: Sessions, fake_llm: FakeLLM
+):
+    user_id = await _user(committed_sessions)
+    fake_llm.script("job_extraction", OPEN)  # once: the same text is the same job
+    text = POSTING + "\n\nAbout Nimbus Labs: we build tools."
+
+    guessed = await _paste(committed_sessions, user_id, text, company="Globant")
+    assert guessed.company == ""  # not in the text: the letter would greet the wrong company
+    named = await _paste(committed_sessions, user_id, text, company="Nimbus Labs")
+    assert named.job_id == guessed.job_id and named.company == "Nimbus Labs"
+    again = await _paste(committed_sessions, user_id, text)  # no company now: the one kept stays
+    assert again.company == "Nimbus Labs"

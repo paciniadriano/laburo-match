@@ -47,7 +47,9 @@ def _analyze_posting_description() -> str:
         "full text as written, never a summary: one sentence can decide where they may work "
         "from (if the page cannot be read whole, ask the user to paste it). Except for "
         f"{blocked_site_names()}: there ask the user to paste it. `url` "
-        "is kept only as the link to apply. The job stays private to the user. Returns the "
+        "is kept only as the link to apply. Pass in `company` the employer's name exactly as the "
+        "posting writes it, when you can tell; it is kept only if the text contains it. The job "
+        "stays private to the user. Returns the "
         "same full explanation as explain_match."
     )
 
@@ -248,10 +250,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             openWorldHint=False,  # the server never opens the link
         ),
     )
-    async def analyze_posting(ctx: Context, text: str, url: str = "") -> ExplainMatchResult:
+    async def analyze_posting(
+        ctx: Context, text: str, url: str = "", company: str = ""
+    ) -> ExplainMatchResult:
         state = app_state(ctx)
         user_id = await current_user_id(state)
-        return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+        return await analyze_posting_tool(
+            state.sessions, state.settings, user_id, text, url, company
+        )
 
     @tool(
         name="record_decision",

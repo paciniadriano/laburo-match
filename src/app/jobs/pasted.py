@@ -18,12 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.jobs.store import job_content_hash
 from src.config.constants import (
     JOB_TEXT_MAX_CHARS,
+    PASTED_COMPANY_MAX_CHARS,
     PASTED_SOURCE,
     PASTED_TITLE_MAX_CHARS,
     PASTED_URL_MAX_CHARS,
 )
 from src.core.errors import InvalidInputError
-from src.core.text import visible_text
+from src.core.text import has_word, visible_text
 from src.db.models import Job
 from src.sources.html_text import html_to_text
 
@@ -61,6 +62,14 @@ def checked_url(url: str) -> str:
     return url
 
 
+def checked_company(company: str, text: str) -> str:
+    """The employer's name the host read in the posting, kept only when the text writes it (whole
+    words, case and accents ignored): the letter greets the company by it, so a name the host
+    guessed or invented must never reach it."""
+    name = " ".join(company.split())[:PASTED_COMPANY_MAX_CHARS]
+    return name if name and has_word(text, (name,)) else ""
+
+
 def split_title(text: str) -> tuple[str, str]:
     """(title, body): the first line names the job in nearly every posting people paste.
     Together they are exactly the pasted text, which is what the model reads."""
@@ -71,10 +80,10 @@ def split_title(text: str) -> tuple[str, str]:
 
 
 async def store_pasted_job(
-    session: AsyncSession, user_id: UUID, text: str, url: str, now: datetime
+    session: AsyncSession, user_id: UUID, text: str, url: str, now: datetime, company: str = ""
 ) -> UUID:
     """The user's private job for this text: the one stored before when the same text comes
-    again (a link given now fills in a missing one), else a new one."""
+    again (a link or company given now fills in a missing one), else a new one."""
     title, body = split_title(text)
     content_hash = job_content_hash(title, body)
     statement = insert(Job).values(
@@ -84,6 +93,7 @@ async def store_pasted_job(
         url=url,
         apply_url=url,
         title=title,
+        company=company,
         raw_text=body,
         content_hash=content_hash,
         first_seen_at=now,
@@ -97,6 +107,7 @@ async def store_pasted_job(
             "apply_url": func.coalesce(
                 func.nullif(statement.excluded.apply_url, ""), Job.apply_url
             ),
+            "company": func.coalesce(func.nullif(statement.excluded.company, ""), Job.company),
             "last_seen_at": now,
         },
     ).returning(Job.id)

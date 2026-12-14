@@ -2,6 +2,7 @@
 
 # A pasted job's title is its first line, cut to this length (extraction reads no title).
 PASTED_TITLE_MAX_CHARS = 120
+PASTED_COMPANY_MAX_CHARS = 120
 # A reference link longer than this is not a link someone copied from a browser.
 PASTED_URL_MAX_CHARS = 2000
 

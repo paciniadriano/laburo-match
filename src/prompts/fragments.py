@@ -59,7 +59,7 @@ READ_A_LINK = (
     "read the link with your own web tools if you have them, asking them for the posting's full "
     "text as written, never a summary (if the page cannot be read whole, ask the user to paste "
     f"it), except for {blocked_site_names()}, where you ask the user to paste the text; then "
-    "call analyze_posting with the text (and the link as url)"
+    "call analyze_posting with the text (the link as url, the employer's name as company)"
 )
 
 REVIEW_SUMMARY = (
