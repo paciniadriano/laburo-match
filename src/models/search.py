@@ -14,4 +14,6 @@ class SearchSummary(BaseModel):
     over_cap: int  # new jobs left for a later search
     plan_summary: str
     warnings: list[str]
+    # Why a source was not asked for some roles in this search, with when it will be.
+    source_notes: list[str] = []
     next_step_hint: str

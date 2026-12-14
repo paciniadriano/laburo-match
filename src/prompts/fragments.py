@@ -94,7 +94,8 @@ WORKFLOW_SUMMARY = (
 REVIEW_STEPS = (
     "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
-    "line what it found, with its warnings.",
+    "line what it found, with its warnings, and its source_notes in one more line (why a "
+    "source brought nothing new for some roles).",
     "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
     "discarded by reason).",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "

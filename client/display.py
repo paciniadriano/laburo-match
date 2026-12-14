@@ -170,6 +170,8 @@ def show_tool_result(name: str, result: CallToolResult, out: Printer = print) ->
             out(link)
     elif name == "search_jobs":
         out(f"  [search] {data['to_screen']} jobs to screen")
+        for note in data.get("source_notes", []):
+            out(f"  [search] {note}")
     elif name == "screen_batch":
         out(format_screening(ScreenBatchResult.model_validate(data)))
     elif name == "list_jobs":

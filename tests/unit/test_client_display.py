@@ -1,6 +1,15 @@
 """What the terminal prints: totals after a screening round, cards from list_jobs, drafts."""
 
-from client.display import PRINTED, for_model, format_draft, format_listing, format_screening
+from fastmcp.client.client import CallToolResult
+
+from client.display import (
+    PRINTED,
+    for_model,
+    format_draft,
+    format_listing,
+    format_screening,
+    show_tool_result,
+)
 from src.models.drafting import CvSuggestionOut, DraftAnswerOut, DraftApplicationResult
 from src.models.job_card import JobCard
 from src.models.listing import ListJobsResult
@@ -212,3 +221,16 @@ def test_results_the_program_does_not_print_reach_the_model_whole():
     data = {"job_id": "1", "requirements": ["React"], "next_step_hint": "Explain it."}
 
     assert for_model("explain_match", data) == data
+
+
+def test_a_search_prints_why_a_source_brought_nothing_new_for_some_roles():
+    note = "Google Jobs is asked once every 6 days per role. Not asked in this search: ..."
+    data = {"to_screen": 0, "source_notes": [note]}
+    printed: list[str] = []
+
+    result = CallToolResult(
+        content=[], structured_content=data, meta=None, data=None, is_error=False
+    )
+    show_tool_result("search_jobs", result, printed.append)
+
+    assert printed == ["  [search] 0 jobs to screen", f"  [search] {note}"]

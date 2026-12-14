@@ -12,6 +12,7 @@ from src.app.jobs.candidate import Candidate
 from src.app.jobs.freshness import Cutoffs, unseen_cutoffs
 from src.app.jobs.store import load_candidates, upsert_shared_jobs
 from src.app.search.index import RequestPlan, indexed_job_ids, plan_requests, record_answers
+from src.app.search.notes import not_asked_notes
 from src.sources.base import JobSource, RequestAnswer, SourceJob, SourceQuery, SourceResult
 from src.sources.registry import source_label
 
@@ -29,6 +30,8 @@ class Fetched:
     keys: dict[str, list[str]] = field(default_factory=dict)
     # Sources whose jobs are shown only while recently confirmed: what the index may add.
     cutoffs: Cutoffs = field(default_factory=dict)
+    # The roles a source asked less than daily was not asked for, with when it will be.
+    notes: list[str] = field(default_factory=list)
 
 
 async def _fetch(source: JobSource, query: SourceQuery, plan: RequestPlan) -> SourceResult:
@@ -75,6 +78,7 @@ async def fetch_all(
         answered={source.name: result.answered for source, _, result in indexed},
         keys={source.name: [*plan.fresh, *plan.due] for source, plan, _ in indexed},
         cutoffs=unseen_cutoffs(sources, now),
+        notes=not_asked_notes(sources, plans, query),
     )
 
 
