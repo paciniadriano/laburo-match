@@ -65,6 +65,14 @@ PROFILES: dict[str, Constraints] = {
         work_authorizations=["BR"],
         accepted_modalities=["remote"],
     ),
+    # Citizenship is not residence: the AR person with an Italian passport too. It meets a
+    # requirement of EU citizenship, never one of living in the EU.
+    "AR-EU": Constraints(
+        country="AR",
+        citizenships=["AR", "IT"],
+        work_authorizations=["AR"],
+        accepted_modalities=["remote"],
+    ),
     # Office work: someone in Palermo (Buenos Aires) and someone in Las Condes (Santiago), who
     # go to an office up to 10 km away. Their areas are resolved at run time, as `update_profile`
     # resolves them (`AREAS`).

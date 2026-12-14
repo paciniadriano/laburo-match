@@ -666,6 +666,15 @@ def test_any_citizenship_of_the_ones_asked_meets_it_regions_included():
     assert verdict([LATAM, eu], italian_too).verdict == "eligible"
 
 
+def test_a_citizenship_never_meets_a_residence_restriction():
+    eu_residents = make_restriction(
+        quotes=["Candidates must reside in an EU country"], places=["EU"], place_scope="region"
+    )
+    italian_too = AR.model_copy(update={"citizenships": ["AR", "IT"]})
+
+    assert verdict([eu_residents], italian_too).verdict == "not_eligible"
+
+
 def test_unknown_citizenships_ask_the_user_instead_of_guessing():
     never_asked = AR.model_copy(update={"citizenships": None})
 
