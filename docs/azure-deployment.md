@@ -149,5 +149,5 @@ az containerapp show --resource-group "$RG" --name "$APP" --query "{
 - **Logs:** `az containerapp logs show --resource-group "$RG" --name "$APP" --follow` (the server logs JSON, never personal data).
 - **Change a setting** (a new revision starts; a call in flight may be cut, which leases and claims recover from): `az containerapp update ... --set-env-vars NAME=value`.
 - **Rotate a secret:** `az containerapp secret set ...`, then `az containerapp revision restart` on the active revision.
-- **Open `psql`:** add your IP for the session (`az postgres flexible-server firewall-rule create --resource-group "$RG" --name "$PG" --rule-name me --start-ip-address <ip> --end-ip-address <ip>`), connect with `sslmode=require`, and delete the rule afterwards.
+- **Open `psql`:** add your IP for the session (`az postgres flexible-server firewall-rule create --resource-group "$RG" --server-name "$PG" --name me --start-ip-address <ip> --end-ip-address <ip>`), connect with `sslmode=require`, and delete the rule afterwards.
 - **Delete everything:** `az group delete --name "$RG"`.
