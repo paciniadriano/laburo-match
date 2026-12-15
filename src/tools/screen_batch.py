@@ -24,7 +24,6 @@ from src.app.search.runs import (
     mark_run_done,
     record_asked_gaps,
 )
-from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
 from src.core.progress import Progress, no_progress
@@ -57,7 +56,7 @@ async def screen_batch_tool(
         workers=settings.llm_concurrency,
         max_jobs=settings.screen_max_jobs_per_call,
         stale_after_seconds=settings.claim_stale_seconds,
-        extraction_seconds=EXTRACTION_EXPECTED_SECONDS,
+        extraction_seconds=settings.extraction_expected_seconds,
     )
     started = anyio.current_time()
     stats = await screen_round(

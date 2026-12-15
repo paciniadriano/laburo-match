@@ -33,9 +33,7 @@ from src.app.profile.store import load_judging_profile
 from src.app.screening.refresh import judge_with_current_profile
 from src.app.search.plan import source_query
 from src.config.constants import (
-    DRAFT_CALL_SECONDS,
     DRAFT_FEEDBACK_MAX_CHARS,
-    DRAFT_STEP_EXPECTED_SECONDS,
 )
 from src.config.settings import Settings
 from src.core import clock
@@ -141,7 +139,9 @@ async def draft_application_tool(
     if sent_letter.strip():
         if "content" not in draft.content:
             raise InvalidInputError(_NO_LETTER_YET)
-        stored = await keep_sent_letter(sessions, draft.id, sent_letter, now)
+        stored = await keep_sent_letter(
+            sessions, draft.id, sent_letter, now, settings.draft_lease_seconds
+        )
         if stored is None:
             return in_progress_result(job, _IN_PROGRESS_HINT + _SENT_LATER)
         if decision.status != "applied":
@@ -163,7 +163,7 @@ async def draft_application_tool(
         return draft_result(job, draft.content, done_hint)
 
     # 4. One call at a time per draft: a held one is being written right now.
-    async with draft_lease(sessions, draft.id, now) as held:
+    async with draft_lease(sessions, draft.id, now, settings.draft_lease_seconds) as held:
         if not held:
             return in_progress_result(job, _IN_PROGRESS_HINT)
 
@@ -198,7 +198,8 @@ async def draft_application_tool(
             await session.commit()
 
         # 7. Write, or resume, while a whole step fits in this call's time.
-        last_start = now + timedelta(seconds=DRAFT_CALL_SECONDS - DRAFT_STEP_EXPECTED_SECONDS)
+        budget = settings.draft_call_seconds - settings.draft_step_expected_seconds
+        last_start = now + timedelta(seconds=budget)
         thread = thread_id(draft.id, draft.version)
         try:
             output = await run_version(

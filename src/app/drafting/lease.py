@@ -16,16 +16,16 @@ import anyio
 from sqlalchemy import or_, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.config.constants import DRAFT_LEASE_SECONDS
 from src.db.models import Draft
 
 
-async def take_lease(session: AsyncSession, draft_id: UUID, now: datetime) -> bool:
-    """True when this call now holds the draft; False when a live call already does."""
+async def take_lease(session: AsyncSession, draft_id: UUID, now: datetime, seconds: float) -> bool:
+    """True when this call now holds the draft, for `seconds`; False when a live call already
+    does."""
     taken = await session.scalar(
         update(Draft)
         .where(Draft.id == draft_id, or_(Draft.lease_until.is_(None), Draft.lease_until < now))
-        .values(lease_until=now + timedelta(seconds=DRAFT_LEASE_SECONDS))
+        .values(lease_until=now + timedelta(seconds=seconds))
         .returning(Draft.id)
     )
     return taken is not None
@@ -37,7 +37,7 @@ async def release_lease(session: AsyncSession, draft_id: UUID) -> None:
 
 @asynccontextmanager
 async def draft_lease(
-    sessions: async_sessionmaker[AsyncSession], draft_id: UUID, now: datetime
+    sessions: async_sessionmaker[AsyncSession], draft_id: UUID, now: datetime, seconds: float
 ) -> AsyncIterator[bool]:
     """Yields whether this call holds the draft. Each step uses its own short session, so no
     connection stays open while the workflow runs.
@@ -46,7 +46,7 @@ async def draft_lease(
     in the cancelled scope raises again, so an unshielded release would never run.
     """
     async with sessions() as session:
-        taken = await take_lease(session, draft_id, now)
+        taken = await take_lease(session, draft_id, now, seconds)
         await session.commit()
     if not taken:
         yield False

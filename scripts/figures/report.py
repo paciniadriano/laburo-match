@@ -21,14 +21,13 @@ from scripts.figures.data import (
     SpanRow,
     TraceRow,
 )
+from src.config.constants import MAX_SEARCHED_ROLES
+from src.sources.google_jobs import REFRESH_DAYS
 
 MIN_FOR_PERCENTILES = 5
 HOST_CUT_SECONDS = 60  # the shortest host timeout measured (system.md §21: Inspector)
 ROUND_TARGET_SECONDS = 30  # what one tool call is designed to stay under
 SERPAPI_FREE_CREDITS = 250  # a month on the free plan
-GOOGLE_REFRESH_DAYS = 6  # a role is asked at most once every 6 days
-GOOGLE_MAX_PAGES = 3
-MAX_SEARCHED_ROLES = 5
 
 
 @dataclass(frozen=True)
@@ -38,6 +37,7 @@ class Assumptions:
     searches_per_month: int = 8  # two a week, during an active job search
     letters_per_month: int = 8
     serpapi_before: int | None = None  # the period's counter before a measured session
+    google_max_pages: int = 3  # GOOGLE_JOBS_MAX_PAGES of the server measured; main passes it
 
 
 # --- small helpers -------------------------------------------------------------------------------
@@ -332,6 +332,7 @@ def scenarios(
     db: DatabaseFigures, server: OpikProject, client_project: OpikProject, assumptions: Assumptions
 ) -> list[str]:
     lines = ["## Scenarios (estimates from this window's unit costs)", ""]
+    pages = assumptions.google_max_pages
     llm = [span for span in server.spans if span.type == "llm"]
     by_task: dict[str, list[SpanRow]] = defaultdict(list)
     for span in llm:
@@ -397,9 +398,9 @@ def scenarios(
             )
         )
     lines.append(
-        f"- SerpApi: each role is asked at most once every {GOOGLE_REFRESH_DAYS} days, up to "
-        f"{GOOGLE_MAX_PAGES} pages; {MAX_SEARCHED_ROLES} roles a month are at most "
-        f"{MAX_SEARCHED_ROLES * math.ceil(30 / GOOGLE_REFRESH_DAYS) * GOOGLE_MAX_PAGES} credits, "
+        f"- SerpApi: each role is asked at most once every {REFRESH_DAYS} days, up to "
+        f"{pages} pages; {MAX_SEARCHED_ROLES} roles a month are at most "
+        f"{MAX_SEARCHED_ROLES * math.ceil(30 / REFRESH_DAYS) * pages} credits, "
         "shared by every user searching the same role in the same country."
     )
     return lines

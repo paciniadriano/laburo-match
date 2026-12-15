@@ -124,7 +124,7 @@ FastMCP 3.x server ── routers → tools → app (logic)
 
 ## 6. Configuration
 
-Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outside the repo; `ENV_FILE_PATH` points to it. Server-side constants (thresholds, TTLs) live in `config/constants.py`.
+Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outside the repo; `ENV_FILE_PATH` points to it. Server-side constants (thresholds, TTLs) live in `config/constants.py`. Operational limits (time budgets, timeouts, retries, paging, concurrency, daily limits) are settings; a value that enters a cache key or version hash, or a measured or decided rule, stays a constant (see `CLAUDE.md`). A test keeps `.env.sample` and the settings in step, both ways.
 
 | Variable | Purpose | Default |
 |---|---|---|
@@ -135,6 +135,9 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `DB_POOL_SIZE` | Connections per server process, never exceeded; independent of `LLM_CONCURRENCY` (a worker holds one for milliseconds) | 10 |
 | `LLM_BASE_MODEL` | Model for every task unless a task overrides it | `gpt-6-luna` **[verify]** |
 | `LLM_CLIENT_MODEL` | Terminal client ReAct loop | empty → base model |
+| `LLM_REQUEST_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | One model request's timeout; the SDK's retries of a 429, a 5xx or a timeout. Not part of any cache's version hash | 45, 2 |
+| `HTTP_TIMEOUT_SECONDS`, `HTTP_CONNECT_TIMEOUT_SECONDS` | Deadlines of the one shared HTTP client | 10, 5 |
+| `GOOGLE_JOBS_MAX_PAGES`, `GOOGLE_JOBS_TIMEOUT_SECONDS`, `GOOGLE_JOBS_DEPTH_SECONDS` | Pages per role (each a paid search), one answer's timeout, and no new page of a role after this long | 3, 20, 10 |
 | `OPENAI_API_KEY` | OpenAI key | — |
 | `SERPAPI_API_KEY` | Google Jobs via SerpApi (optional; source skipped if empty) | empty |
 | `SERPAPI_MIN_SEARCHES_LEFT` | Plan searches the server never spends. Each search first reads SerpApi's Account API (free); below this, or if it does not answer, Google Jobs is skipped with a warning. Then each request reserves on the local counter (period = the plan's renewal date, cap = the plan's monthly searches minus this). Paid `extra_credits` never count as room | 50 |
@@ -150,10 +153,10 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `SCREEN_ROUND_SECONDS` | The deadline of one `screen_batch` round: the user waits ~30 s for the first results | 25 |
 | `SCREEN_MAX_JOBS_PER_CALL` | Safety limit on the jobs one round may take | 300 |
 | `CLAIM_STALE_SECONDS` | `processing` claims older than this are reset to `pending`; must exceed the longest `screen_batch` call | 300 (set from measurements) |
-| `DRAFT_LEASE_SECONDS` | Lease of a draft call (a constant): longer than any live call, so only a dead process loses one | 120 |
+| `EXTRACTION_EXPECTED_SECONDS` | A job still needing extraction starts only while this much of the round is left; must be below `SCREEN_ROUND_SECONDS` (checked at startup) | 15 |
+| `DRAFT_CALL_SECONDS`, `DRAFT_STEP_EXPECTED_SECONDS` | A draft call starts a model step only while a whole one fits in its budget; the step must be below the budget (checked at startup). The draft's lease is derived, never set: `DRAFT_CALL_SECONDS + 2 × LLM_REQUEST_TIMEOUT_SECONDS` (115 s), longer than any live call, so only a dead process loses one | 25, 8 |
 | `SLOW_TOOL_WARNING_SECONDS` | Log warning threshold (set from measurements) | 30 |
 | `LLM_CONCURRENCY` | Jobs screened at the same time in a round (workers); ~19k tokens/min each, so 45 keeps two simultaneous users under the organization's 2M TPM | 45 |
-| `EXTRACTION_BATCH_SIZE` / `LINKING_CHUNK_SIZE` | Set by experiments | 1 / 15 |
 | `JOB_MAX_AGE_DAYS` | Freshness filter (default for new profiles) | 60 |
 | `DEFAULT_MAX_COMMUTE_KM` | Radius of an office area around where the user lives when they name no distance | 30 |
 | `USER_DAILY_COST_USD`, `DAILY_COST_CEILING_USD`, `USER_DAILY_SEARCHES`, `USER_DAILY_CV_UPLOADS`, `MAX_USERS` | Daily limits, production only (§17) | 0.50, 1.50, 10, 3, 10 |
@@ -377,7 +380,7 @@ Requires a decision `saved` or `applied` for the job (`APPROVAL_REQUIRED` otherw
 
 **Execution control:**
 - One `drafts` row per (user, job), `status` in `in_progress`, `done`, `failed`. A finished draft and no `feedback` → the stored draft, no model call.
-- The row is the lease: one conditional UPDATE (`lease_until IS NULL OR lease_until < :now`) sets `lease_until = :now + DRAFT_LEASE_SECONDS`. Held by a live call → `in_progress` at once (no wait, no second execution). Freed in a shielded `finally`, also on cancel; a dead process's lease expires.
+- The row is the lease: one conditional UPDATE (`lease_until IS NULL OR lease_until < :now`) sets `lease_until = :now +` the derived lease (`DRAFT_CALL_SECONDS + 2 × LLM_REQUEST_TIMEOUT_SECONDS`). Held by a live call → `in_progress` at once (no wait, no second execution). Freed in a shielded `finally`, also on cancel; a dead process's lease expires.
 - The thread is `{draft_id}:{version}`. LangGraph saves the input as a run starts, so a thread with a checkpoint is resumed with `invoke(None)` (finished steps come back from it) and only one without starts with the input.
 - **Time:** a call starts a model step only while a whole one fits in its budget (`DRAFT_CALL_SECONDS`, `DRAFT_STEP_EXPECTED_SECONDS`), else returns `in_progress` and the host calls again. A step that started is never cut, so every call moves the draft on and no step is paid twice. FastMCP background tasks are not used.
 - Done → the output is copied to `content` (`status = done`) and the thread is deleted (no CV or posting text stays in checkpoint tables). Failure → the thread is deleted; a round of changes that fails keeps the previous draft (`done`), a first draft that fails is `failed`, and either way the next call starts afresh (`DRAFT_FAILED`).

@@ -11,13 +11,11 @@ import pytest
 import respx
 
 from src.core import clock
-from src.sources import google_jobs
 from src.sources.base import FIXTURES_DIR, SourceQuery, SourceResult
 from src.sources.google_jobs import (
     ACCOUNT_URL,
     COUNTER,
     MARKETS,
-    MAX_PAGES,
     SERPAPI_URL,
     GoogleJobsSource,
     build_request,
@@ -79,8 +77,24 @@ def account(respx_mock: respx.MockRouter) -> respx.Route:
     return respx_mock.get(ACCOUNT_URL).respond(json=ACCOUNT)
 
 
-def _source(client: httpx.AsyncClient, key: str = "KEY", quota: Quota | None = None):
-    return GoogleJobsSource(client, key, quota or Quota(), MIN_LEFT)
+MAX_PAGES = 3
+
+
+def _source(
+    client: httpx.AsyncClient,
+    key: str = "KEY",
+    quota: Quota | None = None,
+    depth_seconds: float = 10,
+):
+    return GoogleJobsSource(
+        client,
+        key,
+        quota or Quota(),
+        MIN_LEFT,
+        max_pages=MAX_PAGES,
+        timeout_seconds=20,
+        depth_seconds=depth_seconds,
+    )
 
 
 async def _ask_all(source: GoogleJobsSource, query: SourceQuery) -> SourceResult:
@@ -296,7 +310,7 @@ async def test_a_full_counter_stops_that_search_and_keeps_what_others_found(
 
 
 def test_one_request_key_per_distinct_role_and_none_without_a_market():
-    source = GoogleJobsSource(httpx.AsyncClient(), "KEY", Quota(), MIN_LEFT)
+    source = _source(httpx.AsyncClient())
     assert source.request_keys(_query("Front-End Developer", "frontend  developer", "QA")) == [
         "frontend developer|AR|es",
         "qa|AR|es",
@@ -497,13 +511,12 @@ async def test_a_full_counter_stops_the_paging_and_keeps_page_one(
 
 
 async def test_no_page_starts_once_the_time_for_paging_is_used(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
-    monkeypatch.setattr(google_jobs, "DEPTH_SECONDS", 0.0)
     route = respx_mock.get(SERPAPI_URL).mock(
         side_effect=_pages(_page(FRONTEND, "p2"), _page(PAGE_2, ""))
     )
-    result = await _ask_all(_source(client), _query("Front-End Developer"))
+    result = await _ask_all(_source(client, depth_seconds=0), _query("Front-End Developer"))
     assert route.call_count == 1
     assert result.warnings == []  # Google may have more; nothing went wrong
 

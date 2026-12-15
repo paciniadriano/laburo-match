@@ -2,13 +2,15 @@
 
 import httpx
 
-from src.config.constants import HTTP_CONNECT_TIMEOUT_SECONDS, HTTP_TIMEOUT_SECONDS
+from src.config.settings import Settings
 
 
-def make_http_client() -> httpx.AsyncClient:
+def make_http_client(settings: Settings) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         # Every call has a deadline: a slow third party must not hold a tool call hostage.
-        timeout=httpx.Timeout(HTTP_TIMEOUT_SECONDS, connect=HTTP_CONNECT_TIMEOUT_SECONDS),
+        timeout=httpx.Timeout(
+            settings.http_timeout_seconds, connect=settings.http_connect_timeout_seconds
+        ),
         # A generic client name only: no contact details or user data in outbound headers.
         headers={"User-Agent": "laburo-match"},
     )

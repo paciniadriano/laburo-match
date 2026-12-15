@@ -220,7 +220,7 @@ async def test_a_draft_another_call_holds_is_in_progress(
     user_id, job_id = await _chosen_job(committed_sessions)
     async with committed_sessions() as session:
         draft = await ensure_draft(session, user_id, job_id, NOW)
-        assert await take_lease(session, draft.id, NOW)
+        assert await take_lease(session, draft.id, NOW, 115)
         await session.commit()
 
     result = await _draft(committed_sessions, saver, user_id, job_id)  # strict FakeLLM
@@ -336,7 +336,7 @@ async def test_a_letter_pasted_while_a_new_version_is_written_is_not_kept(
     await _draft(committed_sessions, saver, user_id, job_id)
     async with committed_sessions() as session:
         draft = await ensure_draft(session, user_id, job_id, NOW)
-        assert await take_lease(session, draft.id, NOW)  # another call writes a new version
+        assert await take_lease(session, draft.id, NOW, 115)  # another call writes a new version
         await session.commit()
 
     pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")

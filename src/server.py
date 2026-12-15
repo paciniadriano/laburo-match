@@ -66,7 +66,7 @@ def create_mcp_server(
         own_engine = engine or make_server_engine(settings.database_url, settings.db_pool_size)
         sessions = make_session_factory(own_engine)
         if sources is None:
-            http_client = make_http_client()
+            http_client = make_http_client(settings)
             context = SourceContext(http_client, settings, partial(reserve, sessions))
             active_sources = build_sources(context)
         else:

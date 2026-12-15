@@ -7,7 +7,6 @@ from typing import Any
 
 from langchain_openai import ChatOpenAI
 
-from src.config.constants import LLM_MAX_RETRIES, LLM_REQUEST_TIMEOUT_SECONDS
 from src.config.settings import Settings
 
 
@@ -32,8 +31,8 @@ def build_chat_model(
         api_key=settings.openai_api_key,
         use_responses_api=True,
         reasoning={"effort": reasoning_effort},
-        timeout=LLM_REQUEST_TIMEOUT_SECONDS,
-        max_retries=LLM_MAX_RETRIES,
+        timeout=settings.llm_request_timeout_seconds,
+        max_retries=settings.llm_max_retries,
         model_kwargs={"prompt_cache_key": cache_key},
         **extra,
     )

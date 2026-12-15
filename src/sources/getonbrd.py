@@ -236,8 +236,8 @@ class GetOnBoardSource:
     largest category), and a category past it says so.
 
     A fetch takes at most about `fetch_seconds` (plus one page already asked): no page starts
-    after it, as no Google Jobs page starts after its `DEPTH_SECONDS`. It runs while the user
-    waits for a tool, and on a server many users share, a rate limit can make it slow.
+    after it, as no Google Jobs page starts after `GOOGLE_JOBS_DEPTH_SECONDS`. It runs while
+    the user waits for a tool, and on a server many users share, a rate limit can make it slow.
     """
 
     name = NAME

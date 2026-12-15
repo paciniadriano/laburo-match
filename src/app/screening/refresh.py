@@ -19,7 +19,6 @@ from src.app.profile.store import JudgingProfile, load_judging_profile
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.runs import create_single_run
-from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core.errors import JobNotJudgedError
 from src.db.models import Job, RunJob
@@ -59,7 +58,7 @@ async def judge_with_current_profile(
         workers=1,
         max_jobs=1,
         stale_after_seconds=settings.claim_stale_seconds,
-        extraction_seconds=EXTRACTION_EXPECTED_SECONDS,
+        extraction_seconds=settings.extraction_expected_seconds,
     )
     await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)
 
