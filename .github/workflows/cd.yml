@@ -1,0 +1,101 @@
+# Deploys main to Azure, only after CI passed on that very commit. Azure trusts this workflow
+# through OIDC (a short-lived token GitHub signs for this repository's main branch), so no Azure
+# key is stored in GitHub. See docs/azure-deployment.md, "Continuous deployment".
+# Actions are pinned by commit SHA (the comment names the release).
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false  # a deploy in flight finishes; the next one waits its turn
+
+env:
+  RESOURCE_GROUP: laburo-match-rg
+  APP_NAME: laburo-match
+  IMAGE: ghcr.io/${{ github.repository }}:${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    # `branches: [main]` matches a branch name, and a fork's pull request can come from a branch
+    # called main: only a green push to this repository's main deploys.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # No `environment:`: the OIDC token's subject must stay `ref:refs/heads/main`, the only one
+    # Azure's federated credential accepts.
+    permissions:
+      contents: read
+      packages: write  # push the image to GHCR
+      id-token: write  # the OIDC token Azure exchanges for access
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}  # the commit CI tested
+          persist-credentials: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push the image (tag = commit SHA)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Log in to Azure (OIDC, no stored key)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the image
+        run: |
+          # The server listens on 8000 (the placeholder of the first setup listened on 80).
+          az containerapp ingress update -g "$RESOURCE_GROUP" -n "$APP_NAME" --target-port 8000 -o none
+          az containerapp update -g "$RESOURCE_GROUP" -n "$APP_NAME" --image "$IMAGE" -o none
+
+      - name: Smoke test
+        run: |
+          show() { az containerapp show -g "$RESOURCE_GROUP" -n "$APP_NAME" --query "$1" -o tsv; }
+          url="https://$(show properties.configuration.ingress.fqdn)"
+          latest=$(show properties.latestRevisionName)
+          # The new revision serves only once it is ready; its first start may load GeoNames.
+          for _ in $(seq 1 30); do
+            [ "$(show properties.latestReadyRevisionName)" = "$latest" ] && break
+            sleep 10
+          done
+          [ "$(show properties.latestReadyRevisionName)" = "$latest" ] || {
+            echo "::error::revision $latest never became ready"
+            az containerapp revision list -g "$RESOURCE_GROUP" -n "$APP_NAME" -o table
+            exit 1
+          }
+          # A scaled-to-zero app wakes on the first request (~25 s).
+          health=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$url/health")
+          [ "$health" = 200 ] || { echo "::error::/health answered $health"; exit 1; }
+          # Production must refuse a call without a login: 401, never a tool's answer.
+          mcp=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$url/mcp" \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          [ "$mcp" = 401 ] || { echo "::error::/mcp without a token answered $mcp, not 401"; exit 1; }
+          echo "Deployed $latest: /health 200, /mcp without a token 401."

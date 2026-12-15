@@ -144,6 +144,41 @@ az containerapp show --resource-group "$RG" --name "$APP" --query "{
   secrets: properties.configuration.secrets[].name}"
 ```
 
+## 8. Continuous deployment
+
+`.github/workflows/cd.yml` runs when CI passes on a push to `main`: it builds the image, pushes it to GHCR tagged with the commit SHA, points the app at it and checks that `/health` answers 200 and that `/mcp` without a token answers 401.
+
+GitHub reaches Azure with OIDC: for each run, GitHub signs a short-lived token saying "this is `paciniadriano/laburo-match` on `main`", and Azure exchanges it for access because a federated credential says to trust exactly that. No Azure key is stored in GitHub; a pull request, another branch or a fork gets a different token, which Azure refuses.
+
+The identity that deploys may change the app and its environment, nothing else (not the database, not the resource group):
+
+```bash
+source ~/.config/laburo-match/azure.env
+az identity create --resource-group "$RG" --name laburo-match-deployer
+CLIENT_ID=$(az identity show --resource-group "$RG" --name laburo-match-deployer --query clientId -o tsv)
+PRINCIPAL_ID=$(az identity show --resource-group "$RG" --name laburo-match-deployer --query principalId -o tsv)
+
+az identity federated-credential create --resource-group "$RG" --identity-name laburo-match-deployer \
+  --name github-main --issuer https://token.actions.githubusercontent.com \
+  --subject repo:paciniadriano/laburo-match:ref:refs/heads/main --audiences api://AzureADTokenExchange
+
+for scope in \
+  "$(az containerapp show --resource-group "$RG" --name "$APP" --query id -o tsv)" \
+  "$(az containerapp env show --resource-group "$RG" --name "$ENV_NAME" --query id -o tsv)"; do
+  az role assignment create --assignee-object-id "$PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
+    --role Contributor --scope "$scope" -o none
+done
+
+# Not secrets: they say which identity and subscription, and only the federated token opens them.
+gh variable set AZURE_CLIENT_ID --body "$CLIENT_ID"
+gh variable set AZURE_TENANT_ID --body "$(az account show --query tenantId -o tsv)"
+gh variable set AZURE_SUBSCRIPTION_ID --body "$(az account show --query id -o tsv)"
+```
+
+The environment is in scope because updating an app also uses its environment (`managedEnvironments/join`).
+
+**The first deploy only:** GHCR makes a new package private, and Azure pulls without credentials. If the first run fails pulling the image, open the package on GitHub (the repository's *Packages*, `laburo-match`), *Package settings* → *Change visibility* → *Public*, and re-run the failed job. The repository is public, so the image holds nothing that is not already there.
+
 ## Operations
 
 - **Logs:** `az containerapp logs show --resource-group "$RG" --name "$APP" --follow` (the server logs JSON, never personal data).
