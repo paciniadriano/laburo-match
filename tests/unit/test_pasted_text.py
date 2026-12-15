@@ -2,7 +2,13 @@
 
 import pytest
 
-from src.app.jobs.pasted import checked_text, checked_url, clean_pasted_text, split_title
+from src.app.jobs.pasted import (
+    checked_company,
+    checked_text,
+    checked_url,
+    clean_pasted_text,
+    split_title,
+)
 from src.config.constants import JOB_TEXT_MAX_CHARS, PASTED_TITLE_MAX_CHARS
 from src.core.errors import InvalidInputError
 
@@ -47,3 +53,14 @@ def test_the_first_line_is_the_title_and_title_plus_body_is_the_text():
     title, body = split_title(long_line)
     assert len(title) == PASTED_TITLE_MAX_CHARS + 1 and title.endswith("…")
     assert body == long_line  # nothing the model should read is lost
+
+
+def test_the_company_is_kept_only_when_the_text_writes_it():
+    text = "AI Engineer\n\nAcciona IT\nMartínez, Argentina\nBuscamos un AI Engineer."
+
+    assert checked_company("  Acciona   IT ", text) == "Acciona IT"
+    assert checked_company("acciona it", text) == "acciona it"  # case ignored, as written by host
+    assert checked_company("Acciona IT S.A.", text) == ""  # not in the text: never guessed
+    assert checked_company("Accenture", text) == ""
+    assert checked_company("Acciona", text) == "Acciona"  # whole words of the text
+    assert checked_company("", text) == ""

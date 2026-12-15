@@ -41,7 +41,6 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = SecretStr("")
     llm_base_model: str = "gpt-6-luna"
     llm_client_model: str = ""  # empty = base model
-    llm_judge_model: str = ""  # empty = base model
 
     # --- Sources ---
     serpapi_api_key: SecretStr = SecretStr("")

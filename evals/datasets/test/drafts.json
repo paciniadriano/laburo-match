@@ -1,0 +1,51 @@
+{
+  "dataset": "drafts",
+  "split": "test",
+  "source": "phase 7 (7.1 decision, 2026-12-11): the 5 matching test postings, held out; companies from the recorded source answers",
+  "profile_evidence": "data/samples/sample_evidence.json",
+  "cv": "data/samples/sample_cv.pdf",
+  "cv_language": "en",
+  "requirements_from": "matching",
+  "notes": [
+    "No labels: the gate is the dev one, no truthfulness failure left in any draft; the form figures are read, never a gate.",
+    "No style examples: the dev ones were written for the dev postings' runs, and the test split measures the letter a new user gets."
+  ],
+  "items": [
+    {
+      "job": "05",
+      "fixture": "fixtures/postings/getonbrd/05.txt",
+      "company": "California Injury Group, APC",
+      "language": "en",
+      "why": "a good fit on the core (5 met) with telephony and event-based systems missing as required"
+    },
+    {
+      "job": "12",
+      "fixture": "fixtures/postings/getonbrd/12.txt",
+      "company": "Zaelot",
+      "language": "en",
+      "why": "a low fit: a Python/Django back-end role, several required parts partial or missing"
+    },
+    {
+      "job": "03",
+      "fixture": "fixtures/postings/getonbrd/03.txt",
+      "company": "CI Canadá",
+      "language": "es",
+      "why": "a low fit in Spanish: Java, Spring Boot and Angular missing, the gap sentence must stay honest"
+    },
+    {
+      "job": "10",
+      "fixture": "fixtures/postings/getonbrd/10.txt",
+      "company": "Wendt Partners",
+      "language": "en",
+      "why": "a lead role whose core (HubSpot) is missing: the known HubSpot split limit of the matching test"
+    },
+    {
+      "job": "qinshift",
+      "fixture": "fixtures/sources/google_jobs/search-9-page-2.json",
+      "external_id": "MQBZJt_iHWbciDx3AAAAAA==",
+      "company": "Qinshift",
+      "language": "en",
+      "why": "a Google Jobs posting: WordPress and agency work asked, mostly missing or partial"
+    }
+  ]
+}

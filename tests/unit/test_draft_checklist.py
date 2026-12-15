@@ -117,3 +117,16 @@ def test_a_job_the_verdict_rules_out_is_drafted_with_the_verdict_first():
         + DISCLAIMER
     )
     assert items[1].startswith("Apply at ")
+
+
+def test_a_part_of_a_requirement_also_listed_is_not_named_twice():
+    # Carried from phase 6: the argued part and the requirement that holds it were both named.
+    draft = _draft(Sentence(text="I run Docker.", evidence_ids=["E3"], gap="Kubernetes"))
+    gaps = [
+        Gap(text=text, required="required", level="missing", reason="no_evidence").model_dump()
+        for text in ("Kubernetes or ECS in production", "GraphQL")
+    ]
+
+    [_, interview] = application_checklist(JOB, _row(gaps=gaps), "", draft)
+
+    assert "expect questions about Kubernetes or ECS in production; GraphQL, which" in interview

@@ -1,0 +1,19 @@
+Senior React Developer
+
+Brightline Payments builds checkout software for online stores in North America.
+
+Location: Remote. Candidates must reside in the United States.
+
+What you will do
+- Build checkout and account screens in React and TypeScript
+- Improve page performance and accessibility
+- Work with designers and backend engineers in short cycles
+
+Requirements
+- 5+ years of front-end experience
+- Strong React and TypeScript
+- Experience with REST APIs and automated tests
+
+Benefits
+- Health insurance and a 401(k) plan
+- Flexible hours

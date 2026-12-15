@@ -9,13 +9,13 @@ import math
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.geo.distance import km_between
 from src.app.geo.load import without_area_word
 from src.app.geo.snapshot import COUNTRIES
 from src.core.text import fold
 from src.db.models import GeoPlace
 from src.models.place import Place
 
-EARTH_RADIUS_KM = 6371.0088  # mean radius (IUGG)
 MAX_CANDIDATES = 50  # "Miguel Hidalgo" names over 100 places in Mexico; the biggest come first
 KM_PER_DEGREE = 111.32  # of latitude; a degree of longitude is this times cos(latitude)
 NOTABLE_TOWN = 10_000  # towns this big are worth naming in "what a radius covers"
@@ -141,12 +141,7 @@ def _place(row: GeoPlace) -> Place:
 
 def distance_km(a: Place, b: Place) -> float:
     """Straight-line distance over the Earth's surface (haversine), not a route."""
-    lat1, lon1, lat2, lon2 = map(math.radians, (a.lat, a.lon, b.lat, b.lon))
-    half_chord = (
-        math.sin((lat2 - lat1) / 2) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    )
-    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(half_chord))
+    return km_between(a.lat, a.lon, b.lat, b.lon)
 
 
 def contains(area: Place, place: Place) -> bool:

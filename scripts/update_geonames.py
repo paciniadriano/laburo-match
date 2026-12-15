@@ -5,7 +5,7 @@
 
 Manual only: GeoNames regenerates its dumps every day, so the snapshot changes only when someone
 refreshes it on purpose and commits the result. The 420 MB dump is kept outside the repository;
-only the filtered file (~19 MB) and the manifest go into `data/geonames/`. The next container
+only the filtered file (~29 MB) and the manifest go into `data/geonames/`. The next container
 start sees a new hash in the manifest and loads the new places.
 """
 
@@ -22,6 +22,7 @@ from src.app.geo.snapshot import (
     SOURCE_URL,
     Manifest,
     filter_dump,
+    metros_in,
     sha256_of,
     write_manifest,
     write_places,
@@ -49,9 +50,12 @@ async def download(url: str, target: Path) -> None:
 
 def build_snapshot(dump: Path, directory: Path, downloaded_on: date) -> Manifest:
     places_path = directory / PLACES_FILE
-    with zipfile.ZipFile(dump) as archive, archive.open("allCountries.txt") as raw:
-        lines = io.TextIOWrapper(raw, encoding="utf-8")
-        count = write_places(filter_dump(lines), places_path)
+    with zipfile.ZipFile(dump) as archive:  # two passes: the big cities first, then the places
+        with archive.open("allCountries.txt") as raw:
+            metros = metros_in(io.TextIOWrapper(raw, encoding="utf-8"))
+        with archive.open("allCountries.txt") as raw:
+            lines = io.TextIOWrapper(raw, encoding="utf-8")
+            count = write_places(filter_dump(lines, metros), places_path)
     manifest = Manifest(
         source_url=SOURCE_URL,
         downloaded_on=downloaded_on.isoformat(),

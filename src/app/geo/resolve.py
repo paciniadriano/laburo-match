@@ -10,9 +10,9 @@ order:
    country ("Argentina", "Japón") narrows the search, anything else keeps only candidates
    inside or near a place of that name ("Palermo, Buenos Aires" is not the Palermo in
    Corrientes). A hint the snapshot does not know is ignored. A name the snapshot lacks falls
-   back to its hint, marked approximate ("Florida, Vicente López": GeoNames records no
-   population for Florida, so the snapshot does not keep it). Before that, a name not found as
-   written is tried the two ways postings word a known place: without a lead ("barrio de
+   back to its hint, marked approximate ("Florida, Vicente López" before the snapshot kept the
+   suburbs of big cities, which GeoNames records with no population). Before that, a name not
+   found as written is tried the two ways postings word a known place: without a lead ("barrio de
    Barracas", "zona de Núñez") and with a last word glued on as its hint ("Nuñez CABA").
 2. Candidates within `TWIN_KM` of each other are one place: GeoNames lists many places twice
    (Núñez as a neighbourhood point and as a CABA barrio area; Quilmes and Partido de Quilmes).
@@ -26,7 +26,11 @@ order:
 5. A town and an area are never told apart by population, because an area adds up its towns
    ("Mendoza": the city or the province?); that is a question. Among places of one kind, one
    with `DOMINANCE` times the population of the next is the answer (Monterrey's city against
-   hamlets of a few hundred people); otherwise the person chooses.
+   hamlets of a few hundred people); otherwise the person chooses. A town GeoNames records
+   with no population is of unknown size, not small (it gives population 0 to suburbs such as
+   Victoria in San Fernando, 30k people, which loses to Victoria in Entre Ríos, 25k): the
+   answer still comes back, with those homonyms beside it, and the caller decides whether that
+   is a question.
 
 What comes back for a resolved name depends on what it is for. Around a point with a radius, a
 town or neighbourhood point when the place has one. For "only this place" (radius 0), the area
@@ -35,7 +39,7 @@ contains every barrio, Partido de Quilmes contains its towns.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,11 +64,15 @@ _LEAD = re.compile(r"^\s*(barrio|zona)\s+de\s+", re.IGNORECASE)
 @dataclass(frozen=True)
 class Resolution:
     """`place` when the text names one place; else `choices` (empty when nothing matched).
-    `approximate`: the name itself was not found and its hint stands in for it."""
+    `approximate`: the name itself was not found and its hint stands in for it.
+    `unsized_homonyms`: towns of the same name with no population in GeoNames, in another
+    province, state or región, that `place` won against only by population: a person may mean
+    one of them, and the label of each ("Victoria, Buenos Aires, AR") tells them apart."""
 
     place: Place | None
     choices: list[Place]
     approximate: bool = False
+    unsized_homonyms: list[Place] = field(default_factory=list)
 
 
 async def resolve_place(
@@ -89,7 +97,8 @@ async def resolve_place(
     if not groups:
         return Resolution(place=None, choices=[])
     if len(groups) == 1 or _leads(groups[0], groups[1], groups):
-        return Resolution(place=_pick(groups[0], as_area), choices=[])
+        place = _pick(groups[0], as_area)
+        return Resolution(place, choices=[], unsized_homonyms=_unsized(groups[1:], place))
     return Resolution(place=None, choices=[_pick(group, as_area) for group in groups[:MAX_CHOICES]])
 
 
@@ -230,6 +239,19 @@ def _leads(first: list[Place], second: list[Place], groups: list[list[Place]]) -
         return False
     top = _population(first)
     return top > 0 and top >= DOMINANCE * _population(second)
+
+
+def _unsized(losers: list[list[Place]], winner: Place) -> list[Place]:
+    """The towns of unknown size the winner beat, in another first-level area (in the same
+    one the label could not tell them apart, so a question would come back unanswerable)."""
+    return [
+        town
+        for group in losers
+        for town in _points(group)[:1]
+        if _population(group) == 0
+        and town.feature_code != "PPLX"  # barrios named after a far city are not towns
+        and (town.country_code, town.admin1) != (winner.country_code, winner.admin1)
+    ][: MAX_CHOICES - 1]
 
 
 def _pick(group: list[Place], as_area: bool) -> Place:

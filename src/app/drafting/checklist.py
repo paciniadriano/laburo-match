@@ -11,6 +11,7 @@ job's main gaps, which the letter leaves out when no real related evidence exist
 from src.app.drafting.checks import PLACEHOLDER
 from src.app.eligibility.result import DISCLAIMER
 from src.app.matching.card_text import fit_badges
+from src.core.text import fold
 from src.db.models import Job, RunJob
 from src.models.drafting import DraftContent
 from src.models.matching import Gap
@@ -66,4 +67,12 @@ def _interview_gaps(draft: DraftContent, row: RunJob) -> list[str]:
     argued = [s.gap for s in sentences if s.gap]
     main = [Gap.model_validate(gap).text for gap in row.gaps[:_INTERVIEW_GAPS]]
     named = [gap.strip().rstrip(".;:").strip() for gap in [*argued, *main]]
-    return list(dict.fromkeys(name for name in named if name))[:_INTERVIEW_GAPS]
+    unique = list(dict.fromkeys(name for name in named if name))
+    # A part inside a requirement also listed ("Kubernetes" in "Kubernetes or ECS in
+    # production") is that requirement told twice: the requirement says more.
+    return [name for name in unique if not _inside_another(name, unique)][:_INTERVIEW_GAPS]
+
+
+def _inside_another(name: str, names: list[str]) -> bool:
+    words = f" {fold(name)} "
+    return any(other != name and words in f" {fold(other)} " for other in names)

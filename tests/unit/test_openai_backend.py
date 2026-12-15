@@ -1,11 +1,14 @@
 import json
 from typing import Any
 
+import openai
+import pytest
 import respx
 from openai.lib._parsing._responses import type_to_text_format_param
 from pydantic import SecretStr
 
 from src.config.settings import Settings
+from src.core.errors import LLMInputRefusedError, LLMOutputError
 from src.llm.backend import BackendResponse
 from src.llm.openai_backend import OpenAIBackend, response_format
 from src.llm.tasks import JOB_EXTRACTION, LLM_TASKS, REQUIREMENT_SPLIT
@@ -83,6 +86,43 @@ async def test_an_invalid_answer_reaches_the_runner_instead_of_raising(
 
     assert response.parsed is None and not response.truncated
     assert "groups" in response.error  # the runner shows this to the model on its retry
+
+
+def _bad_request(code: str) -> dict[str, Any]:
+    """A 400 body as OpenAI sends it (the refusal seen on 2026-12-14, message trimmed)."""
+    return {
+        "error": {
+            "code": code,
+            "message": "Invalid prompt: your prompt was flagged as potentially violating ...",
+            "param": None,
+            "type": "invalid_request_error",
+        }
+    }
+
+
+async def test_an_input_the_provider_refuses_is_a_domain_error_handled_like_a_failed_answer(
+    respx_mock: respx.MockRouter,
+):
+    respx_mock.post(RESPONSES_URL).respond(400, json=_bad_request("invalid_prompt"))
+
+    with pytest.raises(LLMInputRefusedError) as raised:
+        await OpenAIBackend(SETTINGS).complete(
+            task=REQUIREMENT_SPLIT, model="gpt-6-luna", messages=[("user", "requirements")]
+        )
+
+    assert isinstance(raised.value, LLMOutputError)  # every caller of a failed answer copes
+    assert raised.value.error_code == "LLM_INPUT_REFUSED"
+    assert respx_mock.calls.call_count == 1  # never retried: nothing was generated
+
+
+async def test_any_other_bad_request_is_left_as_it_is(respx_mock: respx.MockRouter):
+    """A malformed request is our bug, not the input's: it must stay loud."""
+    respx_mock.post(RESPONSES_URL).respond(400, json=_bad_request("invalid_value"))
+
+    with pytest.raises(openai.BadRequestError):
+        await OpenAIBackend(SETTINGS).complete(
+            task=REQUIREMENT_SPLIT, model="gpt-6-luna", messages=[("user", "requirements")]
+        )
 
 
 def test_the_schema_sent_is_the_one_the_sdk_parse_would_send():

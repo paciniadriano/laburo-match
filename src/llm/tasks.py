@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from src.llm.prompts import draft_edit, draft_write, profile_update_parse
+from src.llm.prompts import draft_edit, draft_write, eligibility_baseline, profile_update_parse
 from src.llm.prompts.job_extraction import SYSTEM_PROMPT as JOB_EXTRACTION_PROMPT
 from src.llm.prompts.job_qa import SYSTEM_PROMPT as JOB_QA_PROMPT
 from src.llm.prompts.profile_build import SYSTEM_PROMPT as PROFILE_BUILD_PROMPT
@@ -19,6 +19,7 @@ from src.llm.prompts.requirement_split import SYSTEM_PROMPT as REQUIREMENT_SPLIT
 from src.models.atom_linking import AtomLinking
 from src.models.cv_profile import CvProfileDraft
 from src.models.drafting import DraftContent
+from src.models.eligibility_baseline import BaselineVerdict
 from src.models.job_facts import JobFacts
 from src.models.posting_qa import PostingAnswer
 from src.models.profile_update import ProfileDiff
@@ -97,12 +98,17 @@ JOB_QA = LLMTask(
 )
 
 # The draft tasks run on request, one job at a time, never inside a screening round. Their caps
-# only stop a runaway answer; the 6.4 measurement with the real model may tighten them.
+# only stop a runaway answer. They run on a larger model: in the letter experiment (phase 7.1,
+# 2026-12-11) the user, reading blind, would send its letter in 5 of 5 postings and none of the
+# base model's, for about $0.04 and 10 s more per letter.
+DRAFT_MODEL = "gpt-6.2-sol"
+
 DRAFT_WRITE = LLMTask(
     name="draft_write",
     system_prompt=draft_write.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
+    model=DRAFT_MODEL,
     max_output_tokens=6000,
 )
 
@@ -111,7 +117,18 @@ DRAFT_EDIT = LLMTask(
     system_prompt=draft_edit.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
+    model=DRAFT_MODEL,
     max_output_tokens=6000,
+)
+
+# Eval only: the model alone deciding eligibility, measured against extraction + rules in code
+# (phase 7.4). The same base model, with reasoning, since it decides where extraction only reads.
+ELIGIBILITY_BASELINE = LLMTask(
+    name="eligibility_baseline",
+    system_prompt=eligibility_baseline.SYSTEM_PROMPT,
+    output_schema=BaselineVerdict,
+    input_tag="eligibility",
+    max_output_tokens=2000,
 )
 
 LLM_TASKS: dict[str, LLMTask] = {
@@ -125,6 +142,7 @@ LLM_TASKS: dict[str, LLMTask] = {
         JOB_QA,
         DRAFT_WRITE,
         DRAFT_EDIT,
+        ELIGIBILITY_BASELINE,
     )
 }
 

@@ -177,3 +177,57 @@ async def test_an_indexed_source_with_no_requests_is_still_asked_so_it_can_say_w
 
     assert source.calls == [{}]
     assert summary.warnings == ["Get on Board: is not available for your country yet."]
+
+
+class _KeyPerRole(IndexedFakeSource):
+    """A source asked once per role, as Google Jobs is."""
+
+    def request_keys(self, query: SourceQuery) -> list[str]:
+        return [f"{role.lower()}|ar" for role in query.target_roles]
+
+
+def _google_jobs() -> _KeyPerRole:
+    # The seeded profile searches "Frontend Engineer" and "Full-Stack Developer".
+    jobs = {"frontend engineer|ar": _jobs("f"), "full-stack developer|ar": _jobs("s")}
+    return _KeyPerRole(jobs, refresh_days=6, name="google_jobs")
+
+
+async def _search_both(session: AsyncSession, user_id: UUID, sources: list, at: datetime):
+    with clock.freeze(at):
+        return await search_jobs_tool(session, sources, SETTINGS, user_id)
+
+
+async def test_a_search_names_the_roles_a_slower_source_was_not_asked_for_and_when_it_will_be(
+    session: AsyncSession, user_id: UUID
+):
+    google, daily = _google_jobs(), IndexedFakeSource({"programming": _jobs("g")}, refresh_days=1)
+    first = await _search_both(session, user_id, [google, daily], NOW)
+    assert first.source_notes == []  # every role was asked: nothing to explain
+
+    later = await _search_both(session, user_id, [google, daily], NOW + timedelta(days=2))
+
+    assert later.source_notes == [
+        "Google Jobs is asked once every 6 days per role, since few of its postings change "
+        "from one day to the next (Get on Board: every day). Not asked in this search: "
+        "Frontend Engineer (last asked 24 Nov, next from 30 Nov), Full-Stack Developer (last "
+        "asked 24 Nov, next from 30 Nov). The jobs found then are included."
+    ]
+
+
+async def test_a_role_asked_in_this_search_is_not_named(session: AsyncSession, user_id: UUID):
+    google = _google_jobs()
+    await _search_both(session, user_id, [google], NOW)
+    await session.execute(  # the Full-Stack request falls due, as a role added later would be
+        update(SourceRequest)
+        .where(SourceRequest.request_key == "full-stack developer|ar")
+        .values(last_fetched_at=NOW - timedelta(days=6))
+    )
+
+    later = await _search_both(session, user_id, [google], NOW + timedelta(days=1))
+
+    assert google.calls[-1] == {"full-stack developer|ar": {"fetches": 1}}
+    [note] = later.source_notes
+    assert (
+        "Not asked in this search: Frontend Engineer (last asked 24 Nov, next from 30 Nov)." in note
+    )
+    assert "Full-Stack" not in note and "every day" not in note  # no daily source to compare

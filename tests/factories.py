@@ -266,6 +266,7 @@ def make_diff(**sections: Any) -> ProfileDiff:
         "evidence_added",
     )
     fields |= {name: sections.pop(name, []) for name in (*lists, "not_understood")}
+    fields["about"] = sections.pop("about", None)
     assert not sections, f"unknown diff parts: {sorted(sections)}"
     return ProfileDiff(**fields)
 

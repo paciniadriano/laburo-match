@@ -1,11 +1,6 @@
 """The draft prompts are built from one copy of each limit and list."""
 
-from src.config.constants import (
-    LETTER_LONG_MAX_WORDS,
-    LETTER_MAX_WORDS,
-    LETTER_SHORT_MAX_WORDS,
-    MAX_JOB_SENTENCES,
-)
+from src.config.constants import MAX_JOB_SENTENCES
 from src.config.data.banned_phrases import BANNED_PHRASES
 from src.llm.prompts.drafting_common import guidelines
 from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE
@@ -15,8 +10,7 @@ def test_the_guidelines_carry_the_limits_the_checks_enforce():
     text = guidelines()
 
     assert "{" not in text and "}" not in text  # every placeholder filled in
-    assert f"at most {LETTER_MAX_WORDS} words ({LETTER_SHORT_MAX_WORDS} when" in text
-    assert f'{LETTER_LONG_MAX_WORDS} when it is "long"' in text
+    assert "at most the words STYLE gives" in text  # the length is the user's, not the prefix's
     assert f"at most {MAX_JOB_SENTENCES} sentences" in text
 
 

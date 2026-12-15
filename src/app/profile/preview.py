@@ -52,6 +52,8 @@ def evidence_lines(diff: ProfileDiff, by_label: Mapping[str, Evidence]) -> list[
         lines.append(
             f'New {item.kind} {item.name}{where if item.based_on else ""}: "{item.statement}"'
         )
+    if diff.about is not None:
+        lines.append(f'About me: "{diff.about}"' if diff.about else "About me: removed")
     return lines
 
 
@@ -63,4 +65,5 @@ def has_changes(fields: list[FieldChange], diff: ProfileDiff) -> bool:
         or diff.jobs_ended
         or diff.education_status
         or diff.evidence_added
+        or diff.about is not None
     )

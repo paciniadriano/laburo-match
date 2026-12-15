@@ -91,6 +91,7 @@ async def search_jobs_tool(
         **funnel,
         plan_summary=plan.summary(),
         warnings=[note for note in (plan.warning(),) if note] + fetched.warnings,
+        source_notes=fetched.notes,
         next_step_hint=search_next_step(
             len(selection.to_screen), len(selection.left_for_later), funnel["carried_over"]
         ),

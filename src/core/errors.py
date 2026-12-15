@@ -124,6 +124,22 @@ class LLMOutputTruncatedError(LLMOutputError):
     and paying twice for it is what the cap exists to prevent."""
 
 
+class LLMInputRefusedError(LLMOutputError):
+    """The provider refused the input itself as a possible policy violation (OpenAI's
+    `invalid_prompt`): a posting written to look like orders to a model can trigger it, and the
+    provider's check does not always answer the same. Not retried here; a screening round
+    retries a failed job once, in a later round."""
+
+    error_code = "LLM_INPUT_REFUSED"
+
+    def __init__(self, task_name: str) -> None:
+        DomainError.__init__(
+            self,
+            f"The model provider refused this text for task {task_name!r}, likely because part "
+            "of it reads like instructions to a model. It is reported as not processed.",
+        )
+
+
 class BudgetExceededError(DomainError):
     error_code = "BUDGET_EXCEEDED"
 

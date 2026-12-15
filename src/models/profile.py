@@ -81,7 +81,6 @@ class Exclusions(BaseModel):
 
 class WritingStyle(BaseModel):
     tone: Literal["formal", "neutral", "casual"] | None = None
-    length: Literal["short", "standard", "long"] | None = None
     phrases_to_avoid: list[str] | None = None
     signature: str | None = None
     notes: str | None = Field(default=None, max_length=500)

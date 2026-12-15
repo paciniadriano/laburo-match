@@ -2,13 +2,14 @@
   "dataset": "eligibility",
   "split": "test",
   "source": "spike 1.5: hand labels written before any extraction run",
-  "reference_profile": "AR (and BR where labelled): see PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km.",
+  "reference_profile": "AR (and BR where labelled): see PROFILES in evals/eligibility_run.py. AR-H and CL-H: someone in Palermo (Buenos Aires) or Las Condes (Santiago) who accepts remote, hybrid and on-site work within 10 km. AR-EU: the AR person with Italian citizenship too (labels added 2026-12-14 before running: the AR verdict wherever citizenship is not asked).",
   "items": [
     {
       "job": "03",
       "fixture": "fixtures/postings/getonbrd/03.txt",
       "verdicts": {
-        "AR": "not_eligible"
+        "AR": "not_eligible",
+        "AR-EU": "not_eligible"
       },
       "hidden_by_aggregator": true,
       "restrictions": [
@@ -26,9 +27,11 @@
       "job": "06",
       "fixture": "fixtures/postings/getonbrd/06.txt",
       "verdicts": {
-        "AR": "doubtful"
+        "AR": "eligible",
+        "AR-EU": "eligible"
       },
       "hidden_by_aggregator": false,
+      "relabelled": "2026-12-14: written on 2026-11-24, before the 2026-11-27 decision that Get on Board's declared policy is explicit evidence; the job is declared fully remote, its text says \"Este rol es 100% remoto\" in LATAM, and the hybrid sentence is BC Tecnología's Las Condes template (dev labels treat it as noise); found by the 2026-12-14 test-split run, which scored 89 % before and 100 % after",
       "restrictions": [
         {
           "kind": "modality",
@@ -45,7 +48,8 @@
       "job": "09",
       "fixture": "fixtures/postings/getonbrd/09.txt",
       "verdicts": {
-        "AR": "eligible"
+        "AR": "eligible",
+        "AR-EU": "eligible"
       },
       "hidden_by_aggregator": true,
       "restrictions": [
@@ -71,7 +75,8 @@
       "job": "12",
       "fixture": "fixtures/postings/getonbrd/12.txt",
       "verdicts": {
-        "AR": "eligible"
+        "AR": "eligible",
+        "AR-EU": "eligible"
       },
       "hidden_by_aggregator": false,
       "doubt": "remote_only",
@@ -81,7 +86,8 @@
       "job": "15",
       "fixture": "fixtures/postings/getonbrd/15.txt",
       "verdicts": {
-        "AR": "not_eligible"
+        "AR": "not_eligible",
+        "AR-EU": "not_eligible"
       },
       "hidden_by_aggregator": false,
       "restrictions": [
@@ -101,7 +107,8 @@
       "external_id": "MeIViOehEsEScam4AAAAAA==",
       "verdicts": {
         "AR": "not_eligible",
-        "BR": "not_eligible"
+        "BR": "not_eligible",
+        "AR-EU": "not_eligible"
       },
       "labelled": "2026-12-02, before any extraction run",
       "why": "In this role you can work from Remote, United States"
@@ -112,7 +119,8 @@
       "external_id": "PiPQacMpoStWYezCAAAAAA==",
       "verdicts": {
         "AR": "eligible",
-        "BR": "eligible"
+        "BR": "eligible",
+        "AR-EU": "eligible"
       },
       "labelled": "2026-12-02, before any extraction run",
       "why": "Location: Remote - a list of Latin American countries including Argentina and Brazil"

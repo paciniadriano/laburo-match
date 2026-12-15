@@ -53,10 +53,13 @@ SEARCH_SUMMARY = (
     "again only when the user asks."
 )
 
+# Some hosts' web tools answer a prompt about the page instead of returning it, so a summary
+# could reach analyze_posting without the one line that decides where the user may work from.
 READ_A_LINK = (
-    "read the link with your own web tools if you have them, except for "
-    f"{blocked_site_names()}, where you ask the user to paste the text; then call "
-    "analyze_posting with the text (and the link as url)"
+    "read the link with your own web tools if you have them, asking them for the posting's full "
+    "text as written, never a summary (if the page cannot be read whole, ask the user to paste "
+    f"it), except for {blocked_site_names()}, where you ask the user to paste the text; then "
+    "call analyze_posting with the text (the link as url, the employer's name as company)"
 )
 
 REVIEW_SUMMARY = (
@@ -69,7 +72,8 @@ REVIEW_SUMMARY = (
 DRAFT_SUMMARY = (
     "Applying: draft_application writes the application for a saved job (letter, answers to "
     "the posting's questions, CV suggestions, checklist); call it again while it says "
-    "in_progress, show it as returned, and pass the user's changes in `feedback`."
+    "in_progress, show it as returned, and pass the user's changes in `feedback`, or the letter "
+    "as they sent it, changed by hand, in `sent_letter`."
 )
 
 # The draft is checked sentence by sentence: retold in other words, it could say again what
@@ -90,7 +94,8 @@ WORKFLOW_SUMMARY = (
 REVIEW_STEPS = (
     "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
-    "line what it found, with its warnings.",
+    "line what it found, with its warnings, and its source_notes in one more line (why a "
+    "source brought nothing new for some roles).",
     "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
     "discarded by reason).",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
@@ -131,13 +136,18 @@ REVIEW_STEPS = (
     "is not saved, record_decision with status 'saved' first: asking to apply is their "
     "choice. Then draft_application with its job_id; while it returns in_progress, tell the "
     f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
-    "Ask whether they want changes or it is ready. STOP. Wait for the user's answer.",
+    "Ask whether they want changes or it is ready; when the result says their profile has no "
+    "'about me', offer it in the same message, in one line (their text, word for word, through "
+    "update_profile). STOP. Wait for the user's answer.",
     "- Changes to a draft: draft_application with the same job_id and their words in "
     "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "
     "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "
-    "tell you once they applied; then record_decision with status 'applied'.",
+    "tell you once they applied; then record_decision with status 'applied'. If they changed "
+    "the letter by hand before sending it, ask them once, in one line, to paste it as they sent "
+    "it (their next letters learn their voice from it) and pass it to draft_application in "
+    "`sent_letter`, exactly as pasted; a 'no' needs nothing.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
     "each change with its advice; the words in `told` are theirs.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",

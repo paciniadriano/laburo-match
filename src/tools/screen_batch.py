@@ -92,4 +92,8 @@ def _funnel_counters(stats: ScreenStats, elapsed_ms: int) -> dict[str, int]:
         "llm_calls": stats.llm_calls,
         "input_tokens": stats.input_tokens,
         "output_tokens": stats.output_tokens,
+        "requirements": stats.requirements,
+        "requirements_by_code": stats.requirements_by_code,
+        "atoms_linked": stats.atoms_linked,
+        "atoms_asked": stats.atoms_asked,
     }

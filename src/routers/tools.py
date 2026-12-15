@@ -11,6 +11,7 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
+from src.core.observability import observed_tool
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
@@ -43,18 +44,25 @@ def _analyze_posting_description() -> str:
         "well do they fit?\n\n"
         "Pass the posting's full text in `text`. The server never opens links: if the user "
         "shares a link, read the page with your own web tools when you have them and pass its "
-        f"text, except for {blocked_site_names()}, where you ask the user to paste it. `url` "
-        "is kept only as the link to apply. The job stays private to the user. Returns the "
+        "full text as written, never a summary: one sentence can decide where they may work "
+        "from (if the page cannot be read whole, ask the user to paste it). Except for "
+        f"{blocked_site_names()}: there ask the user to paste it. `url` "
+        "is kept only as the link to apply. Pass in `company` the employer's name exactly as the "
+        "posting writes it, when you can tell; it is kept only if the text contains it. The job "
+        "stays private to the user. Returns the "
         "same full explanation as explain_match."
     )
 
 
 def register_mcp_tools(mcp: FastMCP) -> None:
     def tool(**options: Any) -> Callable[[Callable[..., Awaitable[Any]]], Any]:
-        """`mcp.tool` plus the error translation, so no tool can be registered without it."""
+        """`mcp.tool` plus the error translation and the call's observation (log fields, slow
+        warning, Opik trace), so no tool can be registered without them. The observation wraps
+        the translation, so the trace records the stable error code the host sees."""
 
         def register(function: Callable[..., Awaitable[Any]]) -> Any:
-            return mcp.tool(**options)(maps_domain_errors(function))
+            observed = observed_tool(options["name"], maps_domain_errors(function))
+            return mcp.tool(**options)(observed)
 
         return register
 
@@ -106,6 +114,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         everything they said before that still stands, not the correction alone. The server
         reads it next to the preview it answers, but do not rely on that. On
         PROFILE_CHANGED, preview again.
+        An "about me" for their letters goes exactly as the user wrote it: never summarize,
+        translate or improve it.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
@@ -240,10 +250,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             openWorldHint=False,  # the server never opens the link
         ),
     )
-    async def analyze_posting(ctx: Context, text: str, url: str = "") -> ExplainMatchResult:
+    async def analyze_posting(
+        ctx: Context, text: str, url: str = "", company: str = ""
+    ) -> ExplainMatchResult:
         state = app_state(ctx)
         user_id = await current_user_id(state)
-        return await analyze_posting_tool(state.sessions, state.settings, user_id, text, url)
+        return await analyze_posting_tool(
+            state.sessions, state.settings, user_id, text, url, company
+        )
 
     @tool(
         name="record_decision",
@@ -286,7 +300,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def draft_application(
-        ctx: Context, job_id: str, feedback: str = ""
+        ctx: Context, job_id: str, feedback: str = "", sent_letter: str = ""
     ) -> DraftApplicationResult:
         """Write the application for a job the user saved: a cover letter, answers to the
         questions the posting asks, and suggestions for their CV, all from their own profile.
@@ -295,7 +309,10 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         the job_id from the card, never its position; save the job first with record_decision
         if it is not saved. With status 'in_progress', call again with the same job_id. To
         change a finished draft, pass the user's requests in `feedback`, in their words.
-        Calling again without feedback returns the stored draft.
+        Calling again without feedback returns the stored draft. When the user changed the
+        letter by hand before sending it, pass it in `sent_letter` exactly as they pasted it,
+        never rewritten or rebuilt from changes they describe (if they only describe them, ask
+        them to paste the letter): it is kept as their letter, with no model call.
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
@@ -307,6 +324,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             user_id,
             job_id,
             feedback,
+            sent_letter,
         )
 
     @tool(

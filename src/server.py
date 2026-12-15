@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.config.settings import Settings
 from src.core.http import make_http_client
+from src.core.observability import flush_traces, setup_observability
 from src.core.usage import reserve
 from src.db.checkpointer import open_checkpointer
 from src.db.session import make_server_engine, make_session_factory
@@ -56,6 +57,8 @@ def create_mcp_server(
 
     @asynccontextmanager
     async def lifespan(server: FastMCP) -> AsyncIterator[dict[str, AppState]]:
+        tracing = setup_observability(settings)
+        logger.info("opik tracing %s", "on" if tracing else "off (no OPIK_API_KEY)")
         own_engine = engine or make_server_engine(settings.database_url, settings.db_pool_size)
         sessions = make_session_factory(own_engine)
         if sources is None:
@@ -72,6 +75,7 @@ def create_mcp_server(
                 yield {"app": state}
         finally:
             running.clear()
+            flush_traces()
             if http_client is not None:
                 await http_client.aclose()
             if engine is None:  # a pool we were handed belongs to whoever created it

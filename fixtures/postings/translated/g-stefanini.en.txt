@@ -1,0 +1,98 @@
+Sr Frontend Developer (Vue) - 100% remote - USD
+🚀 Senior Front-End Developer | 100% Remote | Contractor | USD
+
+
+Be part of Stefanini!
+
+
+At
+Stefanini
+we are more than
+30,000 geniuses
+, connected from
+41 countries
+, doing what we love and co-creating a better future.
+
+
+We are looking for a
+Senior Front-End Developer
+to join a major
+digital transformation
+project
+at a leading company in the
+financial sector
+.
+
+
+📍
+Hiring model
+
+
+✅100% Remote
+
+
+✅ Contractor engagement
+
+
+✅ Paid in USD
+
+
+💻 Responsibilities
+
+
+
+Build interfaces for registering and updating email addresses and phone numbers across digital channels.
+Implement data validations and flows for entering, resending and temporarily blocking OTP codes.
+Integrate REST/JSON services, handling errors and timeouts properly without hurting the user experience.
+Ensure responsive, accessible designs compatible with current browsers.
+Create and run functional tests, work with the QA team and take part in deployment and stabilization.
+Document your work and follow the client's processes using project management and version control tools.
+
+✅
+Requirements
+Mandatory:
+
+Degree in Systems Engineering, Software Engineering, Computer Science, Electronics or related fields.
+More than
+5 years of experience
+in Front-End development.
+Experience implementing
+OTP (One-Time Password)
+or two-factor authentication (2FA) solutions.
+Advanced command of
+JavaScript, Nuxt, SCSS and Node.js
+.
+Experience working with
+Nuxt 2 / Vue 2
+and
+Nuxt 3 / Vue 3
+.
+Experience consuming and integrating
+RESTful APIs
+using
+OAuth
+.
+Working with
+Git/GitFlow
+,
+JIRA
+and
+OpenShift
+.
+
+⭐ Nice to have
+
+Experience in banking or financial sector projects.
+Knowledge of web accessibility and UX/UI good practices.
+Ability to work autonomously in distributed, collaborative environments.
+
+🎯
+What we offer
+
+Take part in high-impact projects for market-leading clients.
+Remote work from anywhere within Latin America.
+Contractor engagement paid in USD.
+A multicultural team and constant technology challenges.
+Professional growth opportunities within a global organization.
+
+📩 If you are passionate about Front-End development and want to join a team driving digital transformation, apply and join Stefanini! 🚀

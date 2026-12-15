@@ -1,0 +1,19 @@
+Frontend Engineer (React)
+
+Nordlicht Energy builds software that helps households track and reduce their energy use.
+
+Location: Remote within the EU. Candidates must reside in an EU country.
+
+What you will do
+- Build the dashboard of our home energy app in React and TypeScript
+- Turn designs into accessible, responsive screens
+- Work with the data team on new charts
+
+Requirements
+- 4+ years of front-end experience
+- React, TypeScript and CSS
+- Good written English
+
+Benefits
+- 30 days of paid holiday
+- A yearly learning budget

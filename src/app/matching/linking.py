@@ -15,11 +15,13 @@ from src.db.models import Evidence
 from src.models.atom_linking import AtomLinking, EvidenceLink
 
 CODE_ONLY_KINDS = frozenset({"language", "education"})
+# The user's "about me" says who they are, for letters: an interest proves no requirement.
+NEVER_LINKED = CODE_ONLY_KINDS | {"about"}
 
 
 def linkable_evidence(evidence: Sequence[Evidence]) -> list[Evidence]:
     """The active items the model may link, in label order (E2 before E10)."""
-    items = [e for e in evidence if e.active and e.kind not in CODE_ONLY_KINDS]
+    items = [e for e in evidence if e.active and e.kind not in NEVER_LINKED]
     return sorted(items, key=lambda e: _label_number(e.label))
 
 

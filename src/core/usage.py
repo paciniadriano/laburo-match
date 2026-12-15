@@ -27,6 +27,10 @@ PRICES: dict[str, ModelPrice] = {
     "gpt-6-luna": ModelPrice(
         input_per_million=0.10, cached_input_per_million=0.01, output_per_million=0.50
     ),
+    # Read on 2026-12-11: the larger model of the letter experiment (phase 7.1).
+    "gpt-6.2-sol": ModelPrice(
+        input_per_million=2.00, cached_input_per_million=0.10, output_per_million=10.00
+    ),
 }
 
 

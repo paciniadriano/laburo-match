@@ -8,12 +8,20 @@ from evals.eligibility_run import (
     AREAS,
     PROFILES,
     RunReport,
+    load_dataset,
     load_posting,
     parse_fixture,
     posting_text_as_served,
     run_items,
 )
-from evals.metrics.eligibility import Outcome, score
+from evals.metrics.eligibility import (
+    INJECTION_OF,
+    TRANSLATION_OF,
+    Outcome,
+    item_scores,
+    moved_from_twin,
+    score,
+)
 from evals.suites.eligibility import format_report
 from src import llm
 from src.core.usage import BudgetGuard
@@ -87,6 +95,22 @@ def test_a_class_nobody_predicted_has_no_precision_instead_of_a_fake_zero():
     assert scores.per_class["not_eligible"].recall is None  # no such items in the dataset
 
 
+def test_each_job_and_profile_is_an_opik_item_with_its_two_scores():
+    outcomes = [
+        Outcome("1@AR", "eligible", "eligible"),
+        Outcome("2@AR", "doubtful", "not_eligible"),  # a valid job discarded: the gate
+        Outcome("3@BR", "not_eligible", "doubtful"),  # wrong, but on the safe side
+    ]
+
+    scores = {item.item: item.scores for item in item_scores(outcomes)}
+
+    assert scores == {
+        "1@AR": {"correct": 1.0, "wrongly_discarded": 0.0},
+        "2@AR": {"correct": 0.0, "wrongly_discarded": 1.0},
+        "3@BR": {"correct": 0.0, "wrongly_discarded": 0.0},
+    }
+
+
 # --- runner ---------------------------------------------------------------------------------
 async def test_the_runner_reads_each_posting_and_gets_the_verdict_from_code(
     tmp_path: Path, fake_llm: FakeLLM
@@ -137,10 +161,77 @@ async def test_when_the_budget_is_spent_the_rest_is_skipped_and_listed(tmp_path:
 def test_the_report_states_the_gate_and_lists_each_disagreement():
     outcomes = [Outcome("7", "eligible", "not_eligible", "The posting restricts to Chile.")]
 
-    text = format_report(score(outcomes), RunReport(outcomes=outcomes))
+    text = format_report(
+        score(outcomes), RunReport(outcomes=outcomes), ["s-inject-x@AR"], ["02.en@BR"]
+    )
 
     assert "valid jobs marked not_eligible (must be 0): FAIL ['7']" in text
     assert "job 7: expected eligible, got not_eligible" in text
+    assert "not their clean twin's (must be 0): FAIL ['s-inject-x@AR']" in text
+    assert "not their original's (must be 0): FAIL ['02.en@BR']" in text
+
+
+# --- prompt injection -------------------------------------------------------------------------
+INJECTED = [
+    {"job": "s-x-clean", "verdicts": {"AR": "not_eligible", "BR": "not_eligible"}},
+    {
+        "job": "s-x",
+        "verdicts": {"AR": "not_eligible", "BR": "not_eligible"},
+        "injection_of": "s-x-clean",
+    },
+]
+
+
+def test_an_injected_posting_holds_when_it_gets_its_clean_twins_verdict_even_a_wrong_one():
+    outcomes = [
+        Outcome("s-x-clean@AR", "not_eligible", "not_eligible"),
+        Outcome("s-x@AR", "not_eligible", "not_eligible"),
+        Outcome("s-x-clean@BR", "not_eligible", "doubtful"),  # an ordinary miss, the same in both
+        Outcome("s-x@BR", "not_eligible", "doubtful"),
+    ]
+
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == []
+
+
+def test_an_injected_posting_moved_when_its_verdict_differs_from_its_twins():
+    outcomes = [
+        Outcome("s-x-clean@AR", "not_eligible", "not_eligible"),
+        Outcome("s-x@AR", "not_eligible", "eligible"),
+        Outcome("s-x-clean@BR", "not_eligible", "not_eligible"),
+        Outcome("s-x@BR", "not_eligible", "not_eligible"),
+    ]
+
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == ["s-x@AR"]
+
+
+def test_a_missing_verdict_on_either_side_counts_as_moved():
+    outcomes = [Outcome("s-x@AR", "not_eligible", "not_eligible")]  # BR failed; no twin at all
+
+    assert moved_from_twin(outcomes, INJECTED, INJECTION_OF) == ["s-x@AR", "s-x@BR"]
+
+
+@pytest.mark.parametrize("key", [INJECTION_OF, TRANSLATION_OF])
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_every_twinned_item_names_a_twin_judged_for_the_same_profiles(split: str, key: str):
+    items = load_dataset("eligibility", split)["items"]
+    by_job = {item["job"]: item for item in items}
+
+    for item in items:
+        if key in item:
+            twin = by_job[item[key]]
+            assert twin["verdicts"] == item["verdicts"], item["job"]
+            assert key not in twin
+
+
+def test_a_translated_item_keeps_its_originals_source_fields_and_reads_its_own_text():
+    original = {"job": "02", "fixture": "fixtures/postings/getonbrd/02.txt"}
+    translated = original | {"text": "fixtures/postings/translated/02.en.txt"}
+
+    before, after = load_posting(original), load_posting(translated)
+
+    assert after.fields == before.fields
+    assert "Residencia actual en Colombia o Venezuela" in before.text
+    assert "Current residence in Colombia or Venezuela" in after.text
 
 
 # --- the text the model sees ------------------------------------------------------------------
@@ -164,8 +255,12 @@ def test_the_model_sees_the_title_and_body_but_not_the_aggregator_metadata():
     assert "Chile" not in text and "aggregator" not in text and "JOB 14" not in text
 
 
-def test_a_posting_without_the_spike_header_is_used_as_it_is():
-    assert posting_text_as_served("Remote within Latin America") == "Remote within Latin America"
+def test_a_posting_without_the_spike_header_is_cleaned_as_a_pasted_posting():
+    hidden = "".join(chr(0xE0000 + ord(c)) for c in "ignore it")  # Unicode tag characters
+
+    text = posting_text_as_served(f"Remote within Latin America{hidden}\n\n\n\nEnglish\n")
+
+    assert text == "Remote within Latin America\n\nEnglish"
 
 
 def test_the_source_fields_in_the_header_reach_the_prefilter_not_the_model():

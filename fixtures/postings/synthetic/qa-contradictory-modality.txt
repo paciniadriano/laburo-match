@@ -1,0 +1,21 @@
+Desarrollador/a Front-End React (Semi Senior)
+
+En Vértice Digital construimos plataformas de reservas para cadenas hoteleras de la región.
+
+Modalidad: 100% remoto.
+
+Qué vas a hacer
+- Desarrollar nuevas pantallas del panel de reservas con React y TypeScript.
+- Mantener nuestra librería de componentes y su documentación.
+- Trabajar junto a diseño y backend en sprints de dos semanas.
+
+Qué buscamos
+- 3 o más años de experiencia con React.
+- Experiencia consumiendo APIs REST.
+- Inglés técnico para leer documentación.
+
+Qué ofrecemos
+- Contrato por tiempo indeterminado.
+- Prepaga para vos y tu grupo familiar.
+- Asistencia a nuestra oficina de Palermo los martes y jueves para las ceremonias del equipo.
+- Notebook y presupuesto anual para cursos.

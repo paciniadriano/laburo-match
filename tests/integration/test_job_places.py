@@ -241,3 +241,15 @@ async def test_an_excluded_country_the_table_lacks_is_read_from_geonames_and_is_
 
     assert located.country_names["Japan"] == "JP"
     assert "Japan" not in located.office_places
+
+
+async def test_an_office_the_map_knows_only_by_its_hint_is_not_placed_at_the_hint(
+    places: AsyncSession,
+):
+    """Measured from the centre of Buenos Aires, an office park 33 km away would look close."""
+    facts = make_facts(work_modality="hybrid", office_locations=["Parque Inventado, Buenos Aires"])
+
+    located = await locate_job(places, facts, "Híbrido en Parque Inventado, Buenos Aires.")
+
+    [office] = located.offices
+    assert (office.place, office.precision, office.country) == (None, "area", "AR")

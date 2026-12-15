@@ -19,7 +19,9 @@ from dataclasses import dataclass
 from datetime import date
 
 from src.app.profile.cv_review import ShownPart, unwritten_terms
-from src.app.profile.evidence import intervals_of, years_of
+from src.app.profile.evidence import intervals_of, union_years, years_of
+from src.config.constants import LETTER_MAX_WORDS, MAX_OWN_PARAGRAPHS, OWN_PARAGRAPH_MIN_WORDS
+from src.core.text import stated_years
 from src.db.models import Evidence, Job
 from src.models.job_facts import Requirement
 from src.models.matching import RequirementLevel
@@ -50,6 +52,12 @@ class DraftContext:
     cv_text: str
     posting_text: str  # with the job's title and company: where a job sentence's facts come from
     title: str  # the job's title: a technology inside it ("Engineer (React)") is the job's
+    # The most words the letter may have: shown to the writer in STYLE and enforced by the
+    # checks, one number for both.
+    letter_cap: int = LETTER_MAX_WORDS
+    # The union of every dated job, as the model sees years (INTRODUCTION): what a sentence about
+    # the candidate's experience in general may state. None without dated jobs.
+    total_years: float | None = None
     # The posting's names for parts the CV shows but never writes, the most needed first
     # (`unwritten_terms`): CV suggestions code makes, never the model.
     unwritten: tuple[ShownPart, ...] = ()
@@ -77,6 +85,7 @@ def draft_context(
     today: date,
     examples: Sequence[str] = (),  # letters the user corrected and sent for other jobs
     sign_off: str = "",  # the one in their corrected letters in the posting's language
+    letter_cap: int = LETTER_MAX_WORDS,
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
     job_years = {
@@ -89,13 +98,22 @@ def draft_context(
     }
     pairs = list(zip(requirements, levels, strict=True))
     triples = list(zip(requirements, atoms, levels, strict=True))
+    total_years = _floor(union_years([i for p in job_intervals.values() for i in p]) or None)
+    introduction = _introduction_lines(active, job_years, job_intervals, total_years)
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
-        "## STYLE\n" + _style_lines(style, sign_off),
+        *(["## INTRODUCTION\n" + introduction] if introduction else []),
+        "## STYLE\n" + _style_lines(style, sign_off, letter_cap),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
-        # Last, right before the model writes: what it reads last weighs most.
+        # Last, right before the model writes: what it reads last weighs most, and the letters
+        # they corrected are closer to a letter than their own paragraphs.
+        *(
+            ["## THEIR WRITING\n" + "\n\n---\n\n".join(own)]
+            if (own := own_paragraphs(active))
+            else []
+        ),
         *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
     ]
     return DraftContext(
@@ -115,6 +133,8 @@ def draft_context(
         cv_text=cv_text,
         posting_text="\n".join([job.title, job.company or "", job.raw_text]),
         title=job.title,
+        letter_cap=letter_cap,
+        total_years=total_years,
         unwritten=tuple(
             unwritten_terms(
                 _shown_parts(requirements, levels, {item.label: item for item in active}),
@@ -143,6 +163,59 @@ def _shown_parts(
     ]
 
 
+def own_paragraphs(active: Sequence[Evidence]) -> list[str]:
+    """What the user wrote about themselves, for their voice: their "about me" first, then the
+    longest of what they told in conversation, newest first; never the CV (written as a
+    résumé) and never a letter the model wrote."""
+    about = [item.quote for item in active if item.kind == "about" and item.quote.strip()]
+    told = [
+        item.quote
+        for item in sorted(active, key=lambda item: _label_number(item.label), reverse=True)
+        if item.source == "user"
+        and item.kind != "about"
+        and len(item.quote.split()) >= OWN_PARAGRAPH_MIN_WORDS
+    ]
+    return [*about, *told][:MAX_OWN_PARAGRAPHS]
+
+
+def _label_number(label: str) -> int:
+    return int(label[1:]) if label[1:].isdigit() else 0
+
+
+def _introduction_lines(
+    active: Sequence[Evidence],
+    job_years: dict[str, float],
+    job_intervals: dict[str, list[tuple[date, date]]],
+    total_years: float | None,
+) -> str:
+    """Who the candidate is, computed so the model never adds up years itself: the years of all
+    their dated jobs (overlaps once), the latest job and the longest one. "" without dated jobs.
+
+    When the user's "about me" states years, the total is left out: their own figure ("almost
+    20 years") is the one the letter says, and two figures for one career would be told twice."""
+    if not job_years or total_years is None:
+        return ""
+    by_label = {item.label: item for item in active}
+    about = next((item.quote for item in active if item.kind == "about"), "")
+    # Latest: the one that ends last (an ongoing job ends today), then the one that started last.
+    latest = max(
+        job_intervals, key=lambda label: max((end, start) for start, end in job_intervals[label])
+    )
+    longest = max(job_years, key=lambda label: job_years[label])
+    total = (
+        []
+        if stated_years(about)
+        else [f"Years of work in total: {total_years} (every dated job, overlaps counted once)"]
+    )
+    return "\n".join(
+        [
+            *total,
+            f"Latest job: {latest} | {by_label[latest].name}",
+            f"Longest job: {longest} | {by_label[longest].name} | {job_years[longest]} years",
+        ]
+    )
+
+
 def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     """ID | kind | name | details | the words it rests on."""
     details: list[str] = []
@@ -162,8 +235,8 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     return " | ".join([item.label, item.kind, item.name, "; ".join(details), words])
 
 
-def _style_lines(style: WritingStyle, sign_off: str) -> str:
-    lines = [f"Tone {style.tone or 'default'}, length {style.length or 'default'}"]
+def _style_lines(style: WritingStyle, sign_off: str, letter_cap: int) -> str:
+    lines = [f"Tone {style.tone or 'default'}", f"Length: at most {letter_cap} words"]
     if style.phrases_to_avoid:
         lines.append("Phrases the user avoids: " + ", ".join(style.phrases_to_avoid))
     if style.signature:

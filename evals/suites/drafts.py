@@ -27,14 +27,15 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 
 from client.display import format_suggestion
-from evals.eligibility_run import REPO_ROOT, load_dataset, posting_text_as_served
-from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, score
+from evals.eligibility_run import REPO_ROOT, load_dataset, load_posting
+from evals.metrics.drafts import DraftOutcome, DraftScores, format_report, item_scores, score
 from evals.result import SuiteResult
 from evals.suites.matching import DatasetJob, jobs_of, sample_evidence, split_and_link
 from src.app.drafting.checks import check_draft
 from src.app.drafting.graph import draft_workflow
 from src.app.drafting.inputs import DraftContext, draft_context
-from src.app.drafting.result import additions_of, draft_result, letter_text
+from src.app.drafting.letter import letter_text
+from src.app.drafting.result import additions_of, draft_result
 from src.app.matching.match import level_requirements
 from src.app.matching.split import requirement_key
 from src.app.profile.cv.intake import read_cv_pages
@@ -51,7 +52,7 @@ WITH_EXAMPLES = "+s"  # the job name's suffix for a draft written with the style
 
 
 @dataclass(frozen=True)
-class _Posting:
+class DraftPosting:
     name: str
     why: str
     job: Job
@@ -95,15 +96,18 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         passed=scores.passed,
         task=DRAFT_WRITE,
         readable=readable(scores, postings, shown),
+        items=item_scores(scores.outcomes),
     )
 
 
-def load_postings(dataset: dict[str, Any]) -> list[_Posting]:
-    """Each item's posting as a job, with its hand-written requirements."""
+def load_postings(dataset: dict[str, Any]) -> list[DraftPosting]:
+    """Each item's posting as a job, with its hand-written requirements. A posting is read as
+    the eligibility eval reads it, so a recorded source answer (`external_id`, the test split's
+    Google Jobs posting) works as a fixture file does."""
     shared = jobs_of(load_dataset(dataset["requirements_from"], dataset["split"])["items"])
-    postings: list[_Posting] = []
+    postings: list[DraftPosting] = []
     for item in dataset["items"]:
-        text = posting_text_as_served((REPO_ROOT / item["fixture"]).read_text()).strip()
+        text = load_posting(item).text.strip()
         own = [{**requirement, "job": item["job"]} for requirement in item.get("requirements", [])]
         job = Job(
             id=uuid4(),
@@ -113,12 +117,12 @@ def load_postings(dataset: dict[str, Any]) -> list[_Posting]:
             raw_text=text,
         )
         requirements = jobs_of(own)[item["job"]] if own else shared[item["job"]]
-        postings.append(_Posting(item["job"], item["why"], job, requirements))
+        postings.append(DraftPosting(item["job"], item["why"], job, requirements))
     return postings
 
 
 async def one_run(
-    postings: list[_Posting],
+    postings: list[DraftPosting],
     evidence: list[Evidence],
     cv_text: str,
     cv_language: str,
@@ -136,7 +140,7 @@ async def one_run(
 
     variants = [("", False), (WITH_EXAMPLES, True)] if examples else [("", False)]
 
-    async def one(posting: _Posting, suffix: str, styled: bool) -> tuple[DraftOutcome, str]:
+    async def one(posting: DraftPosting, suffix: str, styled: bool) -> tuple[DraftOutcome, str]:
         requirements = posting.requirements.requirements
         job_groups = groups[posting.name]
         levels = level_requirements(requirements, job_groups, links, evidence, today)
@@ -177,10 +181,15 @@ def _sign_off(letter: str) -> str:
 
 
 async def write_draft(
-    name: str, number: int, context: DraftContext, styled: bool = False, sign_off: str = ""
+    name: str,
+    number: int,
+    context: DraftContext,
+    styled: bool = False,
+    sign_off: str = "",
+    style: WritingStyle = STYLE,
 ) -> DraftOutcome:
     """One first draft through the product's workflow, and the re-check of what it returned."""
-    workflow = draft_workflow(InMemorySaver(), context, STYLE, lambda: True)
+    workflow = draft_workflow(InMemorySaver(), context, style, lambda: True)
     config = RunnableConfig(configurable={"thread_id": f"{name}:{number}"})
     started = time.monotonic()
     try:
@@ -192,7 +201,7 @@ async def write_draft(
         return DraftOutcome(name, number, None, [], 0, seconds, repr(error), styled, sign_off)
     output["additions"] = additions_of(context)
     final = DraftContent.model_validate(output["content"])
-    untrue = [f.rule for f in check_draft(final, context, STYLE) if f.truthfulness]
+    untrue = [f.rule for f in check_draft(final, context, style) if f.truthfulness]
     words = len(letter_text(final).split())
     seconds = time.monotonic() - started
     return DraftOutcome(name, number, output, untrue, words, seconds, "", styled, sign_off)
@@ -201,7 +210,7 @@ async def write_draft(
 # --- what the reader reads ---------------------------------------------------------------------
 
 
-def render(posting: _Posting, levels: list[RequirementLevel], outcome: DraftOutcome) -> str:
+def render(posting: DraftPosting, levels: list[RequirementLevel], outcome: DraftOutcome) -> str:
     """One draft as the user would see it, then what the checks, the editor and the net did."""
     styled = " — with style examples" if outcome.job.endswith(WITH_EXAMPLES) else ""
     title = f"{posting.job.title} ({posting.job.company}) — run {outcome.run + 1}{styled}"
@@ -245,7 +254,7 @@ def _found(title: str, found: list[dict[str, str]]) -> list[str]:
 
 
 def readable(
-    scores: DraftScores, postings: list[_Posting], shown: dict[tuple[str, int], str]
+    scores: DraftScores, postings: list[DraftPosting], shown: dict[tuple[str, int], str]
 ) -> str:
     """Every job's first run in full (and next to it, the one with style examples); the other
     runs below, for the net's and editor's work."""

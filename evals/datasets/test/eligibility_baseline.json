@@ -1,0 +1,6 @@
+{
+  "dataset": "eligibility_baseline",
+  "split": "test",
+  "items_from": "eligibility",
+  "source": "phase 7.4: the eligibility test items and labels, judged by the model alone against the product's extraction + rules, 3 rounds each; run at milestones only (7.8), since the baseline's prompt was revised on dev"
+}

@@ -12,8 +12,9 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.profile.about import ABOUT_NAME
 from src.app.profile.diff import ProfileBlocks
-from src.app.profile.evidence import content_hash
+from src.app.profile.evidence import rehash
 from src.app.profile.store import active_evidence, next_label_number
 from src.core.errors import NoPendingChangeError, ProfileChangedError
 from src.core.text import normalize_name
@@ -80,19 +81,25 @@ async def apply_evidence_edits(session: AsyncSession, user_id: UUID, diff: Profi
     for label in diff.ongoing_confirmed:
         row = by_label[label]
         row.counted_until = None  # counts until today from now on
-        _rehash(row)
+        rehash(row)
     for ended in diff.jobs_ended:
         _close(by_label[ended.label], ended)
     for edit in diff.education_status:
         row = by_label[edit.label]
         row.education_status = edit.status
-        _rehash(row)
+        rehash(row)
     new_rows += [_user_evidence(user_id, item) for item in diff.evidence_added]
+    if diff.about is not None:  # one "about me": the new text replaces the old one
+        for row in by_label.values():
+            if row.kind == "about":
+                row.active = False
+        if diff.about:
+            new_rows.append(_about(user_id, diff.about))
 
     number = await next_label_number(session, user_id)
     for offset, row in enumerate(new_rows):
         row.label = f"E{number + offset}"
-        _rehash(row)
+        rehash(row)
     session.add_all(new_rows)
     await session.flush()
 
@@ -100,7 +107,7 @@ async def apply_evidence_edits(session: AsyncSession, user_id: UUID, diff: Profi
 def _set_level(row: Evidence, edit: LanguageLevelEdit) -> None:
     row.cefr = edit.cefr
     row.level_source = "user_confirmed"
-    _rehash(row)
+    rehash(row)
 
 
 def _close(row: Evidence, ended: JobEnded) -> None:
@@ -109,7 +116,7 @@ def _close(row: Evidence, ended: JobEnded) -> None:
     end = date(year + month // 12, month % 12 + 1, 1).isoformat()
     row.periods = [[start, end if stop is None else stop] for start, stop in row.periods]
     row.counted_until = None
-    _rehash(row)
+    rehash(row)
 
 
 def _new_language(user_id: UUID, edit: LanguageLevelEdit) -> Evidence:
@@ -146,16 +153,17 @@ def _user_evidence(user_id: UUID, item: UserEvidenceItem) -> Evidence:
     )
 
 
-def _rehash(row: Evidence) -> None:
-    row.content_hash = content_hash(
-        kind=row.kind,
-        name=row.name,
-        strength=row.strength,
-        periods=row.periods,
-        quote=row.quote,
-        based_on=row.based_on,
-        counted_until=row.counted_until,
-        cefr=row.cefr,
-        education_level=row.education_level,
-        education_status=row.education_status,
+def _about(user_id: UUID, text: str) -> Evidence:
+    """The user's text about themselves, as they wrote it: letters cite it, matching ignores it."""
+    return Evidence(
+        user_id=user_id,
+        kind="about",
+        name=ABOUT_NAME,
+        normalized_name=normalize_name(ABOUT_NAME),
+        periods=[],
+        based_on=[],
+        quote=text,
+        strength="detailed",
+        source="user",
+        active=True,
     )

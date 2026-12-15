@@ -16,6 +16,7 @@ from src.app.jobs.extraction import Extracted
 from src.app.matching.atom_links import link_atoms
 from src.app.matching.avoided import avoided_parts
 from src.app.matching.band import CREDIT, FitBand, fit_band
+from src.app.matching.code_types import resolved_in_code
 from src.app.matching.match import atom_needs, level_requirements, professional_years
 from src.app.matching.seniority import SeniorityBadge, seniority_badge
 from src.app.matching.split import requirement_key, split_requirements
@@ -28,6 +29,17 @@ from src.models.requirement_split import AtomGroup
 
 
 @dataclass(frozen=True)
+class MatchWork:
+    """Who resolved the job's requirements: the share code and the caches take is a figure of
+    the evaluation report (`make figures`), read from the run's funnel."""
+
+    requirements: int = 0
+    by_code: int = 0  # languages, studies, soft skills, conditions, amounts of experience
+    atoms_linked: int = 0  # the other requirements' parts, once per job
+    atoms_asked: int = 0  # parts sent to the model; the rest were in the user's link cache
+
+
+@dataclass(frozen=True)
 class JobMatch:
     band: FitBand | None
     seniority: SeniorityBadge | None
@@ -37,6 +49,7 @@ class JobMatch:
     llm_calls: int = 0
     usage: Usage = Usage()
     avoided: tuple[str, ...] = ()  # technologies of the user's avoided stack the job requires
+    work: MatchWork = MatchWork()
 
 
 @dataclass(frozen=True)
@@ -48,6 +61,7 @@ class Levelled:
     groups: dict[str, AtomGroup]  # the split itself, by requirement key ("r3")
     llm_calls: int
     usage: Usage
+    work: MatchWork = MatchWork()
 
 
 async def level_job(
@@ -75,6 +89,12 @@ async def level_job(
         groups=groups,
         llm_calls=int(split.llm_called) + (linked.llm_calls if linked else 0),
         usage=split.usage + (linked.usage if linked else Usage()),
+        work=MatchWork(
+            requirements=len(requirements),
+            by_code=sum(resolved_in_code(requirement) for requirement in requirements),
+            atoms_linked=len(needs),
+            atoms_asked=linked.asked if linked else 0,
+        ),
     )
 
 
@@ -107,6 +127,7 @@ async def match_job(
         llm_calls=levelled.llm_calls,
         usage=levelled.usage,
         avoided=tuple(avoided_parts(requirements, levelled.groups, avoided_stack, job.title)),
+        work=levelled.work,
     )
 
 

@@ -39,8 +39,11 @@ async def resolve_office_areas(
             session, request.place, country, as_area=request.radius_km == 0
         )
         place = resolution.place
-        if place is None:
-            not_applied.append(await _question(session, request.place, resolution.choices))
+        if place is None or resolution.unsized_homonyms:
+            # A town GeoNames gives no population may be the one meant ("Victoria": Entre
+            # Ríos, or the suburb in San Fernando?): the person says which, never a guess.
+            choices = [place, *resolution.unsized_homonyms] if place else resolution.choices
+            not_applied.append(await _question(session, request.place, choices))
             continue
         label = await describe_place(session, place)
         radius = default_radius_km if request.radius_km is None else request.radius_km

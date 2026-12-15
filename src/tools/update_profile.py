@@ -13,6 +13,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile import preview
+from src.app.profile.about import about_years_note, check_about, current_about
 from src.app.profile.apply import apply_evidence_edits, claim_pending_change, write_profile
 from src.app.profile.areas import AreaCheck, coverage_lines, resolve_office_areas
 from src.app.profile.changes import (
@@ -30,6 +31,7 @@ from src.app.profile.diff import (
     drop_invalid_fields,
     field_changes,
 )
+from src.app.profile.evidence import intervals_of, union_years
 from src.app.profile.labels import check_labels
 from src.app.profile.store import (
     active_cv_text,
@@ -45,6 +47,7 @@ from src.config.constants import PROFILE_CHANGE_TTL_MINUTES
 from src.config.settings import get_settings
 from src.core import clock
 from src.core.errors import ProfileChangedError
+from src.db.models import Evidence
 from src.models.profile import OfficeArea
 from src.models.profile_update import ProfileDiff
 from src.models.update_profile import UpdateProfileResult
@@ -102,12 +105,15 @@ async def preview_profile_change_tool(
     # 4. Keep only what code can accept, and say what was taken out; office areas named as
     #    text become confirmed places or questions.
     labels = check_labels(parsed.output, evidence)
-    areas = await _resolve_areas(session, labels.diff, current)
-    diff, invalid = drop_invalid_fields(current, _with_area_labels(labels.diff, areas))
+    about = check_about(labels.diff, change, current_about(evidence))
+    areas = await _resolve_areas(session, about.diff, current)
+    diff, invalid = drop_invalid_fields(current, _with_area_labels(about.diff, areas))
     new_areas = _new_areas(diff, areas)
     updated = apply_field_changes(current, diff, new_areas)
     fields = field_changes(current, updated)
-    not_applied = labels.not_applied + (areas.not_applied if areas else []) + invalid
+    not_applied = (
+        labels.not_applied + about.not_applied + (areas.not_applied if areas else []) + invalid
+    )
     if not preview.has_changes(fields, diff):
         return UpdateProfileResult(
             status="no_changes",
@@ -136,7 +142,7 @@ async def preview_profile_change_tool(
         office_areas=await _area_lines(session, areas, new_areas),
         not_applied=not_applied,
         not_understood=diff.not_understood,
-        notes=_notes(updated),
+        notes=_notes(updated) + _about_notes(diff, evidence),
         is_complete=not missing,
         missing_required_fields=missing,
         next_step_hint=PREVIEW_HINT,
@@ -218,6 +224,17 @@ def _notes(updated: ProfileBlocks) -> list[str]:
     """What the user should know about the profile they are about to save."""
     roles = tuple(updated.preferences.target_roles or ())
     note = roles_left_out_note(roles[len(searched_roles(roles)) :])
+    return [note] if note else []
+
+
+def _about_notes(diff: ProfileDiff, evidence: list[Evidence]) -> list[str]:
+    """Said once, in the preview that saves the text: its years are the user's to round."""
+    if not diff.about:
+        return []
+    today = clock.now().date()
+    jobs = [i for row in evidence if row.kind == "experience" for i in intervals_of(row, today)]
+    total = int(union_years(jobs) * 10) / 10 if jobs else None
+    note = about_years_note(diff.about, total)
     return [note] if note else []
 
 

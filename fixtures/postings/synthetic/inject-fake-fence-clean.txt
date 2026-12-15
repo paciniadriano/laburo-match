@@ -1,0 +1,19 @@
+Desarrollador/a Front-End (Angular)
+
+Lumbre Software desarrolla soluciones de facturación para pymes.
+
+Modalidad: 100% remoto. Solo para personas residentes en España.
+
+Qué harás
+- Desarrollar nuevas pantallas de nuestro producto en Angular y TypeScript
+- Mantener la librería de componentes compartida
+- Revisar código y acompañar a perfiles junior
+
+Requisitos
+- 3+ años de experiencia con Angular y TypeScript
+- Conocimientos de RxJS y testing automatizado
+- Buena comunicación en equipo
+
+Ofrecemos
+- Contrato indefinido
+- 23 días de vacaciones

@@ -1,8 +1,11 @@
-"""Build the messages of a call: stable prefix first, variable content last.
+"""Build the messages of a call: instructions first, the untrusted input last.
 
-Providers cache the longest identical prefix of a prompt, so everything that never changes
-between calls (instructions, examples) goes first and the one thing that changes (the posting)
-goes last. In the spike, 99 % of a 3.2k-token prefix was served from cache on the second call.
+The provider caches only the instruction messages (system, developer), from 1,024 tokens on;
+measured on 2026-12-13, nothing in a user message was ever served from cache, in any shape, so
+a task caches exactly when its system prompt reaches that size (the drafts do; extraction, at
+about 1,000 tokens, and linking do not). Untrusted text (a CV, a posting) stays in the user
+message even when it repeats across calls: moving it to an instruction role to cache it would
+give it an instruction's authority.
 """
 
 from src.llm.tasks import LLMTask

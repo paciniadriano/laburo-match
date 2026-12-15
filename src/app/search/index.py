@@ -9,7 +9,7 @@ Request keys and states come from the adapter and are stored without being read.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -25,6 +25,9 @@ from src.sources.base import JobSource, RequestAnswer, SourceQuery, SourceState
 class RequestPlan:
     due: dict[str, SourceState | None]  # to ask, each with its previous state
     fresh: list[str]  # answered recently enough: read from the index instead
+    # When each fresh key was last answered: what the search tells the person about the keys it
+    # did not ask (`app/search/notes.py`).
+    last_asked: dict[str, datetime] = field(default_factory=dict)
 
 
 async def plan_requests(
@@ -43,13 +46,15 @@ async def plan_requests(
     fresh_after = now - timedelta(days=source.refresh_days)
     due: dict[str, SourceState | None] = {}
     fresh: list[str] = []
+    last_asked: dict[str, datetime] = {}
     for key in keys:
         row = known.get(key)
         if row is not None and row.last_fetched_at > fresh_after:
             fresh.append(key)
+            last_asked[key] = row.last_fetched_at
         else:
             due[key] = row.state if row is not None else None
-    return RequestPlan(due, fresh)
+    return RequestPlan(due, fresh, last_asked)
 
 
 async def record_answers(

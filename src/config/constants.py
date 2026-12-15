@@ -2,6 +2,7 @@
 
 # A pasted job's title is its first line, cut to this length (extraction reads no title).
 PASTED_TITLE_MAX_CHARS = 120
+PASTED_COMPANY_MAX_CHARS = 120
 # A reference link longer than this is not a link someone copied from a browser.
 PASTED_URL_MAX_CHARS = 2000
 
@@ -40,6 +41,9 @@ CHECKPOINTER_POOL_SIZE = 2
 # slower answer and lets a whole draft (~20 s) fit in one call.
 DRAFT_CALL_SECONDS = 25
 DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
+# The letter the user sent, pasted back: past 500 words (~3,500 characters) with room to spare,
+# never so long that a style example fills the writer's input.
+SENT_LETTER_MAX_CHARS = 8000
 DRAFT_STEP_EXPECTED_SECONDS = 8
 # Longer than any live call (a step that started late, up to its output cap and one retry), so
 # only a dead process loses its lease, and the next call resumes after this long.
@@ -47,9 +51,16 @@ DRAFT_LEASE_SECONDS = 120
 
 # The draft's limits. The guidelines the model reads are filled in from these, and the checks
 # enforce them, so each number lives here only.
-LETTER_MAX_WORDS = 180
-LETTER_SHORT_MAX_WORDS = 120  # when the user's writing style is "short"
-LETTER_LONG_MAX_WORDS = 250  # when it is "long"
+# The most words a letter may have, given to the writer in STYLE (not in the cached guidelines,
+# since it is the user's): the user changes a letter's length through feedback.
+LETTER_MAX_WORDS = 300  # until the user has sent a letter
+# Then the length is learned from what they sent: the median of their last letters (as the
+# check counts words), with room to spare, so the cap follows them without fitting exactly.
+LETTER_LEARNED_FROM = 3
+LETTER_LEARNED_MARGIN = 1.2
+# A version written from the user's feedback ("longer", "shorter") is read by them as it is
+# written, so only this safety cap applies.
+LETTER_FEEDBACK_MAX_WORDS = 500
 MAX_CV_SUGGESTIONS = 5
 # Letter sentences that cite no evidence may name what the posting asks for ("your team works
 # in React Native") only this many times: the letter talks about the candidate, not the role.
@@ -57,6 +68,11 @@ MAX_JOB_SENTENCES = 2
 # The user's letters the writer reads as style examples (drafts of jobs they applied to): two
 # show a voice without filling the input with another job's facts.
 MAX_STYLE_EXAMPLES = 2
+# Paragraphs the user wrote about themselves (their "about me", then what they told in
+# conversation), shown to the writer for their voice. A short answer ("Python at Publicis")
+# shows no voice, so only texts of at least this many words count.
+MAX_OWN_PARAGRAPHS = 3
+OWN_PARAGRAPH_MIN_WORDS = 30
 # Edits after the first draft when a check fails; the safety net runs after the last one.
 MAX_DRAFT_ITERATIONS = 2
 

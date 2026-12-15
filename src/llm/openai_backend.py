@@ -20,6 +20,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, ValidationError
 
 from src.config.settings import Settings
+from src.core.errors import LLMInputRefusedError
 from src.llm.backend import BackendResponse, Usage
 from src.llm.factory import build_chat_model
 from src.llm.messages import Message
@@ -39,14 +40,19 @@ def response_format(schema: type[BaseModel]) -> dict[str, Any]:
     }
 
 
-def response_from_message(message: BaseMessage, schema: type[BaseModel]) -> BackendResponse:
-    """Validate the model's answer against the task's schema, keeping its usage either way."""
+def usage_from_message(message: BaseMessage) -> Usage:
+    """The tokens of one answer; also read by the terminal client, whose model is a ChatOpenAI."""
     metadata: dict[str, Any] = getattr(message, "usage_metadata", None) or {}
-    usage = Usage(
+    return Usage(
         input_tokens=metadata.get("input_tokens", 0),
         output_tokens=metadata.get("output_tokens", 0),
         cached_tokens=(metadata.get("input_token_details") or {}).get("cache_read", 0),
     )
+
+
+def response_from_message(message: BaseMessage, schema: type[BaseModel]) -> BackendResponse:
+    """Validate the model's answer against the task's schema, keeping its usage either way."""
+    usage = usage_from_message(message)
     truncated = _hit_token_cap(message)
     if not message.text:
         return BackendResponse(None, usage, "the model returned no output", truncated)
@@ -60,6 +66,11 @@ def _hit_token_cap(message: BaseMessage) -> bool:
     """The Responses API marks an answer cut at `max_output_tokens` as incomplete."""
     details = message.response_metadata.get("incomplete_details") or {}
     return isinstance(details, dict) and details.get("reason") == "max_output_tokens"
+
+
+# OpenAI's code for a prompt its policy check refused (seen on 2026-12-14 on an eval posting
+# with text addressed to the model). It comes before any answer, so nothing was generated.
+REFUSED_INPUT = "invalid_prompt"
 
 
 class OpenAIBackend:
@@ -84,7 +95,12 @@ class OpenAIBackend:
         self, *, task: LLMTask, model: str, messages: list[Message]
     ) -> BackendResponse:
         client = self.client_for(task, model)
-        message = await client.ainvoke(
-            messages, response_format=response_format(task.output_schema)
-        )
+        try:
+            message = await client.ainvoke(
+                messages, response_format=response_format(task.output_schema)
+            )
+        except openai.BadRequestError as error:
+            if error.code == REFUSED_INPUT:
+                raise LLMInputRefusedError(task.name) from error
+            raise
         return response_from_message(message, task.output_schema)

@@ -1,0 +1,19 @@
+Senior Front-End Developer (React)
+
+Altamar Viajes is an online travel agency with offices in Buenos Aires and Madrid.
+
+Work model: 100% remote from Argentina.
+
+What you will do
+- Build the new holiday package search in React and TypeScript
+- Improve the site's performance on mobile
+- Travel to our Madrid office one week per quarter to work with the product team
+
+Requirements
+- 5+ years of front-end development experience
+- React, TypeScript and automated testing
+- European passport (mandatory, because of the frequent trips to Madrid)
+
+We offer
+- Pay in US dollars
+- Travel and accommodation covered by the company

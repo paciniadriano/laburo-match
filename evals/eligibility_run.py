@@ -28,12 +28,14 @@ from src.app.eligibility.declared import Declared
 from src.app.eligibility.job_places import locate_job
 from src.app.eligibility.rules import evaluate_eligibility
 from src.app.jobs.candidate import Candidate
+from src.app.jobs.pasted import clean_pasted_text
 from src.app.jobs.verify import verify_facts
 from src.app.profile.areas import resolve_office_areas
 from src.app.search.prefilter import prefilter_reason
 from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.core import clock
 from src.core.errors import BudgetExceededError, LLMOutputError
+from src.core.text import visible_text
 from src.llm.backend import Usage
 from src.llm.tasks import JOB_EXTRACTION
 from src.models.job_facts import JobFacts
@@ -62,6 +64,14 @@ PROFILES: dict[str, Constraints] = {
         country="BR",
         citizenships=["BR"],
         work_authorizations=["BR"],
+        accepted_modalities=["remote"],
+    ),
+    # Citizenship is not residence: the AR person with an Italian passport too. It meets a
+    # requirement of EU citizenship, never one of living in the EU.
+    "AR-EU": Constraints(
+        country="AR",
+        citizenships=["AR", "IT"],
+        work_authorizations=["AR"],
         accepted_modalities=["remote"],
     ),
     # Office work: someone in Palermo (Buenos Aires) and someone in Las Condes (Santiago), who
@@ -110,6 +120,7 @@ class RunReport:
     skipped_for_budget: list[str] = field(default_factory=list)  # items
     prefiltered: list[str] = field(default_factory=list)  # "01@AR": discarded before any LLM call
     usage: Usage = field(default_factory=Usage)
+    paid_calls: int = 0  # extractions that reached the provider; a cache hit reports no tokens
 
 
 def load_dataset(dataset: str, split: str) -> dict[str, Any]:
@@ -164,9 +175,13 @@ def parse_fixture(fixture: str) -> FixturePosting | None:
 
 def posting_text_as_served(fixture: str) -> str:
     """The text the server would show the model: `title`, newline, body. A file without the
-    spike header is used as it is."""
+    spike header is a posting the user pasted, so it is cleaned as `analyze_posting` cleans it
+    (invisible characters removed among others); a recorded one loses only its invisible
+    characters, as every source's text does."""
     posting = parse_fixture(fixture)
-    return f"{posting.title}\n{posting.body}" if posting else fixture
+    if posting is None:
+        return clean_pasted_text(fixture)
+    return visible_text(f"{posting.title}\n{posting.body}")  # as `SourceJob` keeps a source's
 
 
 def prefiltered_reason(posting: FixturePosting | None, constraints: Constraints) -> str | None:
@@ -222,6 +237,16 @@ def _getonbrd_posting(path: Path, external_id: str) -> EvalPosting:
 
 
 def load_posting(item: dict[str, Any]) -> EvalPosting:
+    """A translated item (`text`) keeps its original's source fields and only reads another
+    text, so the language is the one thing that differs between the two."""
+    posting = _load_original(item)
+    if "text" not in item:
+        return posting
+    text = posting_text_as_served((REPO_ROOT / item["text"]).read_text())
+    return EvalPosting(text[:JOB_TEXT_MAX_CHARS], posting.fields)
+
+
+def _load_original(item: dict[str, Any]) -> EvalPosting:
     path = REPO_ROOT / item["fixture"]
     if "external_id" in item and "getonbrd" in item["fixture"]:
         return _getonbrd_posting(path, item["external_id"])
@@ -293,6 +318,7 @@ async def run_items(
             else:
                 report.outcomes.extend(outcomes)
                 report.usage += usage
+                report.paid_calls += usage.input_tokens > 0
                 report.prefiltered += [o.job for o in outcomes if o.reason.startswith(PREFILTERED)]
 
     await asyncio.gather(*(one(item) for item in items))

@@ -1,0 +1,41 @@
+Senior Forward Deployed Engineer
+[description_headline]
+Requerimientos del cargo
+
+[description]
+- 5+ años de experiencia en ingeniería de software o ingeniería de integración.
+- Nivel de inglés C1 o superior.
+- Experiencia demostrada construyendo o desplegando sistemas de IA agéntica que eligen herramientas, planifican y ejecutan tareas de varios pasos.
+- Conocimiento práctico de Model Context Protocol (MCP) o de frameworks equivalentes de orquestación de herramientas en producción.
+- Experiencia sólida con patrones de integración empresarial: APIs, ETL/ELT, pipelines de datos, middleware y arquitecturas orientadas a eventos.
+- Experiencia comprobada atravesando revisiones de seguridad de la información y requisitos de gobierno de datos en empresas.
+- Muy buena comunicación con clientes; capacidad de explicar conceptos técnicos a operadores no técnicos.
+- Comodidad para trabajar de forma autónoma y con mínima supervisión dentro del entorno de un cliente.
+- Experiencia con prácticas de desarrollo AI-first (desarrollo asistido por IA, tests generados con IA, flujos de trabajo basados en agentes).
+- Disponibilidad para viajar a EE.UU. con poca anticipación por hasta dos semanas, con visa B1/B2 vigente o elegibilidad para ESTA ya resuelta.
+
+[projects]
+Niuro conecta ingenieros de élite de LATAM con empresas líderes de EE.UU. y se ocupa de todas las tareas administrativas para que los ingenieros se concentren en trabajo de alto impacto. En este puesto te sumarás a una startup estadounidense de rápido crecimiento que desarrolla una plataforma operativa para operadores de self-storage. A medida que consigue cuentas empresariales más grandes, necesita su primer Forward Deployed Engineer: el puente técnico entre la plataforma y la operación de cada cliente. Trabajarás directamente con los dos fundadores y con los equipos directivos de los clientes, tanto de forma remota como durante visitas programadas a las instalaciones de los clientes en EE.UU.
+
+[functions]
+Como Senior Forward Deployed Engineer, liderarás la integración técnica de la plataforma directamente en los entornos de los clientes. Vas a:
+- Liderar proyectos de integración dentro de los entornos de los clientes, conectando la plataforma con los sistemas que el operador ya usa.
+- Relevar los flujos operativos de los clientes y traducirlos en configuraciones de la plataforma, modelos de datos e integraciones automatizadas.
+- Construir y mantener sistemas de IA agéntica en producción usando Model Context Protocol (MCP) para gestionar herramientas, contexto y memoria.
+- Hacerte cargo de acelerar el onboarding: configuración, migración de datos y pipelines de ingesta.
+- Acompañar los despliegues a través de las revisiones de TI y ciberseguridad de los clientes.
+- Ser el contacto técnico designado de las cuentas asignadas.
+- Identificar patrones de integración repetibles y convertirlos en candidatos a producto para el equipo de ingeniería central.
+Este es un puesto remoto con base en LATAM y viajes obligatorios: habrá viajes periódicos a las instalaciones de clientes en EE.UU. de hasta dos semanas cada uno, a veces como único representante de la empresa en el lugar.
+
+[desirable]
+- Experiencia integrando ERP empresariales o sistemas de gestión de propiedades (PMS).
+- Experiencia previa en un rol de ingeniería de cara al cliente (Solutions Architect, Implementation Engineer, Technical Account Manager).
+- Experiencia en operaciones inmobiliarias, self-storage o PropTech.
+- Experiencia en equipos chicos y autónomos (1 a 4 personas) a cargo de todo el ciclo de desarrollo con agentes de IA.
+
+[benefits]
+Remoto desde LATAM (contratación full-time como contractor), con viajes periódicos obligatorios a instalaciones de clientes en EE.UU. (hasta 2 semanas por viaje).
+Niuro apoya un modelo de trabajo 100% remoto, con flexibilidad para trabajar desde cualquier lugar del mundo. Invertimos en el desarrollo profesional con programas de capacitación continua y oportunidades de liderazgo, para asegurar un crecimiento y éxito constantes.
+Al completar con éxito el contrato inicial, existe la posibilidad de una colaboración a largo plazo y de un empleo estable full-time, reflejo de nuestro compromiso a largo plazo con los miembros del equipo.
+Sumarte a Niuro significa formar parte de una comunidad global dedicada a la excelencia tecnológica y contar con una sólida estructura de soporte administrativo que te permite concentrarte en trabajo de impacto sin distracciones.

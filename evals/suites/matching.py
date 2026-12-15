@@ -16,7 +16,7 @@ from datetime import date
 from typing import Any
 
 from evals.eligibility_run import REPO_ROOT
-from evals.metrics.matching import Outcome, format_report, score
+from evals.metrics.matching import Outcome, format_report, item_scores, score
 from evals.result import SuiteResult
 from src.app.matching.atom_links import ask_links
 from src.app.matching.linking import evidence_block, linkable_evidence
@@ -52,6 +52,9 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         report=format_report(scores, dataset["items"], runs),
         payload={
             "false_met": scores.false_met,
+            "asked_false_met": scores.asked_false_met,
+            "rest_false_met": scores.rest_false_met,
+            "rest_judgements": scores.rest_judgements,
             "correct": scores.correct,
             "measured": len(scores.measured),
             "same_level": scores.same_level,
@@ -66,6 +69,7 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         },
         passed=scores.passed,
         task=REQUIREMENT_LINKING,
+        items=item_scores(dataset["items"], runs, conflicts),
     )
 
 

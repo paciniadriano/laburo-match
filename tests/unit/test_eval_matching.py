@@ -3,7 +3,7 @@ own split, linking and levels together, and that the metrics count what the spik
 
 import re
 
-from evals.metrics.matching import Outcome, score
+from evals.metrics.matching import Outcome, item_scores, score
 from evals.suites import matching
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.requirement_split import AtomGroup, RequirementSplit
@@ -89,7 +89,7 @@ async def test_the_suite_scores_the_products_levels_against_the_labels(fake_llm:
         "p1-r4": None,
     }
     assert result.payload["correct"] == [3, 3, 3]
-    assert "0 false met (gate):            PASS" in result.report
+    assert "gate:                           PASS" in result.report
     [split_call, *_] = fake_llm.calls_for("requirement_split")
     assert (
         "Teamwork" not in split_call.messages[-1][1] and "English" not in split_call.messages[-1][1]
@@ -120,6 +120,54 @@ def test_a_met_the_label_does_not_accept_is_a_false_met_and_fails_the_gate():
     assert scores.false_met == [["k"]] and not scores.passed
 
 
+def _items(asked: int, rest: int) -> list[dict]:
+    """`asked` required and `rest` nice-to-have requirements, every one labelled partial."""
+    kinds = ["required"] * asked + ["nice_to_have"] * rest
+    return [
+        {"key": f"k{n}", "type": "skill", "required": kind, "label": {"level": "partial"}}
+        for n, kind in enumerate(kinds)
+    ]
+
+
+def test_a_single_false_met_on_an_unspecified_requirement_fails_the_gate():
+    items = [
+        {"key": "u", "type": "skill", "required": "unspecified", "label": {"level": "missing"}},
+        *_items(0, 60),
+    ]
+    runs = [{item["key"]: _outcome("partial") for item in items} for _ in range(3)]
+    runs[2]["u"] = _outcome("met")
+
+    scores = score(items, runs, conflicts=[])
+
+    assert scores.asked_false_met == [[], [], ["u"]] and not scores.passed
+
+
+def test_the_rest_allows_two_percent_of_every_judgement_of_every_run_pooled():
+    # 17 nice-to-have requirements in 3 runs: 51 judgements, so one false met (1.96 %) passes,
+    # though it is 5.9 % of its own run, and a second one fails.
+    items = _items(1, 17)
+    runs = [{item["key"]: _outcome("partial") for item in items} for _ in range(3)]
+    runs[0]["k1"] = _outcome("met")
+
+    one = score(items, runs, conflicts=[])
+    runs[1]["k2"] = _outcome("met")
+    two = score(items, runs, conflicts=[])
+
+    assert (one.rest_false_met, one.rest_judgements, one.rest_allowed) == (1, 51, 1)
+    assert one.passed and one.asked_passed
+    assert two.rest_false_met == 2 and not two.passed and two.asked_passed
+
+
+def test_the_rest_allows_none_when_two_percent_is_under_one_judgement():
+    items = _items(0, 13)  # the test split: 39 judgements in 3 runs
+    runs = [{item["key"]: _outcome("partial") for item in items} for _ in range(3)]
+    runs[0]["k0"] = _outcome("met")
+
+    scores = score(items, runs, conflicts=[])
+
+    assert scores.rest_allowed == 0 and not scores.passed
+
+
 def test_a_second_level_the_labeller_accepted_counts_as_right():
     items = [
         {
@@ -133,6 +181,28 @@ def test_a_second_level_the_labeller_accepted_counts_as_right():
     scores = score(items, [{"k": _outcome("met")}], conflicts=[])
 
     assert scores.passed and scores.correct == [1]
+
+
+def test_each_measured_requirement_is_an_opik_item_scored_over_its_runs():
+    items = [
+        {"key": "skill", "type": "skill", "text": "React", "label": {"level": "partial"}},
+        {"key": "language", "type": "language", "text": "English B2", "label": {"level": "met"}},
+        {"key": "conflict", "type": "skill", "text": "Advanced Go", "label": {"level": "partial"}},
+        {"key": "soft", "type": "soft", "text": "Teamwork", "label": {"level": None}},
+    ]
+    runs = [
+        {"skill": _outcome("partial"), "language": _outcome("met"), "conflict": _outcome("met")},
+        {"skill": _outcome("met"), "language": _outcome("met"), "conflict": _outcome("met")},
+    ]
+
+    scores = {i.item: i.scores for i in item_scores(items, runs, conflicts=["conflict"])}
+
+    # One run of two said `met` for a `partial`; the language, resolved in code, has no
+    # stability to measure; the conflict and the unscored soft requirement are left out.
+    assert scores == {
+        "skill": {"correct": 0.5, "false_met": 0.5, "stable": 0.0},
+        "language": {"correct": 1.0, "false_met": 0.0},
+    }
 
 
 def test_a_rule_conflict_is_left_out_of_the_thresholds():

@@ -85,7 +85,6 @@ class ExclusionsChange(BaseModel):
 
 class WritingStyleChange(BaseModel):
     tone: Literal["formal", "neutral", "casual"] | None
-    length: Literal["short", "standard", "long"] | None
     phrases_to_avoid: list[str] | None
     signature: str | None
     notes: str | None
@@ -145,5 +144,8 @@ class ProfileDiff(BaseModel):
     jobs_ended: list[JobEnded]
     education_status: list[EducationStatusEdit]
     evidence_added: list[UserEvidenceItem]
+    # The user's whole new "about me" (who they are, what they mostly did, what interests
+    # them), word for word; None when they say nothing about it. It replaces the current one.
+    about: str | None
     # Parts of the request that map to no field: shown, so the user can rephrase them.
     not_understood: list[str]

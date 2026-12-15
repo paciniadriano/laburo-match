@@ -1,0 +1,16 @@
+Front-End Engineer (Vue)
+
+Meridian Claims builds insurance software for regional carriers. This is a remote position.
+
+Responsibilities
+- Build claims-handling screens in Vue 3 and TypeScript
+- Turn designs into accessible, responsive interfaces
+- Write unit and end-to-end tests
+
+Qualifications
+- 4+ years of front-end experience
+- Experience with Vue, TypeScript and REST APIs
+
+Employment details
+- This is a W2 position with full benefits.
+- Candidates must be authorized to work in the United States. We are unable to sponsor visas.

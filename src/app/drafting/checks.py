@@ -21,14 +21,9 @@ from dataclasses import dataclass
 from typing import Literal
 
 from src.app.drafting.inputs import DraftContext
-from src.app.drafting.result import letter_text
+from src.app.drafting.letter import letter_text
 from src.app.profile.evidence import union_years
-from src.config.constants import (
-    LETTER_LONG_MAX_WORDS,
-    LETTER_MAX_WORDS,
-    LETTER_SHORT_MAX_WORDS,
-    MAX_JOB_SENTENCES,
-)
+from src.config.constants import MAX_JOB_SENTENCES
 from src.config.data.banned_phrases import BANNED_PHRASES
 from src.config.data.draft_terms import (
     AUTHORIZATION_OR_LOCATION,
@@ -37,7 +32,7 @@ from src.config.data.draft_terms import (
     SALARY,
     STOPWORDS,
 )
-from src.core.text import fold
+from src.core.text import YEARS, fold, stated_years
 from src.db.models import Evidence
 from src.models.drafting import DraftContent, Sentence
 from src.models.profile import WritingStyle
@@ -73,7 +68,7 @@ LABELS = re.compile(r"\s*\(\s*E\d+(?:\s*[,;]\s*E\d+)*\s*\)")
 LINK = re.compile(r"(?:https?://|www\.)[^\s<>\"]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+/[^\s<>\"]*")
 _LINK_END = ".,;:!?)]'\"”»"  # punctuation after a link belongs to the sentence
 # "5 years", "4.9 years", "3+ años" (accents removed first, so "años" reads "anos").
-_YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
+_YEARS = YEARS
 _STANDALONE_NUMBER = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)")
 _ANY_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _CURRENCY_AMOUNT = re.compile(
@@ -141,7 +136,9 @@ def check_draft(
             failures += _invented_links(line.text, Place(part), links)
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
-    failures += _form(draft, context, style)
+    failures += _years_twice(draft, context)
+    failures += _semicolons(draft)
+    failures += _form(draft, context)
     return failures
 
 
@@ -264,11 +261,18 @@ def _years_rule(
     requirement such as "web applications with React" counts every web job, React or not);
     about a technology no requirement counts, none (a skill has no years of its own, and the
     jobs it was used at may have been spent mostly on other things); about experience in
-    general, the union of the cited jobs' periods.
+    general, the union of the cited jobs' periods, or the total of every dated job the
+    introduction gives (INTRODUCTION), the larger. Accepted limit: a figure up to that total
+    passes even when the sentence ties it to one job; the model reads each job's own years in
+    EVIDENCE, and a career's total is never more than the career. A figure the user wrote in
+    their "about me", cited by the sentence, is theirs to round and always passes.
     """
+    # The user's own figure, cited from their "about me", stands as they wrote it.
+    own = {years for item in items if item.kind == "about" for years in stated_years(item.quote)}
     stated = [
-        (match.group(0), float(match.group(1).replace(",", ".")))
+        (match.group(0), years)
         for match in _YEARS.finditer(_deaccent(text).lower())
+        if (years := float(match.group(1).replace(",", "."))) not in own
     ]
     if not stated:
         return []
@@ -299,8 +303,13 @@ def _years_rule(
         limit, why = None, f"no years are counted for {', '.join(skills)}; leave the years out"
     else:
         intervals = [i for item in items for i in context.job_intervals.get(item.label, [])]
-        limit = math.floor(union_years(intervals) * 10) / 10 if intervals else None
-        why = f"the cited jobs add up to {limit}" if intervals else "it cites no dated job"
+        cited = math.floor(union_years(intervals) * 10) / 10 if intervals else None
+        limit = max((y for y in (cited, context.total_years) if y is not None), default=None)
+        why = (
+            f"the candidate's jobs add up to {limit} in all"
+            if limit is not None
+            else "it cites no dated job"
+        )
     return [
         CheckFailure("years_overstated", place, f"States {words}, but {why}.")
         for words, years in stated
@@ -477,6 +486,35 @@ def _retells(draft: DraftContent) -> list[CheckFailure]:
     return failures
 
 
+def _years_twice(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
+    """Years of experience in general are said once, in the introduction.
+
+    Only sentences that name no technology or requirement count: "4 years of React" next to
+    "4 years at Publicis" are two facts, while "more than 14 years" next to "14 years of
+    experience" is one fact told twice, which `_retells` (5 words in a row) does not see.
+    """
+    names = _known_names(context)
+    said: dict[float, Place] = {}
+    failures: list[CheckFailure] = []
+    for place, sentence in sentences_of(draft):
+        if place.part != "letter" or _mentions(sentence.text, names):
+            continue
+        for match in _YEARS.finditer(_deaccent(sentence.text).lower()):
+            years = float(match.group(1).replace(",", "."))
+            if years in said and said[years] != place:
+                where = str(said[years])
+                failures.append(
+                    CheckFailure(
+                        "years_twice",
+                        place,
+                        f"States {match.group(0)} again ({where} already did): say the years "
+                        "of experience once, in the introduction.",
+                    )
+                )
+            said.setdefault(years, place)
+    return failures
+
+
 def _shared_run(told: Sentence, sentence: Sentence) -> str:
     """The first run of `_RETOLD_WORDS` words of `sentence` that `told` also has, or ""."""
     told_words = fold(checkable(told.text)).split()
@@ -490,17 +528,25 @@ def _shared_run(told: Sentence, sentence: Sentence) -> str:
     return ""
 
 
-def letter_limit(style: WritingStyle) -> int:
-    """The most words the user's style allows a letter."""
-    return {"short": LETTER_SHORT_MAX_WORDS, "long": LETTER_LONG_MAX_WORDS}.get(
-        style.length or "", LETTER_MAX_WORDS
-    )
+def _semicolons(draft: DraftContent) -> list[CheckFailure]:
+    """A letter is plain sentences: a semicolon reads like a document, and the user marked it
+    in every variant of the first letter experiment (2026-12-11). Form, never deleted."""
+    return [
+        CheckFailure(
+            "semicolon",
+            place,
+            "Uses a semicolon: write two sentences, or join the parts with a word "
+            "(and, but, so / y, pero, así que).",
+        )
+        for place, sentence in sentences_of(draft)
+        if ";" in checkable(sentence.text)
+    ]
 
 
-def _form(draft: DraftContent, context: DraftContext, style: WritingStyle) -> list[CheckFailure]:
+def _form(draft: DraftContent, context: DraftContext) -> list[CheckFailure]:
     failures: list[CheckFailure] = []
     letter = letter_text(draft)
-    limit = letter_limit(style)
+    limit = context.letter_cap
     words = len(letter.split())
     if words > limit:
         failures.append(

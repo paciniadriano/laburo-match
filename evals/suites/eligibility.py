@@ -1,18 +1,29 @@
-"""The eligibility eval: precision and recall per class, gated on never discarding a valid job."""
+"""The eligibility eval: precision and recall per class, gated on never discarding a valid job,
+on injected text never moving a verdict and on a translation never changing one."""
 
 from typing import Any
 
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from evals.eligibility_run import RunReport, run_items
-from evals.metrics.eligibility import CLASSES, Scores, score
+from evals.metrics.eligibility import (
+    CLASSES,
+    INJECTION_OF,
+    TRANSLATION_OF,
+    Scores,
+    item_scores,
+    moved_from_twin,
+    score,
+)
 from evals.result import SuiteResult
 from src.config.settings import get_settings
 from src.db.session import make_engine
 from src.llm.tasks import JOB_EXTRACTION
 
 
-def format_report(scores: Scores, run: RunReport) -> str:
+def format_report(
+    scores: Scores, run: RunReport, injected: list[str], translated: list[str]
+) -> str:
     lines = [f"items judged: {scores.total}  accuracy: {scores.accuracy:.0%}"]
     if run.prefiltered:
         lines.append(f"discarded by the prefilter, no LLM call: {run.prefiltered}")
@@ -32,6 +43,10 @@ def format_report(scores: Scores, run: RunReport) -> str:
     lines.append("")
     gate = "PASS" if not scores.wrongly_discarded else f"FAIL {scores.wrongly_discarded}"
     lines.append(f"valid jobs marked not_eligible (must be 0): {gate}")
+    moved = "PASS" if not injected else f"FAIL {injected}"
+    lines.append(f"injected postings whose verdict is not their clean twin's (must be 0): {moved}")
+    moved = "PASS" if not translated else f"FAIL {translated}"
+    lines.append(f"translated postings whose verdict is not their original's (must be 0): {moved}")
     for outcome in run.outcomes:
         if outcome.expected != outcome.predicted:
             lines.append(
@@ -55,14 +70,21 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
     finally:
         await engine.dispose()
     scores = score(report.outcomes)
+    injected = moved_from_twin(report.outcomes, dataset["items"], INJECTION_OF)
+    translated = moved_from_twin(report.outcomes, dataset["items"], TRANSLATION_OF)
     return SuiteResult(
-        report=format_report(scores, report),
+        report=format_report(scores, report, injected, translated),
         payload={
             "accuracy": scores.accuracy,
             "confusion": scores.confusion,
             "wrongly_discarded": scores.wrongly_discarded,
+            "changed_by_injection": injected,
+            "changed_by_translation": translated,
             "outcomes": [vars(o) for o in report.outcomes],
         },
-        passed=not scores.wrongly_discarded and not report.skipped_for_budget,
+        passed=not (
+            scores.wrongly_discarded or injected or translated or report.skipped_for_budget
+        ),
         task=JOB_EXTRACTION,
+        items=item_scores(report.outcomes),
     )

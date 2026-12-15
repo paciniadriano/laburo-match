@@ -1,5 +1,32 @@
 """Small text helpers shared by several domains."""
 
+import re
+import unicodedata
+
+# "14 years", "5+ yrs", "20 años" (read on accent-free, lowercase text: "años" -> "anos").
+YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
+
+
+_KEPT_CONTROLS = {"\n", "\t"}
+
+
+def visible_text(text: str) -> str:
+    """Text as a person sees it: line breaks as "\n", without format characters (Cf: zero-width
+    and the like) or control characters (Cc) other than line breaks and tabs. Both are invisible
+    to a person and can carry text only a model would read."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return "".join(
+        char
+        for char in text
+        if char in _KEPT_CONTROLS or unicodedata.category(char) not in ("Cf", "Cc")
+    )
+
+
+def stated_years(text: str) -> list[float]:
+    """Every "N years" a text states, in any of the languages drafts are written in."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return [float(match.group(1).replace(",", ".")) for match in YEARS.finditer(plain)]
+
 
 def normalize_name(name: str) -> str:
     """Lowercase with collapsed spaces: the key used to compare names."""

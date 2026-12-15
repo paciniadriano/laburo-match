@@ -9,7 +9,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.jobs.pasted import checked_text, checked_url, store_pasted_job
+from src.app.jobs.pasted import checked_company, checked_text, checked_url, store_pasted_job
 from src.app.matching.explain import details_of, explanation
 from src.app.profile.store import load_judging_profile
 from src.app.screening.refresh import judge_with_current_profile
@@ -32,15 +32,18 @@ async def analyze_posting_tool(
     user_id: UUID,
     text: str,
     url: str = "",
+    company: str = "",
 ) -> ExplainMatchResult:
     now = clock.now()
 
-    # 1. Clean text and a reference link (never opened); a complete profile to judge with.
+    # 1. Clean text, a reference link (never opened) and the employer's name when the text
+    #    writes it; a complete profile to judge with.
     cleaned, link = checked_text(text), checked_url(url)
+    employer = checked_company(company, cleaned)
     async with sessions() as session:
         await load_judging_profile(session, user_id)  # PROFILE_REQUIRED before storing anything
         # 2. The user's private job for this text: the same text pasted again is the same job.
-        job_id = await store_pasted_job(session, user_id, cleaned, link, now)
+        job_id = await store_pasted_job(session, user_id, cleaned, link, now, employer)
         await session.commit()
 
     # 3. Judged like any other job, as a `single` run; the same text and profile again reuse

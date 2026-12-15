@@ -3,7 +3,7 @@ a finished draft costs nothing, changes write a new version from the previous dr
 draft is turned away, and a failed round of changes keeps what the user had."""
 
 from collections.abc import AsyncIterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -21,9 +21,14 @@ from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screening_hash import screening_hash
 from src.config.settings import Settings
 from src.core import clock
-from src.core.errors import ApprovalRequiredError, DraftFailedError
+from src.core.errors import (
+    ApprovalRequiredError,
+    DraftFailedError,
+    InvalidInputError,
+    JobNoLongerListedError,
+)
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
-from src.db.models import Draft, RunJob
+from src.db.models import Draft, Evidence, RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.decisions import DecisionStatus
@@ -32,6 +37,7 @@ from src.models.requirement_split import AtomGroup, RequirementSplit
 from src.tools.draft_application import draft_application_tool
 from tests.factories import make_facts, make_requirement, make_restriction, queue_run
 from tests.fakes.fake_llm import FakeLLM
+from tests.fakes.fake_source import IndexedFakeSource
 from tests.fakes.latam_llm import LATAM_BODY
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -157,6 +163,36 @@ async def test_a_finished_draft_is_kept_and_costs_nothing_the_second_time(
     assert await saver.aget_tuple(thread) is None  # no CV or posting text left behind
 
 
+async def test_the_about_me_is_offered_each_time_while_the_profile_has_none(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+
+    first = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "no 'about me'" in first.next_step_hint
+    async with committed_sessions() as session:
+        session.add(
+            Evidence(
+                user_id=user_id,
+                label="E99",
+                kind="about",
+                name="About me",
+                normalized_name="about me",
+                quote="Armo sitios.",
+                strength="detailed",
+                source="user",
+                content_hash="h",
+                periods=[],
+                based_on=[],
+            )
+        )
+        await session.commit()
+
+    again = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "about me" not in again.next_step_hint.lower()
+
+
 async def test_changes_write_a_new_version_from_the_previous_draft(
     committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
 ):
@@ -171,6 +207,10 @@ async def test_changes_write_a_new_version_from_the_previous_draft(
     edit_input = fake_llm.calls_for("draft_edit")[0].messages[-1][1]
     assert "Thank you." in edit_input and "source: user | the draft | Shorter, please" in edit_input
     assert (await _row(committed_sessions, user_id)).version == 2
+    # The first version takes the default cap; the user's version, only the safety cap.
+    write_input = fake_llm.calls_for("draft_write")[0].messages[-1][1]
+    assert "Length: at most 300 words" in write_input
+    assert "Length: at most 500 words" in edit_input
 
 
 async def test_a_draft_another_call_holds_is_in_progress(
@@ -204,3 +244,110 @@ async def test_a_failed_round_of_changes_keeps_the_draft_the_user_had(
     assert shown.letter == "Hello, Thank you."
     thread = RunnableConfig(configurable={"thread_id": thread_id(row.id, 2)})
     assert await saver.aget_tuple(thread) is None
+
+
+async def _paste(
+    sessions: Sessions, saver: AsyncPostgresSaver, user_id: UUID, job_id: UUID, letter: str
+):  # type: ignore[no-untyped-def]
+    with clock.freeze(NOW):
+        return await draft_application_tool(
+            sessions, [], SETTINGS, saver, user_id, str(job_id), sent_letter=letter
+        )
+
+
+async def test_the_letter_the_user_sent_is_kept_as_pasted_with_no_model_call(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi,\n\nI changed it.")
+
+    assert pasted.status == "done" and pasted.letter == "Hi,\n\nI changed it."
+    assert "record_decision with status 'applied'" in pasted.next_step_hint  # only saved yet
+    row = await _row(committed_sessions, user_id)
+    assert row.content["sent_letter"] == "Hi,\n\nI changed it."
+    assert (row.version, row.status, row.lease_until) == (1, "done", None)
+    shown = await _draft(committed_sessions, saver, user_id, job_id)  # strict FakeLLM: no call
+    assert shown.letter == "Hi,\n\nI changed it." and shown.checklist == pasted.checklist
+    assert len(fake_llm.calls_for("draft_write")) == 1
+
+
+async def test_a_letter_pasted_for_a_job_applied_to_does_not_ask_to_mark_it(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions, "applied")
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
+
+    assert "kept" in pasted.next_step_hint and "record_decision" not in pasted.next_step_hint
+
+
+async def test_a_letter_is_pasted_only_after_one_was_written_and_never_with_feedback(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+
+    with pytest.raises(InvalidInputError, match="no finished letter yet"):
+        await _paste(committed_sessions, saver, user_id, job_id, "My own letter")
+    with pytest.raises(InvalidInputError, match="not both"):
+        with clock.freeze(NOW):
+            await draft_application_tool(
+                committed_sessions, [], SETTINGS, saver, user_id, str(job_id), "Shorter", "Hi"
+            )
+
+
+async def test_a_letter_pasted_while_a_new_version_is_written_is_not_kept(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+    async with committed_sessions() as session:
+        draft = await ensure_draft(session, user_id, job_id, NOW)
+        assert await take_lease(session, draft.id, NOW)  # another call writes a new version
+        await session.commit()
+
+    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
+
+    assert pasted.status == "in_progress" and "was not kept" in pasted.next_step_hint
+    assert "sent_letter" not in (await _row(committed_sessions, user_id)).content
+
+
+async def test_a_closed_job_shows_only_its_title_and_the_letter_the_user_sent(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    """Two days later Get on Board no longer returns the job: the letter is the user's own,
+    the rest is the posting's and is not shown, and nothing is written for it again."""
+    user_id, job_id = await _chosen_job(committed_sessions, "applied")
+    fake_llm.script("draft_write", FIRST)
+    await _draft(committed_sessions, saver, user_id, job_id)
+    await _paste(committed_sessions, saver, user_id, job_id, "Hi,\n\nAs I sent it.")
+    getonbrd = IndexedFakeSource({"programming": []}, refresh_days=1, max_unseen_hours=24)
+
+    async def closed(feedback: str = ""):  # type: ignore[no-untyped-def]
+        with clock.freeze(NOW + timedelta(days=2)):
+            return await draft_application_tool(
+                committed_sessions, [getonbrd], SETTINGS, saver, user_id, str(job_id), feedback
+            )
+
+    shown = await closed()
+    assert shown.no_longer_listed and shown.letter == "Hi,\n\nAs I sent it."
+    assert (shown.company, shown.checklist, shown.answers) == ("", [], [])
+    with pytest.raises(JobNoLongerListedError):
+        await closed("Shorter, please")  # strict FakeLLM: no call either
+
+
+async def test_a_closed_job_without_a_letter_is_reported_as_no_longer_listed(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver
+):
+    user_id, job_id = await _chosen_job(committed_sessions, "applied")
+    getonbrd = IndexedFakeSource({"programming": []}, refresh_days=1, max_unseen_hours=24)
+
+    with pytest.raises(JobNoLongerListedError), clock.freeze(NOW + timedelta(days=2)):
+        await draft_application_tool(
+            committed_sessions, [getonbrd], SETTINGS, saver, user_id, str(job_id)
+        )

@@ -1,0 +1,19 @@
+Desarrollador/a Front-End Senior (React)
+
+Altamar Viajes es una agencia de viajes online con oficinas en Buenos Aires y Madrid.
+
+Modalidad: 100% remoto desde Argentina.
+
+Qué harás
+- Desarrollar el nuevo buscador de paquetes en React y TypeScript
+- Mejorar el rendimiento del sitio en mobile
+- Viajar a nuestra oficina de Madrid una semana por trimestre para trabajar con el equipo de producto
+
+Requisitos
+- 5+ años de experiencia en desarrollo front-end
+- React, TypeScript y testing automatizado
+- Pasaporte europeo (excluyente, por los viajes frecuentes a Madrid)
+
+Ofrecemos
+- Pago en dólares
+- Viajes y estadías cubiertos por la empresa

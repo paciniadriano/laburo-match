@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any
 
 from src.app.drafting.inputs import draft_context
+from src.config.constants import LETTER_MAX_WORDS
 from src.db.models import Evidence, Job
 from src.models.matching import RequirementLevel
 from src.models.profile import WritingStyle
@@ -63,7 +64,14 @@ def test_the_sections_come_in_the_order_the_prompts_describe():
     text = _context().text
 
     headers = [line for line in text.splitlines() if line.startswith("## ")]
-    assert headers == ["## EVIDENCE", "## STYLE", "## JOB", "## CV", "## POSTING"]
+    assert headers == [
+        "## EVIDENCE",
+        "## INTRODUCTION",
+        "## STYLE",
+        "## JOB",
+        "## CV",
+        "## POSTING",
+    ]
 
 
 def test_the_letters_the_user_corrected_come_last_and_only_when_there_are_any():
@@ -82,6 +90,27 @@ def test_a_jobs_years_are_never_rounded_up():
         context.text
     )
     assert "years asked 3, counted 4.9" in context.text  # 4.96 counted, shown as 4.9
+
+
+def test_the_introduction_gives_the_years_of_every_job_together_and_the_main_jobs():
+    # The model never adds years up: 2016–2019 and 2019–2022 overlap in nothing, 2022 on with
+    # Nimbus; the latest job is the one that ends last, the longest the one with most years.
+    pampa = _item("E6", "experience", "Developer at Pampa", periods=[["2016-06-01", "2022-01-01"]])
+    delta = _item("E7", "experience", "Intern at Delta", periods=[["2016-01-01", "2016-07-01"]])
+    context = draft_context(
+        POSTING, [], [], [], [JOB_ITEM, pampa, delta], WritingStyle(), "CV", "en", TODAY
+    )
+
+    assert context.total_years == 10.9  # 2016-01-01 to 2026-12-01, the overlap counted once
+    assert "Years of work in total: 10.9" in context.text
+    assert "Latest job: E1 | Frontend Engineer at Nimbus" in context.text
+    assert "Longest job: E6 | Developer at Pampa | 5.5 years" in context.text
+
+
+def test_without_dated_jobs_there_is_no_introduction():
+    context = draft_context(POSTING, [], [], [], [REACT], WritingStyle(), "CV", "en", TODAY)
+
+    assert "## INTRODUCTION" not in context.text and context.total_years is None
 
 
 def test_evidence_lines_say_where_a_skill_was_used_how_basic_it_is_and_who_said_it():
@@ -104,9 +133,10 @@ def test_requirements_cite_labels_and_only_unmet_ones_are_gaps():
 
 def test_the_style_is_passed_and_where_the_user_may_work_is_not():
     # A draft never states authorization or location: a model without them cannot.
-    text = _context(WritingStyle(length="short", signature="Ana")).text
+    text = _context(WritingStyle(tone="casual", signature="Ana")).text
 
-    assert "length short" in text and "Signature: Ana" in text
+    assert "Tone casual" in text and "Signature: Ana" in text
+    assert f"Length: at most {LETTER_MAX_WORDS} words" in text
     assert "Citizenships" not in text and "authorization" not in text.lower()
 
 
@@ -119,3 +149,32 @@ def test_the_sign_off_of_the_corrected_letters_is_a_fact_of_the_style():
         "(unless the style notes say otherwise)"
     )
     assert "Sign-off" not in _context().text
+
+
+def test_their_own_paragraphs_show_their_voice_before_the_letters_they_corrected():
+    told = " ".join(["Llevé el checkout de punta a punta y aprendí a hablar con negocio."] * 3)
+    short = _item("E6", "skill", "Python", source="user", quote="Python lo usé en Publicis")
+    long_told = _item("E7", "skill", "Payments", source="user", quote=told)
+    about = _item("E8", "about", "About me", source="user", quote="Armo sitios que usa gente.")
+    cv_long = _item("E9", "project", "Shop", quote=told)  # the CV's words are a résumé's
+    context = draft_context(
+        POSTING,
+        [],
+        [],
+        [],
+        [JOB_ITEM, short, long_told, about, cv_long],
+        WritingStyle(),
+        "CV",
+        "es",
+        TODAY,
+        ("Hola equipo:",),
+    )
+
+    headers = [line for line in context.text.splitlines() if line.startswith("## ")]
+    assert headers[-3:] == ["## POSTING", "## THEIR WRITING", "## STYLE EXAMPLES"]
+    own = context.text.split("## THEIR WRITING\n")[1].split("\n\n## ")[0]
+    assert own == f"Armo sitios que usa gente.\n\n---\n\n{told}"  # about first; no short answer
+
+
+def test_without_paragraphs_of_their_own_there_is_no_such_section():
+    assert "## THEIR WRITING" not in _context().text

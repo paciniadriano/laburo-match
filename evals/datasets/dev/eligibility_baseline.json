@@ -1,0 +1,6 @@
+{
+  "dataset": "eligibility_baseline",
+  "split": "dev",
+  "items_from": "eligibility",
+  "source": "phase 7.4: the eligibility dataset's own items and labels, judged by the model alone (one call per posting and profile) against the product's extraction + rules, 3 rounds each"
+}
