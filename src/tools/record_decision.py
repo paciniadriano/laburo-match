@@ -13,9 +13,10 @@ from src.app.jobs.showing import visible_job
 from src.core import clock
 from src.db.models.decision import REASON_MAX_CHARS
 from src.models.decisions import DecisionStatus, RecordDecisionResult
+from src.prompts import next_steps
 
 _HINTS: dict[DecisionStatus, str] = {
-    "saved": "Tell the user the job is saved.",
+    "saved": f"Tell the user the job is saved, and {next_steps.OFFER_LETTER}.",
     "discarded": (
         "Tell the user the job is discarded. If their reason is the company itself, offer to "
         "exclude that company from future searches with update_profile; if it is the job's "

@@ -7,6 +7,7 @@ every guard is enforced in server code.
 """
 
 from src.config.data.known_sites import blocked_site_names
+from src.prompts import next_steps
 
 PURPOSE = (
     "laburo-match finds remote, hybrid and on-site jobs and estimates whether the user can "
@@ -49,7 +50,8 @@ PROFILE_SETUP_STEPS = (
     "correct something, go back to step 3 with everything they said, corrected: never send "
     "the correction alone. On PROFILE_CHANGED, go back to step 3. If "
     "missing_required_fields is not empty after "
-    "applying, ask for those fields in one message and repeat steps 3 and 4.",
+    "applying, ask for those fields in one message and repeat steps 3 and 4. Once it is "
+    f"complete, {next_steps.FIND_JOBS}.",
 )
 PROFILE_SETUP_SUMMARY = (
     "Setting up the profile: build_profile, then all its questions in one message, then "
@@ -106,11 +108,13 @@ REVIEW_STEPS = (
     "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
     "line what it found, with its warnings, and its source_notes in one more line (why a "
-    "source brought nothing new for some roles).",
+    "source brought nothing new for some roles). With no new jobs, "
+    f"{next_steps.NO_NEW_JOBS}.",
     "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
-    "discarded by reason).",
+    f"discarded by reason); {next_steps.SEE_FILTERED}.",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
-    "answers change them. Ask them once, numbered, and say that 'ok' skips them. STOP. Wait "
+    f"answers change them. Ask them once, numbered; {next_steps.WHY_ANSWER}, and that 'ok' "
+    "skips them. STOP. Wait "
     "for the user's answer. Then:",
     "- Answers: update_profile with all of them in `change`, in their words (for a skill they "
     "have, where they used it or learned it), each numbered answer next to what it answers: "
@@ -138,7 +142,8 @@ REVIEW_STEPS = (
     "their reason in their words, if they gave one. If the reason for a discard is the company "
     "itself, offer to exclude that company from future searches; if it is the job's level "
     "(too junior for them), offer to leave out jobs whose title asks for a lower level "
-    "(update_profile: preview, then apply when they confirm).",
+    "(update_profile: preview, then apply when they confirm). After a save, "
+    f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
     "did not say).",
@@ -147,7 +152,8 @@ REVIEW_STEPS = (
     "is not saved, record_decision with status 'saved' first: asking to apply is their "
     "choice. Then draft_application with its job_id; while it returns in_progress, tell the "
     f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
-    "Ask whether they want changes or it is ready; when the result says their profile has no "
+    "Ask whether they want changes or it is ready, and "
+    f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
     "update_profile). STOP. Wait for the user's answer.",
     "- Changes to a draft: draft_application with the same job_id and their words in "

@@ -128,3 +128,28 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
     for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
         assert "full text as written, never a summary" in text
         assert "ask the user to paste it" in text
+
+
+async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe():
+    """A new user learns what to do next when a step ends. The hint and the recipe carry the
+    same sentence, so the host says it whichever text it follows."""
+    from src.app.screening.report import _hint as screening_hint
+    from src.app.search.hint import search_next_step
+    from src.prompts import next_steps
+    from src.tools.draft_application import _DONE_HINT
+    from src.tools.record_decision import _HINTS
+    from src.tools.update_profile import APPLIED_HINT
+
+    hints = {
+        next_steps.FIND_JOBS: APPLIED_HINT,
+        next_steps.NO_NEW_JOBS: search_next_step(to_screen=0, over_cap=0),
+        next_steps.SEE_FILTERED: screening_hint(remaining=0, failed=0, has_questions=False),
+        next_steps.WHY_ANSWER: screening_hint(remaining=0, failed=0, has_questions=True),
+        next_steps.OFFER_LETTER: _HINTS["saved"],
+        next_steps.AFTER_DRAFT: _DONE_HINT,
+    }
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for phrase, hint in hints.items():
+        assert phrase in hint
+        assert phrase in recipes

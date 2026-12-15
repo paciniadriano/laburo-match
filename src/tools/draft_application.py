@@ -47,6 +47,7 @@ from src.core.errors import (
 )
 from src.core.observability import name_trace_thread
 from src.models.drafting import DraftApplicationResult, DraftContent
+from src.prompts import next_steps
 from src.sources.base import JobSource
 
 _DONE_HINT = (
@@ -57,7 +58,8 @@ _DONE_HINT = (
     "whether it is ready. When they say they applied, call record_decision with status 'applied'; "
     "if they changed the letter by hand before sending it, ask them to paste it as they sent it "
     "and pass it in `sent_letter` exactly as pasted (never rewritten, never rebuilt from changes "
-    "they describe): their next letters learn their voice from it."
+    "they describe): their next letters learn their voice from it. After asking about changes, "
+    f"{next_steps.AFTER_DRAFT}."
 )
 _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "

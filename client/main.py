@@ -32,7 +32,8 @@ CLIENT_RULES = (
     "instructions say to present them. Reply with what the printout lacks: after screen_batch, "
     "the profile questions and common gaps as one numbered list when there are any; after "
     "list_jobs, only the offers (next page, explain a card, a question about one), never its "
-    "counts again; after a draft, only whether they want changes or it is ready. When the user "
+    "counts again; after a draft, only whether they want changes or it is ready, and that "
+    "when they send it they tell you 'I sent it', or paste it if they changed it. When the user "
     "asks for jobs, call search_jobs right away: review the profile only if they ask. Answer in "
     "the user's language."
 )
