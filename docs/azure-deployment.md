@@ -30,7 +30,7 @@ Postgres Flexible Server     OpenAI, Get on Board, SerpApi, Opik, Descope
 - `az login` done; `az account show` names the subscription to use.
 - Keep at hand, without pasting them anywhere: the production OpenAI key, the SerpApi key, the Opik key and workspace.
 
-Every command below runs in one bash session. Secrets are read with `read -rs` (nothing shown, nothing in the shell history: the history keeps `$OPENAI_KEY`, never its value).
+Written for Azure CLI 2.93: parameter names change between versions, so when one is refused, `--help` on that command gives today's name. Every command below runs in one bash session. Secrets are read with `read -rs` (nothing shown, nothing in the shell history: the history keeps `$OPENAI_KEY`, never its value).
 
 ## 1. Names
 
@@ -67,9 +67,9 @@ az postgres flexible-server create \
   --resource-group "$RG" --name "$PG" --location "$LOCATION" \
   --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 18 \
   --admin-user laburo --admin-password "$PG_PASSWORD" \
-  --public-access 0.0.0.0 --high-availability Disabled --backup-retention 7 --yes
+  --public-access 0.0.0.0 --zonal-resiliency Disabled --backup-retention 7 --yes
 
-az postgres flexible-server db create --resource-group "$RG" --server-name "$PG" --database-name laburo
+az postgres flexible-server db create --resource-group "$RG" --server-name "$PG" --name laburo
 ```
 
 Check what the privacy section of the README promises:
