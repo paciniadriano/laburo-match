@@ -22,7 +22,7 @@ CAPABILITIES = (
     "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
     "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
-    "mentions crypto'; or paste the text of any posting."
+    "mentions crypto'; or paste the text of any posting to see if you're a match."
 )
 
 # The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
