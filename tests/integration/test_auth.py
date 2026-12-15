@@ -91,3 +91,33 @@ async def test_each_token_is_its_own_user_and_never_sees_the_others_jobs(
 def test_production_logs_in_through_descope_and_local_mode_has_no_login():
     assert isinstance(login_for(PRODUCTION), DescopeProvider)
     assert login_for(Settings.from_env_file(None)) is None
+
+
+async def test_the_login_email_is_kept_when_the_token_carries_it(
+    engine: AsyncEngine, committed_sessions: Sessions
+):
+    async with serve(engine) as app:
+        async with mcp(app, "ana-token") as ana, mcp(app, "beto-token") as beto:
+            await ana.call_tool("build_profile", {})
+            await beto.call_tool("build_profile", {})  # his token has no email claim
+
+    async with committed_sessions() as session:
+        emails = dict((await session.execute(select(User.external_id, User.email))).all())
+
+    assert emails == {"U-ana": "ana@example.com", "U-beto": None}
+
+
+async def test_a_token_without_the_email_never_erases_the_one_stored(
+    engine: AsyncEngine, committed_sessions: Sessions
+):
+    async with committed_sessions() as session:
+        session.add(User(external_id="U-beto", email="beto@example.com"))
+        await session.commit()
+
+    async with serve(engine) as app, mcp(app, "beto-token") as beto:
+        await beto.call_tool("build_profile", {})
+
+    async with committed_sessions() as session:
+        stored = await session.scalar(select(User.email).where(User.external_id == "U-beto"))
+
+    assert stored == "beto@example.com"

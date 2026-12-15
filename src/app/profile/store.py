@@ -86,23 +86,29 @@ async def subject_of(session: AsyncSession, user_id: UUID) -> str:
     return (await session.execute(select(User.external_id).where(User.id == user_id))).scalar_one()
 
 
-async def ensure_user(session: AsyncSession, subject: str, max_users: int | None = None) -> UUID:
+async def ensure_user(
+    session: AsyncSession,
+    subject: str,
+    max_users: int | None = None,
+    email: str | None = None,
+) -> UUID:
     """The caller's user id, creating the account on first contact.
 
     Setting up a profile is how a new user arrives, so it must not require one. An upsert, so
     two first calls at once still make one account. With `max_users` (production, where sign-up
     is open), a new account past that many is refused; two sign-ups at the same instant may
-    pass it by one, which is accepted.
+    pass it by one, which is accepted. A known `email` is stored, and replaces an older one
+    (the user changed it at login); an unknown one never erases what is stored.
     """
     if max_users is not None:
         existing = await session.scalar(select(User.id).where(User.external_id == subject))
-        if existing is not None:
-            return existing
-        if (await session.scalar(select(func.count()).select_from(User)) or 0) >= max_users:
+        too_many = (await session.scalar(select(func.count()).select_from(User)) or 0) >= max_users
+        if existing is None and too_many:
             raise ServerFullError()
-    users = insert(User).values(external_id=subject)
+    users = insert(User).values(external_id=subject, email=email)
     upsert = users.on_conflict_do_update(
-        index_elements=["external_id"], set_={"external_id": users.excluded.external_id}
+        index_elements=["external_id"],
+        set_={"email": func.coalesce(users.excluded.email, User.email)},
     )
     return (await session.execute(upsert.returning(User.id))).scalar_one()
 

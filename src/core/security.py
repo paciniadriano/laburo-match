@@ -34,6 +34,13 @@ def current_subject() -> str | None:
     return subject if isinstance(subject, str) and subject else None
 
 
+def current_email() -> str | None:
+    """The email the caller logged in with, when the token carries an `email` claim."""
+    token = get_access_token()
+    email = token.claims.get("email") if token is not None else None
+    return email.strip() if isinstance(email, str) and "@" in email else None
+
+
 def user_hash(subject: str, secret: str) -> str:
     """How a user appears in traces: an HMAC of their subject, never the subject itself.
 

@@ -13,7 +13,7 @@ from src.app.profile.cv.intake import StoredCv
 from src.app.profile.store import ensure_user, find_user_id, subject_of
 from src.config.settings import Settings
 from src.core.errors import CvUploadLimitError, LoginRequiredError
-from src.core.security import LOCAL_SUBJECT, current_subject, user_hash
+from src.core.security import LOCAL_SUBJECT, current_email, current_subject, user_hash
 from src.core.spending import Payer, pay_as, take_daily
 from src.sources.base import JobSource
 
@@ -88,7 +88,7 @@ async def user_session(
         production = state.settings.app_env == "production"
         max_users = state.settings.max_users if production else None
         user_id = await (
-            ensure_user(session, subject, max_users)
+            ensure_user(session, subject, max_users, current_email())
             if create_user
             else find_user_id(session, subject)
         )

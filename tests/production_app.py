@@ -28,7 +28,7 @@ PRODUCTION = Settings.from_env_file(None).model_copy(
     }
 )
 TOKENS = {
-    "ana-token": {"client_id": "claude-desktop", "sub": "U-ana"},
+    "ana-token": {"client_id": "claude-desktop", "sub": "U-ana", "email": "ana@example.com"},
     "beto-token": {"client_id": "claude-code", "sub": "U-beto"},
 }
 
