@@ -163,9 +163,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
-        return await screen_batch_tool(
-            state.sessions, state.sources, state.settings, user_id, run_id
-        )
+        return await screen_batch_tool(state.sessions, state.settings, user_id, run_id)
 
     @tool(
         name="list_jobs",

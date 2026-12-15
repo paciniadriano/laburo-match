@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Searches of the plan never spent by the server: room for the playground, for searches
     # running at the same time and for any delay before the account shows a search.
     serpapi_min_searches_left: int = Field(default=50, ge=0)
+    # No Get on Board page starts after this many seconds of one fetch, which runs while the
+    # user waits (a search, or list_jobs confirming jobs before showing them). Every category
+    # read in full took 5.5-5.9 s on 2026-12-15; a person's roles ask 2-4 of them.
+    getonbrd_fetch_seconds: float = Field(default=12, gt=0)
     # Names of the sources that call their real API, comma-separated. Empty = every source
     # replays its recorded fixtures, so a fresh checkout never spends a paid quota by accident.
     live_sources: str = ""

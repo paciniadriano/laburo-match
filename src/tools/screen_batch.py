@@ -17,8 +17,6 @@ from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
-from src.app.search.fetch import refresh_before_showing
-from src.app.search.plan import source_query
 from src.app.search.runs import (
     add_screening_counters,
     gaps_asked_before,
@@ -30,12 +28,10 @@ from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
 from src.models.screening import ScreenBatchResult
-from src.sources.base import JobSource
 
 
 async def screen_batch_tool(
     sessions: async_sessionmaker[AsyncSession],
-    sources: list[JobSource],
     settings: Settings,
     user_id: UUID,
     run_id: str,
@@ -43,14 +39,11 @@ async def screen_batch_tool(
     now = clock.now()
 
     # 1. The run must be the user's and still usable; screening needs the user's profile, and
-    #    each verdict records which profile it was made with. The jobs that must be confirmed
-    #    to be shown are confirmed now (nothing is asked if a search did it recently).
+    #    each verdict records which profile it was made with. Its sources are not asked: a
+    #    round shows no job, and list_jobs confirms them with their source before showing them.
     async with sessions() as session:
         run = await load_run(session, user_id, run_id, now)
         judging = await load_judging_profile(session, user_id)
-        query = source_query(judging.target_roles, judging.constraints)
-        warnings = await refresh_before_showing(session, sources, query, now)
-        await session.commit()
     judged_hash = screening_hash(judging)
 
     # 2. One round: workers take the next jobs, most relevant first, for at most
@@ -75,7 +68,7 @@ async def screen_batch_tool(
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         asked = await gaps_asked_before(session, user_id, run.id)
         result = await build_screen_result(
-            session, run.id, user_id, judged_hash, warnings, asked_before=asked
+            session, run.id, user_id, judged_hash, asked_before=asked
         )
         if result.status == "done" and not (result.eligible_total or result.doubtful_total):
             result.next_step_hint += empty_search_hint(

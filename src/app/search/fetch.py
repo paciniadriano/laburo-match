@@ -13,6 +13,7 @@ from src.app.jobs.freshness import Cutoffs, unseen_cutoffs
 from src.app.jobs.store import load_candidates, upsert_shared_jobs
 from src.app.search.index import RequestPlan, indexed_job_ids, plan_requests, record_answers
 from src.app.search.notes import not_asked_notes
+from src.db.session import release_connection
 from src.sources.base import JobSource, RequestAnswer, SourceJob, SourceQuery, SourceResult
 from src.sources.registry import source_label
 
@@ -54,8 +55,11 @@ async def fetch_all(
     session: AsyncSession, sources: list[JobSource], query: SourceQuery, now: datetime
 ) -> Fetched:
     # Reading the index uses the session, so it runs before the sources are asked in parallel:
-    # a session must never be shared inside `asyncio.gather`.
+    # a session must never be shared inside `asyncio.gather`. A source can take seconds, so its
+    # connection goes back to the pool meanwhile, as during a model call; every caller has only
+    # read so far, and what the sources say is written after.
     plans = [await plan_requests(session, source, query, now) for source in sources]
+    await release_connection(session)
     results = await asyncio.gather(
         *(_fetch(source, query, plan) for source, plan in zip(sources, plans, strict=True))
     )

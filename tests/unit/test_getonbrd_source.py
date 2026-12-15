@@ -9,6 +9,7 @@ from src.sources.getonbrd import (
     ALWAYS,
     BASE_URL,
     CATEGORY_WORDS,
+    OUT_OF_TIME,
     GetOnBoardSource,
     categories_for,
     declared_offices,
@@ -37,6 +38,16 @@ class Sleeps:
 
     async def __call__(self, seconds: float) -> None:
         self.waits.append(seconds)
+
+
+class FakeTimer:
+    """A clock the fake API moves forward, so time-limit tests run instantly."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
 
 
 @pytest.fixture
@@ -429,3 +440,47 @@ def test_the_pay_is_read_from_the_declared_range(attributes: dict, expected: str
 def test_a_parsed_job_carries_its_declared_pay():
     job = parse_job(gob_item(min_salary=900, max_salary=1200))
     assert job is not None and job.salary_text == "USD 900–1,200 gross per month"
+
+
+async def test_no_page_starts_after_the_time_limit_and_what_was_not_read_stays_unconfirmed(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    timer = FakeTimer()
+
+    def slow_page(request: httpx.Request) -> httpx.Response:
+        timer.now += 7  # each page takes 7 s
+        return httpx.Response(200, json=gob_page([gob_item(request.url.path.split("/")[-2])]))
+
+    route = respx_mock.get(url__regex=rf"{BASE_URL}/categories/.+/jobs").mock(side_effect=slow_page)
+    query = SourceQuery(max_jobs=500, target_roles=("QA Engineer", "Data Analyst"))
+    assert categories_for(query.target_roles) == (
+        "sysadmin-devops-qa",
+        "data-science-analytics",
+        ALWAYS,
+    )
+
+    result = await _fetch(GetOnBoardSource(client, fetch_seconds=12, timer=timer), query)
+
+    assert route.call_count == 2  # programming would have started at 14 s
+    assert list(result.answered) == ["sysadmin-devops-qa", "data-science-analytics"]
+    assert result.warnings == [OUT_OF_TIME]  # its jobs stay hidden, and the user is told
+
+
+async def test_a_429_is_not_waited_out_when_the_wait_does_not_fit_in_the_time_left(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    timer = FakeTimer()
+
+    def limited(request: httpx.Request) -> httpx.Response:
+        timer.now += 10
+        return httpx.Response(429, headers={"Retry-After": "7"})
+
+    route = respx_mock.get(JOBS_URL).mock(side_effect=limited)
+    sleeps = Sleeps()
+    source = GetOnBoardSource(client, fetch_seconds=12, sleep=sleeps, timer=timer)
+
+    result = await _fetch(source, QUERY)
+
+    assert (route.call_count, sleeps.waits) == (1, [])  # 7 s of wait with 2 s left
+    assert result.answered == {}
+    assert "limiting requests" in result.warnings[0]

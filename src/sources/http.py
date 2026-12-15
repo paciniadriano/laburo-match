@@ -25,12 +25,15 @@ async def get_json(
     retries_on_429: int = 0,
     timeout_seconds: float | None = None,
     sleep: Sleep = asyncio.sleep,
+    time_left: Callable[[], float] | None = None,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """`(payload, None)` on success, `(None, warning)` otherwise.
 
     `retries_on_429` is the source's choice: a rate limit that clears in seconds is worth
     waiting for, a spent quota is not. `timeout_seconds` overrides the shared client's deadline for
-    sources known to answer slowly; None keeps the client's.
+    sources known to answer slowly; None keeps the client's. `time_left` is the source's own
+    time limit: a 429 is waited out only if the wait fits in it, since a call that waits past
+    it would keep the user waiting for an answer that comes too late anyway.
     """
     deadline = httpx.USE_CLIENT_DEFAULT if timeout_seconds is None else timeout_seconds
     for attempt in range(retries_on_429 + 1):
@@ -41,8 +44,10 @@ async def get_json(
         except httpx.HTTPError as error:
             return None, f"request failed ({type(error).__name__})."
         if response.status_code == 429 and attempt < retries_on_429:
-            await sleep(_backoff_seconds(response))
-            continue
+            backoff = _backoff_seconds(response)
+            if time_left is None or backoff <= time_left():
+                await sleep(backoff)
+                continue
         return _read(response)
     raise AssertionError("unreachable: the last attempt always returns")
 

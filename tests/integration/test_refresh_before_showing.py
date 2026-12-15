@@ -4,8 +4,8 @@ source's due requests first, and a job it does not confirm is not shown."""
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import update
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy import event, update
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.config.settings import Settings
 from src.core import clock
@@ -40,7 +40,7 @@ def _getonbrd(*titles: str, failing: bool = False) -> IndexedFakeSource:
 async def _screened_run(sessions: Sessions, jobs: int) -> tuple[UUID, UUID]:
     user_id, run_id = await queue_run(sessions, jobs, lambda n: LATAM_BODY)
     with use_backend(LatamLLM()), clock.freeze(NOW):
-        await screen_batch_tool(sessions, [], SETTINGS, user_id, str(run_id))
+        await screen_batch_tool(sessions, SETTINGS, user_id, str(run_id))
     return user_id, run_id
 
 
@@ -112,9 +112,45 @@ async def test_a_run_continued_later_shows_no_card_the_source_took_down(
         await session.execute(update(Job).values(last_seen_at=NOW - timedelta(hours=10)))
         await session.commit()
 
-    source = _getonbrd("Role 0")
+    # A round asks no source (it shows no job); the list confirms before it shows.
     with use_backend(LatamLLM()), clock.freeze(NOW + timedelta(hours=20)):  # the run is alive
-        await screen_batch_tool(committed_sessions, [source], SETTINGS, user_id, str(run_id))
-    result = await _list(committed_sessions, user_id, source, NOW + timedelta(hours=20))
+        await screen_batch_tool(committed_sessions, SETTINGS, user_id, str(run_id))
+    result = await _list(
+        committed_sessions, user_id, _getonbrd("Role 0"), NOW + timedelta(hours=20)
+    )
 
     assert [card.title for card in result.items] == ["Role 0"]
+
+
+class ConnectionCountingSource(IndexedFakeSource):
+    """Records how many database connections are taken while it answers."""
+
+    def __init__(self, engine: AsyncEngine, source: IndexedFakeSource) -> None:
+        super().__init__(
+            source.jobs_by_key, refresh_days=1, max_unseen_hours=24, failing=source.failing
+        )
+        self.taken = 0
+        self.taken_while_answering: list[int] = []
+        event.listen(engine.sync_engine, "checkout", lambda *_: self._count(+1))
+        event.listen(engine.sync_engine, "checkin", lambda *_: self._count(-1))
+
+    def _count(self, change: int) -> None:
+        self.taken += change
+
+    async def fetch(self, *args, **kwargs):  # type: ignore[override]
+        self.taken_while_answering.append(self.taken)
+        return await super().fetch(*args, **kwargs)
+
+
+async def test_no_connection_is_held_while_a_source_answers(
+    committed_sessions: Sessions, engine: AsyncEngine
+):
+    """A source can take seconds (a rate limit, a slow page); a connection held meanwhile is
+    one fewer for every other user of a fixed pool."""
+    user_id, _ = await _screened_run(committed_sessions, 1)
+    source = ConnectionCountingSource(engine, _getonbrd("Role 0"))
+
+    result = await _list(committed_sessions, user_id, source, TWO_DAYS_LATER)
+
+    assert source.taken_while_answering == [0]
+    assert [card.title for card in result.items] == ["Role 0"]  # and it still listed the job

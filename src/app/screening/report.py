@@ -57,7 +57,6 @@ async def build_screen_result(
     run_id: UUID,
     user_id: UUID,
     current_hash: str,
-    source_warnings: tuple[str, ...] | list[str] = (),
     asked_before: set[str] | None = None,
 ) -> ScreenBatchResult:
     """The totals are this search's; the common gaps count over all the user's open jobs
@@ -91,10 +90,6 @@ async def build_screen_result(
     )
     profile_questions = await _profile_questions(session, run_id)
     hint = _hint(remaining, failed, bool(gaps or profile_questions))
-    if source_warnings:  # the jobs it could not confirm will not be shown
-        hint += (
-            f" Some jobs could not be confirmed with their source: {'; '.join(source_warnings)}."
-        )
     return ScreenBatchResult(
         status="partial" if remaining else "done",
         processed=processed,
