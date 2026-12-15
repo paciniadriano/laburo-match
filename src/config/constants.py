@@ -88,7 +88,8 @@ HTTP_CONNECT_TIMEOUT_SECONDS = 5
 RUN_TTL_HOURS = 24
 # How long an `update_profile` preview can be applied: enough to read it, not forever.
 PROFILE_CHANGE_TTL_MINUTES = 60
-# Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
+# Jobs asked from a source per search, ranked before the screening cap applies. Get on Board
+# ignores it: it reads whole categories (713 jobs in all on 2026-12-15), as a cut one would hide.
 SEARCH_FETCH_LIMIT = 500
 # A search asks the sources for the first this many target roles (user decision, 2026-12-02):
 # each role is its own Google Jobs search of up to 3 paid pages, and the quota is shared by

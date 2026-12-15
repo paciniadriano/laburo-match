@@ -9,7 +9,9 @@ from src.sources.getonbrd import (
     ALWAYS,
     BASE_URL,
     CATEGORY_WORDS,
+    MAX_PAGES_PER_CATEGORY,
     OUT_OF_TIME,
+    TOO_MANY_PAGES,
     GetOnBoardSource,
     categories_for,
     declared_offices,
@@ -116,17 +118,38 @@ async def test_pages_are_requested_one_at_a_time_until_the_last(
     assert first["expand"] == '["company","location_tenants","location_cities"]'
 
 
-async def test_it_stops_asking_for_pages_once_it_has_enough_jobs(
+async def test_every_due_category_is_read_whole_however_many_jobs_the_search_asks_for(
     respx_mock: respx.MockRouter, client: httpx.AsyncClient
 ):
-    route = respx_mock.get(JOBS_URL).respond(
-        json=gob_page([gob_item("a"), gob_item("b"), gob_item("c")], total_pages=9)
+    """A category cut short is not answered, so under the 24-hour rule its jobs would stop
+    showing as if Get on Board no longer listed them: the source reads whole categories."""
+    qa = respx_mock.get(f"{BASE_URL}/categories/sysadmin-devops-qa/jobs").mock(
+        side_effect=[
+            httpx.Response(200, json=gob_page([gob_item("q1"), gob_item("q2")], 1, 2)),
+            httpx.Response(200, json=gob_page([gob_item("q3")], 2, 2)),
+        ]
     )
+    respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("p1")]))
+    query = SourceQuery(max_jobs=2, target_roles=("QA Engineer",))
 
-    result = await _fetch(GetOnBoardSource(client), SourceQuery(max_jobs=2))
+    result = await _fetch(GetOnBoardSource(client), query)
 
-    assert [job.external_id for job in result.jobs] == ["a", "b"]
-    assert route.call_count == 1
+    assert qa.call_count == 2
+    assert {job.external_id for job in result.jobs} == {"q1", "q2", "q3", "p1"}
+    assert set(result.answered) == {"sysadmin-devops-qa", "programming"}
+    assert result.warnings == []
+
+
+async def test_a_category_past_the_page_limit_says_so_and_is_not_answered(
+    respx_mock: respx.MockRouter, client: httpx.AsyncClient
+):
+    route = respx_mock.get(JOBS_URL).respond(json=gob_page([gob_item("a")], total_pages=99))
+
+    result = await _fetch(GetOnBoardSource(client), QUERY)
+
+    assert route.call_count == MAX_PAGES_PER_CATEGORY
+    assert result.answered == {}
+    assert result.warnings == [TOO_MANY_PAGES.format(category="programming")]
 
 
 async def test_a_429_waits_for_retry_after_and_tries_again(
@@ -192,18 +215,6 @@ async def test_a_category_read_in_full_is_answered_with_every_job_it_returned(
     result = await _fetch(GetOnBoardSource(client), QUERY)
 
     assert result.answered == {"programming": RequestAnswer(("a", "b"), {})}
-
-
-async def test_a_category_cut_short_by_the_job_limit_is_not_answered(
-    respx_mock: respx.MockRouter, client: httpx.AsyncClient
-):
-    respx_mock.get(JOBS_URL).respond(
-        json=gob_page([gob_item("a"), gob_item("b")], page=1, total_pages=2)
-    )
-
-    result = await _fetch(GetOnBoardSource(client), SourceQuery(max_jobs=2))
-
-    assert result.answered == {}
 
 
 async def test_only_the_due_categories_are_asked(

@@ -44,6 +44,12 @@ MAX_RETRIES_ON_429 = 2  # its rate limit clears in seconds
 # Said when the time limit stops the reading: what was not read stays unconfirmed, so its jobs
 # are hidden (never shown unconfirmed) until a later call reads the rest.
 OUT_OF_TIME = "stopped before reading every category, to answer in time; try again in a moment."
+# Said when a category has more pages than the safety limit: it is not answered, so its jobs
+# stay hidden until the limit is raised; the warning keeps that from happening in silence.
+TOO_MANY_PAGES = (
+    f"{{category}} has more than {MAX_PAGES_PER_CATEGORY * PER_PAGE} jobs, more than it reads; "
+    "its jobs are hidden until that limit is raised."
+)
 RECORDINGS = FIXTURES_DIR / "getonbrd"  # one folder per category
 
 # Get on Board files each job under one category. A target role asks for every tech category
@@ -225,6 +231,9 @@ class GetOnBoardSource:
     A category is asked at most once a day, whoever searches, and only one read in full (every
     page, none failed) counts as answered. That is what lets the server tell a job the API no
     longer returns (its category was read in full without it) from one it never asked about.
+    So a due category is always read whole, whatever `max_jobs` says: one cut short would hide
+    its jobs as if they were gone. The bound is `MAX_PAGES_PER_CATEGORY` (about twice the
+    largest category), and a category past it says so.
 
     A fetch takes at most about `fetch_seconds` (plus one page already asked): no page starts
     after it, as no Google Jobs page starts after its `DEPTH_SECONDS`. It runs while the user
@@ -258,22 +267,17 @@ class GetOnBoardSource:
         answered: dict[str, RequestAnswer] = {}
         deadline = self._timer() + self._fetch_seconds
         for category in due:
-            if len(jobs) >= query.max_jobs:
-                break
-            found, whole = await self._fetch_category(
-                category, query.max_jobs, jobs, warnings, deadline
-            )
+            found, whole = await self._fetch_category(category, jobs, warnings, deadline)
             if whole:
                 answered[category] = RequestAnswer(found, {})
             elif self._timer() >= deadline:
                 warnings.append(OUT_OF_TIME)
                 break
-        return SourceResult(list(jobs.values())[: query.max_jobs], warnings, answered)
+        return SourceResult(list(jobs.values()), warnings, answered)
 
     async def _fetch_category(
         self,
         category: str,
-        max_jobs: int,
         jobs: dict[str, SourceJob],
         warnings: list[str],
         deadline: float,
@@ -306,8 +310,10 @@ class GetOnBoardSource:
             if not items or (isinstance(total_pages, int) and page >= total_pages):
                 whole = True
                 break
-            if len(jobs) >= max_jobs or not isinstance(total_pages, int):
+            if not isinstance(total_pages, int):
                 break
+        else:
+            warnings.append(TOO_MANY_PAGES.format(category=category))
         if skipped:
             warnings.append(f"{skipped} malformed job(s) skipped.")
         return tuple(found), whole
