@@ -72,6 +72,8 @@ class RunJob(Base):
     claimed_at: Mapped[datetime | None]
     last_error: Mapped[str] = mapped_column(default="")
     prefilter_reason: Mapped[str] = mapped_column(default="")
+    # The concrete value behind the reason ("crypto", "Java, PHP", "60"): what the card says.
+    prefilter_detail: Mapped[str] = mapped_column(default="", server_default="")
     # NULL until screened (or when a prefilter discarded the job before eligibility ran).
     eligibility: Mapped[str | None]
     eligibility_reason: Mapped[str] = mapped_column(default="")

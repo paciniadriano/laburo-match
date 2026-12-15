@@ -1,7 +1,7 @@
 """A judged job as a card: the one place a stored verdict becomes what the user reads."""
 
 from src.app.matching.card_text import fit_badges, fit_summary
-from src.config.constants import PREFILTER_REASON_TEXT
+from src.core.discard_text import discard_text
 from src.db.models import Job, RunJob
 from src.models.decisions import DecisionStatus
 from src.models.job_card import JobCard
@@ -23,7 +23,7 @@ def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
             company=job.company,
             source=source_label(job.source),
             eligibility="filtered",
-            reason=PREFILTER_REASON_TEXT.get(reason, reason),
+            reason=discard_text(reason, run_job.prefilter_detail),
             apply_url=job.apply_url or job.url,
             posted_at=job.posted_at,
         )

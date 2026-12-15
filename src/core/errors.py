@@ -21,7 +21,8 @@ class ProfileRequiredError(DomainError):
 
     def __init__(self) -> None:
         super().__init__(
-            "The profile is not complete. Set up the profile before searching for jobs."
+            "The user's profile is not set up yet. Call build_profile to set it up with them, "
+            "then come back to this."
         )
 
 
@@ -114,9 +115,9 @@ class LLMOutputError(DomainError):
 
     def __init__(self, task_name: str) -> None:
         super().__init__(
-            f"The model could not produce a valid answer for task {task_name!r}. "
-            "Try again; if it keeps failing, the item is reported as not processed."
+            "The model could not give a valid answer right now. Try again in a moment."
         )
+        self.task_name = task_name  # for logs and spans; the user has no use for it
 
 
 class LLMOutputTruncatedError(LLMOutputError):
@@ -135,9 +136,10 @@ class LLMInputRefusedError(LLMOutputError):
     def __init__(self, task_name: str) -> None:
         DomainError.__init__(
             self,
-            f"The model provider refused this text for task {task_name!r}, likely because part "
-            "of it reads like instructions to a model. It is reported as not processed.",
+            "The model provider refused this text, likely because part of it reads like "
+            "instructions to a model. Paste only the posting itself, with nothing added.",
         )
+        self.task_name = task_name
 
 
 class BudgetExceededError(DomainError):
@@ -221,8 +223,8 @@ class UploadNotConfiguredError(DomainError):
 
     def __init__(self) -> None:
         super().__init__(
-            "The server cannot create upload links because UPLOAD_SIGNING_SECRET is empty. "
-            "Set it in the server's environment, restart, and try again."
+            "This server is not set up to receive CVs yet. Tell the user to let whoever runs "
+            "it know (its UPLOAD_SIGNING_SECRET setting is empty)."
         )
 
 

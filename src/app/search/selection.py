@@ -1,11 +1,11 @@
 """Decide which new jobs are worth screening now: filter, rank, cap."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID
 
 from src.app.jobs.candidate import Candidate
-from src.app.search.prefilter import prefilter_reason
+from src.app.search.prefilter import discard_detail, prefilter_reason
 from src.app.search.relevance import rank
 from src.core.text import fold
 from src.models.profile import Seniority
@@ -16,6 +16,8 @@ class Selection:
     to_screen: list[Candidate]  # the best ones, in display order
     discarded: list[tuple[Candidate, str]]  # with the reason, so every discard can be audited
     left_for_later: list[Candidate]  # fit nowhere under the cap; a later search will pick them up
+    # The concrete value behind each discard ("crypto", "Santiago, Chile"), by job id.
+    details: dict[UUID, str] = field(default_factory=dict)
 
     @property
     def discard_counts(self) -> dict[str, int]:
@@ -68,6 +70,7 @@ def select_for_screening(
     """Filter first, cap after: a discarded job never takes a place under the cap."""
     kept: list[Candidate] = []
     discarded: list[tuple[Candidate, str]] = []
+    details: dict[UUID, str] = {}
     for candidate in fresh:
         reason = prefilter_reason(
             candidate,
@@ -81,9 +84,12 @@ def select_for_screening(
         )
         if reason:
             discarded.append((candidate, reason))
+            details[candidate.job_id] = discard_detail(
+                reason, candidate, max_age_days, excluded_companies, excluded_keywords
+            )
         else:
             kept.append(candidate)
     kept, duplicates = split_duplicates(kept)
     discarded.extend(duplicates)
     ranked = rank(kept, target_roles)
-    return Selection(ranked[:limit], discarded, ranked[limit:])
+    return Selection(ranked[:limit], discarded, ranked[limit:], details)

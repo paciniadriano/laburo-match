@@ -34,6 +34,7 @@ async def save_verdict(
             claimed_at=None,
             last_error="",
             prefilter_reason=AVOIDED_STACK if match and match.avoided else "",
+            prefilter_detail=", ".join(match.avoided) if match else "",
             eligibility=result.verdict,
             eligibility_reason=result.reason,
             eligibility_quotes=result.quotes,

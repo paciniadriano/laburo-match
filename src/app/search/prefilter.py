@@ -107,3 +107,39 @@ def prefilter_reason(
     if below_seniority(candidate, min_seniority):
         return "below_seniority"
     return None
+
+
+def discard_detail(
+    reason: str,
+    candidate: Candidate,
+    max_age_days: int,
+    excluded_companies: tuple[str, ...] = (),
+    excluded_keywords: tuple[str, ...] = (),
+) -> str:
+    """The concrete value behind a discard, for the user to read: the age limit, the place the
+    source declares, the job's modality, the excluded name or word found, the title's level.
+    A reason code alone ("excluded_keyword") tells a person nothing they can act on."""
+    text = f"{candidate.title}\n{candidate.raw_text}"
+    found = {
+        "too_old": lambda: str(max_age_days),
+        "office_abroad": lambda: candidate.location_text,
+        "residence_abroad": lambda: candidate.residence_text,
+        "modality": lambda: candidate.modality or "",
+        "excluded_company": lambda: _first_found(candidate.company, excluded_companies),
+        "excluded_keyword": lambda: _first_found(text, excluded_keywords),
+        "below_seniority": lambda: _title_level(candidate.title),
+    }.get(reason)
+    return found()[:DETAIL_MAX_CHARS] if found else ""
+
+
+# Enough for a list of places or technologies; a card line, not a paragraph.
+DETAIL_MAX_CHARS = 120
+
+
+def _first_found(text: str, names: tuple[str, ...]) -> str:
+    return next((name for name in names if has_word(text, (name,))), "")
+
+
+def _title_level(title: str) -> str:
+    levels = title_levels(title)
+    return max(levels, key=lambda level: RANK[level]) if levels else ""

@@ -432,6 +432,14 @@ async def test_employers_and_words_the_user_excluded_are_discarded_before_screen
 
     assert summary.discarded == {"excluded_company": 1, "excluded_keyword": 1}
     assert summary.to_screen == 1
+    details = set(
+        await session.scalars(
+            select(RunJob.prefilter_detail).where(
+                RunJob.user_id == user_id, RunJob.prefilter_reason != ""
+            )
+        )
+    )
+    assert details == {"Acme", "casino"}  # what the card names, so the user knows what to change
 
 
 async def test_jobs_whose_title_asks_only_for_a_level_below_the_floor_are_discarded(

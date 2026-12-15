@@ -34,7 +34,7 @@ What exists: the startup advisory lock (`src/db/startup.py`: migrations, checkpo
 - [x] A5 A discard with a reason offers the matching filter: company, level (both exist), technology (avoided stack), topic or word (keyword).
 - [x] A6 `sent_letter` marks the job `applied` in code (reverses the 2026-12-14 decision; CLAUDE.md in the same commit): the client model ignored the hint, and only applied jobs' letters teach the next ones.
 - [x] A7 Profile: `build_profile` returns projects and the "about me"; `top_skills` ordered by how many open jobs ask for them (the CV review's count), not alphabetically; a told skill merges into an existing skill of the same name; the user's current duplicates are merged (Python ×4, Angular ×2, C# ×2, "ASP .NET"/"ASP.NET").
-- [ ] A8 Every user-visible text says concrete values, never field names: `PREFILTER_REASON_TEXT` ("published more than 60 days ago", "asks for Java, which you said you don't want"…) and every error message (what to do next).
+- [x] A8 Every user-visible text says concrete values, never field names: `PREFILTER_REASON_TEXT` ("published more than 60 days ago", "asks for Java, which you said you don't want"…) and every error message (what to do next).
 - [ ] A9 Terminal client: the welcome line gives an example ("find me jobs"); a one-line "→ working…" is printed before long tool calls.
 
 ### B. Multi-user
