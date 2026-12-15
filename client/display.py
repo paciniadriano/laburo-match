@@ -14,6 +14,28 @@ from src.models.screening import ScreenBatchResult
 
 Printer = Callable[[str], None]
 
+# One line printed before each step, so a wait of several seconds is never silent: the model
+# deciding what to do, or a tool and the most it can take. A tool not listed shows its name.
+THINKING = "· thinking…"
+_TOOL_STATUS = {
+    "build_profile": "reading your profile (reading a CV again takes up to a minute)",
+    "update_profile": "preparing the change",
+    "search_jobs": "asking the job sources",
+    "screen_batch": "checking jobs against your profile (up to ~30 s)",
+    "list_jobs": "getting the jobs",
+    "explain_match": "comparing the job with your profile",
+    "ask_posting": "reading the posting",
+    "analyze_posting": "reading the posting and checking it against your profile",
+    "record_decision": "saving it",
+    "draft_application": "writing the application (up to ~30 s)",
+    "get_workflow_instructions": "reading the instructions",
+}
+
+
+def tool_status(name: str) -> str:
+    return f"· {_TOOL_STATUS.get(name, name)}…"
+
+
 _BADGE = {
     "eligible": "ELIGIBLE",
     "doubtful": "DOUBTFUL",

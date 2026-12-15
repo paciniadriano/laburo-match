@@ -7,6 +7,7 @@ import pytest
 from fastmcp import Client
 from mcp.types import Tool
 
+from client.display import tool_status
 from src.config.settings import Settings
 from src.server import create_mcp_server
 
@@ -135,3 +136,8 @@ async def test_tools_declare_a_typed_output(tools: dict[str, Tool]):
     for tool in tools.values():
         assert tool.outputSchema is not None, tool.name
         json.dumps(tool.outputSchema)  # serializable: what the host receives
+
+
+async def test_the_terminal_client_says_in_words_what_every_tool_is_doing(tools: dict[str, Tool]):
+    unnamed = [name for name in tools if tool_status(name) == f"· {name}…"]
+    assert unnamed == []  # a new tool needs its line in client/display.py

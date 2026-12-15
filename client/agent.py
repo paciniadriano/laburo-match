@@ -12,7 +12,7 @@ from fastmcp.client.client import CallToolResult
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from mcp.types import TextContent
 
-from client.display import for_model
+from client.display import THINKING, for_model, tool_status
 
 # One user request needs about 4 calls (search, screen, screen, answer); this is the safety net
 # against a model that keeps calling tools forever.
@@ -21,6 +21,7 @@ MAX_STEPS = 12
 STEP_LIMIT_MESSAGE = "I stopped after too many steps without finishing. Ask me to continue."
 
 ToolListener = Callable[[str, CallToolResult], None]
+StatusListener = Callable[[str], None]
 
 
 class ChatModel(Protocol):
@@ -55,15 +56,21 @@ async def run_turn(
     user_text: str,
     on_tool_result: ToolListener | None = None,
     max_steps: int = MAX_STEPS,
+    on_status: StatusListener | None = None,
 ) -> str:
-    """Answer one user message. `history` keeps the conversation across turns."""
+    """Answer one user message. `history` keeps the conversation across turns. `on_status`
+    hears what each step is about to do, before it starts."""
     history.append(HumanMessage(user_text))
     for _ in range(max_steps):
+        if on_status:
+            on_status(THINKING)
         reply = await model.ainvoke(history)
         history.append(reply)
         if not reply.tool_calls:
             return reply.text
         for call in reply.tool_calls:
+            if on_status:
+                on_status(tool_status(call["name"]))
             result = await mcp.call_tool(call["name"], call["args"], raise_on_error=False)
             if on_tool_result:
                 on_tool_result(call["name"], result)
