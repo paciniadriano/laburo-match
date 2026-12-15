@@ -16,6 +16,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from src.app.drafting.graph import DraftPaused, draft_workflow
 from src.app.drafting.inputs import DraftContext
+from src.core.progress import Progress, no_progress
 from src.models.profile import WritingStyle
 
 
@@ -30,6 +31,7 @@ async def run_version(
     context: DraftContext,
     style: WritingStyle,
     may_start: Callable[[], bool],
+    progress: Progress = no_progress,
 ) -> dict[str, Any] | None:
     """The finished draft's output, or None when the call ran out of time (resumed next call).
 
@@ -37,7 +39,7 @@ async def run_version(
     afresh instead of resuming a run that failed.
     """
     config = RunnableConfig(configurable={"thread_id": thread})
-    workflow = draft_workflow(checkpointer, context, style, may_start)
+    workflow = draft_workflow(checkpointer, context, style, may_start, progress)
     started = await checkpointer.aget_tuple(config) is not None
     try:
         output = await workflow.ainvoke(None if started else start, config, durability="sync")

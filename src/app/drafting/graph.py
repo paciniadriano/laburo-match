@@ -36,6 +36,7 @@ from src.app.drafting.checks import CheckFailure, check_draft
 from src.app.drafting.inputs import DraftContext
 from src.app.drafting.safety_net import apply_safety_net
 from src.config.constants import MAX_DRAFT_ITERATIONS
+from src.core.progress import Progress, no_progress
 from src.llm.backend import Usage
 from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE
 from src.models.drafting import DraftContent
@@ -101,13 +102,18 @@ def draft_workflow(
     context: DraftContext,
     style: WritingStyle,
     may_start: Callable[[], bool],
+    progress: Progress = no_progress,
 ) -> Pregel:
     """The workflow of one draft version. Its input is `{"previous": draft JSON or None,
-    "feedback": str}`; its output is `finished()`'s dict."""
+    "feedback": str}`; its output is `finished()`'s dict.
 
-    async def step(run: Any, model_input: str, tally: _Tally) -> DraftContent:
+    `progress` hears each model step as it starts; a resumed run says again the steps it
+    replays from the checkpoint, which only repeats a line."""
+
+    async def step(run: Any, model_input: str, tally: _Tally, saying: str) -> DraftContent:
         if not may_start():
             raise DraftPaused
+        await progress(saying)
         return tally.take(await run(model_input), DraftContent)
 
     @entrypoint(checkpointer=checkpointer)
@@ -116,20 +122,30 @@ def draft_workflow(
         if start["previous"] is not None:
             previous = DraftContent.model_validate(start["previous"])
             fix = f"source: user | the draft | {start['feedback']}"
-            draft = await step(edit_step, _edit_input(context, previous, [fix]), tally)
+            draft = await step(
+                edit_step,
+                _edit_input(context, previous, [fix]),
+                tally,
+                "Rewriting it with your changes…",
+            )
             # A link the user gives in their feedback, or gave in an earlier round (it is in the
             # draft they correct), is theirs to use.
             given = f"{start['feedback']}\n{previous.model_dump_json()}"
             return finished(draft, context, style, 1, tally, given)
 
-        draft = await step(write_step, context.text, tally)
+        draft = await step(write_step, context.text, tally, "Writing the letter…")
         written = draft
         failures = check_draft(draft, context, style)
         checked = [_failures_json(failures)]
         edits = 0
         while failures and edits < MAX_DRAFT_ITERATIONS:
             fixes = [f"source: check | {f.place} | {f.problem}" for f in failures]
-            edited = await step(edit_step, _edit_input(context, draft, fixes), tally)
+            edited = await step(
+                edit_step,
+                _edit_input(context, draft, fixes),
+                tally,
+                "Fixing what the checks found…",
+            )
             edits += 1
             edited_failures = check_draft(edited, context, style)
             checked.append(_failures_json(edited_failures))

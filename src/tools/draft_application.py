@@ -46,6 +46,7 @@ from src.core.errors import (
     JobNoLongerListedError,
 )
 from src.core.observability import name_trace_thread
+from src.core.progress import Progress, no_progress
 from src.models.drafting import DraftApplicationResult, DraftContent
 from src.prompts import next_steps
 from src.sources.base import JobSource
@@ -103,6 +104,7 @@ async def draft_application_tool(
     job_id: str,
     feedback: str = "",
     sent_letter: str = "",
+    progress: Progress = no_progress,
 ) -> DraftApplicationResult:
     now = clock.now()
     feedback = feedback.strip()[:DRAFT_FEEDBACK_MAX_CHARS]
@@ -206,6 +208,7 @@ async def draft_application_tool(
                 inputs.context,
                 inputs.style,
                 lambda: clock.now() <= last_start,
+                progress,
             )
         except Exception as error:
             async with sessions() as session:

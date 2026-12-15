@@ -39,6 +39,7 @@ from tests.factories import make_facts, make_requirement, make_restriction, queu
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.fake_source import IndexedFakeSource
 from tests.fakes.latam_llm import LATAM_BODY
+from tests.fakes.progress import HeardProgress
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 SETTINGS = Settings.from_env_file(None)
@@ -378,3 +379,30 @@ async def test_a_closed_job_without_a_letter_is_reported_as_no_longer_listed(
         await draft_application_tool(
             committed_sessions, [getonbrd], SETTINGS, saver, user_id, str(job_id)
         )
+
+
+async def test_each_model_step_is_announced_as_it_starts(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+    fake_llm.script("draft_edit", SHORTER)
+    first, second = HeardProgress(), HeardProgress()
+
+    with clock.freeze(NOW):
+        await draft_application_tool(
+            committed_sessions, [], SETTINGS, saver, user_id, str(job_id), progress=first
+        )
+        await draft_application_tool(
+            committed_sessions,
+            [],
+            SETTINGS,
+            saver,
+            user_id,
+            str(job_id),
+            "Shorter",
+            progress=second,
+        )
+
+    assert first.reports == [("Writing the letter…", None, None)]  # no count: no frozen 0 %
+    assert second.messages == ["Rewriting it with your changes…"]

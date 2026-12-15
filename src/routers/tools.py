@@ -25,6 +25,7 @@ from src.models.workflow import WorkflowInstructions
 from src.prompts.workflow import Workflow, workflow_text
 from src.routers.context import app_state, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.routers.progress import progress_for
 from src.tools.analyze_posting import analyze_posting_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
@@ -139,6 +140,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         screen_batch with the returned run_id.
         """
         state = app_state(ctx)
+        await progress_for(ctx)("Asking the job sources…")
         async with user_session(state) as (session, user_id):
             return await search_jobs_tool(session, state.sources, state.settings, user_id, max_new)
 
@@ -163,7 +165,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
-        return await screen_batch_tool(state.sessions, state.settings, user_id, run_id)
+        return await screen_batch_tool(
+            state.sessions, state.settings, user_id, run_id, progress_for(ctx)
+        )
 
     @tool(
         name="list_jobs",
@@ -253,6 +257,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     ) -> ExplainMatchResult:
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        await progress_for(ctx)("Reading the posting and checking it against your profile…")
         return await analyze_posting_tool(
             state.sessions, state.settings, user_id, text, url, company
         )
@@ -323,6 +328,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             job_id,
             feedback,
             sent_letter,
+            progress_for(ctx),
         )
 
     @tool(

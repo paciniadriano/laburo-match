@@ -27,6 +27,7 @@ from src.app.search.runs import (
 from src.config.constants import EXTRACTION_EXPECTED_SECONDS
 from src.config.settings import Settings
 from src.core import clock
+from src.core.progress import Progress, no_progress
 from src.models.screening import ScreenBatchResult
 
 
@@ -35,6 +36,7 @@ async def screen_batch_tool(
     settings: Settings,
     user_id: UUID,
     run_id: str,
+    progress: Progress = no_progress,
 ) -> ScreenBatchResult:
     now = clock.now()
 
@@ -58,7 +60,9 @@ async def screen_batch_tool(
         extraction_seconds=EXTRACTION_EXPECTED_SECONDS,
     )
     started = anyio.current_time()
-    stats = await screen_round(sessions, run.id, user_id, judging, judged_hash, limits, now)
+    stats = await screen_round(
+        sessions, run.id, user_id, judging, judged_hash, limits, now, progress
+    )
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
     # 3. Record what this call did and report the best jobs judged so far, with the common

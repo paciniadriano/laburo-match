@@ -20,6 +20,7 @@ from src.tools.screen_batch import screen_batch_tool
 from tests.factories import queue_run
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
+from tests.fakes.progress import HeardProgress
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 SETTINGS = Settings.from_env_file(None).model_copy(
@@ -349,3 +350,18 @@ async def test_a_common_gap_is_asked_by_one_search_only_and_stays_through_its_ro
     assert later.common_gaps == [] and later.eligible_total == 2  # judged, not asked again
     async with committed_sessions() as session:
         assert (await session.get_one(SearchRun, monday)).asked_gaps == ["kubernetes"]
+
+
+async def test_each_verdict_saved_reports_how_many_jobs_of_the_round_are_checked(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    heard = HeardProgress()
+
+    with use_backend(LatamLLM()), clock.freeze(NOW):
+        await screen_batch_tool(committed_sessions, SETTINGS, user_id, str(run_id), heard)
+
+    assert sorted(heard.reports) == [
+        ("Checked 1 of 2 jobs…", 1, 2),
+        ("Checked 2 of 2 jobs…", 2, 2),
+    ]
