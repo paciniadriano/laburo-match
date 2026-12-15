@@ -148,7 +148,7 @@ az containerapp show --resource-group "$RG" --name "$APP" --query "{
 
 `.github/workflows/cd.yml` runs when CI passes on a push to `main`: it builds the image, pushes it to GHCR tagged with the commit SHA, points the app at it and checks that `/health` answers 200 and that `/mcp` without a token answers 401.
 
-GitHub reaches Azure with OIDC: for each run, GitHub signs a short-lived token saying "this is `paciniadriano/laburo-match` on `main`", and Azure exchanges it for access because a federated credential says to trust exactly that. No Azure key is stored in GitHub; a pull request, another branch or a fork gets a different token, which Azure refuses.
+GitHub reaches Azure with OIDC: for each run, GitHub signs a short-lived token saying "this is `paciniadriano/laburo-match` on `main`", and Azure exchanges it for access because a federated credential says to trust exactly that. No Azure key is stored in GitHub; a pull request, another branch or a fork gets a different token, which Azure refuses. GitHub writes the owner and repository with their numeric ids (`repo:paciniadriano@46379382/laburo-match@1465651613:ref:refs/heads/main`), so a repository deleted and created again under the same name gets a different token too; the subject is read from GitHub rather than typed.
 
 The identity that deploys may change the app and its environment, nothing else (not the database, not the resource group):
 
@@ -158,9 +158,10 @@ az identity create --resource-group "$RG" --name laburo-match-deployer
 CLIENT_ID=$(az identity show --resource-group "$RG" --name laburo-match-deployer --query clientId -o tsv)
 PRINCIPAL_ID=$(az identity show --resource-group "$RG" --name laburo-match-deployer --query principalId -o tsv)
 
+SUBJECT="$(gh api repos/paciniadriano/laburo-match/actions/oidc/customization/sub --jq .sub_claim_prefix):ref:refs/heads/main"
 az identity federated-credential create --resource-group "$RG" --identity-name laburo-match-deployer \
   --name github-main --issuer https://token.actions.githubusercontent.com \
-  --subject repo:paciniadriano/laburo-match:ref:refs/heads/main --audiences api://AzureADTokenExchange
+  --subject "$SUBJECT" --audiences api://AzureADTokenExchange
 
 for scope in \
   "$(az containerapp show --resource-group "$RG" --name "$APP" --query id -o tsv)" \

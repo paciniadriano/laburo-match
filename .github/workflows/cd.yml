@@ -33,7 +33,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # No `environment:`: the OIDC token's subject must stay `ref:refs/heads/main`, the only one
+    # No `environment:`: the OIDC token's subject must stay `…:ref:refs/heads/main`, the only one
     # Azure's federated credential accepts.
     permissions:
       contents: read
