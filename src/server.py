@@ -8,6 +8,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
+from fastmcp.server.auth import AuthProvider
+from fastmcp.server.auth.providers.descope import DescopeProvider
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -35,11 +37,13 @@ def create_mcp_server(
     *,
     engine: AsyncEngine | None = None,
     sources: list[JobSource] | None = None,
+    auth: AuthProvider | None = None,
 ) -> FastMCP:
-    """`engine` and `sources` are for tests, which bring a test database and fake sources.
+    """`engine`, `sources` and `auth` are for tests, which bring a test database, fake sources
+    and a token verifier with fixed tokens.
 
     Left out, the server creates its own pool and HTTP client at startup and closes them at
-    shutdown: both live as long as the process, never per request.
+    shutdown: both live as long as the process, never per request. Production always has auth.
     """
 
     running: list[AppState] = []  # filled while the lifespan runs, so /ready can reach the pool
@@ -87,6 +91,7 @@ def create_mcp_server(
         lifespan=lifespan,
         mask_error_details=True,
         strict_input_validation=True,
+        auth=auth or login_for(settings),
     )
     register_mcp_tools(mcp)
     register_mcp_prompts(mcp)
@@ -94,6 +99,18 @@ def create_mcp_server(
     register_health_routes(mcp, database_is_reachable)
     register_ui_routes(mcp, lambda: running[0] if running else None)
     return mcp
+
+
+def login_for(settings: Settings) -> AuthProvider | None:
+    """Production serves only callers with a token Descope issued for this server: FastMCP
+    answers 401 to the rest, and tells the host where to log in, before any tool runs. The
+    settings refuse to start production without `DESCOPE_CONFIG_URL`. Locally there is no auth:
+    the server listens only on 127.0.0.1."""
+    if settings.app_env != "production":
+        return None
+    return DescopeProvider(
+        config_url=settings.descope_config_url, base_url=settings.public_base_url
+    )
 
 
 def http_options(settings: Settings) -> dict[str, Any]:

@@ -64,7 +64,9 @@ class Settings(BaseSettings):
     # --- Security ---
     upload_signing_secret: SecretStr = SecretStr("")
     public_base_url: str = "http://localhost:8000"
-    descope_project_id: str = ""
+    # The Well-Known URL of the Descope MCP Server (".../.well-known/openid-configuration").
+    # Production serves only callers with a token Descope issued for it; local mode has no auth.
+    descope_config_url: str = ""
 
     # --- Limits and tuning ---
     max_new_jobs_per_search: int = Field(default=300, gt=0)  # a safety limit, not a target
@@ -101,13 +103,18 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_needs_secrets(self) -> Self:
-        """Fail closed: production never starts with an empty secret."""
+        """Fail closed: production never starts without its secrets, without login, or over
+        plain HTTP (a bearer token sent in clear text is anyone's who reads it)."""
         if self.app_env == "production":
             missing = [
-                name
+                name.upper()
                 for name in ("openai_api_key", "upload_signing_secret")
                 if not getattr(self, name).get_secret_value()
             ]
+            if not self.descope_config_url:
+                missing.append("DESCOPE_CONFIG_URL")
+            if not self.public_base_url.startswith("https://"):
+                missing.append("PUBLIC_BASE_URL starting with https://")
             if missing:
                 raise ValueError(f"APP_ENV=production requires: {', '.join(missing)}")
         return self

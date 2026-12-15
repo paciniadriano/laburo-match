@@ -36,5 +36,31 @@ def test_invalid_number_stops_startup(monkeypatch: pytest.MonkeyPatch):
 def test_production_without_secrets_fails_closed(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("APP_ENV", "production")
 
-    with pytest.raises(ValidationError, match="upload_signing_secret"):
+    with pytest.raises(ValidationError, match="UPLOAD_SIGNING_SECRET"):
         Settings.from_env_file(None)
+
+
+def test_production_never_starts_without_login_or_over_plain_http(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setenv("UPLOAD_SIGNING_SECRET", "a-secret")
+    monkeypatch.setenv("PUBLIC_BASE_URL", "http://laburo.example.com")
+
+    with pytest.raises(ValidationError) as raised:
+        Settings.from_env_file(None)
+
+    assert "DESCOPE_CONFIG_URL" in str(raised.value)
+    assert "PUBLIC_BASE_URL starting with https://" in str(raised.value)
+
+
+def test_production_starts_with_its_secrets_login_and_https(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setenv("UPLOAD_SIGNING_SECRET", "a-secret")
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://laburo.example.com")
+    monkeypatch.setenv(
+        "DESCOPE_CONFIG_URL",
+        "https://api.descope.com/v1/apps/agentic/P1/M1/.well-known/openid-configuration",
+    )
+
+    assert Settings.from_env_file(None).app_env == "production"

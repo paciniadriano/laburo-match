@@ -26,6 +26,19 @@ class ProfileRequiredError(DomainError):
         )
 
 
+class LoginRequiredError(DomainError):
+    """A production call with no verified user: FastMCP answers 401 before any tool runs, so
+    reaching a tool without one is a fault, never a reason to serve the local user."""
+
+    error_code = "LOGIN_REQUIRED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server needs the user to sign in. Tell them to reconnect it in their "
+            "assistant's settings, which asks them to log in again."
+        )
+
+
 class RunNotFoundError(DomainError):
     error_code = "RUN_NOT_FOUND"
 

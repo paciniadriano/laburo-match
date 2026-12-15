@@ -1,6 +1,8 @@
 """Who is calling, and the signed links that carry that identity outside an MCP session.
 
-Without auth every call is the single local user. The CV upload page runs in the user's
+In production every MCP request carries a token Descope issued, already verified by FastMCP
+before any tool runs; its `sub` names the user. Locally there is no auth and every call is the
+single local user. The CV upload page runs in the user's
 browser, which has no MCP session, so `build_profile` hands out a short-lived link whose token
 says which user it belongs to. The token is signed with HMAC: only the server knows the secret,
 so nobody can mint a token for another user or extend one that expired.
@@ -13,6 +15,8 @@ import json
 from datetime import datetime, timedelta
 from uuid import UUID
 
+from fastmcp.server.dependencies import get_access_token
+
 from src.core.errors import UploadLinkExpiredError, UploadLinkInvalidError
 
 LOCAL_SUBJECT = "local"
@@ -21,13 +25,13 @@ UPLOAD_PURPOSE = "cv_upload"
 UPLOAD_LINK_TTL = timedelta(minutes=15)
 
 
-def current_subject() -> str:
-    """The caller's identity as the auth provider names it (`users.external_id`).
-
-    Local mode has no auth, so it is always "local". Production auth (phase 8) will read it
-    from the validated token here; nothing else in the code knows how a caller is identified.
-    """
-    return LOCAL_SUBJECT
+def current_subject() -> str | None:
+    """The caller's identity as the auth provider names it (`users.external_id`): the `sub` of
+    the verified token, None when the request carries no token. Nothing else in the code knows
+    how a caller is identified; whether None may mean the local user is the caller's call."""
+    token = get_access_token()
+    subject = token.claims.get("sub") if token is not None else None
+    return subject if isinstance(subject, str) and subject else None
 
 
 def user_hash(subject: str, secret: str) -> str:

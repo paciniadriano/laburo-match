@@ -116,7 +116,7 @@ FastMCP 3.x server ── routers → tools → app (logic)
 
 - **Server = workflows**: code decides the path; the LLM performs bounded steps with structured outputs.
 - **Client = agent**: the host LLM decides which tool to call, guided by prompts/instructions/skill.
-- **Modes**: local (Docker Compose, no auth, `user_id="local"`, exposed only on 127.0.0.1 — the container binds 0.0.0.0 and compose publishes `127.0.0.1:8000:8000` —, FastMCP Host/Origin guard with `host_origin_protection=True`) and remote (Azure, Descope auth fail-closed, per-user limits, `stateless_http=True` passed to `run()`/`http_app()`). Same code; behaviour selected by settings.
+- **Modes**: local (Docker Compose, no auth, `user_id="local"`, exposed only on 127.0.0.1 — the container binds 0.0.0.0 and compose publishes `127.0.0.1:8000:8000` —, FastMCP Host/Origin guard with `host_origin_protection=True`) and remote (Azure, Descope auth fail-closed, per-user limits, `stateless_http=True` passed to `run()`/`http_app()`). Same code; behaviour selected by settings. **Auth** (`APP_ENV=production`): FastMCP's `DescopeProvider` makes the server an OAuth resource server; a request to `/mcp` without a valid token gets 401 with the protected-resource metadata that sends the host to Descope (DCR: each host registers itself, the user logs in or signs up there), and a token is verified (signature, issuer, audience, expiry) before any tool runs; the token's `sub` is `users.external_id`. `/health`, `/ready` and `/upload` (its own signed link) need no token. The settings refuse to start production without `DESCOPE_CONFIG_URL` or with a `PUBLIC_BASE_URL` that is not `https`, and a tool reached in production without a verified user fails with `LOGIN_REQUIRED`, never as the local user.
 - **No server-side state in memory between requests**: runs, claims, drafts, leases and pending changes live in Postgres. Nothing depends on the MCP session id.
 - **Guards are server-side**: ownership, approval, confirmation phrases, profile completeness and limits are enforced in code; MCP annotations and prompts are hints only.
 
@@ -144,8 +144,8 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `LIVE_SOURCES` | Comma-separated names of the sources that call their real API (`getonbrd`, `google_jobs`); the others replay their recorded fixtures. A source with a key is live only when listed **and** its key is set; an unknown name stops startup | empty (everything replays; no money is spent) |
 | `SERVER_HOST`, `SERVER_PORT` | Bind address and port of the HTTP server (the container sets `0.0.0.0`) | `127.0.0.1`, 8000 |
 | `UPLOAD_SIGNING_SECRET` | HMAC for signed upload links and user hashes | — |
-| `PUBLIC_BASE_URL` | Base URL for upload links | `http://localhost:8000` |
-| `DESCOPE_*` | Auth (remote only) | empty |
+| `PUBLIC_BASE_URL` | The server's public URL: upload links, and the resource login tokens are issued for; `https://` required in production | `http://localhost:8000` |
+| `DESCOPE_CONFIG_URL` | The Descope MCP Server's Well-Known URL; required in production, which serves only callers with a token Descope issued for it (local mode has no auth) | empty |
 | `MAX_NEW_JOBS_PER_SEARCH` | Safety limit per search: a search queues every job that passes the filters, this only stops a runaway one | 300 |
 | `SCREEN_ROUND_SECONDS` | The deadline of one `screen_batch` round: the user waits ~30 s for the first results | 25 |
 | `SCREEN_MAX_JOBS_PER_CALL` | Safety limit on the jobs one round may take | 300 |

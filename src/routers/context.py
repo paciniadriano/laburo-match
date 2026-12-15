@@ -11,7 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.profile.store import ensure_user, find_user_id
 from src.config.settings import Settings
-from src.core.security import current_subject
+from src.core.errors import LoginRequiredError
+from src.core.security import LOCAL_SUBJECT, current_subject
 from src.sources.base import JobSource
 
 
@@ -29,10 +30,22 @@ def app_state(ctx: Context) -> AppState:
     return ctx.lifespan_context["app"]
 
 
+def caller_subject(state: AppState) -> str:
+    """Who is calling: the token's user, or the local user when the server has no auth.
+    Production never falls back to the local user (fail closed)."""
+    subject = current_subject()
+    if subject is not None:
+        return subject
+    if state.settings.app_env == "production":
+        raise LoginRequiredError()
+    return LOCAL_SUBJECT
+
+
 async def current_user_id(state: AppState) -> UUID:
     """The caller's user id. It comes from the auth context, never from a tool argument."""
+    subject = caller_subject(state)
     async with state.sessions() as session:
-        return await find_user_id(session, current_subject())
+        return await find_user_id(session, subject)
 
 
 @asynccontextmanager
@@ -45,7 +58,7 @@ async def user_session(
     needs an existing account and fails with PROFILE_REQUIRED without one.
     """
     async with state.sessions() as session:
-        subject = current_subject()
+        subject = caller_subject(state)
         user_id = await (
             ensure_user(session, subject) if create_user else find_user_id(session, subject)
         )
