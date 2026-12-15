@@ -29,6 +29,7 @@ _TOOL_STATUS = {
     "record_decision": "saving it",
     "draft_application": "writing the application (up to ~30 s)",
     "get_workflow_instructions": "reading the instructions",
+    "delete_my_data": "working on deleting your data",
 }
 
 

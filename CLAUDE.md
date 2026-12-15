@@ -163,7 +163,7 @@ alembic/                 # migrations
 - No PII in logs or traces (`OBS_CAPTURE_PII=false` by default); users appear as an HMAC hash.
 - Never scrape or fetch LinkedIn, Bumeran, ZonaJobs, Computrabajo or Indeed; `config/data/known_sites.py` is the single list.
 - Jobs pasted with `analyze_posting` are private to their owner.
-- Destructive tools need explicit confirmation arguments that posting text cannot produce.
+- Destructive tools need explicit confirmation arguments that posting text cannot produce: `delete_my_data` deletes only with a code its first call returned (HMAC of the user and a 10-minute window, nothing stored), which the user types; the host's approval of a destructive tool is the last barrier, since no argument stops a model that is already hijacked.
 - Eligibility is an estimate from the posting text, never legal advice; outputs say so.
 
 ---

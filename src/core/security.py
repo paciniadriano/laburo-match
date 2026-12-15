@@ -44,6 +44,36 @@ def user_hash(subject: str, secret: str) -> str:
     return digest.hexdigest()[:16]
 
 
+DELETION_WINDOW = timedelta(minutes=10)
+_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I: the user types it
+
+
+def deletion_code(user_id: UUID, secret: str, now: datetime) -> str:
+    """The code that confirms deleting `user_id`'s data, for the current 10-minute window.
+
+    No posting can carry it: it does not exist until the first call asks for it, it is the
+    user's alone, and it expires. Derived with HMAC from the server's secret, so nothing is
+    stored between the two calls."""
+    return _deletion_code(user_id, secret, int(now.timestamp() // DELETION_WINDOW.total_seconds()))
+
+
+def deletion_code_is_valid(code: str, user_id: UUID, secret: str, now: datetime) -> bool:
+    """The current window's code or the previous one's: one asked just before a window ends
+    still works for at least 10 minutes."""
+    window = int(now.timestamp() // DELETION_WINDOW.total_seconds())
+    given = code.strip().upper()
+    return any(
+        hmac.compare_digest(given, _deletion_code(user_id, secret, w)) for w in (window, window - 1)
+    )
+
+
+def _deletion_code(user_id: UUID, secret: str, window: int) -> str:
+    digest = hmac.new(
+        secret.encode(), f"delete_account:{user_id}:{window}".encode(), hashlib.sha256
+    )
+    return "".join(_CODE_ALPHABET[byte % len(_CODE_ALPHABET)] for byte in digest.digest()[:6])
+
+
 def sign_upload_token(user_id: UUID, secret: str, now: datetime) -> str:
     """A token that lets its holder upload a CV for `user_id` until `now + UPLOAD_LINK_TTL`."""
     expires = int((now + UPLOAD_LINK_TTL).timestamp())

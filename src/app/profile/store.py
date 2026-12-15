@@ -69,6 +69,10 @@ async def load_target_roles(session: AsyncSession, user_id: UUID) -> tuple[str, 
     return tuple(Preferences.model_validate(profile.preferences).target_roles or ())
 
 
+async def existing_user_id(session: AsyncSession, subject: str) -> UUID | None:
+    return await session.scalar(select(User.id).where(User.external_id == subject))
+
+
 async def find_user_id(session: AsyncSession, subject: str) -> UUID:
     """The database id of the caller. A caller with no account has no profile either."""
     user_id = await session.scalar(select(User.id).where(User.external_id == subject))

@@ -80,6 +80,7 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
                 "record_decision",
                 "draft_application",
                 "get_workflow_instructions",
+                "delete_my_data",
             }
             assert mcp.initialize_result is not None
             assert mcp.initialize_result.instructions == server_instructions()

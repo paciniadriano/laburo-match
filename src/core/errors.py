@@ -83,6 +83,16 @@ class ServicePausedError(DomainError):
         )
 
 
+class ConfirmationInvalidError(DomainError):
+    error_code = "CONFIRMATION_INVALID"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "That code is wrong or expired, and nothing was deleted. Call delete_my_data with "
+            "no code for a new one, and ask the user to type it."
+        )
+
+
 class RunNotFoundError(DomainError):
     error_code = "RUN_NOT_FOUND"
 

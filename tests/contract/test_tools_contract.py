@@ -13,6 +13,7 @@ from src.server import create_mcp_server
 
 EXPECTED_TOOLS = {
     "build_profile",
+    "delete_my_data",
     "update_profile",
     "search_jobs",
     "screen_batch",

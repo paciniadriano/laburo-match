@@ -105,12 +105,13 @@ async def test_the_workflow_tool_returns_exactly_the_prompt():
 
 async def test_no_text_names_a_tool_the_server_does_not_offer():
     """A recipe naming a later phase's tool would send the host into an error."""
-    later = {"delete_my_data"}
+    later: set[str] = set()  # none left: phase 8 brought the last one (delete_my_data)
     texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
     async with Client(_server()) as client:
         offered = {tool.name for tool in await client.list_tools()}
 
     assert later.isdisjoint(offered)  # when one arrives, move it out of `later`
+    assert "delete_my_data" in offered
     for text in texts:
         assert not [name for name in later if name in text]
     assert {"explain_match", "ask_posting", "analyze_posting"} <= offered
