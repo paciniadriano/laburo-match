@@ -67,6 +67,27 @@ async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_
     assert changed < text.index("record_decision with status 'applied'")
 
 
+async def test_every_text_tells_the_host_to_show_the_example_phrases_once():
+    """A new user learns what they can say from the system itself, without a README, whichever
+    text the host read first; the host, not the server, knows whether it already showed them."""
+    texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
+
+    for text in texts:
+        assert fragments.CAPABILITIES in text
+    assert "Once per conversation" in fragments.CAPABILITIES
+
+
+async def test_a_page_of_jobs_offers_the_next_page_not_the_whole_menu():
+    """The menu of verbs on every list_jobs page was repeated 4 times in one session."""
+    text = await _prompt_text("review_jobs")
+    step_4 = text[text.index("4. Call list_jobs") : text.index("5. Act on")]
+
+    assert "next page" in step_4
+    assert "Do not list on every page what else they can do" in step_4
+    for verb in ("explain any card", "save, discard or mark as applied"):
+        assert verb not in step_4
+
+
 async def test_both_workflows_ask_to_spell_out_numbered_answers():
     # The server never sees the host's numbered list: "1-Yes" reached it as is.
     for name in ("setup_profile", "review_jobs"):

@@ -27,8 +27,8 @@ What exists: the startup advisory lock (`src/db/startup.py`: migrations, checkpo
 - [x] Branch `phase-8-production` from `main` after PR #7; this spec.
 
 ### A. Guidance without a README
-- [ ] A1 Example phrases of what the system can do, once per conversation, in the recipe and the server instructions; also on "what can I do?" and at first contact. Five lines: "find me jobs"; "tell me about the 3: what I meet and what I'm missing" or "how much do they pay in the 2?"; "write the letter for the 4"; "don't show me jobs that ask for Java", "exclude company X" or "nothing that mentions crypto"; or paste the text of any posting.
-- [ ] A2 The recipe stops repeating the verb menu on every `list_jobs` page.
+- [x] A1 Example phrases of what the system can do, once per conversation, in the recipe and the server instructions; also on "what can I do?" and at first contact. Five lines: "find me jobs"; "tell me about the 3: what I meet and what I'm missing" or "how much do they pay in the 2?"; "write the letter for the 4"; "don't show me jobs that ask for Java", "exclude company X" or "nothing that mentions crypto"; or paste the text of any posting.
+- [x] A2 The recipe stops repeating the verb menu on every `list_jobs` page.
 - [ ] A3 One next-step line when a step ends, phrased as something the user can say: setup ends ("now you can say 'find me jobs'"); screening totals, once ("want to see what I left out and why?"); screening questions (half a line on why answering helps: better fit and letters); no new jobs ("new postings appear every day: try again in a few days"); saved ("want me to write the letter for this one?"); after a draft ("when you send it, tell me 'I sent it', or paste it if you changed it").
 - [ ] A4 Empty results name the top discard reason and the lever with concrete values and an exact phrase, never "raise" or "lower" (too old: "published more than 60 days ago, many are closed; to see them anyway say 'also show postings up to 90 days old'").
 - [ ] A5 A discard with a reason offers the matching filter: company, level (both exist), technology (avoided stack), topic or word (keyword).

@@ -13,6 +13,17 @@ PURPOSE = (
     "apply from where they live, with the evidence from their own CV."
 )
 
+# A new user learns what the system does from the system, not from a README. Once per
+# conversation is enough, and the host knows its own conversation, so the server keeps no
+# state about what was explained.
+CAPABILITIES = (
+    "Once per conversation, at first contact or when the user asks what they can do, tell them "
+    "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
+    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
+    "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
+    "mentions crypto'; or paste the text of any posting."
+)
+
 # The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
 # not be read (first phase 5 demo).
 NUMBERED_ANSWERS = (
@@ -111,10 +122,10 @@ REVIEW_STEPS = (
     "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
     "card: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
-    "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
-    "said remaining > 0), explain any card, answer a question about one, or save, discard or "
-    "mark as applied any of them, or prepare the application for one. Once per conversation, "
-    "also offer suggestions to improve their CV for jobs like these.",
+    "the disclaimer. Then one line: the next page if has_more, and checking more jobs only if "
+    "screen_batch said remaining > 0. Do not list on every page what else they can do: the "
+    "example phrases say it once (show them now if this conversation has not shown them yet). "
+    "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
