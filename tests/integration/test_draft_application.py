@@ -12,7 +12,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.decisions.store import upsert_decision
+from src.app.decisions.store import get_decision, upsert_decision
 from src.app.drafting.lease import take_lease
 from src.app.drafting.run import thread_id
 from src.app.drafting.store import ensure_draft
@@ -265,7 +265,8 @@ async def test_the_letter_the_user_sent_is_kept_as_pasted_with_no_model_call(
     pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi,\n\nI changed it.")
 
     assert pasted.status == "done" and pasted.letter == "Hi,\n\nI changed it."
-    assert "record_decision with status 'applied'" in pasted.next_step_hint  # only saved yet
+    assert "recorded as applied" in pasted.next_step_hint
+    assert await _decision_status(committed_sessions, user_id, job_id) == "applied"  # was saved
     row = await _row(committed_sessions, user_id)
     assert row.content["sent_letter"] == "Hi,\n\nI changed it."
     assert (row.version, row.status, row.lease_until) == (1, "done", None)
@@ -274,16 +275,42 @@ async def test_the_letter_the_user_sent_is_kept_as_pasted_with_no_model_call(
     assert len(fake_llm.calls_for("draft_write")) == 1
 
 
-async def test_a_letter_pasted_for_a_job_applied_to_does_not_ask_to_mark_it(
+async def _decision_status(sessions: Sessions, user_id: UUID, job_id: UUID) -> str | None:
+    async with sessions() as session:
+        decision = await get_decision(session, user_id, job_id)
+        return decision.status if decision else None
+
+
+async def test_marking_a_pasted_letters_job_applied_keeps_the_users_reason_and_report(
     committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
 ):
-    user_id, job_id = await _chosen_job(committed_sessions, "applied")
+    """Sending the letter is applying: the host need not call record_decision, and what the
+    user said about the job when they saved it stays."""
+    user_id, job_id = await _chosen_job(committed_sessions)
+    async with committed_sessions() as session:
+        await upsert_decision(
+            session,
+            user_id=user_id,
+            job_id=job_id,
+            status="saved",
+            reason="great team",
+            eligibility_wrong=True,
+            now=NOW,
+        )
+        await session.commit()
     fake_llm.script("draft_write", FIRST)
     await _draft(committed_sessions, saver, user_id, job_id)
 
-    pasted = await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
+    await _paste(committed_sessions, saver, user_id, job_id, "Hi, changed.")
 
-    assert "kept" in pasted.next_step_hint and "record_decision" not in pasted.next_step_hint
+    async with committed_sessions() as session:
+        decision = await get_decision(session, user_id, job_id)
+    assert decision is not None
+    assert (decision.status, decision.reason, decision.eligibility_wrong) == (
+        "applied",
+        "great team",
+        True,
+    )
 
 
 async def test_a_letter_is_pasted_only_after_one_was_written_and_never_with_feedback(

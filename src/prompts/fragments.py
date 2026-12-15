@@ -159,10 +159,11 @@ REVIEW_STEPS = (
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "
     "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "
-    "tell you once they applied; then record_decision with status 'applied'. If they changed "
-    "the letter by hand before sending it, ask them once, in one line, to paste it as they sent "
-    "it (their next letters learn their voice from it) and pass it to draft_application in "
-    "`sent_letter`, exactly as pasted; a 'no' needs nothing.",
+    "tell you once they sent it. If they changed the letter by hand before sending it, ask them "
+    "once, in one line, to paste it as they sent it (their next letters learn their voice from "
+    "it) and pass it to draft_application in `sent_letter`, exactly as pasted: that also "
+    "records the job as applied. If they sent it as written, or say 'no' to pasting it, "
+    "record_decision with status 'applied'.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
     "each change with its advice; the words in `told` are theirs.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
