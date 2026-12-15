@@ -3,7 +3,8 @@
 What is applied is the stored diff, which code already checked when it was previewed; the
 profile version it was read against still matching is what makes those checks still true
 (every evidence write bumps the version). Evidence is edited or added, never deleted, and each
-edited row gets a new content hash, so cached matching results notice the change.
+edited row gets a new content hash, so cached matching results notice the change. A skill the
+user told before and tells again is joined into the earlier one (`merge`).
 """
 
 from datetime import date, datetime
@@ -15,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.profile.about import ABOUT_NAME
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import rehash
+from src.app.profile.merge import absorb, same_told_skill
 from src.app.profile.store import active_evidence, next_label_number
 from src.core.errors import NoPendingChangeError, ProfileChangedError
 from src.core.text import normalize_name
@@ -88,7 +90,13 @@ async def apply_evidence_edits(session: AsyncSession, user_id: UUID, diff: Profi
         row = by_label[edit.label]
         row.education_status = edit.status
         rehash(row)
-    new_rows += [_user_evidence(user_id, item) for item in diff.evidence_added]
+    for item in diff.evidence_added:
+        # A skill told again joins what they told before: one told row per skill.
+        told = same_told_skill([*by_label.values(), *new_rows], item.name)
+        if item.kind == "skill" and told is not None:
+            absorb(told, item.statement, item.based_on, item.strength)
+        else:
+            new_rows.append(_user_evidence(user_id, item))
     if diff.about is not None:  # one "about me": the new text replaces the old one
         for row in by_label.values():
             if row.kind == "about":

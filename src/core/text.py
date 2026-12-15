@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from collections.abc import Callable, Iterable
 
 # "14 years", "5+ yrs", "20 años" (read on accent-free, lowercase text: "años" -> "anos").
 YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
@@ -98,3 +99,33 @@ def _views(token: str) -> set[str]:
 
 def _compact(token: str) -> str:
     return token.replace(".", "")
+
+
+_SPELLING = re.compile(r"[\s\-_.]+")
+
+
+def same_skill_name(a: str, b: str) -> bool:
+    """Whether two names are one skill as a person writes it: spacing, hyphens and dots aside
+    ("ASP .NET" = "ASP.NET"), and case aside only when it carries no meaning: one name in plain
+    lower or upper case ("docker" = "Docker", "postgresql" = "PostgreSQL") or only the first
+    letter differing. Capitals inside a name can name something else: ReAct, an agent pattern,
+    is not React. Accepted on the safe side: "NodeJS" and "Node.js" stay two names."""
+    first, second = _SPELLING.sub("", a), _SPELLING.sub("", b)
+    if first.casefold() != second.casefold():
+        return False
+    if first == second or first[1:] == second[1:]:
+        return True
+    return any(name.islower() or name.isupper() for name in (first, second))
+
+
+def group_same_skills[T](items: Iterable[T], name: Callable[[T], str]) -> list[list[T]]:
+    """Items grouped by `same_skill_name`, in the order first met; each group is compared
+    through its first item."""
+    groups: list[list[T]] = []
+    for item in items:
+        group = next((g for g in groups if same_skill_name(name(g[0]), name(item))), None)
+        if group is None:
+            groups.append([item])
+        else:
+            group.append(item)
+    return groups

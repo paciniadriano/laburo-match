@@ -7,12 +7,12 @@ language the CV is written in when it does not list it, vague claims, and the re
 still missing.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Sequence
 from datetime import date, timedelta
 
-from src.app.matching.split import atom_key
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
+from src.core.text import group_same_skills, same_skill_name
 from src.db.models import Evidence
 from src.models.build_profile import (
     EducationLine,
@@ -91,32 +91,41 @@ def _last_month(end: str) -> str:
     return (date.fromisoformat(end) - timedelta(days=1)).isoformat()[:7]
 
 
-def skill_lines(rows: Sequence[Evidence], demand: Mapping[str, int]) -> tuple[list[SkillLine], int]:
-    """The skills the user's open jobs ask for most, and how many skills there are. `demand`
-    counts open jobs by atom key; with none (before a search) or on a tie, the ones shown in use
-    come first, then the ones used in more jobs, studies or projects. Alphabetical order said
-    nothing about what their market rewards. A skill has no years of its own (see
-    `intervals_of`)."""
-    skills = [row for row in rows if row.kind == "skill"]
-
-    def asked(row: Evidence) -> int:
-        return demand.get(atom_key(row.name), 0)
-
-    skills.sort(
-        key=lambda row: (-asked(row), _STRENGTH_RANK[row.strength], -len(row.based_on), row.name)
-    )
+def skill_lines(
+    rows: Sequence[Evidence], open_jobs: Sequence[Collection[str]]
+) -> tuple[list[SkillLine], int]:
+    """The skills the user's open jobs ask for most, and how many skills there are.
+    `open_jobs` holds what each open job asks for, part by part; with none (before a search) or
+    on a tie, the ones shown in use come first, then the ones used in more jobs, studies or
+    projects. Alphabetical order said nothing about what their market rewards. A skill has no
+    years of its own (see `intervals_of`). A skill both read from the CV and told by the user
+    is one line, its strongest row: two rows of one name are by design (see `merge`), two lines
+    are noise."""
+    groups = group_same_skills((row for row in rows if row.kind == "skill"), lambda r: r.name)
+    skills = [min(group, key=_skill_rank) for group in groups]
+    asked = {
+        row.label: sum(
+            any(same_skill_name(row.name, atom) for atom in atoms) for atoms in open_jobs
+        )
+        for row in skills
+    }
+    skills.sort(key=lambda row: (-asked[row.label], *_skill_rank(row), row.name))
     top = [
         SkillLine.model_validate(
             {
                 "label": row.label,
                 "name": row.name,
                 "strength": row.strength,
-                "asked_by_jobs": asked(row),
+                "asked_by_jobs": asked[row.label],
             }
         )
         for row in skills[:MAX_TOP_SKILLS]
     ]
     return top, len(skills)
+
+
+def _skill_rank(row: Evidence) -> tuple[int, int]:
+    return (_STRENGTH_RANK[row.strength], -len(row.based_on))
 
 
 def project_lines(rows: Sequence[Evidence]) -> list[ProjectLine]:

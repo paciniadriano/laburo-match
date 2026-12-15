@@ -25,7 +25,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.matching.common_gaps import count_parts
-from src.app.matching.split import atom_key, stored_atom_keys
+from src.app.matching.split import atom_key, stored_atom_keys, stored_atoms
 from src.app.profile.store import active_cv_text, load_judging_profile
 from src.app.screening.listing import open_verdicts
 from src.app.screening.screening_hash import screening_hash
@@ -267,16 +267,16 @@ def _names(text: str, name: str) -> bool:
     return bool(folded) and re.search(rf"(?<!\w){re.escape(folded)}(?!\w)", fold(text)) is not None
 
 
-async def skill_demand(session: AsyncSession, user_id: UUID) -> Counter[str]:
-    """How many of the user's open jobs ask for each part, by atom key: the count the CV review
-    uses. Empty while the profile is incomplete, since no verdict is current then."""
+async def skill_demand(session: AsyncSession, user_id: UUID) -> list[set[str]]:
+    """What each of the user's open jobs asks for, part by part, as written: the jobs the CV
+    review counts. Empty while the profile is incomplete, since no verdict is current then."""
     profile = await session.get(Profile, user_id)
     if profile is None or not profile.is_complete:
-        return Counter()
+        return []
     judging = await load_judging_profile(session, user_id)
     rows = await open_verdicts(session, user_id, screening_hash(judging))
-    keys = await stored_atom_keys(session, [row.job_id for row in rows])
-    return Counter(key for row in rows for key in keys[row.job_id])
+    atoms = await stored_atoms(session, [row.job_id for row in rows])
+    return [atoms[row.job_id] for row in rows]
 
 
 async def load_cv_review(session: AsyncSession, user_id: UUID) -> list[CvReviewItem]:

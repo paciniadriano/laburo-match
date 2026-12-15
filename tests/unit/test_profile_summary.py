@@ -158,22 +158,24 @@ def test_with_no_search_yet_skills_shown_in_use_come_first_then_the_ones_used_in
         _row("E8", "skill", "Python", strength="weak"),
     ]
 
-    top, total = summary.skill_lines(rows, demand={})
+    top, total = summary.skill_lines(rows, open_jobs=[])
 
     assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
     assert total == 4
 
 
 def test_the_skills_the_open_jobs_ask_for_most_come_first_with_their_count():
-    """What the market rewards tells the user more than alphabetical order; the count is by
-    atom key, so "Type Script" is TypeScript."""
+    """What the market rewards tells the user more than alphabetical order; a job counts once
+    for a skill however it writes the name ("Type Script" is TypeScript, "python" Python)."""
     rows = [
         _row("E5", "skill", "Jira", strength="detailed", based_on=["E1"]),
         _row("E6", "skill", "Type Script", strength="mention"),
         _row("E7", "skill", "Python", strength="weak"),
     ]
 
-    top, _ = summary.skill_lines(rows, demand={"typescript": 9, "python": 3})
+    open_jobs = [{"TypeScript", "React"}] * 9 + [{"python"}] * 3
+
+    top, _ = summary.skill_lines(rows, open_jobs)
 
     assert [(line.name, line.asked_by_jobs) for line in top] == [
         ("Type Script", 9),
@@ -240,3 +242,29 @@ def test_only_what_the_cv_calls_basic_is_asked_and_never_after_the_user_answered
     ]
 
     assert [vague.name for vague in summary.vague_mentions(rows)] == ["Kafka"]
+
+
+def test_a_skill_read_from_the_cv_and_told_by_the_user_is_one_line():
+    rows = [
+        _row("E11", "skill", "Angular", strength="mention", source="cv"),
+        _row("E73", "skill", "Angular", strength="detailed", based_on=["E1"], source="user"),
+        _row("E9", "skill", "ASP .NET", strength="detailed", based_on=["E1"], source="cv"),
+        _row("E71", "skill", "ASP.NET", strength="detailed", based_on=["E1"], source="user"),
+    ]
+
+    top, total = summary.skill_lines(rows, open_jobs=[])
+
+    assert [(line.label, line.name) for line in top] == [("E9", "ASP .NET"), ("E73", "Angular")]
+    assert total == 2
+
+
+def test_react_and_the_react_agent_pattern_are_two_lines_and_two_counts():
+    rows = [
+        _row("E54", "skill", "ReAct", strength="detailed"),
+        _row("E65", "skill", "React", strength="detailed"),
+    ]
+
+    top, total = summary.skill_lines(rows, open_jobs=[{"React"}, {"React", "Redux"}])
+
+    assert {(line.name, line.asked_by_jobs) for line in top} == {("React", 2), ("ReAct", 0)}
+    assert total == 2
