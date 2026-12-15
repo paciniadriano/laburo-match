@@ -18,7 +18,7 @@ from starlette.responses import HTMLResponse, JSONResponse
 from src.config.constants import CV_MAX_BYTES
 from src.core import clock
 from src.core.errors import CvRejectedError, CvTooLargeError, DomainError
-from src.routers.context import AppState
+from src.routers.context import AppState, pay_for_upload
 from src.tools.upload_cv import read_uploaded_cv, upload_cv_tool
 
 logger = logging.getLogger(__name__)
@@ -31,6 +31,7 @@ STATUS_BY_CODE = {
     "UPLOAD_LINK_INVALID": 401,
     "UPLOAD_LINK_EXPIRED": 401,
     "CV_TOO_LARGE": 413,
+    "USAGE_LIMIT": 429,
 }
 
 StateGetter = Callable[[], AppState | None]
@@ -59,6 +60,7 @@ def register_ui_routes(mcp: FastMCP, get_state: StateGetter) -> None:
                     content,
                     clock.now(),
                 )
+                await pay_for_upload(state, session, stored)
                 await session.commit()
         except DomainError as error:
             status = STATUS_BY_CODE.get(

@@ -39,6 +39,50 @@ class LoginRequiredError(DomainError):
         )
 
 
+class UsageLimitError(DomainError):
+    error_code = "USAGE_LIMIT"
+
+    def __init__(self, what: str = "the model") -> None:
+        super().__init__(
+            f"The user has used today's allowance for {what} on this server. It is available "
+            "again at 00:00 UTC (tell them that time in their own time zone). Meanwhile they "
+            "can still list, save and discard the jobs already checked."
+        )
+
+
+class ServerFullError(DomainError):
+    error_code = "SERVER_FULL"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server is not taking new users right now: it has all the accounts it allows. "
+            "Tell the user it is a small private server, and that the person who runs it can "
+            "make room."
+        )
+
+
+class CvUploadLimitError(UsageLimitError):
+    """Shown on the upload page itself, so it speaks to the person, not to a host."""
+
+    def __init__(self, limit: int) -> None:
+        DomainError.__init__(
+            self,
+            f"You uploaded {limit} new CVs today, the most this server takes in a day. "
+            "Try again after 00:00 UTC.",
+        )
+
+
+class ServicePausedError(DomainError):
+    error_code = "SERVICE_PAUSED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server reached its spending limit for today and pauses what uses the model "
+            "until 00:00 UTC (tell the user that time in their own time zone). Meanwhile they "
+            "can still list, save and discard the jobs already checked."
+        )
+
+
 class RunNotFoundError(DomainError):
     error_code = "RUN_NOT_FOUND"
 

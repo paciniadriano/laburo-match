@@ -11,7 +11,9 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
+from src.core.errors import UsageLimitError
 from src.core.observability import observed_tool
+from src.core.spending import ensure_budget, take_daily
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
@@ -120,6 +122,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
+            if not apply:  # a preview reads the request with the model; applying one does not
+                await ensure_budget()
             return await update_profile_tool(session, user_id, change, apply, change_id)
 
     @tool(
@@ -142,6 +146,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         state = app_state(ctx)
         await progress_for(ctx)("Asking the job sources…")
         async with user_session(state) as (session, user_id):
+            await ensure_budget()
+            if not await take_daily("searches", state.settings.user_daily_searches):
+                raise UsageLimitError("searches")
             return await search_jobs_tool(session, state.sources, state.settings, user_id, max_new)
 
     @tool(
@@ -165,6 +172,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        await ensure_budget()
         return await screen_batch_tool(
             state.sessions, state.settings, user_id, run_id, progress_for(ctx)
         )
@@ -240,6 +248,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
+            await ensure_budget()
             return await ask_posting_tool(session, state.sources, user_id, job_id, question)
 
     @tool(
@@ -257,6 +266,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     ) -> ExplainMatchResult:
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        await ensure_budget()
         await progress_for(ctx)("Reading the posting and checking it against your profile…")
         return await analyze_posting_tool(
             state.sessions, state.settings, user_id, text, url, company
@@ -319,6 +329,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        if not sent_letter.strip():  # pasting the letter they sent costs nothing
+            await ensure_budget()
         return await draft_application_tool(
             state.sessions,
             state.sources,

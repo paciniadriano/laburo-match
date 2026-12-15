@@ -4,13 +4,13 @@ import re
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import exists, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.completeness import missing_required_fields
 from src.app.profile.evidence import evidence_set_hash
-from src.core.errors import ProfileRequiredError
+from src.core.errors import ProfileRequiredError, ServerFullError
 from src.db.models import CvFile, Evidence, Profile, User
 from src.models.cv_profile import CvInferredFields
 from src.models.profile import Constraints, Exclusions, Preferences, Seniority
@@ -77,12 +77,25 @@ async def find_user_id(session: AsyncSession, subject: str) -> UUID:
     return user_id
 
 
-async def ensure_user(session: AsyncSession, subject: str) -> UUID:
+async def subject_of(session: AsyncSession, user_id: UUID) -> str:
+    """The identity the auth provider gave the user (`users.external_id`)."""
+    return (await session.execute(select(User.external_id).where(User.id == user_id))).scalar_one()
+
+
+async def ensure_user(session: AsyncSession, subject: str, max_users: int | None = None) -> UUID:
     """The caller's user id, creating the account on first contact.
 
     Setting up a profile is how a new user arrives, so it must not require one. An upsert, so
-    two first calls at once still make one account.
+    two first calls at once still make one account. With `max_users` (production, where sign-up
+    is open), a new account past that many is refused; two sign-ups at the same instant may
+    pass it by one, which is accepted.
     """
+    if max_users is not None:
+        existing = await session.scalar(select(User.id).where(User.external_id == subject))
+        if existing is not None:
+            return existing
+        if (await session.scalar(select(func.count()).select_from(User)) or 0) >= max_users:
+            raise ServerFullError()
     users = insert(User).values(external_id=subject)
     upsert = users.on_conflict_do_update(
         index_elements=["external_id"], set_={"external_id": users.excluded.external_id}

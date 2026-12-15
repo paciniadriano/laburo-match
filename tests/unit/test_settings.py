@@ -16,7 +16,7 @@ def test_sample_env_loads_and_applies_defaults_for_empty_values():
     assert settings.live_sources == ""  # every source replays its fixtures
     assert settings.screen_max_jobs_per_call == 300
     assert settings.screen_round_seconds == 25
-    assert settings.daily_cost_ceiling_usd is None
+    assert (settings.user_daily_cost_usd, settings.daily_cost_ceiling_usd) == (0.50, 1.50)
 
 
 def test_secrets_are_masked_when_printed():

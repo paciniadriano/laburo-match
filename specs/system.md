@@ -156,7 +156,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `EXTRACTION_BATCH_SIZE` / `LINKING_CHUNK_SIZE` | Set by experiments | 1 / 15 |
 | `JOB_MAX_AGE_DAYS` | Freshness filter (default for new profiles) | 60 |
 | `DEFAULT_MAX_COMMUTE_KM` | Radius of an office area around where the user lives when they name no distance | 30 |
-| `DAILY_COST_CEILING_USD`, per-user limits | Cost control (remote) | see §17 |
+| `USER_DAILY_COST_USD`, `DAILY_COST_CEILING_USD`, `USER_DAILY_SEARCHES`, `USER_DAILY_CV_UPLOADS`, `MAX_USERS` | Daily limits, production only (§17) | 0.50, 1.50, 10, 3, 10 |
 
 ---
 
@@ -503,8 +503,12 @@ Prioritized checklist (P0 before any deploy):
 
 ## 17. Cost control
 
-- One usage module with a price table per model: per-user quotas (remote), global daily ceiling ("service paused" when exceeded), SerpApi quota counter (period and cap from the Account API), eval budget ($0.50 per run by default, `--budget` overrides), cost per search shown in `system://status`.
-- Defaults (remote): searches/day, drafts/day, `ask_posting`/day per user — set in constants.
+- One usage module with a price table per model: per-user daily limits and a global daily ceiling (production), SerpApi quota counter (period and cap from the Account API), eval budget ($0.50 per run by default, `--budget` overrides), cost per search shown in `system://status`.
+- **Daily limits (production only; local mode has none)**, every one a setting, renewed at 00:00 UTC, kept in `usage_counters` under the user's trace hash (never personal data, and deleting an account does not reset its day):
+  - Model spending per user, `USER_DAILY_COST_USD` ($0.50), and for the whole server, `DAILY_COST_CEILING_USD` ($1.50). Every model answer, retries included, adds its cost (microdollars) to the user's counter and the server's: the request names its payer once, when the caller is identified (the upload page, by its signed link), through a context variable `llm.run` reads. Tools that use the model (`search_jobs`, `screen_batch`, `analyze_posting`, `ask_posting`, `draft_application` except a pasted sent letter, an `update_profile` preview) check both before they start: the server's day spent → `SERVICE_PAUSED`, the user's → `USAGE_LIMIT`, both saying when they resume; listing, saving, discarding and applying a preview never stop. A call already running may pass a limit by what it spends. Measured on 2026-12-15: a normal busy day ~$0.20, a search $0.005 median and $0.075 max, a letter version ~$0.04, a new user's first search up to ~$0.30.
+  - Searches per user, `USER_DAILY_SEARCHES` (10): each may spend SerpApi credits, which dollars do not count.
+  - New CVs per user, `USER_DAILY_CV_UPLOADS` (3): each is stored (up to 5 MB); the same PDF again is free; past it nothing is stored.
+  - Accounts, `MAX_USERS` (10): sign-up is open, and a stranger's account must not spend the owner's day; `build_profile` refuses a new one past it (`SERVER_FULL`).
 - Provider-side spend limits and alerts on OpenAI, SerpApi and Azure.
 
 ---

@@ -9,10 +9,12 @@ from fastmcp import Context
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.profile.store import ensure_user, find_user_id
+from src.app.profile.cv.intake import StoredCv
+from src.app.profile.store import ensure_user, find_user_id, subject_of
 from src.config.settings import Settings
-from src.core.errors import LoginRequiredError
-from src.core.security import LOCAL_SUBJECT, current_subject
+from src.core.errors import CvUploadLimitError, LoginRequiredError
+from src.core.security import LOCAL_SUBJECT, current_subject, user_hash
+from src.core.spending import Payer, pay_as, take_daily
 from src.sources.base import JobSource
 
 
@@ -34,11 +36,35 @@ def caller_subject(state: AppState) -> str:
     """Who is calling: the token's user, or the local user when the server has no auth.
     Production never falls back to the local user (fail closed)."""
     subject = current_subject()
-    if subject is not None:
-        return subject
-    if state.settings.app_env == "production":
+    if state.settings.app_env != "production":
+        return subject or LOCAL_SUBJECT
+    if subject is None:
         raise LoginRequiredError()
-    return LOCAL_SUBJECT
+    pay_as(payer_for(state, subject))
+    return subject
+
+
+async def pay_for_upload(state: AppState, session: AsyncSession, stored: StoredCv) -> None:
+    """The upload page has no MCP token: its signed link names the user. In production the
+    reading is charged to them, and a new CV counts against their daily uploads (the same PDF
+    again does not); past the limit nothing is stored, since the caller has not committed."""
+    if state.settings.app_env != "production":
+        return
+    pay_as(payer_for(state, await subject_of(session, stored.user_id)))
+    limit = state.settings.user_daily_cv_uploads
+    if not stored.unchanged and not await take_daily("cv_uploads", limit):
+        raise CvUploadLimitError(limit)
+
+
+def payer_for(state: AppState, subject: str) -> Payer:
+    """In production every request spends for its user, within their daily limits."""
+    settings = state.settings
+    return Payer(
+        sessions=state.sessions,
+        user_key=user_hash(subject, settings.upload_signing_secret.get_secret_value()),
+        user_daily_usd=settings.user_daily_cost_usd,
+        daily_ceiling_usd=settings.daily_cost_ceiling_usd,
+    )
 
 
 async def current_user_id(state: AppState) -> UUID:
@@ -59,8 +85,12 @@ async def user_session(
     """
     async with state.sessions() as session:
         subject = caller_subject(state)
+        production = state.settings.app_env == "production"
+        max_users = state.settings.max_users if production else None
         user_id = await (
-            ensure_user(session, subject) if create_user else find_user_id(session, subject)
+            ensure_user(session, subject, max_users)
+            if create_user
+            else find_user_id(session, subject)
         )
         yield session, user_id
         await session.commit()

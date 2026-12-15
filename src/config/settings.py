@@ -87,8 +87,15 @@ class Settings(BaseSettings):
     # The radius around where someone lives when they name no distance ("I live in Quilmes").
     default_max_commute_km: int = Field(default=30, gt=0)
 
-    # --- Cost control (remote) ---
-    daily_cost_ceiling_usd: float | None = Field(default=None, gt=0)
+    # --- Cost control (production only; local mode has no limits) ---
+    # What one user may spend on the model per UTC day; a normal busy day costs ~$0.20 and a
+    # new user's first search up to ~$0.30 (measured on the dev database, 2026-12-15).
+    user_daily_cost_usd: float = Field(default=0.50, gt=0)
+    # What the whole server may spend per UTC day, so strangers can never spend it all.
+    daily_cost_ceiling_usd: float = Field(default=1.50, gt=0)
+    user_daily_searches: int = Field(default=10, gt=0)  # each may spend SerpApi credits
+    user_daily_cv_uploads: int = Field(default=3, gt=0)  # each new CV is stored (up to 5 MB)
+    max_users: int = Field(default=10, gt=0)  # accounts; sign-up is open
 
     @classmethod
     def from_env_file(cls, env_file: str | Path | None) -> Self:

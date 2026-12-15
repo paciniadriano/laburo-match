@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from src.config.settings import get_settings
+from src.core import spending  # a module, like `pricing`: it imports this package back
 from src.core import usage as pricing  # a module: `core.usage` imports this package back
 from src.core.errors import LLMOutputError, LLMOutputTruncatedError
 from src.core.observability import llm_span
@@ -67,6 +68,7 @@ async def run(task_name: str, variable_input: str) -> LLMResult:
         for attempt in (1, 2):
             response = await backend.complete(task=task, model=model, messages=messages)
             usage += response.usage
+            await spending.charge(model, response.usage)  # paid even if the answer is unusable
             if span.recording:  # priced only for the trace: the budget guard prices its own
                 span.used(model, usage, pricing.cost_usd(model, usage))
             if response.parsed is not None:
