@@ -31,7 +31,7 @@ async def _screened_jobs(sessions: Sessions, jobs: int) -> tuple[UUID, list[UUID
     """The sample user's screened run (all eligible); job ids by position ("Role 0" first)."""
     user_id, run_id = await queue_run(sessions, jobs, lambda n: LATAM_BODY)
     with use_backend(LatamLLM()), clock.freeze(NOW):
-        await screen_batch_tool(sessions, [], SETTINGS, user_id, str(run_id))
+        await screen_batch_tool(sessions, SETTINGS, user_id, str(run_id))
     async with sessions() as session:
         ids = await session.scalars(
             select(RunJob.job_id).where(RunJob.run_id == run_id).order_by(RunJob.position)

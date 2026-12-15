@@ -21,7 +21,75 @@ class ProfileRequiredError(DomainError):
 
     def __init__(self) -> None:
         super().__init__(
-            "The profile is not complete. Set up the profile before searching for jobs."
+            "The user's profile is not set up yet. Call build_profile to set it up with them, "
+            "then come back to this."
+        )
+
+
+class LoginRequiredError(DomainError):
+    """A production call with no verified user: FastMCP answers 401 before any tool runs, so
+    reaching a tool without one is a fault, never a reason to serve the local user."""
+
+    error_code = "LOGIN_REQUIRED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server needs the user to sign in. Tell them to reconnect it in their "
+            "assistant's settings, which asks them to log in again."
+        )
+
+
+class UsageLimitError(DomainError):
+    error_code = "USAGE_LIMIT"
+
+    def __init__(self, what: str = "the model") -> None:
+        super().__init__(
+            f"The user has used today's allowance for {what} on this server. It is available "
+            "again at 00:00 UTC (tell them that time in their own time zone). Meanwhile they "
+            "can still list, save and discard the jobs already checked."
+        )
+
+
+class ServerFullError(DomainError):
+    error_code = "SERVER_FULL"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server is not taking new users right now: it has all the accounts it allows. "
+            "Tell the user it is a small private server, and that the person who runs it can "
+            "make room."
+        )
+
+
+class CvUploadLimitError(UsageLimitError):
+    """Shown on the upload page itself, so it speaks to the person, not to a host."""
+
+    def __init__(self, limit: int) -> None:
+        DomainError.__init__(
+            self,
+            f"You uploaded {limit} new CVs today, the most this server takes in a day. "
+            "Try again after 00:00 UTC.",
+        )
+
+
+class ServicePausedError(DomainError):
+    error_code = "SERVICE_PAUSED"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "This server reached its spending limit for today and pauses what uses the model "
+            "until 00:00 UTC (tell the user that time in their own time zone). Meanwhile they "
+            "can still list, save and discard the jobs already checked."
+        )
+
+
+class ConfirmationInvalidError(DomainError):
+    error_code = "CONFIRMATION_INVALID"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "That code is wrong or expired, and nothing was deleted. Call delete_my_data with "
+            "no code for a new one, and ask the user to type it."
         )
 
 
@@ -114,9 +182,9 @@ class LLMOutputError(DomainError):
 
     def __init__(self, task_name: str) -> None:
         super().__init__(
-            f"The model could not produce a valid answer for task {task_name!r}. "
-            "Try again; if it keeps failing, the item is reported as not processed."
+            "The model could not give a valid answer right now. Try again in a moment."
         )
+        self.task_name = task_name  # for logs and spans; the user has no use for it
 
 
 class LLMOutputTruncatedError(LLMOutputError):
@@ -135,9 +203,10 @@ class LLMInputRefusedError(LLMOutputError):
     def __init__(self, task_name: str) -> None:
         DomainError.__init__(
             self,
-            f"The model provider refused this text for task {task_name!r}, likely because part "
-            "of it reads like instructions to a model. It is reported as not processed.",
+            "The model provider refused this text, likely because part of it reads like "
+            "instructions to a model. Paste only the posting itself, with nothing added.",
         )
+        self.task_name = task_name
 
 
 class BudgetExceededError(DomainError):
@@ -221,8 +290,8 @@ class UploadNotConfiguredError(DomainError):
 
     def __init__(self) -> None:
         super().__init__(
-            "The server cannot create upload links because UPLOAD_SIGNING_SECRET is empty. "
-            "Set it in the server's environment, restart, and try again."
+            "This server is not set up to receive CVs yet. Tell the user to let whoever runs "
+            "it know (its UPLOAD_SIGNING_SECRET setting is empty)."
         )
 
 

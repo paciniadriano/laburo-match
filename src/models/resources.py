@@ -8,6 +8,7 @@ from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    ProjectLine,
     SavedProfile,
     SkillLine,
 )
@@ -22,6 +23,8 @@ class ProfileResource(BaseModel):
     experiences: list[ExperienceLine]
     top_skills: list[SkillLine]
     skills_total: int
+    projects: list[ProjectLine]
+    about: str  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine]
     languages: list[LanguageLine]
 

@@ -68,6 +68,35 @@ class BudgetGuard:
         return cost
 
 
+def utc_day(now: datetime) -> str:
+    """The period name for daily limits: "2026-12-15". They renew at 00:00 UTC, the same moment
+    for every user and replica, which the messages state."""
+    return now.astimezone(UTC).strftime("%Y-%m-%d")
+
+
+async def add_usage(
+    sessions: async_sessionmaker[AsyncSession], names: tuple[str, ...], period: str, amount: int
+) -> None:
+    """Add `amount` to each counter, with no cap: spending is recorded after it happened, and
+    the limit is checked before the next tool starts (`used`). One transaction for all."""
+    async with sessions() as session:
+        for name in names:
+            statement = insert(UsageCounter).values(name=name, period=period, used=amount)
+            await session.execute(
+                statement.on_conflict_do_update(
+                    index_elements=["name", "period"],
+                    set_={"used": UsageCounter.used + amount},
+                )
+            )
+        await session.commit()
+
+
+async def used(sessions: async_sessionmaker[AsyncSession], name: str, period: str) -> int:
+    async with sessions() as session:
+        counter = await session.get(UsageCounter, (name, period))
+        return counter.used if counter is not None else 0
+
+
 def calendar_month(now: datetime) -> str:
     """The period name for caps that renew on the first of each month (UTC): "2026-12"."""
     return now.astimezone(UTC).strftime("%Y-%m")

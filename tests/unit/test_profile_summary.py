@@ -142,13 +142,36 @@ def test_a_complete_profile_with_confirmed_levels_has_nothing_left_to_ask():
 def test_missing_fields_are_asked_with_what_the_cv_suggests():
     questions = _questions([], missing=["country", "target_roles", "cv"])
 
-    assert questions[-2:] == [
+    assert questions[-3:-1] == [
         "Which country do you live in? The CV says: Example City, Argentina.",
         "Which roles are you looking for? The CV suggests: QA Engineer.",
     ]
 
 
-def test_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
+def test_setting_up_ends_inviting_the_about_me_and_projects_saying_what_they_buy():
+    """Only the user can tell them, so the one review stop of the setup invites them, as
+    optional, with why: letters in their voice, projects matching and letters can use."""
+    last = _questions([], missing=["country"])[-1]
+
+    assert last.startswith("Optional")
+    assert "your voice and style" in last
+    assert "project you built that your CV does not show" in last
+    assert "job matching" in last
+
+
+def test_with_an_about_me_only_projects_are_invited():
+    last = summary.review_questions([], [], [], [], _inferred(), ["country"], has_about=True)[-1]
+
+    assert last.startswith("Optional: any project")
+    assert "voice" not in last
+
+
+def test_a_complete_profile_is_never_invited_again():
+    """Asked during setup only: someone who opens their profile later is not nagged."""
+    assert not [q for q in _questions([], missing=[]) if q.startswith("Optional")]
+
+
+def test_with_no_search_yet_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
     rows = [
         _row("E1", "experience", "QA at Example", periods=[["2021-06-01", "2024-06-01"]]),
         _row("E2", "experience", "Tester at Sample", periods=[["2016-01-01", "2021-06-01"]]),
@@ -158,10 +181,30 @@ def test_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
         _row("E8", "skill", "Python", strength="weak"),
     ]
 
-    top, total = summary.skill_lines(rows, UNTIL)
+    top, total = summary.skill_lines(rows, open_jobs=[])
 
     assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
     assert total == 4
+
+
+def test_the_skills_the_open_jobs_ask_for_most_come_first_with_their_count():
+    """What the market rewards tells the user more than alphabetical order; a job counts once
+    for a skill however it writes the name ("Type Script" is TypeScript, "python" Python)."""
+    rows = [
+        _row("E5", "skill", "Jira", strength="detailed", based_on=["E1"]),
+        _row("E6", "skill", "Type Script", strength="mention"),
+        _row("E7", "skill", "Python", strength="weak"),
+    ]
+
+    open_jobs = [{"TypeScript", "React"}] * 9 + [{"python"}] * 3
+
+    top, _ = summary.skill_lines(rows, open_jobs)
+
+    assert [(line.name, line.asked_by_jobs) for line in top] == [
+        ("Type Script", 9),
+        ("Python", 3),
+        ("Jira", 0),
+    ]
 
 
 def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmation():
@@ -206,7 +249,7 @@ def test_no_studies_question_when_every_outcome_is_known():
 
 
 def test_missing_office_areas_are_asked_with_the_cv_location():
-    [question] = _questions([], missing=["office_areas"], cv_language="")
+    question, _invitation = _questions([], missing=["office_areas"], cv_language="")
 
     assert question.startswith("Where can you go to an office for hybrid or on-site work?")
     assert question.endswith("The CV says: Example City, Argentina.")
@@ -222,3 +265,32 @@ def test_only_what_the_cv_calls_basic_is_asked_and_never_after_the_user_answered
     ]
 
     assert [vague.name for vague in summary.vague_mentions(rows)] == ["Kafka"]
+
+
+def test_a_skill_read_from_the_cv_and_told_by_the_user_is_one_line():
+    rows = [
+        _row("E11", "skill", "Angular", strength="mention", source="cv"),
+        _row("E73", "skill", "Angular", strength="detailed", based_on=["E1"], source="user"),
+        _row("E9", "skill", "ASP .NET", strength="detailed", based_on=["E1"], source="cv"),
+        _row("E71", "skill", "ASP.NET", strength="detailed", based_on=["E1"], source="user"),
+    ]
+
+    top, total = summary.skill_lines(rows, open_jobs=[])
+
+    assert [(line.label, line.name) for line in top] == [("E9", "ASP .NET"), ("E73", "Angular")]
+    assert total == 2
+
+
+def test_a_job_counts_for_a_skill_however_either_writes_its_name():
+    rows = [
+        _row("E54", "skill", "ReAct agent pattern", strength="detailed"),
+        _row("E65", "skill", "ReactJS", strength="detailed"),
+    ]
+
+    top, total = summary.skill_lines(rows, open_jobs=[{"React"}, {"React.js", "Redux"}])
+
+    assert [(line.name, line.asked_by_jobs) for line in top] == [
+        ("ReactJS", 2),
+        ("ReAct agent pattern", 0),
+    ]
+    assert total == 2

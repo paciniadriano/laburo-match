@@ -51,6 +51,7 @@ from src.db.models import Evidence
 from src.models.profile import OfficeArea
 from src.models.profile_update import ProfileDiff
 from src.models.update_profile import UpdateProfileResult
+from src.prompts import next_steps
 
 PREVIEW_HINT = (
     "Show these changes to the user in plain words, with what each office area covers, the "
@@ -65,7 +66,8 @@ APPLIED_HINT = (
     "jobs, call search_jobs and screen_batch now to judge them with the new profile, then "
     "list_jobs; outside a review, say the next search uses it. If missing_required_fields is "
     "not empty, ask for those fields in one message. If cv_updates is not empty, show them as "
-    "they are: the CV should say what the profile now says."
+    "they are: the CV should say what the profile now says. If they were setting up their "
+    f"profile and missing_required_fields is empty, {next_steps.FIND_JOBS}."
 )
 NO_CHANGES_HINT = (
     "Nothing in the answer changes the profile. If parts were not understood or not applied, "

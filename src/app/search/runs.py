@@ -136,6 +136,7 @@ async def create_run(
                 position=position,
                 status="done",
                 prefilter_reason=reason,
+                prefilter_detail=selection.details.get(candidate.job_id, ""),
                 screened_at=now,
                 screening_hash=judged_hash,
             )

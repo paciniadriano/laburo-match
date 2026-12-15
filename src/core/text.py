@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from collections.abc import Callable, Iterable
 
 # "14 years", "5+ yrs", "20 años" (read on accent-free, lowercase text: "años" -> "anos").
 YEARS = re.compile(r"(\d+(?:[.,]\d+)?)\s*\+?\s*(?:years?|yrs|anos?)\b")
@@ -98,3 +99,26 @@ def _views(token: str) -> set[str]:
 
 def _compact(token: str) -> str:
     return token.replace(".", "")
+
+
+def skill_key(name: str) -> str:
+    """The form two skill names are one skill in, by the rules of the one name matcher
+    (`has_word`): case and accents aside, spacing, hyphens and dots aside ("ASP .NET" =
+    "ASP.NET", "front-end" = "frontend"), and a name is its JavaScript form ("React" =
+    "ReactJS" = "React.js", "NodeJS" = "Node.js"); "#" and "+" stay, so C, C# and C++ differ.
+    Accepted: ReAct, an agent pattern, is React; people write it with what it is ("ReAct
+    agent"), and variant spellings of one skill are far more common."""
+    compact = "".join(name_tokens(name)).replace(".", "")
+    return compact[:-2] if compact.endswith("js") and len(compact) > 2 else compact
+
+
+def same_skill_name(a: str, b: str) -> bool:
+    return skill_key(a) == skill_key(b)
+
+
+def group_same_skills[T](items: Iterable[T], name: Callable[[T], str]) -> list[list[T]]:
+    """Items grouped by `skill_key`, in the order first met."""
+    groups: dict[str, list[T]] = {}
+    for item in items:
+        groups.setdefault(skill_key(name(item)), []).append(item)
+    return list(groups.values())

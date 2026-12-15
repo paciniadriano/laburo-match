@@ -3,8 +3,8 @@
     uv run python -m scripts.record_google_jobs     (or: make record-google-jobs)
 
 It also pages one role to its end (`DEPTH_PROBES`), timing each page, to measure how many
-pages a role really has and how long each one takes: the adapter's `MAX_PAGES` and
-`DEPTH_SECONDS` come from it.
+pages a role really has and how long each one takes: `GOOGLE_JOBS_MAX_PAGES` and
+`GOOGLE_JOBS_DEPTH_SECONDS` come from it.
 
 Every search spends one of the plan's SerpApi searches, so the run goes through the same
 quota as the server: the Account API check once, then the shared counter before each search.
@@ -162,7 +162,7 @@ async def main() -> None:
     engine = make_engine(settings.database_url)
     sessions = make_session_factory(engine)
     try:
-        async with make_http_client() as client:
+        async with make_http_client(settings) as client:
             allowance, warning = await check_quota(
                 client, api_key, settings.serpapi_min_searches_left
             )

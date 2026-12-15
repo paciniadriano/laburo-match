@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 
 from scripts.scrub_fixtures import find_contact_data, scrub_json_values
+from src.config.settings import get_settings
 from src.core.http import make_http_client
 from src.sources.getonbrd import (
     ALWAYS,
@@ -83,7 +84,7 @@ async def main(named: list[str]) -> None:
         chosen = named
     else:
         chosen = [c for c in CATEGORIES if not recorded_pages(RECORDINGS / c)]
-    async with make_http_client() as client:
+    async with make_http_client(get_settings()) as client:
         for category in chosen:
             write_pages(category, await fetch_all_pages(client, category))
     print(f"Done. Wrote {RECORDINGS}")

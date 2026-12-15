@@ -67,6 +67,27 @@ async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_
     assert changed < text.index("record_decision with status 'applied'")
 
 
+async def test_every_text_tells_the_host_to_show_the_example_phrases_once():
+    """A new user learns what they can say from the system itself, without a README, whichever
+    text the host read first; the host, not the server, knows whether it already showed them."""
+    texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
+
+    for text in texts:
+        assert fragments.CAPABILITIES in text
+    assert "Once per conversation" in fragments.CAPABILITIES
+
+
+async def test_a_page_of_jobs_offers_the_next_page_not_the_whole_menu():
+    """The menu of verbs on every list_jobs page was repeated 4 times in one session."""
+    text = await _prompt_text("review_jobs")
+    step_4 = text[text.index("4. Call list_jobs") : text.index("5. Act on")]
+
+    assert "next page" in step_4
+    assert "Do not list on every page what else they can do" in step_4
+    for verb in ("explain any card", "save, discard or mark as applied"):
+        assert verb not in step_4
+
+
 async def test_both_workflows_ask_to_spell_out_numbered_answers():
     # The server never sees the host's numbered list: "1-Yes" reached it as is.
     for name in ("setup_profile", "review_jobs"):
@@ -84,12 +105,13 @@ async def test_the_workflow_tool_returns_exactly_the_prompt():
 
 async def test_no_text_names_a_tool_the_server_does_not_offer():
     """A recipe naming a later phase's tool would send the host into an error."""
-    later = {"delete_my_data"}
+    later: set[str] = set()  # none left: phase 8 brought the last one (delete_my_data)
     texts = [await _prompt_text(), await _prompt_text("review_jobs"), server_instructions()]
     async with Client(_server()) as client:
         offered = {tool.name for tool in await client.list_tools()}
 
     assert later.isdisjoint(offered)  # when one arrives, move it out of `later`
+    assert "delete_my_data" in offered
     for text in texts:
         assert not [name for name in later if name in text]
     assert {"explain_match", "ask_posting", "analyze_posting"} <= offered
@@ -107,3 +129,39 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
     for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
         assert "full text as written, never a summary" in text
         assert "ask the user to paste it" in text
+
+
+async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe():
+    """A new user learns what to do next when a step ends. The hint and the recipe carry the
+    same sentence, so the host says it whichever text it follows."""
+    from src.app.screening.report import _hint as screening_hint
+    from src.app.search.hint import search_next_step
+    from src.prompts import next_steps
+    from src.tools.draft_application import _DONE_HINT
+    from src.tools.record_decision import _HINTS
+    from src.tools.update_profile import APPLIED_HINT
+
+    hints = {
+        next_steps.FIND_JOBS: APPLIED_HINT,
+        next_steps.NO_NEW_JOBS: search_next_step(to_screen=0, over_cap=0),
+        next_steps.SEE_FILTERED: screening_hint(remaining=0, failed=0, has_questions=False),
+        next_steps.WHY_ANSWER: screening_hint(remaining=0, failed=0, has_questions=True),
+        next_steps.OFFER_LETTER: _HINTS["saved"],
+        next_steps.DISCARD_FILTERS: _HINTS["discarded"],
+        next_steps.AFTER_DRAFT: _DONE_HINT,
+    }
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for phrase, hint in hints.items():
+        assert phrase in hint
+        assert phrase in recipes
+
+
+def test_a_discard_offers_the_filter_that_matches_its_reason():
+    """Company and level existed; a technology the job requires and a word it mentions are the
+    two filters users asked for in words ('no Java jobs', 'nothing about crypto')."""
+    from src.prompts import next_steps
+
+    for case in ("the company", "level", "technology the job requires", "topic or word"):
+        assert case in next_steps.DISCARD_FILTERS
+    assert "one filter" in next_steps.DISCARD_FILTERS

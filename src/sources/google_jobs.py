@@ -211,18 +211,6 @@ def _unique(batches: list[list[SourceJob]], max_jobs: int) -> list[SourceJob]:
 # --- asking Google --------------------------------------------------------------------------
 
 SERPAPI_URL = "https://serpapi.com/search"
-# Google Jobs answers in a few seconds, sometimes far more; one tool call has about 30 s, and
-# roles are asked in parallel, so a slow search costs at most this long.
-TIMEOUT_SECONDS = 20.0
-# Each role pages on its own while its last page came full, up to this many pages (each one a
-# search). Paged to its end on 2026-12-02, Front-End in Argentina ended at page 2 (17 jobs);
-# on 2026-11-30 its page 2 had still come full. Three pages hold that pool with a page to spare,
-# and a larger one (the US, a broad role) is only a relevance-ordered slice past it anyway.
-MAX_PAGES = 3
-# Pages of one role come one after another (each needs the previous token), so no new page
-# starts after this long: a slow Google must not eat the whole tool call. Measured pages took
-# 0.7 to 1.1 s, so this only stops an unusually slow answer.
-DEPTH_SECONDS = 10.0
 
 # Where Google Jobs can be asked, by the person's country: Google's own location name and the
 # `hl` that market needs. `hl` must be the market's language: in Argentina the same query gave
@@ -464,12 +452,30 @@ class GoogleJobsSource:
     max_unseen_hours = 0  # its jobs leave by the profile's max age
 
     def __init__(
-        self, client: httpx.AsyncClient, api_key: str, reserve: Reserve, min_left: int
+        self,
+        client: httpx.AsyncClient,
+        api_key: str,
+        reserve: Reserve,
+        min_left: int,
+        *,
+        max_pages: int,
+        timeout_seconds: float,
+        depth_seconds: float,
     ) -> None:
+        """Paging and time limits come from the settings (`GOOGLE_JOBS_*`). A role pages while
+        its last page came full, up to `max_pages` (each one a paid search; three hold
+        Front-End in Argentina with a page to spare, and a larger pool is only a
+        relevance-ordered slice past it). Pages of one role come one after another, each
+        needing the previous token, so none starts after `depth_seconds`: a slow Google must
+        not eat the whole tool call. Roles are asked in parallel, so a slow answer costs at most
+        `timeout_seconds`."""
         self._client = client
         self._api_key = api_key
         self._reserve = reserve
         self._min_left = min_left
+        self._max_pages = max_pages
+        self._timeout_seconds = timeout_seconds
+        self._depth_seconds = depth_seconds
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         if query.country not in MARKETS:
@@ -521,7 +527,11 @@ class GoogleJobsSource:
             return [], f"{role!r}: {warning}", None
 
         token, page, problem = next_page_token(first), 1, None
-        while token and page < MAX_PAGES and anyio.current_time() - started < DEPTH_SECONDS:
+        while (
+            token
+            and page < self._max_pages
+            and anyio.current_time() - started < self._depth_seconds
+        ):
             page += 1
             payload, more, warning = await self._ask(
                 {**params, "next_page_token": token}, allowance
@@ -548,7 +558,7 @@ class GoogleJobsSource:
             self._client,
             SERPAPI_URL,
             {**params, "api_key": self._api_key},
-            timeout_seconds=TIMEOUT_SECONDS,  # no retry on 429: it means the quota is spent
+            timeout_seconds=self._timeout_seconds,  # no retry on 429: the quota is spent
         )
         if payload is None:
             return None, [], warning
@@ -600,6 +610,9 @@ SPEC = SourceSpec(
         context.settings.serpapi_api_key.get_secret_value(),
         context.reserve,
         context.settings.serpapi_min_searches_left,
+        max_pages=context.settings.google_jobs_max_pages,
+        timeout_seconds=context.settings.google_jobs_timeout_seconds,
+        depth_seconds=context.settings.google_jobs_depth_seconds,
     ),
     replay=lambda: GoogleJobsReplay(recorded_searches()),
     key_setting="serpapi_api_key",

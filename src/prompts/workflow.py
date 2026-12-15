@@ -15,7 +15,7 @@ Workflow = Literal["setup_profile", "review_jobs"]
 
 def server_instructions() -> str:
     lines = [
-        fragments.PURPOSE,
+        f"{fragments.PURPOSE} {fragments.CAPABILITIES}",
         fragments.PROFILE_SETUP_SUMMARY + " If a tool returns PROFILE_REQUIRED, set it up first.",
         fragments.SEARCH_SUMMARY,
         f"{fragments.REVIEW_SUMMARY} {fragments.DRAFT_SUMMARY}",
@@ -44,7 +44,7 @@ def workflow_text(workflow: Workflow) -> str:
 
 def _recipe(goal: str, steps: tuple[str, ...]) -> str:
     lines = [
-        fragments.PURPOSE,
+        f"{fragments.PURPOSE} {fragments.CAPABILITIES}",
         f"{goal} Follow these steps in order:",
         *steps,
         "Rules:",

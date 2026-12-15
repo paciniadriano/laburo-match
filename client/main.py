@@ -32,7 +32,8 @@ CLIENT_RULES = (
     "instructions say to present them. Reply with what the printout lacks: after screen_batch, "
     "the profile questions and common gaps as one numbered list when there are any; after "
     "list_jobs, only the offers (next page, explain a card, a question about one), never its "
-    "counts again; after a draft, only whether they want changes or it is ready. When the user "
+    "counts again; after a draft, only whether they want changes or it is ready, and that "
+    "when they send it they tell you 'I sent it', or paste it if they changed it. When the user "
     "asks for jobs, call search_jobs right away: review the profile only if they ask. Answer in "
     "the user's language."
 )
@@ -64,8 +65,9 @@ async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
     session = uuid4().hex  # the Opik thread of this chat's turns
     box = InputBox()
     print(
-        "laburo-match. /prompt setup_profile sets up your profile. Enter sends, Alt+Enter adds "
-        "a line break. /quit leaves."
+        'laburo-match. Tell it what you want in your own words, for example "find me jobs" '
+        "(the first time it sets up your profile from your CV). Enter sends, Alt+Enter adds a "
+        "line break. /quit leaves."
     )
     while True:
         line = await box.read()
@@ -81,7 +83,7 @@ async def chat_loop(model: ChatModel, mcp: Client, system_prompt: str) -> None:
                 line = await resolve_prompt_command(mcp, line)
                 if not line:
                     continue
-            turn = partial(run_turn, model, tools, history, line, show_tool_result)
+            turn = partial(run_turn, model, tools, history, line, show_tool_result, on_status=print)
             answer = await traced_turn(session, line, turn)
             # The wait the user felt, end to end: the number the ~30 s target is about.
             print(f"{answer}\n({time.monotonic() - started:.0f} s)")
@@ -97,6 +99,8 @@ async def main(url: str) -> None:
         )
     if setup_observability(settings, CLIENT_PROJECT):
         print(f"Tracing this chat to the Opik project {CLIENT_PROJECT}.")
+    # A server on Azure that was idle has to start first: about 25 s with no answer at all.
+    print(f"Connecting to {url}… (a server that was asleep takes up to ~30 s)")
     try:
         async with Client(url) as mcp:
             tools = to_model_tools(await mcp.list_tools())

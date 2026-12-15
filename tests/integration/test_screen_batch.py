@@ -20,6 +20,7 @@ from src.tools.screen_batch import screen_batch_tool
 from tests.factories import queue_run
 from tests.fakes.fake_llm import FakeLLM
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
+from tests.fakes.progress import HeardProgress
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
 SETTINGS = Settings.from_env_file(None).model_copy(
@@ -31,7 +32,7 @@ Sessions = async_sessionmaker[AsyncSession]
 
 async def _call(sessions: Sessions, user_id: UUID, run_id: UUID) -> ScreenBatchResult:
     with clock.freeze(NOW):
-        return await screen_batch_tool(sessions, [], SETTINGS, user_id, str(run_id))
+        return await screen_batch_tool(sessions, SETTINGS, user_id, str(run_id))
 
 
 async def _listed(sessions: Sessions, user_id: UUID, limit: int = 10) -> list[JobCard]:
@@ -86,7 +87,7 @@ async def test_a_round_shows_no_jobs_and_list_jobs_shows_them_eligible_first_ten
     settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 15})
 
     with use_backend(LatamLLM()), clock.freeze(NOW):
-        result = await screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
+        result = await screen_batch_tool(committed_sessions, settings, user_id, str(run_id))
 
     assert result.status == "done"
     assert (result.eligible_total, result.doubtful_total) == (6, 6)
@@ -117,6 +118,40 @@ async def test_discards_and_not_eligible_jobs_are_counted_by_reason(committed_se
     assert "Do not show jobs yet" in result.next_step_hint  # questions come first
 
 
+async def test_a_search_with_nothing_open_ends_saying_why_and_what_would_change_it(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        await session.execute(
+            update(RunJob)
+            .where(RunJob.run_id == run_id)
+            .values(prefilter_reason="too_old", status="done")
+        )
+        await session.commit()
+
+    result = await _call(committed_sessions, user_id, run_id)
+
+    assert result.status == "done"
+    assert "No job of this search is open to the user" in result.next_step_hint
+    assert "3 were published more than" in result.next_step_hint
+
+
+async def test_a_search_with_an_open_job_does_not_explain_its_discards(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        rows = list(await session.scalars(select(RunJob).order_by(RunJob.position)))
+        rows[0].prefilter_reason, rows[0].status = "too_old", "done"
+        rows[1].status, rows[1].eligibility = "done", "eligible"
+        await session.commit()
+
+    result = await _call(committed_sessions, user_id, run_id)
+
+    assert "No job of this search is open" not in result.next_step_hint
+
+
 async def test_two_simultaneous_calls_never_process_the_same_job(committed_sessions: Sessions):
     user_id, run_id = await queue_run(committed_sessions, 6, lambda n: LATAM_BODY)
     settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 3})
@@ -125,7 +160,7 @@ async def test_two_simultaneous_calls_never_process_the_same_job(committed_sessi
     with use_backend(model), clock.freeze(NOW):
         await asyncio.gather(
             *(
-                screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
+                screen_batch_tool(committed_sessions, settings, user_id, str(run_id))
                 for _ in range(2)
             )
         )
@@ -186,8 +221,8 @@ async def test_a_job_failing_twice_ends_failed_and_the_run_still_finishes(
     settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 10})
 
     with use_backend(LatamLLM(failing_titles=("Role 1",))), clock.freeze(NOW):
-        first = await screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
-        last = await screen_batch_tool(committed_sessions, [], settings, user_id, str(run_id))
+        first = await screen_batch_tool(committed_sessions, settings, user_id, str(run_id))
+        last = await screen_batch_tool(committed_sessions, settings, user_id, str(run_id))
 
     # A round never retries a job: the failed one waits for the next call, which settles it.
     assert (first.status, first.processed, first.failed, first.remaining) == ("partial", 2, 0, 1)
@@ -215,14 +250,14 @@ async def test_another_users_run_and_garbage_ids_are_not_found(committed_session
         await _call(committed_sessions, stranger, run_id)
     with pytest.raises(RunNotFoundError):
         with clock.freeze(NOW):
-            await screen_batch_tool(committed_sessions, [], SETTINGS, stranger, "3")  # a position
+            await screen_batch_tool(committed_sessions, SETTINGS, stranger, "3")  # a position
 
 
 async def test_an_expired_run_is_refused(committed_sessions: Sessions):
     user_id, run_id = await queue_run(committed_sessions, 1)
 
     with pytest.raises(RunExpiredError), clock.freeze(NOW + timedelta(hours=25)):
-        await screen_batch_tool(committed_sessions, [], SETTINGS, user_id, str(run_id))
+        await screen_batch_tool(committed_sessions, SETTINGS, user_id, str(run_id))
 
 
 async def _rename(sessions: Sessions, run_id: UUID, titles: dict[int, str]) -> None:
@@ -306,14 +341,27 @@ async def test_a_common_gap_is_asked_by_one_search_only_and_stays_through_its_ro
         await session.commit()
 
     with use_backend(fake), clock.freeze(NOW):
-        first = await screen_batch_tool(committed_sessions, [], one_worker, user_id, str(monday))
-        again = await screen_batch_tool(committed_sessions, [], one_worker, user_id, str(monday))
-        later = await screen_batch_tool(
-            committed_sessions, [], one_worker, user_id, str(tuesday.id)
-        )
+        first = await screen_batch_tool(committed_sessions, one_worker, user_id, str(monday))
+        again = await screen_batch_tool(committed_sessions, one_worker, user_id, str(monday))
+        later = await screen_batch_tool(committed_sessions, one_worker, user_id, str(tuesday.id))
 
     assert [gap.item for gap in first.common_gaps] == ["Kubernetes"]
     assert [gap.item for gap in again.common_gaps] == ["Kubernetes"]  # same search: same ones
     assert later.common_gaps == [] and later.eligible_total == 2  # judged, not asked again
     async with committed_sessions() as session:
         assert (await session.get_one(SearchRun, monday)).asked_gaps == ["kubernetes"]
+
+
+async def test_each_verdict_saved_reports_how_many_jobs_of_the_round_are_checked(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    heard = HeardProgress()
+
+    with use_backend(LatamLLM()), clock.freeze(NOW):
+        await screen_batch_tool(committed_sessions, SETTINGS, user_id, str(run_id), heard)
+
+    assert sorted(heard.reports) == [
+        ("Checked 1 of 2 jobs…", 1, 2),
+        ("Checked 2 of 2 jobs…", 2, 2),
+    ]

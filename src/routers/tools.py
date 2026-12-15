@@ -11,7 +11,10 @@ from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
 from src.config.data.known_sites import blocked_site_names
+from src.core.errors import UsageLimitError
 from src.core.observability import observed_tool
+from src.core.spending import ensure_budget, take_daily
+from src.models.account import DeleteMyDataResult
 from src.models.build_profile import BuildProfileResult
 from src.models.decisions import DecisionStatus, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
@@ -23,11 +26,13 @@ from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
 from src.models.workflow import WorkflowInstructions
 from src.prompts.workflow import Workflow, workflow_text
-from src.routers.context import app_state, current_user_id, user_session
+from src.routers.context import app_state, caller_subject, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
+from src.routers.progress import progress_for
 from src.tools.analyze_posting import analyze_posting_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
+from src.tools.delete_my_data import delete_my_data_tool
 from src.tools.draft_application import draft_application_tool
 from src.tools.explain_match import explain_match_tool
 from src.tools.list_jobs import list_jobs_tool
@@ -119,6 +124,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
+            if not apply:  # a preview reads the request with the model; applying one does not
+                await ensure_budget()
             return await update_profile_tool(session, user_id, change, apply, change_id)
 
     @tool(
@@ -139,7 +146,11 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         screen_batch with the returned run_id.
         """
         state = app_state(ctx)
+        await progress_for(ctx)("Asking the job sources…")
         async with user_session(state) as (session, user_id):
+            await ensure_budget()
+            if not await take_daily("searches", state.settings.user_daily_searches):
+                raise UsageLimitError("searches")
             return await search_jobs_tool(session, state.sources, state.settings, user_id, max_new)
 
     @tool(
@@ -163,8 +174,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        await ensure_budget()
         return await screen_batch_tool(
-            state.sessions, state.sources, state.settings, user_id, run_id
+            state.sessions, state.settings, user_id, run_id, progress_for(ctx)
         )
 
     @tool(
@@ -238,6 +250,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
+            await ensure_budget()
             return await ask_posting_tool(session, state.sources, user_id, job_id, question)
 
     @tool(
@@ -255,6 +268,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     ) -> ExplainMatchResult:
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        await ensure_budget()
+        await progress_for(ctx)("Reading the posting and checking it against your profile…")
         return await analyze_posting_tool(
             state.sessions, state.settings, user_id, text, url, company
         )
@@ -316,6 +331,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)
+        if not sent_letter.strip():  # pasting the letter they sent costs nothing
+            await ensure_budget()
         return await draft_application_tool(
             state.sessions,
             state.sources,
@@ -325,6 +342,35 @@ def register_mcp_tools(mcp: FastMCP) -> None:
             job_id,
             feedback,
             sent_letter,
+            progress_for(ctx),
+        )
+
+    @tool(
+        name="delete_my_data",
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,  # deletes the user's whole profile, history and letters
+            idempotentHint=True,  # with the code again, nothing is left to delete
+            openWorldHint=False,
+        ),
+    )
+    async def delete_my_data(ctx: Context, confirmation_code: str = "") -> DeleteMyDataResult:
+        """Delete everything this server stores about the user: profile, CVs, searches,
+        verdicts, saved and applied jobs, letters and the postings they pasted. Only when the
+        user asks for it.
+
+        Call it first with no code: nothing is deleted, and it returns what would be and a
+        code. Show both, and ask the user to type the code themselves if they want to go
+        ahead; then call it again with the code they typed, never with one you chose. It
+        cannot be undone.
+        """
+        state = app_state(ctx)
+        return await delete_my_data_tool(
+            state.sessions,
+            state.settings,
+            state.checkpointer,
+            caller_subject(state),
+            confirmation_code,
         )
 
     @tool(

@@ -60,12 +60,16 @@ def sign_off_as_sent(stored: dict[str, Any]) -> str:
 
 
 async def keep_sent_letter(
-    sessions: async_sessionmaker[AsyncSession], draft_id: UUID, pasted: str, now: datetime
+    sessions: async_sessionmaker[AsyncSession],
+    draft_id: UUID,
+    pasted: str,
+    now: datetime,
+    lease_seconds: float,
 ) -> dict[str, Any] | None:
     """The stored draft with the user's letter kept, or None while another call holds the draft
     or a new version is being written: that version would replace what is stored here. Under the
     draft's lease, like every other write of a draft."""
-    async with draft_lease(sessions, draft_id, now) as held:
+    async with draft_lease(sessions, draft_id, now, lease_seconds) as held:
         if not held:
             return None
         async with sessions() as session:

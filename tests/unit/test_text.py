@@ -1,6 +1,6 @@
 import pytest
 
-from src.core.text import has_word, normalize_name
+from src.core.text import has_word, normalize_name, same_skill_name
 
 
 def test_normalize_name_ignores_case_and_extra_spaces():
@@ -53,3 +53,26 @@ def test_normalize_name_ignores_case_and_extra_spaces():
 )
 def test_names_are_found_as_whole_words_keeping_their_symbols(text: str, name: str, found: bool):
     assert has_word(text, (name,)) is found
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "same"),
+    [
+        ("ASP .NET", "ASP.NET", True),  # spacing and dots aside
+        ("docker", "Docker", True),  # case aside
+        ("Postgresql", "PostgreSQL", True),
+        ("ReactJS", "Reactjs", True),
+        ("React", "React.js", True),  # a name is its JavaScript form
+        ("NodeJS", "Node.js", True),
+        ("Front-end", "frontend", True),
+        ("C#", "C++", False),  # "#" and "+" are part of the name
+        ("C", "C#", False),
+        ("Java", "JavaScript", False),
+        ("JS", "J", False),  # "js" alone is a name, not a suffix
+        ("ReAct agent", "React", False),
+        ("ReAct", "React", True),  # accepted: people write it with what it is
+    ],
+)
+def test_same_skill_name(a: str, b: str, same: bool):
+    assert same_skill_name(a, b) is same
+    assert same_skill_name(b, a) is same

@@ -50,6 +50,7 @@ async def main(args: argparse.Namespace) -> None:
         searches_per_month=args.searches_per_month,
         letters_per_month=args.letters_per_month,
         serpapi_before=args.serpapi_before,
+        google_max_pages=settings.google_jobs_max_pages,
     )
     print(build_report(db, server, client, read_eval_runs(RESULTS_DIR), since, assumptions))
 

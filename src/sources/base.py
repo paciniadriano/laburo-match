@@ -67,7 +67,7 @@ class SourceQuery:
     query and a country code), so the search never needs to know how a source is asked.
     """
 
-    max_jobs: int
+    max_jobs: int  # a bound for sources that page by relevance; Get on Board reads all
     target_roles: tuple[str, ...] = ()
     country: str = ""  # ISO 3166-1 alpha-2 of the person's residence, "" when unknown
     accepted_modalities: tuple[str, ...] = ()

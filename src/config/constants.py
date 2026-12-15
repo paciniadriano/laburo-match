@@ -33,21 +33,10 @@ MIGRATION_LOCK_KEY = 727_001
 # them), opened only when a draft runs; counted with DB_POOL_SIZE in Azure's ~50.
 CHECKPOINTER_POOL_SIZE = 2
 
-# A draft_application call starts a model step only while this many seconds of its budget are
-# left for a whole step, so it returns `in_progress` after about DRAFT_CALL_SECONDS (hosts cut
-# at 60 s). A step that started is never cut: a cut one would be paid for again by the next
-# call, forever if it always took longer than the budget. Measured on 2026-12-09 with the base
-# model over 2 drafts: write 4.5–5.8 s, review 2.1–4.1 s, edit 4.7–5.3 s; 8 leaves room for a
-# slower answer and lets a whole draft (~20 s) fit in one call.
-DRAFT_CALL_SECONDS = 25
 DRAFT_FEEDBACK_MAX_CHARS = 1000  # the user's requested changes to a draft, in their words
 # The letter the user sent, pasted back: past 500 words (~3,500 characters) with room to spare,
 # never so long that a style example fills the writer's input.
 SENT_LETTER_MAX_CHARS = 8000
-DRAFT_STEP_EXPECTED_SECONDS = 8
-# Longer than any live call (a step that started late, up to its output cap and one retry), so
-# only a dead process loses its lease, and the next call resumes after this long.
-DRAFT_LEASE_SECONDS = 120
 
 # The draft's limits. The guidelines the model reads are filled in from these, and the checks
 # enforce them, so each number lives here only.
@@ -76,31 +65,17 @@ OWN_PARAGRAPH_MIN_WORDS = 30
 # Edits after the first draft when a check fails; the safety net runs after the last one.
 MAX_DRAFT_ITERATIONS = 2
 
-# One model call must leave room inside a ~30 s tool call (hosts cut at 60 s; see CLAUDE.md).
-LLM_REQUEST_TIMEOUT_SECONDS = 45
-LLM_MAX_RETRIES = 2  # the SDK retries 429 and 5xx by itself
-
-# One shared HTTP client for every outbound call (sources, later others).
-HTTP_TIMEOUT_SECONDS = 10
-HTTP_CONNECT_TIMEOUT_SECONDS = 5
-
 # How long a search run stays usable by `screen_batch`.
 RUN_TTL_HOURS = 24
 # How long an `update_profile` preview can be applied: enough to read it, not forever.
 PROFILE_CHANGE_TTL_MINUTES = 60
-# Jobs asked from a source per search; a whole category is ~300, ranked before the cap applies.
+# Jobs asked from a source per search, ranked before the screening cap applies. Get on Board
+# ignores it: it reads whole categories (713 jobs in all on 2026-12-15), as a cut one would hide.
 SEARCH_FETCH_LIMIT = 500
 # A search asks the sources for the first this many target roles (user decision, 2026-12-02):
 # each role is its own Google Jobs search of up to 3 paid pages, and the quota is shared by
 # every user. The others are named in the search's warnings and in the profile preview.
 MAX_SEARCHED_ROLES = 5
-
-# A job that still needs extraction starts only while at least this much of the round is left.
-# Measured on 2026-12-03 (25 s rounds, real model): an extraction takes 9-11 s (p50, max 21),
-# split and linking ~2.5 s each. With 60 workers the window let 11 more jobs finish after the
-# opening wave, for 3 extractions cut at the deadline (paid and lost); with 30 it gained none.
-# A late start that is cut costs no attempt (see `round.py`), only that one call.
-EXTRACTION_EXPECTED_SECONDS = 15
 
 # A job is claimed at most this many times: the first try plus one retry (see `screen_batch`).
 MAX_SCREEN_ATTEMPTS = 2

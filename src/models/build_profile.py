@@ -28,6 +28,14 @@ class SkillLine(BaseModel):
     label: str
     name: str
     strength: Literal["detailed", "mention", "weak"]
+    # How many of the user's open jobs ask for it: what orders the list, and what tells them
+    # which skills their market rewards. 0 before any search.
+    asked_by_jobs: int = 0
+
+
+class ProjectLine(BaseModel):
+    label: str
+    name: str
 
 
 class EducationLine(BaseModel):
@@ -119,6 +127,8 @@ class BuildProfileResult(BaseModel):
     experiences: list[ExperienceLine] = []
     top_skills: list[SkillLine] = []
     skills_total: int = 0
+    projects: list[ProjectLine] = []
+    about: str = ""  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine] = []
     languages: list[LanguageLine] = []
     vague_mentions: list[VagueMention] = []

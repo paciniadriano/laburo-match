@@ -7,10 +7,22 @@ every guard is enforced in server code.
 """
 
 from src.config.data.known_sites import blocked_site_names
+from src.prompts import next_steps
 
 PURPOSE = (
     "laburo-match finds remote, hybrid and on-site jobs and estimates whether the user can "
     "apply from where they live, with the evidence from their own CV."
+)
+
+# A new user learns what the system does from the system, not from a README. Once per
+# conversation is enough, and the host knows its own conversation, so the server keeps no
+# state about what was explained.
+CAPABILITIES = (
+    "Once per conversation, at first contact or when the user asks what they can do, tell them "
+    "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
+    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
+    "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
+    "mentions crypto'; or paste the text of any posting to see how well you match."
 )
 
 # The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
@@ -38,7 +50,8 @@ PROFILE_SETUP_STEPS = (
     "correct something, go back to step 3 with everything they said, corrected: never send "
     "the correction alone. On PROFILE_CHANGED, go back to step 3. If "
     "missing_required_fields is not empty after "
-    "applying, ask for those fields in one message and repeat steps 3 and 4.",
+    "applying, ask for those fields in one message and repeat steps 3 and 4. Once it is "
+    f"complete, {next_steps.FIND_JOBS}.",
 )
 PROFILE_SETUP_SUMMARY = (
     "Setting up the profile: build_profile, then all its questions in one message, then "
@@ -95,11 +108,13 @@ REVIEW_STEPS = (
     "1. Call search_jobs. If it returns PROFILE_REQUIRED, follow the setup_profile workflow "
     "first (get_workflow_instructions with workflow='setup_profile'). Tell the user in one "
     "line what it found, with its warnings, and its source_notes in one more line (why a "
-    "source brought nothing new for some roles).",
+    "source brought nothing new for some roles). With no new jobs, "
+    f"{next_steps.NO_NEW_JOBS}.",
     "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
-    "discarded by reason).",
+    f"discarded by reason); {next_steps.SEE_FILTERED}.",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
-    "answers change them. Ask them once, numbered, and say that 'ok' skips them. STOP. Wait "
+    f"answers change them. Ask them once, numbered; {next_steps.WHY_ANSWER}, and that 'ok' "
+    "skips them. STOP. Wait "
     "for the user's answer. Then:",
     "- Answers: update_profile with all of them in `change`, in their words (for a skill they "
     "have, where they used it or learned it), each numbered answer next to what it answers: "
@@ -111,10 +126,10 @@ REVIEW_STEPS = (
     "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
     "card: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
-    "the disclaimer. Offer: the next page (has_more), check more jobs (only if screen_batch "
-    "said remaining > 0), explain any card, answer a question about one, or save, discard or "
-    "mark as applied any of them, or prepare the application for one. Once per conversation, "
-    "also offer suggestions to improve their CV for jobs like these.",
+    "the disclaimer. Then one line: the next page if has_more, and checking more jobs only if "
+    "screen_batch said remaining > 0. Do not list on every page what else they can do: the "
+    "example phrases say it once (show them now if this conversation has not shown them yet). "
+    "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
@@ -124,10 +139,9 @@ REVIEW_STEPS = (
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
     "- Save, discard or 'I applied': record_decision with that card's job_id, the status and "
-    "their reason in their words, if they gave one. If the reason for a discard is the company "
-    "itself, offer to exclude that company from future searches; if it is the job's level "
-    "(too junior for them), offer to leave out jobs whose title asks for a lower level "
-    "(update_profile: preview, then apply when they confirm).",
+    "their reason in their words, if they gave one. After a discard, "
+    f"{next_steps.DISCARD_FILTERS}. After a save, "
+    f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
     "did not say).",
@@ -136,7 +150,8 @@ REVIEW_STEPS = (
     "is not saved, record_decision with status 'saved' first: asking to apply is their "
     "choice. Then draft_application with its job_id; while it returns in_progress, tell the "
     f"user it takes a few more seconds and call it again with the same job_id. {SHOW_DRAFT}. "
-    "Ask whether they want changes or it is ready; when the result says their profile has no "
+    "Ask whether they want changes or it is ready, and "
+    f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
     "update_profile). STOP. Wait for the user's answer.",
     "- Changes to a draft: draft_application with the same job_id and their words in "
@@ -144,10 +159,11 @@ REVIEW_STEPS = (
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "
     "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "
-    "tell you once they applied; then record_decision with status 'applied'. If they changed "
-    "the letter by hand before sending it, ask them once, in one line, to paste it as they sent "
-    "it (their next letters learn their voice from it) and pass it to draft_application in "
-    "`sent_letter`, exactly as pasted; a 'no' needs nothing.",
+    "tell you once they sent it. If they changed the letter by hand before sending it, ask them "
+    "once, in one line, to paste it as they sent it (their next letters learn their voice from "
+    "it) and pass it to draft_application in `sent_letter`, exactly as pasted: that also "
+    "records the job as applied. If they sent it as written, or say 'no' to pasting it, "
+    "record_decision with status 'applied'.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
     "each change with its advice; the words in `told` are theirs.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",

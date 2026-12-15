@@ -7,16 +7,18 @@ language the CV is written in when it does not list it, vague claims, and the re
 still missing.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import date, timedelta
 
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
+from src.core.text import group_same_skills, skill_key
 from src.db.models import Evidence
 from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    ProjectLine,
     SavedConstraints,
     SavedProfile,
     SkillLine,
@@ -89,16 +91,46 @@ def _last_month(end: str) -> str:
     return (date.fromisoformat(end) - timedelta(days=1)).isoformat()[:7]
 
 
-def skill_lines(rows: Sequence[Evidence], today: date) -> tuple[list[SkillLine], int]:
-    """The strongest skills and how many there are: shown in use first, then the ones used in
-    more jobs, studies or projects. A skill has no years of its own (see `intervals_of`)."""
-    skills = [row for row in rows if row.kind == "skill"]
-    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -len(row.based_on), row.name))
+def skill_lines(
+    rows: Sequence[Evidence], open_jobs: Sequence[Collection[str]]
+) -> tuple[list[SkillLine], int]:
+    """The skills the user's open jobs ask for most, and how many skills there are.
+    `open_jobs` holds what each open job asks for, part by part; with none (before a search) or
+    on a tie, the ones shown in use come first, then the ones used in more jobs, studies or
+    projects. Alphabetical order said nothing about what their market rewards. A skill has no
+    years of its own (see `intervals_of`). A skill both read from the CV and told by the user
+    is one line, its strongest row: two rows of one name are by design (see `merge`), two lines
+    are noise."""
+    groups = group_same_skills((row for row in rows if row.kind == "skill"), lambda r: r.name)
+    skills = [min(group, key=_skill_rank) for group in groups]
+    job_keys = [{skill_key(atom) for atom in atoms} for atoms in open_jobs]
+    asked = {row.label: sum(skill_key(row.name) in keys for keys in job_keys) for row in skills}
+    skills.sort(key=lambda row: (-asked[row.label], *_skill_rank(row), row.name))
     top = [
-        SkillLine.model_validate({"label": row.label, "name": row.name, "strength": row.strength})
+        SkillLine.model_validate(
+            {
+                "label": row.label,
+                "name": row.name,
+                "strength": row.strength,
+                "asked_by_jobs": asked[row.label],
+            }
+        )
         for row in skills[:MAX_TOP_SKILLS]
     ]
     return top, len(skills)
+
+
+def _skill_rank(row: Evidence) -> tuple[int, int]:
+    return (_STRENGTH_RANK[row.strength], -len(row.based_on))
+
+
+def project_lines(rows: Sequence[Evidence]) -> list[ProjectLine]:
+    return [ProjectLine(label=row.label, name=row.name) for row in rows if row.kind == "project"]
+
+
+def about_text(rows: Sequence[Evidence]) -> str:
+    """The active "about me" (there is at most one), as the user wrote it."""
+    return next((row.quote for row in rows if row.kind == "about"), "")
 
 
 def education_lines(rows: Sequence[Evidence]) -> list[EducationLine]:
@@ -184,8 +216,11 @@ def review_questions(
     vague: list[VagueMention],
     inferred: CvInferredFields,
     missing: list[str],
+    has_about: bool = False,
 ) -> list[str]:
-    """Everything the user should answer, in the order a person would go through it."""
+    """Everything the user should answer, in the order a person would go through it. While the
+    profile is being set up, the last one invites what only the user can tell: their "about
+    me" and projects the CV leaves out."""
     # Only jobs still to confirm: once the user says they are still there, it is never re-asked.
     questions = [
         f"Are you still working as {job.name}? Its time is counted until "
@@ -226,7 +261,23 @@ def review_questions(
         )
 
     questions += [_missing_field_question(field, inferred) for field in missing if field != "cv"]
+    if missing:  # setting up: once, in the one review stop, never after the profile is complete
+        questions.append(_ABOUT_AND_PROJECTS if not has_about else _PROJECTS)
     return questions
+
+
+# Optional, and said so: what it buys is said in the question, since the user decides whether
+# writing a few lines is worth it (user decision, 2026-12-15).
+_PROJECT_ASK = (
+    "project you built that your CV does not show (a side project, open source, a course's "
+    "final work)? Your letters and the job matching can use it."
+)
+_PROJECTS = f"Optional: any {_PROJECT_ASK}"
+_ABOUT_AND_PROJECTS = (
+    "Optional, and it helps your letters: a few lines in your own words about who you are, what "
+    "you have mostly done and what interests you, so your letters take your voice and style and "
+    f"read more naturally. And any {_PROJECT_ASK}"
+)
 
 
 def _level_origin(level_source: str | None) -> str:

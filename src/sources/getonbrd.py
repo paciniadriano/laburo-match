@@ -9,7 +9,9 @@ user or a posting says can make the server call another address.
 
 import asyncio
 import json
-from collections.abc import Mapping
+import math
+import time
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -39,6 +41,15 @@ BASE_URL = "https://www.getonbrd.com/api/v0"
 PER_PAGE = 120  # the API silently caps larger values at 120
 MAX_PAGES_PER_CATEGORY = 5  # ~290 jobs today in the largest category: 3 pages
 MAX_RETRIES_ON_429 = 2  # its rate limit clears in seconds
+# Said when the time limit stops the reading: what was not read stays unconfirmed, so its jobs
+# are hidden (never shown unconfirmed) until a later call reads the rest.
+OUT_OF_TIME = "stopped before reading every category, to answer in time; try again in a moment."
+# Said when a category has more pages than the safety limit: it is not answered, so its jobs
+# stay hidden until the limit is raised; the warning keeps that from happening in silence.
+TOO_MANY_PAGES = (
+    f"{{category}} has more than {MAX_PAGES_PER_CATEGORY * PER_PAGE} jobs, more than it reads; "
+    "its jobs are hidden until that limit is raised."
+)
 RECORDINGS = FIXTURES_DIR / "getonbrd"  # one folder per category
 
 # Get on Board files each job under one category. A target role asks for every tech category
@@ -220,15 +231,30 @@ class GetOnBoardSource:
     A category is asked at most once a day, whoever searches, and only one read in full (every
     page, none failed) counts as answered. That is what lets the server tell a job the API no
     longer returns (its category was read in full without it) from one it never asked about.
+    So a due category is always read whole, whatever `max_jobs` says: one cut short would hide
+    its jobs as if they were gone. The bound is `MAX_PAGES_PER_CATEGORY` (about twice the
+    largest category), and a category past it says so.
+
+    A fetch takes at most about `fetch_seconds` (plus one page already asked): no page starts
+    after it, as no Google Jobs page starts after `GOOGLE_JOBS_DEPTH_SECONDS`. It runs while
+    the user waits for a tool, and on a server many users share, a rate limit can make it slow.
     """
 
     name = NAME
     refresh_days = 1  # its terms: what is shown is refreshed at least every 24 hours...
     max_unseen_hours = 24  # ...and a job the API stops returning is gone within 24 hours
 
-    def __init__(self, client: httpx.AsyncClient, sleep: Sleep = asyncio.sleep) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        fetch_seconds: float = math.inf,
+        sleep: Sleep = asyncio.sleep,
+        timer: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._client = client
+        self._fetch_seconds = fetch_seconds
         self._sleep = sleep
+        self._timer = timer
 
     def request_keys(self, query: SourceQuery) -> list[str]:
         return list(categories_for(query.target_roles))
@@ -239,16 +265,22 @@ class GetOnBoardSource:
         jobs: dict[str, SourceJob] = {}
         warnings: list[str] = []
         answered: dict[str, RequestAnswer] = {}
+        deadline = self._timer() + self._fetch_seconds
         for category in due:
-            if len(jobs) >= query.max_jobs:
-                break
-            found, whole = await self._fetch_category(category, query.max_jobs, jobs, warnings)
+            found, whole = await self._fetch_category(category, jobs, warnings, deadline)
             if whole:
                 answered[category] = RequestAnswer(found, {})
-        return SourceResult(list(jobs.values())[: query.max_jobs], warnings, answered)
+            elif self._timer() >= deadline:
+                warnings.append(OUT_OF_TIME)
+                break
+        return SourceResult(list(jobs.values()), warnings, answered)
 
     async def _fetch_category(
-        self, category: str, max_jobs: int, jobs: dict[str, SourceJob], warnings: list[str]
+        self,
+        category: str,
+        jobs: dict[str, SourceJob],
+        warnings: list[str],
+        deadline: float,
     ) -> tuple[tuple[str, ...], bool]:
         """The ids this category returned, and whether every one of its pages was read."""
         if category not in (ALWAYS, *CATEGORY_WORDS):  # a key from anywhere else: never asked
@@ -258,7 +290,9 @@ class GetOnBoardSource:
         skipped = 0
         whole = False
         for page in range(1, MAX_PAGES_PER_CATEGORY + 1):
-            payload = await self._get_page(category, page, warnings)
+            if self._timer() >= deadline:
+                break
+            payload = await self._get_page(category, page, warnings, deadline)
             if payload is None:
                 break
             items = payload.get("data")
@@ -276,14 +310,16 @@ class GetOnBoardSource:
             if not items or (isinstance(total_pages, int) and page >= total_pages):
                 whole = True
                 break
-            if len(jobs) >= max_jobs or not isinstance(total_pages, int):
+            if not isinstance(total_pages, int):
                 break
+        else:
+            warnings.append(TOO_MANY_PAGES.format(category=category))
         if skipped:
             warnings.append(f"{skipped} malformed job(s) skipped.")
         return tuple(found), whole
 
     async def _get_page(
-        self, category: str, page: int, warnings: list[str]
+        self, category: str, page: int, warnings: list[str], deadline: float
     ) -> dict[str, Any] | None:
         url = f"{BASE_URL}/categories/{category}/jobs"
         payload, warning = await get_json(
@@ -292,6 +328,7 @@ class GetOnBoardSource:
             page_params(page),
             retries_on_429=MAX_RETRIES_ON_429,
             sleep=self._sleep,
+            time_left=lambda: deadline - self._timer(),
         )
         if warning:
             warnings.append(warning)
@@ -352,6 +389,8 @@ class GetOnBoardReplay:
 SPEC = SourceSpec(
     name=NAME,
     label="Get on Board",  # its terms require crediting it by this name
-    live=lambda context: GetOnBoardSource(context.client),
+    live=lambda context: GetOnBoardSource(
+        context.client, fetch_seconds=context.settings.getonbrd_fetch_seconds
+    ),
     replay=GetOnBoardReplay,
 )

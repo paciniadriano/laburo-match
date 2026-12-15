@@ -27,6 +27,7 @@ from src.app.geo.snapshot import (
     write_manifest,
     write_places,
 )
+from src.config.settings import get_settings
 from src.core.http import make_http_client
 
 DOWNLOAD_DIR = Path.home() / ".cache" / "laburo-match" / "geonames"  # outside the repository
@@ -38,7 +39,7 @@ async def download(url: str, target: Path) -> None:
     """Stream the dump to disk: 420 MB never sits in memory."""
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
-    async with make_http_client() as client:
+    async with make_http_client(get_settings()) as client:
         request = client.stream("GET", url, timeout=DOWNLOAD_TIMEOUT_SECONDS)
         async with request as response:
             response.raise_for_status()

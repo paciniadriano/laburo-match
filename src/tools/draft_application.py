@@ -13,7 +13,7 @@ from uuid import UUID
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.app.decisions.store import get_decision
+from src.app.decisions.store import get_decision, upsert_decision
 from src.app.drafting.checklist import application_checklist
 from src.app.drafting.closed import closed_job_letter
 from src.app.drafting.lease import draft_lease
@@ -33,9 +33,7 @@ from src.app.profile.store import load_judging_profile
 from src.app.screening.refresh import judge_with_current_profile
 from src.app.search.plan import source_query
 from src.config.constants import (
-    DRAFT_CALL_SECONDS,
     DRAFT_FEEDBACK_MAX_CHARS,
-    DRAFT_STEP_EXPECTED_SECONDS,
 )
 from src.config.settings import Settings
 from src.core import clock
@@ -46,7 +44,9 @@ from src.core.errors import (
     JobNoLongerListedError,
 )
 from src.core.observability import name_trace_thread
+from src.core.progress import Progress, no_progress
 from src.models.drafting import DraftApplicationResult, DraftContent
+from src.prompts import next_steps
 from src.sources.base import JobSource
 
 _DONE_HINT = (
@@ -54,10 +54,12 @@ _DONE_HINT = (
     "An addition (kind 'add') is theirs to write in their CV from their own words in `told`. "
     "Text in [brackets] is theirs to fill in: the draft never states pay, work authorization or "
     "where they live. Ask whether they want changes (call again with them in `feedback`) or "
-    "whether it is ready. When they say they applied, call record_decision with status 'applied'; "
-    "if they changed the letter by hand before sending it, ask them to paste it as they sent it "
-    "and pass it in `sent_letter` exactly as pasted (never rewritten, never rebuilt from changes "
-    "they describe): their next letters learn their voice from it."
+    "whether it is ready. When they say they sent it: if they changed the letter by hand, ask "
+    "them to paste it as they sent it and pass it in `sent_letter` exactly as pasted (never "
+    "rewritten, never rebuilt from changes they describe), which also records the job as "
+    "applied: their next letters learn their voice from it; if they sent it as written, call "
+    "record_decision with status 'applied'. After asking about changes, "
+    f"{next_steps.AFTER_DRAFT}."
 )
 _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "
@@ -69,12 +71,9 @@ _IN_PROGRESS_HINT = (
     "draft_application again with the same job_id."
 )
 _SENT_HINT = (
-    "The letter as the user sent it is kept: their next letters learn their voice and length "
-    "from it. Tell them so in one line; do not show the draft again."
-)
-_SENT_NOT_APPLIED = (
-    " If they sent it, call record_decision with status 'applied': only the letters of jobs "
-    "they applied to teach the next ones."
+    "The letter as the user sent it is kept, and the job is recorded as applied: their next "
+    "letters learn their voice and length from it. Tell them so in one line; do not show the "
+    "draft again."
 )
 _SENT_LATER = (
     " The letter they sent was not kept: a new version was being written. Once it is done, "
@@ -103,6 +102,7 @@ async def draft_application_tool(
     job_id: str,
     feedback: str = "",
     sent_letter: str = "",
+    progress: Progress = no_progress,
 ) -> DraftApplicationResult:
     now = clock.now()
     feedback = feedback.strip()[:DRAFT_FEEDBACK_MAX_CHARS]
@@ -134,21 +134,36 @@ async def draft_application_tool(
     done_hint = _DONE_HINT + ("" if has_about else _NO_ABOUT_HINT)
 
     # 2. The letter as the user sent it, pasted back: kept word for word, with no model call.
+    #    Sending it is applying, so the job is recorded as applied: only applied jobs' letters
+    #    teach the next ones, and a host that skips record_decision must not lose that.
     if sent_letter.strip():
         if "content" not in draft.content:
             raise InvalidInputError(_NO_LETTER_YET)
-        stored = await keep_sent_letter(sessions, draft.id, sent_letter, now)
+        stored = await keep_sent_letter(
+            sessions, draft.id, sent_letter, now, settings.draft_lease_seconds
+        )
         if stored is None:
             return in_progress_result(job, _IN_PROGRESS_HINT + _SENT_LATER)
-        applied = decision.status == "applied"
-        return draft_result(job, stored, _SENT_HINT + ("" if applied else _SENT_NOT_APPLIED))
+        if decision.status != "applied":
+            async with sessions() as session:
+                await upsert_decision(
+                    session,
+                    user_id=user_id,
+                    job_id=job.id,
+                    status="applied",
+                    reason=decision.reason,
+                    eligibility_wrong=False,  # kept once made: the upsert ORs it
+                    now=now,
+                )
+                await session.commit()
+        return draft_result(job, stored, _SENT_HINT)
 
     # 3. A finished draft and no changes asked: the stored one, with no model call.
     if draft.status == "done" and not feedback:
         return draft_result(job, draft.content, done_hint)
 
     # 4. One call at a time per draft: a held one is being written right now.
-    async with draft_lease(sessions, draft.id, now) as held:
+    async with draft_lease(sessions, draft.id, now, settings.draft_lease_seconds) as held:
         if not held:
             return in_progress_result(job, _IN_PROGRESS_HINT)
 
@@ -183,7 +198,8 @@ async def draft_application_tool(
             await session.commit()
 
         # 7. Write, or resume, while a whole step fits in this call's time.
-        last_start = now + timedelta(seconds=DRAFT_CALL_SECONDS - DRAFT_STEP_EXPECTED_SECONDS)
+        budget = settings.draft_call_seconds - settings.draft_step_expected_seconds
+        last_start = now + timedelta(seconds=budget)
         thread = thread_id(draft.id, draft.version)
         try:
             output = await run_version(
@@ -193,6 +209,7 @@ async def draft_application_tool(
                 inputs.context,
                 inputs.style,
                 lambda: clock.now() <= last_start,
+                progress,
             )
         except Exception as error:
             async with sessions() as session:

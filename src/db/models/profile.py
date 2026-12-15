@@ -17,6 +17,9 @@ class User(Base):
     id: Mapped[UuidPk]
     # The subject claim from the auth provider; "local" when there is no auth.
     external_id: Mapped[str] = mapped_column(unique=True)
+    # The email the user logged in with, from the token's `email` claim; None for the local
+    # user or a token without it. So the owner can tell who a user is; never logged or traced.
+    email: Mapped[str | None]
     created_at: Mapped[CreatedAt]
 
 

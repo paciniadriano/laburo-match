@@ -16,7 +16,8 @@ from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.extraction import extract_job_facts
 from src.app.matching.card_text import fit_badges, fit_summary
 from src.app.matching.job_match import level_job
-from src.config.constants import AVOIDED_STACK, PREFILTER_REASON_TEXT
+from src.config.constants import AVOIDED_STACK
+from src.core.discard_text import discard_text
 from src.db.models import Evidence, Job, RunJob
 from src.models.explain import ExplainMatchResult, RequirementRow
 from src.models.job_facts import JobFacts, Requirement
@@ -104,7 +105,7 @@ async def details_of(
 def explanation(row: RunJob, job: Job, details: Details, hint: str) -> ExplainMatchResult:
     """The card's own words, then everything behind them."""
     gaps = [Gap.model_validate(gap) for gap in row.gaps]
-    filtered_text = PREFILTER_REASON_TEXT.get(row.prefilter_reason, row.prefilter_reason)
+    filtered_text = discard_text(row.prefilter_reason, row.prefilter_detail)
     return ExplainMatchResult(
         job_id=str(job.id),
         title=job.title,

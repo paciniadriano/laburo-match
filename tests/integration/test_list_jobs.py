@@ -27,7 +27,7 @@ async def _screened_run(sessions: Sessions, jobs: int) -> tuple[UUID, UUID]:
     """A screened run for the sample user: every job opens to Latin America, so all eligible."""
     user_id, run_id = await queue_run(sessions, jobs, lambda n: LATAM_BODY)
     with use_backend(LatamLLM()), clock.freeze(NOW):
-        await screen_batch_tool(sessions, [], SETTINGS, user_id, str(run_id))
+        await screen_batch_tool(sessions, SETTINGS, user_id, str(run_id))
     return user_id, run_id
 
 

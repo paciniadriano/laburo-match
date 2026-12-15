@@ -16,6 +16,7 @@ from src.app.profile.store import bump_profile_version, ensure_profile, ensure_u
 from src.core import clock
 from src.core.errors import NoPendingChangeError, ProfileChangedError
 from src.db.models import Evidence, Profile, ProfileChange
+from src.models.cv_profile import Strength
 from src.models.profile_update import (
     EducationStatusEdit,
     JobEnded,
@@ -290,3 +291,39 @@ async def test_an_about_me_is_kept_word_for_word_and_a_new_one_replaces_it(
         ("E32", first, False),
         ("E33", second, True),
     ]
+
+
+def _told(name: str, statement: str, strength: Strength = "detailed") -> UserEvidenceItem:
+    return UserEvidenceItem(
+        kind="skill", name=name, statement=statement, strength=strength, based_on=["E1"]
+    )
+
+
+async def test_a_skill_told_again_joins_what_the_user_told_before(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    """One told row per skill: told across two answers, Docker stays E32 with both statements."""
+    with clock.freeze(NOW):
+        first = await _preview(
+            session, user_id, fake_llm, make_diff(evidence_added=[_told("Docker", "A little")])
+        )
+        await apply_profile_change_tool(session, user_id, first)
+        again = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(evidence_added=[_told("docker", "I containerized every service at Nimbus")]),
+        )
+        await apply_profile_change_tool(session, user_id, again)
+
+    docker = await _row(session, user_id, "E32")
+    assert docker.active and docker.quote.splitlines() == [
+        "A little",
+        "I containerized every service at Nimbus",
+    ]
+    told = await session.scalars(
+        select(Evidence).where(
+            Evidence.user_id == user_id, Evidence.source == "user", Evidence.active
+        )
+    )
+    assert [row.label for row in told if row.name.lower() == "docker"] == ["E32"]

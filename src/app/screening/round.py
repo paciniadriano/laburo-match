@@ -31,6 +31,7 @@ from src.app.profile.store import JudgingProfile
 from src.app.screening.claims import claim_jobs, release_after_cancel
 from src.app.screening.results import record_failure
 from src.app.screening.screen import ScreenStats, screen_one
+from src.core.progress import Progress, no_progress
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +83,7 @@ async def screen_round(
     judged_hash: str,
     limits: RoundLimits,
     now: datetime,
+    progress: Progress = no_progress,
 ) -> ScreenStats:
     # Real elapsed time on purpose: this is how long the user waits, not business time.
     deadline = anyio.current_time() + limits.seconds
@@ -90,6 +92,7 @@ async def screen_round(
     room = [limits.max_jobs]  # jobs the round may still take, shared by every worker
     taken: set[UUID] = set()  # every job this round claimed, so none is taken twice
     results: list[ScreenStats] = []
+    judged = [0]  # jobs of this round with a verdict saved, for the progress line
 
     async def claim(limit: int, any_kind: bool) -> list[UUID]:
         limit = min(limit, room[0])
@@ -130,6 +133,10 @@ async def screen_round(
                     await _record_crash(sessions, run_id, job_id, error)
                     results.append(ScreenStats(errors=1))
                 finished = True
+            if finished:
+                judged[0] += 1
+                # Of the jobs taken so far: later claims raise the total, never past the round.
+                await progress(f"Checked {judged[0]} of {len(taken)} jobs…", judged[0], len(taken))
         finally:
             if not finished:
                 # `cancelled_caught` is set only when the round's own deadline cut the job; a

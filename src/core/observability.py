@@ -37,7 +37,7 @@ from pydantic import BaseModel
 
 from src.config.settings import Settings
 from src.core.logging import log_fields
-from src.core.security import current_subject, user_hash
+from src.core.security import LOCAL_SUBJECT, current_subject, user_hash
 
 logger = logging.getLogger(__name__)
 
@@ -134,7 +134,8 @@ async def _traced_call(
     an ordinary answer, not a crash."""
     failure: Exception | None = None
     result: Any = None
-    metadata = {"tool": name, "user": user_hash(current_subject(), _options.user_key)}
+    subject = current_subject() or LOCAL_SUBJECT
+    metadata = {"tool": name, "user": user_hash(subject, _options.user_key)}
     with opik.start_as_current_trace(name, input=traced_input(kwargs)) as trace:
         with log_fields(trace_id=trace.id):
             try:

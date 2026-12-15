@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolM
 from mcp.types import TextContent
 
 from client.agent import STEP_LIMIT_MESSAGE, run_turn
+from client.display import THINKING
 from tests.fakes.fake_chat_model import ScriptedChatModel, call
 
 
@@ -93,3 +94,26 @@ async def test_the_model_never_reads_the_letter_the_program_printed():
 
     read = str(history[3].content)
     assert "Hola equipo" not in read and '"job_id": "j1"' in read
+
+
+async def test_each_step_says_what_it_does_before_it_starts():
+    def policy(history: list[BaseMessage]) -> AIMessage:
+        if isinstance(history[-1], ToolMessage):
+            return AIMessage(content="Found 3.")
+        return call("screen_batch", "c1", run_id="r1")
+
+    statuses: list[str] = []
+
+    await run_turn(
+        ScriptedChatModel(policy),
+        FakeTools(_result({"processed": 3})),
+        [],
+        "check them",
+        on_status=statuses.append,
+    )
+
+    assert statuses == [
+        THINKING,
+        "· checking jobs against your profile (up to ~30 s)…",
+        THINKING,  # writing the answer is a wait too
+    ]

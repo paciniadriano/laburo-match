@@ -10,10 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.drafting.lease import draft_lease, take_lease
 from src.app.drafting.store import ensure_draft
-from src.config.constants import DRAFT_LEASE_SECONDS
 from src.db.models import Draft, RunJob
 from tests.factories import queue_run
 
+LEASE = 115  # what the settings derive from the default budget and timeout
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 Sessions = async_sessionmaker[AsyncSession]
 
@@ -33,11 +33,11 @@ async def test_while_one_call_works_on_a_draft_another_is_turned_away(
 ):
     draft_id = await _draft(committed_sessions)
 
-    async with draft_lease(committed_sessions, draft_id, NOW) as first:
-        async with draft_lease(committed_sessions, draft_id, NOW) as second:
+    async with draft_lease(committed_sessions, draft_id, NOW, LEASE) as first:
+        async with draft_lease(committed_sessions, draft_id, NOW, LEASE) as second:
             assert (first, second) == (True, False)
 
-    async with draft_lease(committed_sessions, draft_id, NOW) as after:
+    async with draft_lease(committed_sessions, draft_id, NOW, LEASE) as after:
         assert after  # freed when the first call ended
 
 
@@ -47,12 +47,12 @@ async def test_a_call_cut_through_an_anyio_scope_frees_the_draft(committed_sessi
     draft_id = await _draft(committed_sessions)
 
     with anyio.move_on_after(0.2) as cut:
-        async with draft_lease(committed_sessions, draft_id, NOW) as held:
+        async with draft_lease(committed_sessions, draft_id, NOW, LEASE) as held:
             assert held
             await anyio.sleep(10)  # the workflow, cut by the deadline
     assert cut.cancelled_caught
 
-    async with draft_lease(committed_sessions, draft_id, NOW) as next_call:
+    async with draft_lease(committed_sessions, draft_id, NOW, LEASE) as next_call:
         assert next_call
 
 
@@ -61,14 +61,14 @@ async def test_the_lease_of_a_call_that_died_expires_and_the_next_call_takes_it(
 ):
     draft_id = await _draft(committed_sessions)
     async with committed_sessions() as session:  # taken and never freed: the process died
-        assert await take_lease(session, draft_id, NOW)
+        assert await take_lease(session, draft_id, NOW, LEASE)
         await session.commit()
 
-    soon = NOW + timedelta(seconds=DRAFT_LEASE_SECONDS - 1)
-    later = NOW + timedelta(seconds=DRAFT_LEASE_SECONDS + 1)
-    async with draft_lease(committed_sessions, draft_id, soon) as before_expiry:
+    soon = NOW + timedelta(seconds=LEASE - 1)
+    later = NOW + timedelta(seconds=LEASE + 1)
+    async with draft_lease(committed_sessions, draft_id, soon, LEASE) as before_expiry:
         assert not before_expiry  # it could still be a live call
-    async with draft_lease(committed_sessions, draft_id, later) as after_expiry:
+    async with draft_lease(committed_sessions, draft_id, later, LEASE) as after_expiry:
         assert after_expiry
 
 

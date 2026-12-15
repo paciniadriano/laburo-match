@@ -13,18 +13,22 @@ from src.config.constants import AVOIDED_STACK
 from src.db.models import RunJob
 from src.models.matching import Gap
 from src.models.screening import ScreenBatchResult
+from src.prompts import next_steps
 
 
 def _hint(remaining: int, failed: int, has_questions: bool) -> str:
     """What the host does next. With questions, no jobs yet: the answers change the cards, so
     showing them first would only show cards about to change."""
-    totals = "Tell the user the totals: eligible, doubtful and discarded by reason."
+    totals = (
+        "Tell the user the totals: eligible, doubtful and discarded by reason; "
+        f"{next_steps.SEE_FILTERED}."
+    )
     if has_questions:
         then = (
-            " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered, "
-            "and say that 'ok' skips them. If the user answers: update_profile; once they "
-            "confirm, search_jobs and screen_batch again, then list_jobs. If they skip them or "
-            "ask to see the jobs: list_jobs."
+            " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered; "
+            f"{next_steps.WHY_ANSWER}, and that 'ok' skips them. If the user answers: "
+            "update_profile; once they confirm, search_jobs and screen_batch again, then "
+            "list_jobs. If they skip them or ask to see the jobs: list_jobs."
         )
     else:
         then = " Then call list_jobs to show the jobs."
@@ -53,7 +57,6 @@ async def build_screen_result(
     run_id: UUID,
     user_id: UUID,
     current_hash: str,
-    source_warnings: tuple[str, ...] | list[str] = (),
     asked_before: set[str] | None = None,
 ) -> ScreenBatchResult:
     """The totals are this search's; the common gaps count over all the user's open jobs
@@ -87,10 +90,6 @@ async def build_screen_result(
     )
     profile_questions = await _profile_questions(session, run_id)
     hint = _hint(remaining, failed, bool(gaps or profile_questions))
-    if source_warnings:  # the jobs it could not confirm will not be shown
-        hint += (
-            f" Some jobs could not be confirmed with their source: {'; '.join(source_warnings)}."
-        )
     return ScreenBatchResult(
         status="partial" if remaining else "done",
         processed=processed,

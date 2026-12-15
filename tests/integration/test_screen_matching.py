@@ -191,7 +191,7 @@ async def test_a_job_that_requires_an_avoided_technology_is_judged_and_left_out(
         result = await build_screen_result(session, run_id, user_id, "judged")
     (row,) = await _rows(committed_sessions, run_id)
 
-    assert row.prefilter_reason == "avoided_stack"
+    assert (row.prefilter_reason, row.prefilter_detail) == ("avoided_stack", "Java")
     assert (row.eligibility, row.fit_band) == ("eligible", "low")  # judged all the same
     assert result.processed == 1 and result.eligible_total == 0
     assert result.discarded == {"avoided_stack": 1}
