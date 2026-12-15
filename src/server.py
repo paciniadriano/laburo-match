@@ -132,15 +132,20 @@ def http_options(settings: Settings) -> dict[str, Any]:
 
     The Host/Origin guard is always on: a browser page must not reach a server bound to
     loopback through DNS rebinding. Allowed hosts are the local ones plus the public host of
-    `PUBLIC_BASE_URL`. Production is stateless: no session lives in memory, so any replica can
-    answer any request.
+    `PUBLIC_BASE_URL`, and its origin is trusted by name: a proxy that ends TLS (Azure's
+    ingress) hands the app an http request for the browser's https page, so the guard's
+    same-origin check, which reads the request's scheme, would refuse the upload page.
+    Production is stateless: no session lives in memory, so any replica can answer any request.
     """
     allowed = {f"localhost:{settings.server_port}", f"127.0.0.1:{settings.server_port}"}
+    origins: list[str] = []
     public = urlsplit(settings.public_base_url)
     if public.netloc:
         allowed.add(public.netloc)
+        origins.append(f"{public.scheme}://{public.netloc}")
     return {
         "host_origin_protection": True,
         "allowed_hosts": sorted(allowed),
+        "allowed_origins": origins,
         "stateless_http": settings.app_env == "production",
     }
