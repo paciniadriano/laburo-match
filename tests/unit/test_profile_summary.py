@@ -148,7 +148,7 @@ def test_missing_fields_are_asked_with_what_the_cv_suggests():
     ]
 
 
-def test_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
+def test_with_no_search_yet_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
     rows = [
         _row("E1", "experience", "QA at Example", periods=[["2021-06-01", "2024-06-01"]]),
         _row("E2", "experience", "Tester at Sample", periods=[["2016-01-01", "2021-06-01"]]),
@@ -158,10 +158,28 @@ def test_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
         _row("E8", "skill", "Python", strength="weak"),
     ]
 
-    top, total = summary.skill_lines(rows, UNTIL)
+    top, total = summary.skill_lines(rows, demand={})
 
     assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
     assert total == 4
+
+
+def test_the_skills_the_open_jobs_ask_for_most_come_first_with_their_count():
+    """What the market rewards tells the user more than alphabetical order; the count is by
+    atom key, so "Type Script" is TypeScript."""
+    rows = [
+        _row("E5", "skill", "Jira", strength="detailed", based_on=["E1"]),
+        _row("E6", "skill", "Type Script", strength="mention"),
+        _row("E7", "skill", "Python", strength="weak"),
+    ]
+
+    top, _ = summary.skill_lines(rows, demand={"typescript": 9, "python": 3})
+
+    assert [(line.name, line.asked_by_jobs) for line in top] == [
+        ("Type Script", 9),
+        ("Python", 3),
+        ("Jira", 0),
+    ]
 
 
 def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmation():

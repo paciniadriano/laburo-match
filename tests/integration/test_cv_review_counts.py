@@ -32,11 +32,27 @@ FACTS = make_facts(
 TOLD = "Deployed our services on Kubernetes at Nimbus"
 
 
-async def _two_open_jobs(sessions: Sessions) -> tuple[UUID, list[UUID], str]:
+async def _two_open_jobs(
+    sessions: Sessions, extra: tuple[tuple[str, str, str, str], ...] = ()
+) -> tuple[UUID, list[UUID], str]:
     """(user_id, job ids, the current screening hash): two jobs asking for Kubernetes, judged
-    after the user told they used it."""
+    after the user told they used it (and the `extra` items: label, kind, name, quote)."""
     user_id, run_id = await queue_run(sessions, 2, lambda n: LATAM_BODY)
     async with sessions() as session:
+        for label, kind, name, quote in extra:
+            session.add(
+                Evidence(
+                    user_id=user_id,
+                    label=label,
+                    kind=kind,
+                    name=name,
+                    normalized_name=name.lower(),
+                    quote=quote,
+                    strength="detailed",
+                    source="user",
+                    content_hash=label,
+                )
+            )
         session.add(
             Evidence(
                 user_id=user_id,
@@ -138,3 +154,23 @@ async def test_build_profile_shows_the_review(committed_sessions: Sessions):
         (2, 2, ["Kubernetes"])
     ]
     assert "cv_review" in result.next_step_hint
+
+
+async def test_build_profile_puts_the_skills_open_jobs_ask_for_first_with_projects_and_about(
+    committed_sessions: Sessions,
+):
+    """The skills the market rewards first (with how many open jobs ask), and everything the
+    user told about themselves, so they never wonder whether it was kept."""
+    extra = (
+        ("E91", "project", "Checkout demo", "A checkout demo in React"),
+        ("E92", "about", "About me", "Front-end developer who likes design systems."),
+    )
+    user_id, _, _ = await _two_open_jobs(committed_sessions, extra)
+
+    async with committed_sessions() as session:
+        with clock.freeze(NOW):
+            result = await build_profile_tool(session, Settings.from_env_file(None), user_id)
+
+    assert (result.top_skills[0].name, result.top_skills[0].asked_by_jobs) == ("Kubernetes", 2)
+    assert ("E91", "Checkout demo") in [(line.label, line.name) for line in result.projects]
+    assert result.about == "Front-end developer who likes design systems."

@@ -7,9 +7,10 @@ language the CV is written in when it does not list it, vague claims, and the re
 still missing.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
 
+from src.app.matching.split import atom_key
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
 from src.db.models import Evidence
@@ -17,6 +18,7 @@ from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    ProjectLine,
     SavedConstraints,
     SavedProfile,
     SkillLine,
@@ -89,16 +91,41 @@ def _last_month(end: str) -> str:
     return (date.fromisoformat(end) - timedelta(days=1)).isoformat()[:7]
 
 
-def skill_lines(rows: Sequence[Evidence], today: date) -> tuple[list[SkillLine], int]:
-    """The strongest skills and how many there are: shown in use first, then the ones used in
-    more jobs, studies or projects. A skill has no years of its own (see `intervals_of`)."""
+def skill_lines(rows: Sequence[Evidence], demand: Mapping[str, int]) -> tuple[list[SkillLine], int]:
+    """The skills the user's open jobs ask for most, and how many skills there are. `demand`
+    counts open jobs by atom key; with none (before a search) or on a tie, the ones shown in use
+    come first, then the ones used in more jobs, studies or projects. Alphabetical order said
+    nothing about what their market rewards. A skill has no years of its own (see
+    `intervals_of`)."""
     skills = [row for row in rows if row.kind == "skill"]
-    skills.sort(key=lambda row: (_STRENGTH_RANK[row.strength], -len(row.based_on), row.name))
+
+    def asked(row: Evidence) -> int:
+        return demand.get(atom_key(row.name), 0)
+
+    skills.sort(
+        key=lambda row: (-asked(row), _STRENGTH_RANK[row.strength], -len(row.based_on), row.name)
+    )
     top = [
-        SkillLine.model_validate({"label": row.label, "name": row.name, "strength": row.strength})
+        SkillLine.model_validate(
+            {
+                "label": row.label,
+                "name": row.name,
+                "strength": row.strength,
+                "asked_by_jobs": asked(row),
+            }
+        )
         for row in skills[:MAX_TOP_SKILLS]
     ]
     return top, len(skills)
+
+
+def project_lines(rows: Sequence[Evidence]) -> list[ProjectLine]:
+    return [ProjectLine(label=row.label, name=row.name) for row in rows if row.kind == "project"]
+
+
+def about_text(rows: Sequence[Evidence]) -> str:
+    """The active "about me" (there is at most one), as the user wrote it."""
+    return next((row.quote for row in rows if row.kind == "about"), "")
 
 
 def education_lines(rows: Sequence[Evidence]) -> list[EducationLine]:

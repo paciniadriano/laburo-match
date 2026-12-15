@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.profile import summary
 from src.app.profile.build import build_from_cv
 from src.app.profile.changes import profile_blocks, read_profile
-from src.app.profile.cv_review import load_cv_review
+from src.app.profile.cv_review import load_cv_review, skill_demand
 from src.app.profile.store import (
     active_evidence,
     ensure_profile,
@@ -72,9 +72,10 @@ async def build_profile_tool(
     missing = await refresh_completeness(session, user_id)
     today = clock.now().date()
     experiences = summary.experience_lines(rows, today)
-    top_skills, skills_total = summary.skill_lines(rows, today)
+    top_skills, skills_total = summary.skill_lines(rows, await skill_demand(session, user_id))
     languages = summary.language_lines(rows)
     education = summary.education_lines(rows)
+    projects = summary.project_lines(rows)
     vague = summary.vague_mentions(rows)
     blocks = profile_blocks(await read_profile(session, user_id))
     questions = summary.review_questions(
@@ -90,6 +91,8 @@ async def build_profile_tool(
         experiences=experiences,
         top_skills=top_skills,
         skills_total=skills_total,
+        projects=projects,
+        about=summary.about_text(rows),
         education=education,
         languages=languages,
         vague_mentions=vague,
