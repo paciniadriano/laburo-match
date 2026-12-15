@@ -139,10 +139,8 @@ REVIEW_STEPS = (
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
     "- Save, discard or 'I applied': record_decision with that card's job_id, the status and "
-    "their reason in their words, if they gave one. If the reason for a discard is the company "
-    "itself, offer to exclude that company from future searches; if it is the job's level "
-    "(too junior for them), offer to leave out jobs whose title asks for a lower level "
-    "(update_profile: preview, then apply when they confirm). After a save, "
+    "their reason in their words, if they gave one. After a discard, "
+    f"{next_steps.DISCARD_FILTERS}. After a save, "
     f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "

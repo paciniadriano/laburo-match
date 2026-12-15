@@ -33,3 +33,16 @@ AFTER_DRAFT = (
     "end with one line: when they send it, they tell you 'I sent it', or paste it as they sent "
     "it if they changed it"
 )
+
+# A discard's reason is the best signal of what the user never wants to see again; the filter
+# that matches it saves them the next discards. Only the matching one, and only on their reason:
+# two discards of one company do not say the company is the problem (2026-12-08).
+DISCARD_FILTERS = (
+    "if their reason is something they never want, offer in one line the one filter that "
+    "matches it (update_profile: preview, then apply when they confirm): the company itself -> "
+    "exclude that company; the job's level, too junior for them -> leave out jobs whose title "
+    "asks for a lower level; a technology the job requires -> leave out jobs that require it "
+    "('don't show me jobs that ask for Java'); a topic or word -> leave out jobs that mention "
+    "it ('nothing that mentions crypto'). A reason about this job alone (its pay, its "
+    "posting) needs no filter"
+)

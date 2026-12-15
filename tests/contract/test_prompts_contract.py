@@ -146,6 +146,7 @@ async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe()
         next_steps.SEE_FILTERED: screening_hint(remaining=0, failed=0, has_questions=False),
         next_steps.WHY_ANSWER: screening_hint(remaining=0, failed=0, has_questions=True),
         next_steps.OFFER_LETTER: _HINTS["saved"],
+        next_steps.DISCARD_FILTERS: _HINTS["discarded"],
         next_steps.AFTER_DRAFT: _DONE_HINT,
     }
     recipes = await _prompt_text() + await _prompt_text("review_jobs")
@@ -153,3 +154,13 @@ async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe()
     for phrase, hint in hints.items():
         assert phrase in hint
         assert phrase in recipes
+
+
+def test_a_discard_offers_the_filter_that_matches_its_reason():
+    """Company and level existed; a technology the job requires and a word it mentions are the
+    two filters users asked for in words ('no Java jobs', 'nothing about crypto')."""
+    from src.prompts import next_steps
+
+    for case in ("the company", "level", "technology the job requires", "topic or word"):
+        assert case in next_steps.DISCARD_FILTERS
+    assert "one filter" in next_steps.DISCARD_FILTERS
