@@ -4,7 +4,9 @@ own user. Descope is replaced by fixed tokens; what is tested is our side of the
 from datetime import UTC, datetime
 
 import httpx
+import pytest
 from fastmcp.server.auth.providers.descope import DescopeProvider
+from fastmcp.server.auth.providers.jwt import JWTVerifier
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -91,6 +93,33 @@ async def test_each_token_is_its_own_user_and_never_sees_the_others_jobs(
 def test_production_logs_in_through_descope_and_local_mode_has_no_login():
     assert isinstance(login_for(PRODUCTION), DescopeProvider)
     assert login_for(Settings.from_env_file(None)) is None
+
+
+def test_a_project_discovery_url_verifies_tokens_against_that_projects_issuer_and_keys():
+    """New Descope projects issue MCP tokens from the project itself (no `/agentic/` in the
+    URL), on a regional domain; the values below are what that discovery document published."""
+    url = "https://api.sae1.descope.com/v1/apps/Psae13NWNfXhSDtV5vzBqfM2II7ZnxXN"
+    settings = PRODUCTION.model_copy(
+        update={"descope_config_url": f"{url}/.well-known/openid-configuration"}
+    )
+
+    login = login_for(settings)
+
+    assert isinstance(login, DescopeProvider)
+    verifier = login.token_verifier
+    assert isinstance(verifier, JWTVerifier)
+    assert verifier.issuer == url
+    assert verifier.jwks_uri == (
+        "https://api.sae1.descope.com/Psae13NWNfXhSDtV5vzBqfM2II7ZnxXN/.well-known/jwks.json"
+    )
+    assert verifier.audience == "Psae13NWNfXhSDtV5vzBqfM2II7ZnxXN"
+
+
+def test_a_descope_url_of_another_shape_stops_startup():
+    settings = PRODUCTION.model_copy(update={"descope_config_url": "https://example.com/x"})
+
+    with pytest.raises(ValueError, match="DESCOPE_CONFIG_URL"):
+        login_for(settings)
 
 
 async def test_the_login_email_is_kept_when_the_token_carries_it(

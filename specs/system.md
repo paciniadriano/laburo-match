@@ -148,7 +148,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `SERVER_HOST`, `SERVER_PORT` | Bind address and port of the HTTP server (the container sets `0.0.0.0`) | `127.0.0.1`, 8000 |
 | `UPLOAD_SIGNING_SECRET` | HMAC for signed upload links and user hashes | — |
 | `PUBLIC_BASE_URL` | The server's public URL: upload links, and the resource login tokens are issued for; `https://` required in production | `http://localhost:8000` |
-| `DESCOPE_CONFIG_URL` | The Descope MCP Server's Well-Known URL; required in production, which serves only callers with a token Descope issued for it (local mode has no auth) | empty |
+| `DESCOPE_CONFIG_URL` | The Discovery URL Descope shows for the MCP Server: a project issuer (`https://api.<region>.descope.com/v1/apps/P…/.well-known/openid-configuration`, new projects; passed to FastMCP as project id and domain, since FastMCP 3.4 reads only the other form from a URL) or an MCP Server issuer (`…/v1/apps/agentic/P…/M…/…`); any other shape stops startup; required in production, which serves only callers with a token Descope issued for it (local mode has no auth) | empty |
 | `MAX_NEW_JOBS_PER_SEARCH` | Safety limit per search: a search queues every job that passes the filters, this only stops a runaway one | 300 |
 | `SCREEN_ROUND_SECONDS` | The deadline of one `screen_batch` round: the user waits ~30 s for the first results | 25 |
 | `SCREEN_MAX_JOBS_PER_CALL` | Safety limit on the jobs one round may take | 300 |

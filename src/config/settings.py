@@ -79,7 +79,7 @@ class Settings(BaseSettings):
     # --- Security ---
     upload_signing_secret: SecretStr = SecretStr("")
     public_base_url: str = "http://localhost:8000"
-    # The Well-Known URL of the Descope MCP Server (".../.well-known/openid-configuration").
+    # The Discovery URL Descope shows for the MCP Server (".../.well-known/openid-configuration").
     # Production serves only callers with a token Descope issued for it; local mode has no auth.
     descope_config_url: str = ""
 
