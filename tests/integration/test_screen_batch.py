@@ -117,6 +117,40 @@ async def test_discards_and_not_eligible_jobs_are_counted_by_reason(committed_se
     assert "Do not show jobs yet" in result.next_step_hint  # questions come first
 
 
+async def test_a_search_with_nothing_open_ends_saying_why_and_what_would_change_it(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 3, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        await session.execute(
+            update(RunJob)
+            .where(RunJob.run_id == run_id)
+            .values(prefilter_reason="too_old", status="done")
+        )
+        await session.commit()
+
+    result = await _call(committed_sessions, user_id, run_id)
+
+    assert result.status == "done"
+    assert "No job of this search is open to the user" in result.next_step_hint
+    assert "3 were published more than" in result.next_step_hint
+
+
+async def test_a_search_with_an_open_job_does_not_explain_its_discards(
+    committed_sessions: Sessions,
+):
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        rows = list(await session.scalars(select(RunJob).order_by(RunJob.position)))
+        rows[0].prefilter_reason, rows[0].status = "too_old", "done"
+        rows[1].status, rows[1].eligibility = "done", "eligible"
+        await session.commit()
+
+    result = await _call(committed_sessions, user_id, run_id)
+
+    assert "No job of this search is open" not in result.next_step_hint
+
+
 async def test_two_simultaneous_calls_never_process_the_same_job(committed_sessions: Sessions):
     user_id, run_id = await queue_run(committed_sessions, 6, lambda n: LATAM_BODY)
     settings = SETTINGS.model_copy(update={"screen_max_jobs_per_call": 3})
