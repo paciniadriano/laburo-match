@@ -142,10 +142,33 @@ def test_a_complete_profile_with_confirmed_levels_has_nothing_left_to_ask():
 def test_missing_fields_are_asked_with_what_the_cv_suggests():
     questions = _questions([], missing=["country", "target_roles", "cv"])
 
-    assert questions[-2:] == [
+    assert questions[-3:-1] == [
         "Which country do you live in? The CV says: Example City, Argentina.",
         "Which roles are you looking for? The CV suggests: QA Engineer.",
     ]
+
+
+def test_setting_up_ends_inviting_the_about_me_and_projects_saying_what_they_buy():
+    """Only the user can tell them, so the one review stop of the setup invites them, as
+    optional, with why: letters in their voice, projects matching and letters can use."""
+    last = _questions([], missing=["country"])[-1]
+
+    assert last.startswith("Optional")
+    assert "your voice and style" in last
+    assert "project you built that your CV does not show" in last
+    assert "job matching" in last
+
+
+def test_with_an_about_me_only_projects_are_invited():
+    last = summary.review_questions([], [], [], [], _inferred(), ["country"], has_about=True)[-1]
+
+    assert last.startswith("Optional: any project")
+    assert "voice" not in last
+
+
+def test_a_complete_profile_is_never_invited_again():
+    """Asked during setup only: someone who opens their profile later is not nagged."""
+    assert not [q for q in _questions([], missing=[]) if q.startswith("Optional")]
 
 
 def test_with_no_search_yet_skills_shown_in_use_come_first_then_the_ones_used_in_more_places():
@@ -226,7 +249,7 @@ def test_no_studies_question_when_every_outcome_is_known():
 
 
 def test_missing_office_areas_are_asked_with_the_cv_location():
-    [question] = _questions([], missing=["office_areas"], cv_language="")
+    question, _invitation = _questions([], missing=["office_areas"], cv_language="")
 
     assert question.startswith("Where can you go to an office for hybrid or on-site work?")
     assert question.endswith("The CV says: Example City, Argentina.")
@@ -258,13 +281,16 @@ def test_a_skill_read_from_the_cv_and_told_by_the_user_is_one_line():
     assert total == 2
 
 
-def test_react_and_the_react_agent_pattern_are_two_lines_and_two_counts():
+def test_a_job_counts_for_a_skill_however_either_writes_its_name():
     rows = [
-        _row("E54", "skill", "ReAct", strength="detailed"),
-        _row("E65", "skill", "React", strength="detailed"),
+        _row("E54", "skill", "ReAct agent pattern", strength="detailed"),
+        _row("E65", "skill", "ReactJS", strength="detailed"),
     ]
 
-    top, total = summary.skill_lines(rows, open_jobs=[{"React"}, {"React", "Redux"}])
+    top, total = summary.skill_lines(rows, open_jobs=[{"React"}, {"React.js", "Redux"}])
 
-    assert {(line.name, line.asked_by_jobs) for line in top} == {("React", 2), ("ReAct", 0)}
+    assert [(line.name, line.asked_by_jobs) for line in top] == [
+        ("ReactJS", 2),
+        ("ReAct agent pattern", 0),
+    ]
     assert total == 2

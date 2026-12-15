@@ -66,8 +66,16 @@ def test_a_statement_already_kept_is_not_repeated():
     assert joined.kept.quote == "C#: yes, at Publicis"
 
 
-def test_react_and_the_react_agent_pattern_are_never_joined():
-    """Found in the user's own profile by the dry run: ReAct (E54) would have absorbed React."""
-    rows = [_skill("E54", "ReAct", "Built a ReAct agent"), _skill("E65", "React", "React at work")]
+def test_variant_spellings_of_one_skill_are_joined_and_a_named_pattern_is_not():
+    rows = [
+        _skill("E10", "ReactJS", "ReactJS at work"),
+        _skill("E11", "Reactjs", "Reactjs too"),
+        _skill("E12", "React.js", "And React.js"),
+        _skill("E54", "ReAct agent pattern", "Built a ReAct agent"),
+    ]
 
-    assert join_told_duplicates(rows) == []
+    (joined,) = join_told_duplicates(rows)
+
+    assert joined.kept.label == "E10"
+    assert [row.label for row in joined.absorbed] == ["E11", "E12"]
+    assert rows[3].active

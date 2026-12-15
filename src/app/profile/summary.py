@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
-from src.core.text import group_same_skills, same_skill_name
+from src.core.text import group_same_skills, skill_key
 from src.db.models import Evidence
 from src.models.build_profile import (
     EducationLine,
@@ -103,12 +103,8 @@ def skill_lines(
     are noise."""
     groups = group_same_skills((row for row in rows if row.kind == "skill"), lambda r: r.name)
     skills = [min(group, key=_skill_rank) for group in groups]
-    asked = {
-        row.label: sum(
-            any(same_skill_name(row.name, atom) for atom in atoms) for atoms in open_jobs
-        )
-        for row in skills
-    }
+    job_keys = [{skill_key(atom) for atom in atoms} for atoms in open_jobs]
+    asked = {row.label: sum(skill_key(row.name) in keys for keys in job_keys) for row in skills}
     skills.sort(key=lambda row: (-asked[row.label], *_skill_rank(row), row.name))
     top = [
         SkillLine.model_validate(
@@ -220,8 +216,11 @@ def review_questions(
     vague: list[VagueMention],
     inferred: CvInferredFields,
     missing: list[str],
+    has_about: bool = False,
 ) -> list[str]:
-    """Everything the user should answer, in the order a person would go through it."""
+    """Everything the user should answer, in the order a person would go through it. While the
+    profile is being set up, the last one invites what only the user can tell: their "about
+    me" and projects the CV leaves out."""
     # Only jobs still to confirm: once the user says they are still there, it is never re-asked.
     questions = [
         f"Are you still working as {job.name}? Its time is counted until "
@@ -262,7 +261,23 @@ def review_questions(
         )
 
     questions += [_missing_field_question(field, inferred) for field in missing if field != "cv"]
+    if missing:  # setting up: once, in the one review stop, never after the profile is complete
+        questions.append(_ABOUT_AND_PROJECTS if not has_about else _PROJECTS)
     return questions
+
+
+# Optional, and said so: what it buys is said in the question, since the user decides whether
+# writing a few lines is worth it (user decision, 2026-12-15).
+_PROJECT_ASK = (
+    "project you built that your CV does not show (a side project, open source, a course's "
+    "final work)? Your letters and the job matching can use it."
+)
+_PROJECTS = f"Optional: any {_PROJECT_ASK}"
+_ABOUT_AND_PROJECTS = (
+    "Optional, and it helps your letters: a few lines in your own words about who you are, what "
+    "you have mostly done and what interests you, so your letters take your voice and style and "
+    f"read more naturally. And any {_PROJECT_ASK}"
+)
 
 
 def _level_origin(level_source: str | None) -> str:

@@ -101,31 +101,24 @@ def _compact(token: str) -> str:
     return token.replace(".", "")
 
 
-_SPELLING = re.compile(r"[\s\-_.]+")
+def skill_key(name: str) -> str:
+    """The form two skill names are one skill in, by the rules of the one name matcher
+    (`has_word`): case and accents aside, spacing, hyphens and dots aside ("ASP .NET" =
+    "ASP.NET", "front-end" = "frontend"), and a name is its JavaScript form ("React" =
+    "ReactJS" = "React.js", "NodeJS" = "Node.js"); "#" and "+" stay, so C, C# and C++ differ.
+    Accepted: ReAct, an agent pattern, is React; people write it with what it is ("ReAct
+    agent"), and variant spellings of one skill are far more common."""
+    compact = "".join(name_tokens(name)).replace(".", "")
+    return compact[:-2] if compact.endswith("js") and len(compact) > 2 else compact
 
 
 def same_skill_name(a: str, b: str) -> bool:
-    """Whether two names are one skill as a person writes it: spacing, hyphens and dots aside
-    ("ASP .NET" = "ASP.NET"), and case aside only when it carries no meaning: one name in plain
-    lower or upper case ("docker" = "Docker", "postgresql" = "PostgreSQL") or only the first
-    letter differing. Capitals inside a name can name something else: ReAct, an agent pattern,
-    is not React. Accepted on the safe side: "NodeJS" and "Node.js" stay two names."""
-    first, second = _SPELLING.sub("", a), _SPELLING.sub("", b)
-    if first.casefold() != second.casefold():
-        return False
-    if first == second or first[1:] == second[1:]:
-        return True
-    return any(name.islower() or name.isupper() for name in (first, second))
+    return skill_key(a) == skill_key(b)
 
 
 def group_same_skills[T](items: Iterable[T], name: Callable[[T], str]) -> list[list[T]]:
-    """Items grouped by `same_skill_name`, in the order first met; each group is compared
-    through its first item."""
-    groups: list[list[T]] = []
+    """Items grouped by `skill_key`, in the order first met."""
+    groups: dict[str, list[T]] = {}
     for item in items:
-        group = next((g for g in groups if same_skill_name(name(g[0]), name(item))), None)
-        if group is None:
-            groups.append([item])
-        else:
-            group.append(item)
-    return groups
+        groups.setdefault(skill_key(name(item)), []).append(item)
+    return list(groups.values())

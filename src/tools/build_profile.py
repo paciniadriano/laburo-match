@@ -79,7 +79,13 @@ async def build_profile_tool(
     vague = summary.vague_mentions(rows)
     blocks = profile_blocks(await read_profile(session, user_id))
     questions = summary.review_questions(
-        experiences, languages, education, vague, inferred, missing
+        experiences,
+        languages,
+        education,
+        vague,
+        inferred,
+        missing,
+        has_about=bool(summary.about_text(rows)),
     )
 
     # 5. What to change in the base CV, counted over the open jobs: nothing before a search,

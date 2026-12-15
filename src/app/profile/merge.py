@@ -37,7 +37,7 @@ def is_told_skill(row: Evidence) -> bool:
 
 
 def same_told_skill(rows: Iterable[Evidence], name: str) -> Evidence | None:
-    """The active told skill of this name ("ASP .NET" is "ASP.NET", ReAct is not React), the
+    """The active told skill of this name ("ASP .NET" is "ASP.NET", "ReactJS" is "React"), the
     oldest if several."""
     matches = [row for row in rows if is_told_skill(row) and same_skill_name(row.name, name)]
     return min(matches, key=label_number) if matches else None

@@ -59,14 +59,18 @@ def test_names_are_found_as_whole_words_keeping_their_symbols(text: str, name: s
     ("a", "b", "same"),
     [
         ("ASP .NET", "ASP.NET", True),  # spacing and dots aside
-        ("docker", "Docker", True),  # plain lower case carries no meaning
-        ("postgresql", "PostgreSQL", True),
-        ("PYTHON", "Python", True),
-        ("C#", "c#", True),
-        ("ReAct", "React", False),  # a capital inside names something else
-        ("C#", "C++", False),
+        ("docker", "Docker", True),  # case aside
+        ("Postgresql", "PostgreSQL", True),
+        ("ReactJS", "Reactjs", True),
+        ("React", "React.js", True),  # a name is its JavaScript form
+        ("NodeJS", "Node.js", True),
+        ("Front-end", "frontend", True),
+        ("C#", "C++", False),  # "#" and "+" are part of the name
+        ("C", "C#", False),
         ("Java", "JavaScript", False),
-        ("NodeJS", "Node.js", False),  # accepted on the safe side: two names
+        ("JS", "J", False),  # "js" alone is a name, not a suffix
+        ("ReAct agent", "React", False),
+        ("ReAct", "React", True),  # accepted: people write it with what it is
     ],
 )
 def test_same_skill_name(a: str, b: str, same: bool):
