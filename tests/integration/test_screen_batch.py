@@ -172,6 +172,9 @@ async def test_a_search_with_an_open_job_does_not_explain_its_discards(
     result = await _call(committed_sessions, user_id, run_id)
 
     assert "No job of this search is open" not in result.next_step_hint
+    assert len(result.discard_reasons) == 1  # still said, with its values
+    assert result.discard_reasons[0].startswith("1 were published more than 30 days ago")
+    assert "discard_reasons" in result.next_step_hint
 
 
 async def test_two_simultaneous_calls_never_process_the_same_job(committed_sessions: Sessions):

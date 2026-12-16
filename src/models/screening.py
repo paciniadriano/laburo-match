@@ -35,6 +35,9 @@ class ScreenBatchResult(BaseModel):
     eligible_total: int = 0
     doubtful_total: int = 0
     discarded: dict[str, int] = {}  # by reason, including "not_eligible"
+    # Once every job is analyzed: one sentence per reason, most jobs first, with the profile's
+    # values and, where the profile can change it, the exact words that change it.
+    discard_reasons: list[str] = []
     profile_questions: list[str] = []  # aggregated: asked once, not job by job
     common_gaps: list[CommonGap] = []  # asked once, with the profile questions
     disclaimer: str = ""

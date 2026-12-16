@@ -1,10 +1,10 @@
-"""What a search that leaves no job open tells the user: the main reason, with the profile's
-values, and the exact words that would change it."""
+"""Why a search left jobs out: each reason with the profile's values and the exact words that
+would change it; a search that leaves no job open leads with the main one."""
 
 from dataclasses import replace
 
 from src.app.profile.store import JudgingProfile
-from src.app.screening.empty_search import empty_search_hint
+from src.app.screening.discard_reasons import discard_lines, empty_search_hint
 from src.models.profile import Constraints, Exclusions
 
 PROFILE = JudgingProfile(
@@ -45,6 +45,22 @@ def test_a_duplicate_never_explains_an_empty_search():
 
 def test_nothing_discarded_says_nothing():
     assert _hint({}) == ""
+    assert discard_lines({}, PROFILE, default_max_age_days=60) == []
+
+
+def test_every_reason_is_said_with_its_values_most_jobs_first():
+    """'Too old' said neither the limit nor that it can change (Azure session, 2026-12-16)."""
+    lines = discard_lines(
+        {"duplicate": 9, "too_old": 4, "office_abroad": 20, "modality": 0, "not_eligible": 2},
+        PROFILE,
+        default_max_age_days=60,
+    )
+
+    assert len(lines) == 3  # no duplicate, nothing for a reason with no jobs
+    assert lines[0].startswith("20 are hybrid or on-site with every office in another country")
+    assert lines[1].startswith("4 were published more than 60 days ago")
+    assert "'also show postings up to 90 days old'" in lines[1]
+    assert lines[2].startswith("2 ask for something their profile does not meet")
 
 
 def test_modality_offers_the_next_step_towards_an_office():

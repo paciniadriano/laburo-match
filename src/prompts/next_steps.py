@@ -8,6 +8,13 @@ learns what to do next from them, not from a README; the host translates them.
 # Setup is over: the one thing to say next.
 FIND_JOBS = "now they can say 'find me jobs'"
 
+# Screening totals: why jobs were left out is worth telling with the values behind it, since
+# "too old" says neither the limit nor that the user can change it (2026-12-16).
+TOTALS = (
+    "the totals: eligible and doubtful, then why the rest were left out, one line per entry of "
+    "discard_reasons in their words, keeping its values and the words that change it"
+)
+
 # Screening totals: the discards are worth a look once, not after every round.
 SEE_FILTERED = (
     "once per conversation, offer in one line to show what was left out and why ('want to see "

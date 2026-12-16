@@ -1,9 +1,10 @@
-"""What to tell a user whose search left no job they may apply to.
+"""Why a search left jobs out, in sentences a person can act on.
 
-Totals by reason ("too_old: 40") say nothing a person can act on. The main reason is named with
-the profile's own values, and when the profile can change it, with the exact words that change
-it: "raise the maximum age" is ambiguous (user decision, 2026-12-15), "also show postings up to
-90 days old" is not. Reasons the profile cannot change say so, without inventing a lever.
+Totals by reason ("too_old: 40") say nothing a person can act on. Each reason is named with the
+profile's own values, and when the profile can change it, with the exact words that change it:
+"raise the maximum age" is ambiguous (user decision, 2026-12-15), "also show postings up to 90
+days old" is not. Reasons the profile cannot change say so, without inventing a lever. Every
+finished search says them all; one that left no job open leads with the main one.
 """
 
 from collections.abc import Callable
@@ -30,22 +31,30 @@ _LEVEL_WORDS: dict[Seniority, str] = {
 }
 
 
+def discard_lines(
+    discarded: dict[str, int], profile: JudgingProfile, default_max_age_days: int
+) -> list[str]:
+    """One sentence per reason jobs were left out, most jobs first (ties keep their order)."""
+    reasons = [
+        (reason, n)
+        for reason, n in discarded.items()
+        if n and reason not in _NOT_A_REASON and reason in _EXPLAIN
+    ]
+    reasons.sort(key=lambda pair: -pair[1])
+    return [_EXPLAIN[reason](n, profile, default_max_age_days) for reason, n in reasons]
+
+
 def empty_search_hint(
     discarded: dict[str, int], profile: JudgingProfile, default_max_age_days: int
 ) -> str:
     """One sentence for the host: the main reason no job is left, and what would change it.
     Empty when nothing was discarded for a reason worth naming."""
-    reasons = {reason: n for reason, n in discarded.items() if reason not in _NOT_A_REASON and n}
-    if not reasons:
+    lines = discard_lines(discarded, profile, default_max_age_days)
+    if not lines:
         return ""
-    reason = max(reasons, key=lambda name: reasons[name])
-    explain = _EXPLAIN.get(reason)
-    if explain is None:
-        return ""
-    count = reasons[reason]
     return (
         " No job of this search is open to the user. Tell them the main reason in their words, "
-        f"with these values: {explain(count, profile, default_max_age_days)}"
+        f"with these values: {lines[0]}"
     )
 
 

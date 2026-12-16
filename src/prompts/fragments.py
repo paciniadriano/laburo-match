@@ -112,8 +112,8 @@ REVIEW_STEPS = (
     "source brought nothing new for some roles). With no new jobs, "
     f"{next_steps.NO_NEW_JOBS}.",
     "2. Call screen_batch with the run_id, and again at once while its hint says jobs are not "
-    "analyzed yet, showing nothing in between. Then tell the user the totals (eligible, doubtful, "
-    f"discarded by reason); {next_steps.SEE_FILTERED}.",
+    "analyzed yet, showing nothing in between. Then tell the user "
+    f"{next_steps.TOTALS}; {next_steps.SEE_FILTERED}.",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
     f"answers change them. Ask them once, numbered; {next_steps.WHY_ANSWER}, and that 'ok' "
     "skips them. STOP. Wait "

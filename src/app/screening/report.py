@@ -31,10 +31,7 @@ def _hint(pending: int, failed: int, has_questions: bool) -> str:
             "with the same run_id, before telling the user anything, until a call says every job "
             "is analyzed (each call is short so that no call is cut)."
         )
-    totals = (
-        "Tell the user the totals: eligible, doubtful and discarded by reason; "
-        f"{next_steps.SEE_FILTERED}."
-    )
+    totals = f"Tell the user {next_steps.TOTALS}; {next_steps.SEE_FILTERED}."
     if has_questions:
         then = (
             " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered; "
