@@ -15,6 +15,7 @@ from src.app.profile.evidence import years_of
 from src.core.text import group_same_skills, skill_key
 from src.db.models import Evidence
 from src.models.build_profile import (
+    CertificationLine,
     EducationLine,
     ExperienceLine,
     LanguageLine,
@@ -140,6 +141,14 @@ def education_lines(rows: Sequence[Evidence]) -> list[EducationLine]:
         )
         for row in rows
         if row.kind == "education"
+    ]
+
+
+def certification_lines(rows: Sequence[Evidence]) -> list[CertificationLine]:
+    return [
+        CertificationLine(label=row.label, name=row.name)
+        for row in rows
+        if row.kind == "certification"
     ]
 
 

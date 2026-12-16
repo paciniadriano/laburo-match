@@ -37,9 +37,10 @@ PROFILE_SETUP_STEPS = (
     "1. Call build_profile. If it returns an upload link, give it to the user, say it works "
     "for a few minutes and only for them, and wait until they say the CV is uploaded; then "
     "call build_profile again.",
-    "2. Show briefly what the CV shows (experience, main skills, education, languages) and "
-    "what it suggests (target roles, location, citizenships), then ask every question from "
-    "`questions` in ONE message, numbered. Say that 'ok' accepts the suggestions.",
+    "2. Show briefly what the CV shows (experience, main skills, education and "
+    "certifications, languages) and what it suggests (target roles, location, "
+    "citizenships), then ask every question from `questions` in ONE message, numbered. Say "
+    "that 'ok' accepts the suggestions.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "3. Call update_profile with their whole answer in `change`, in their words, each "
     f"numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the "

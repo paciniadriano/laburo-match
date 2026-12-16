@@ -47,6 +47,7 @@ async def test_the_profile_resource_is_the_profile_and_what_the_cv_shows(
     assert profile["saved"]["preferences"]["target_roles"]
     assert "writing_style" in profile["saved"]
     assert profile["experiences"] and profile["top_skills"]
+    assert profile["certifications"] == []  # the sample CV lists none
 
 
 async def test_the_profile_resource_and_build_profile_show_the_same_saved_profile(

@@ -294,3 +294,17 @@ def test_a_job_counts_for_a_skill_however_either_writes_its_name():
         ("ReAct agent pattern", 0),
     ]
     assert total == 2
+
+
+def test_certifications_are_listed_apart_from_studies():
+    # Found in the C4 session: a certification read from the CV was stored, but no list showed
+    # it, so the user believed the CV reading had missed it.
+    rows = [
+        _row("E1", "education", "BSc Computer Science"),
+        _row("E2", "certification", "Professional Certification in Deep Learning"),
+    ]
+
+    assert [line.name for line in summary.certification_lines(rows)] == [
+        "Professional Certification in Deep Learning"
+    ]
+    assert [line.name for line in summary.education_lines(rows)] == ["BSc Computer Science"]

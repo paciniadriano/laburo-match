@@ -100,6 +100,7 @@ async def build_profile_tool(
         projects=projects,
         about=summary.about_text(rows),
         education=education,
+        certifications=summary.certification_lines(rows),
         languages=languages,
         vague_mentions=vague,
         saved=summary.saved_profile(blocks),

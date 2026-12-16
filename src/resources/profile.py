@@ -29,5 +29,6 @@ async def read_profile_resource(session: AsyncSession, user_id: UUID) -> Profile
         projects=summary.project_lines(rows),
         about=summary.about_text(rows),
         education=summary.education_lines(rows),
+        certifications=summary.certification_lines(rows),
         languages=summary.language_lines(rows),
     )
