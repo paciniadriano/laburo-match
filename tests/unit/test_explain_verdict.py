@@ -20,6 +20,7 @@ def test_a_requirement_ending_in_a_period_does_not_end_the_verdict_twice():
     )
 
     assert _may_and_fit(row) == (
-        "You may apply; high fit. Meets 2 of 3 requirements; partly: Strong fundamentals and "
+        "You may apply; high fit. Meets 2 and partly 1 of 3 requirements; partly: Strong "
+        "fundamentals and "
         "experience shipping production systems."
     )
