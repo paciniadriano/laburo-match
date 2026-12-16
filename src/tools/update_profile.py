@@ -73,6 +73,12 @@ APPLIED_HINT = (
     "they are: the CV should say what the profile now says. If they were setting up their "
     f"profile and missing_required_fields is empty, {next_steps.FIND_JOBS}."
 )
+# What a user tells job by job is often what their CV took for granted ("Git"): the review
+# gathers it, and nothing else says it exists.
+TOLD_FOR_CV_HINT = (
+    " Once per conversation, add to that line, in half a line, that 'how can I improve my CV?' "
+    "gathers what they tell for their CV."
+)
 NO_CHANGES_HINT = (
     "Nothing in the answer changes the profile. If parts were not understood or not applied, "
     "tell the user and ask them to say it another way. If they only said they do not have what "
@@ -189,7 +195,7 @@ async def apply_profile_change_tool(
         missing_required_fields=missing,
         earlier_results_stale=await has_search_runs(session, user_id),
         cv_updates=updates,
-        next_step_hint=APPLIED_HINT,
+        next_step_hint=APPLIED_HINT + (TOLD_FOR_CV_HINT if _tells_for_cv(diff) else ""),
     )
 
 
@@ -250,3 +256,11 @@ async def _area_lines(
     if areas is None or not new_areas:
         return []
     return areas.notes + await coverage_lines(session, new_areas)
+
+
+def _tells_for_cv(diff: ProfileDiff) -> bool:
+    """Whether the change adds a skill or project the user told, which a CV can show."""
+    return any(
+        item.kind in ("skill", "project") and item.strength != "weak"
+        for item in diff.evidence_added
+    )

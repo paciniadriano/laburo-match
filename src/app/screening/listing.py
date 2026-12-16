@@ -18,6 +18,7 @@ that only judged known jobs again (after the user answered questions) must not t
 away from jobs they have not seen yet. Nothing is new on the user's first search.
 """
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
@@ -155,9 +156,12 @@ def _decided_card(
     return card
 
 
-async def open_verdicts(session: AsyncSession, user_id: UUID, current_hash: str) -> list[RunJob]:
-    """The user's current verdicts on the jobs they may apply to, without the discarded ones:
-    what a count of "your open jobs" is about. No source is asked, so it never shows a job."""
+async def open_verdicts(
+    session: AsyncSession, user_id: UUID, judged_with: Collection[str]
+) -> list[RunJob]:
+    """The user's latest verdicts on the jobs they may apply to, without the discarded ones:
+    what a count of "your open jobs" is about. No source is asked, so it never shows a job.
+    Only verdicts judged with one of the profile fingerprints in `judged_with`."""
     latest = _latest_verdicts(user_id)
     row = aliased(RunJob, latest)
     discarded = select(Decision.job_id).where(
@@ -165,13 +169,22 @@ async def open_verdicts(session: AsyncSession, user_id: UUID, current_hash: str)
     )
     rows = await session.scalars(
         select(row).where(
-            row.screening_hash == current_hash,
+            row.screening_hash.in_(tuple(judged_with)),
             row.prefilter_reason == "",
             row.eligibility.in_(("eligible", "doubtful")),
             row.job_id.not_in(discarded),
         )
     )
     return list(rows)
+
+
+async def demand_hashes(session: AsyncSession, user_id: UUID, current_hash: str) -> set[str]:
+    """The fingerprints whose verdicts count the jobs the user is searching: today's profile and
+    the one their last search judged with. Telling a skill changes the profile and nothing is
+    judged again until the next search, so today's alone would leave only the job in view;
+    older ones are of roles the user dropped or of jobs no search brings any more."""
+    last = await _last_search_hash(session, user_id)
+    return {current_hash, last} if last else {current_hash}
 
 
 async def _last_search_hash(session: AsyncSession, user_id: UUID) -> str | None:

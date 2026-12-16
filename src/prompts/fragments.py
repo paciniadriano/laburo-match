@@ -22,7 +22,8 @@ CAPABILITIES = (
     "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
     "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
-    "mentions crypto'; or paste the text of any posting to see how well you match."
+    "mentions crypto'; 'how can I improve my CV?'; or paste the text of any posting to see how "
+    "well you match."
 )
 
 # The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
@@ -175,7 +176,8 @@ REVIEW_STEPS = (
     "records the job as applied. If they sent it as written, or say 'no' to pasting it, "
     "record_decision with status 'applied'.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
-    "each change with its advice; the words in `told` are theirs.",
+    "each change with its advice, as a list; when they want help writing a line, use their "
+    "words in `told`, never facts they did not tell.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",

@@ -120,13 +120,15 @@ class ToldLine(BaseModel):
 class CvReviewItem(BaseModel):
     """One change to the base CV, counted over the user's open jobs."""
 
-    # told: what the user told, grouped by the CV's job, study or project where they used it;
-    # listed_only: the CV only lists it and many jobs ask a level of it.
-    kind: Literal["told", "listed_only"]
-    # told: the CV's job, study or project to write it in, "" when none (a projects or courses
-    # section can hold it); listed_only: the part.
+    # language: levels the user confirmed that the CV does not write; told: what the user told,
+    # grouped by the CV's job, study or project where they used it; listed_only: the CV only
+    # lists it and many jobs ask a level of it.
+    kind: Literal["language", "told", "listed_only"]
+    # language: the levels ("English B2"); told: the CV's job, study or project to write it in,
+    # "" when none (a projects or courses section can hold it); listed_only: the part.
     item: str
-    asked_in: int  # open jobs that ask for it; for told, for the most asked of its lines
+    # open jobs that ask for it; for told, for the most asked of its lines; 0 for language
+    asked_in: int
     open_jobs: int
     told: list[ToldLine] = []
     advice: str  # in English: what to change in the CV and why
