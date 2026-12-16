@@ -22,7 +22,7 @@ BANNED = "Banned phrases, in any language, whatever the style: " + ", ".join(
 )
 
 INPUT_SHAPE = """The input, between <draft> tags, has these sections:
-- EVIDENCE: one line per item: ID | kind | name | the CV's words (or the user's own words, for items they added in conversation). An item of kind about is the user's own text about themselves.
+- EVIDENCE: one line per item: ID | kind | name | details | the CV's words (or the user's own words, for items they added in conversation). A job's details say whether it is ongoing or ended (and when): that is how it stands now, even where the CV's words still say "Present", so an ended job is told in the past tense. An item of kind about is the user's own text about themselves.
 - INTRODUCTION, when the candidate has dated jobs: the years of all their jobs together (computed for you: never add years up yourself; left out when their about item states years), their latest job and their longest one, by ID.
 - STYLE: the user's writing style, with the most words the letter may have.
 - JOB: title, company, the posting's language and the CV's language, then each requirement with how the candidate meets it (met, partial or missing), the evidence it rests on, the years asked and counted, and related experience worth naming (hints only).

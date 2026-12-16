@@ -86,7 +86,7 @@ def test_a_jobs_years_are_never_rounded_up():
     context = _context()
 
     assert context.job_years == {"E1": 4.9}
-    assert "E1 | experience | Frontend Engineer at Nimbus | 4.9 years | Built the checkout" in (
+    assert "E1 | experience | Frontend Engineer at Nimbus | 4.9 years; ended 2026-12 | Built" in (
         context.text
     )
     assert "years asked 3, counted 4.9" in context.text  # 4.96 counted, shown as 4.9
@@ -178,3 +178,33 @@ def test_their_own_paragraphs_show_their_voice_before_the_letters_they_corrected
 
 def test_without_paragraphs_of_their_own_there_is_no_such_section():
     assert "## THEIR WRITING" not in _context().text
+
+
+def test_a_job_line_says_whether_it_ended_whatever_the_cv_still_says():
+    # The CV said "2024 – Present" after the user ended the job, and the letter spoke of it in
+    # the present tense: the line carries the end the profile holds now.
+    ended = _item(
+        "E1",
+        "experience",
+        "Lead Engineer at Svitla",
+        periods=[["2024-07-01", "2026-08-01"]],
+        quote="2024 – Present",
+    )
+    ongoing = _item(
+        "E6", "experience", "Engineer at Kopius", periods=[["2025-01-01", None]], quote="Kopius"
+    )
+    unconfirmed = _item(
+        "E7",
+        "experience",
+        "Developer at PSF",
+        periods=[["2019-01-01", None]],
+        counted_until=date(2021, 3, 1),
+        quote="PSF",
+    )
+    text = draft_context(
+        POSTING, [], [], [], [ended, ongoing, unconfirmed], WritingStyle(), "CV", "en", TODAY
+    ).text
+
+    assert "E1 | experience | Lead Engineer at Svitla | 2.0 years; ended 2026-08 |" in text
+    assert "E6 | experience | Engineer at Kopius | 1.9 years; ongoing |" in text
+    assert "E7 | experience | Developer at PSF | 2.1 years; not confirmed as ongoing |" in text
