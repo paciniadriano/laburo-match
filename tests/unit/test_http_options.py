@@ -24,6 +24,7 @@ def test_production_is_stateless_and_allows_the_public_host():
     )
     assert options["stateless_http"] is True
     assert "laburo.example.com" in options["allowed_hosts"]
+    assert options["allowed_origins"] == ["https://laburo.example.com"]
     assert options["host_origin_protection"] is True
 
 

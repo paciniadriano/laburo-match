@@ -150,3 +150,22 @@ async def test_a_token_without_the_email_never_erases_the_one_stored(
         stored = await session.scalar(select(User.email).where(User.external_id == "U-beto"))
 
     assert stored == "beto@example.com"
+
+
+async def test_the_upload_page_posts_through_a_proxy_that_ends_https(engine: AsyncEngine):
+    """Azure's ingress ends TLS: the browser's origin is https while the request reaches the app
+    as http, so the guard must trust the public origin by name, never by the request's scheme."""
+    public = PRODUCTION.public_base_url
+    behind_proxy = public.replace("https://", "http://")
+    async with (
+        serve(engine) as app,
+        httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=behind_proxy) as http,
+    ):
+        own_page = await http.post("/upload", content=b"%PDF", headers={"Origin": public})
+        other_site = await http.post(
+            "/upload", content=b"%PDF", headers={"Origin": "https://evil.example"}
+        )
+
+    assert own_page.status_code != 403, own_page.text
+    assert own_page.json()["error_code"]
+    assert other_site.status_code == 403
