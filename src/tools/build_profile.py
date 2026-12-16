@@ -86,6 +86,7 @@ async def build_profile_tool(
         inferred,
         missing,
         has_about=bool(summary.about_text(rows)),
+        has_min_seniority=blocks.exclusions.min_seniority is not None,
     )
 
     # 5. What to change in the base CV, counted over the open jobs: nothing before a search,

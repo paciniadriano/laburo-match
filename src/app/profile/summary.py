@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
+from src.config.constants import MAX_SEARCHED_ROLES
 from src.core.text import group_same_skills, skill_key
 from src.db.models import Evidence
 from src.models.build_profile import (
@@ -231,10 +232,11 @@ def review_questions(
     inferred: CvInferredFields,
     missing: list[str],
     has_about: bool = False,
+    has_min_seniority: bool = False,
 ) -> list[str]:
     """Everything the user should answer, in the order a person would go through it. While the
-    profile is being set up, the last one invites what only the user can tell: their "about
-    me" and projects the CV leaves out."""
+    profile is being set up, the last ones offer the lowest level to show and invite what only
+    the user can tell: their "about me" and projects the CV leaves out."""
     # Only jobs still to confirm: once the user says they are still there, it is never re-asked.
     questions = [
         f"Are you still working as {job.name}? Its time is counted until "
@@ -246,10 +248,14 @@ def review_questions(
     unknown = [lang.name for lang in languages if lang.cefr is None]
     if unknown:
         questions.append(f"What is your level of {', '.join(unknown)}? (A1 to C2, or native)")
+    # A native level the CV states is not asked again: the reading maps only "native" and
+    # "bilingual" to C2. A certificate's level is still confirmed, as every certificate is.
     known = [
         f"{lang.name} {lang.cefr} ({_level_origin(lang.level_source)})"
         for lang in languages
-        if lang.cefr is not None and lang.to_confirm
+        if lang.cefr is not None
+        and lang.to_confirm
+        and not (lang.cefr == "C2" and lang.level_source == "self_assessed")
     ]
     if known:
         questions.append(f"Confirm your language levels: {', '.join(known)}.")
@@ -276,6 +282,8 @@ def review_questions(
 
     questions += [_missing_field_question(field, inferred) for field in missing if field != "cv"]
     if missing:  # setting up: once, in the one review stop, never after the profile is complete
+        if not has_min_seniority:
+            questions.append(_LOWEST_LEVEL)
         questions.append(_ABOUT_AND_PROJECTS if not has_about else _PROJECTS)
     return questions
 
@@ -287,6 +295,11 @@ _PROJECT_ASK = (
     "final work)? Your letters and the job matching can use it."
 )
 _PROJECTS = f"Optional: any {_PROJECT_ASK}"
+# Never proposed from the CV: an "ok" to a CV's "lead" would leave out every Senior job.
+_LOWEST_LEVEL = (
+    "Optional: the lowest level of job to show, if any (for example 'nothing below senior'): "
+    "jobs whose title names only lower levels are left out. Skip it to see every level."
+)
 _ABOUT_AND_PROJECTS = (
     "Optional, and it helps your letters: a few lines in your own words about who you are, what "
     "you have mostly done and what interests you, so your letters take your voice and style and "
@@ -300,8 +313,12 @@ def _level_origin(level_source: str | None) -> str:
 
 def _missing_field_question(field: str, inferred: CvInferredFields) -> str:
     if field == "country":
-        hint = f" The CV says: {inferred.stated_location}." if inferred.stated_location else ""
-        return f"Which country do you live in?{hint}"
+        if inferred.stated_location:  # proposed, so "ok" answers it
+            return (
+                f"Your CV says you live in {inferred.stated_location}: 'ok' keeps that country, "
+                "or tell me which country you live in."
+            )
+        return "Which country do you live in?"
     if field == "work_authorizations":
         cited = ", ".join(inferred.stated_citizenships)
         hint = f" The CV states citizenship: {cited}." if cited else ""
@@ -317,5 +334,8 @@ def _missing_field_question(field: str, inferred: CvInferredFields) -> str:
     if field == "target_roles":
         roles = ", ".join(inferred.suggested_target_roles)
         hint = f" The CV suggests: {roles}." if roles else ""
-        return f"Which roles are you looking for?{hint}"
+        return (
+            f"Which roles are you looking for? Separate them with commas, up to "
+            f"{MAX_SEARCHED_ROLES}: each one is searched on its own.{hint}"
+        )
     return f"Please tell me your {field.replace('_', ' ')}."
