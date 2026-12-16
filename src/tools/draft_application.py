@@ -26,6 +26,7 @@ from src.app.drafting.store import (
     read_draft,
     save_failed,
     save_finished,
+    sent_letters,
     start_new_version,
 )
 from src.app.jobs.showing import job_to_show
@@ -65,6 +66,12 @@ _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "
     "words about who they are, what they mostly did and what interests them, for their "
     "letters (update_profile, their text word for word). Never wait for it to show the draft."
+)
+# Until the user has sent a letter, the one line after the draft also says why telling it
+# matters: otherwise they learned it only after sending one (Azure session, 2026-12-16).
+_FIRST_LETTERS_HINT = (
+    " They have not sent a letter yet: add to that line, in half a line, that each letter they "
+    "send teaches the next ones its length, and the ones they change teach them their voice."
 )
 _IN_PROGRESS_HINT = (
     "The draft is still being written. Tell the user it takes a few more seconds and call "
@@ -127,11 +134,17 @@ async def draft_application_tool(
         if decision is None or decision.status == "discarded":
             raise ApprovalRequiredError()
         draft = await ensure_draft(session, user_id, job.id, now)
+        sent_one = bool(await sent_letters(session, user_id, job.id, limit=1))
         await session.commit()
     name_trace_thread(draft.id)  # every call on this draft, in one Opik thread
-    # Each time they use the letter, while their profile has no "about me", it is offered.
+    # Each time they use the letter, while their profile has no "about me", it is offered; and
+    # while they have sent none, why sending one is worth saying.
     has_about = any(item.kind == "about" for item in judging.evidence)
-    done_hint = _DONE_HINT + ("" if has_about else _NO_ABOUT_HINT)
+    done_hint = (
+        _DONE_HINT
+        + ("" if sent_one else _FIRST_LETTERS_HINT)
+        + ("" if has_about else _NO_ABOUT_HINT)
+    )
 
     # 2. The letter as the user sent it, pasted back: kept word for word, with no model call.
     #    Sending it is applying, so the job is recorded as applied: only applied jobs' letters

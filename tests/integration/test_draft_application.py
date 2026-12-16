@@ -28,7 +28,7 @@ from src.core.errors import (
     JobNoLongerListedError,
 )
 from src.db.checkpointer import open_checkpointer, setup_checkpointer
-from src.db.models import Draft, Evidence, RunJob
+from src.db.models import Decision, Draft, Evidence, Job, RunJob
 from src.llm import use_backend
 from src.models.atom_linking import AtomAnswer, AtomLinking, EvidenceLink
 from src.models.decisions import DecisionStatus
@@ -192,6 +192,53 @@ async def test_the_about_me_is_offered_each_time_while_the_profile_has_none(
 
     again = await _draft(committed_sessions, saver, user_id, job_id)
     assert "about me" not in again.next_step_hint.lower()
+
+
+async def test_until_a_letter_is_sent_the_hint_says_what_sending_one_teaches(
+    committed_sessions: Sessions, saver: AsyncPostgresSaver, fake_llm: FakeLLM
+):
+    user_id, job_id = await _chosen_job(committed_sessions)
+    fake_llm.script("draft_write", FIRST)
+
+    first = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "have not sent a letter yet" in first.next_step_hint
+    assert "teaches the next ones its length" in first.next_step_hint
+    async with committed_sessions() as session:  # a letter sent for another job
+        other = Job(
+            source="getonbrd",
+            external_id="sent-before",
+            title="Frontend Engineer",
+            raw_text="React",
+            content_hash="h",
+            first_seen_at=NOW,
+            last_seen_at=NOW,
+        )
+        session.add(other)
+        await session.flush()
+        content = {"content": FIRST.model_dump(mode="json"), "checklist": []}
+        session.add_all(
+            [
+                Draft(
+                    user_id=user_id,
+                    job_id=other.id,
+                    status="done",
+                    content=content,
+                    created_at=NOW,
+                    updated_at=NOW,
+                ),
+                Decision(
+                    user_id=user_id,
+                    job_id=other.id,
+                    status="applied",
+                    created_at=NOW,
+                    updated_at=NOW,
+                ),
+            ]
+        )
+        await session.commit()
+
+    again = await _draft(committed_sessions, saver, user_id, job_id)
+    assert "have not sent a letter yet" not in again.next_step_hint
 
 
 async def test_changes_write_a_new_version_from_the_previous_draft(
