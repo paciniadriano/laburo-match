@@ -50,10 +50,11 @@ async def test_only_some_barrios_are_previewed_as_places_and_saved_resolved(
     assert result.status == "preview"
     [line] = [c for c in result.changes if c.field == "constraints.office_areas"]
     assert line.after == (
-        "Belgrano, Ciudad Autónoma de Buenos Aires, AR (only there), "
-        "Palermo, Ciudad Autónoma de Buenos Aires, AR (only there)"
+        "Belgrano, Ciudad Autónoma de Buenos Aires, AR, the whole area, "
+        "Palermo, Ciudad Autónoma de Buenos Aires, AR, the whole area"
     )
-    assert result.office_areas[0].endswith("(only there): offices inside it.")
+    assert result.office_areas[0].endswith(", the whole area: offices inside it.")
+    assert not [note for note in result.office_areas if "default" in note]
 
     applied = await apply_profile_change_tool(places, user_id, result.change_id)
 
@@ -77,8 +78,14 @@ async def test_where_someone_lives_without_a_distance_takes_the_default_radius(
         office_areas=_areas(("Quilmes", None)),
     )
 
-    [coverage] = result.office_areas
-    assert coverage.startswith("Quilmes, Buenos Aires, AR + 30 km: Buenos Aires")
+    # Said, with how to change it: in the C4 session the person did not know where 30 km came
+    # from or that it could change.
+    note, coverage = result.office_areas
+    assert note == (
+        "Quilmes, Buenos Aires, AR: up to 30 km, the default distance. Say another (for "
+        "example 'up to 20 km') to change it."
+    )
+    assert coverage.startswith("Quilmes, Buenos Aires, AR and up to 30 km around: Buenos Aires")
 
 
 async def test_an_unclear_name_is_a_question_and_the_clear_ones_still_preview(
@@ -96,7 +103,7 @@ async def test_an_unclear_name_is_a_question_and_the_clear_ones_still_preview(
     assert question.startswith('"San Martín": several places have this name: ')
     assert "San Martín, Mendoza Province, AR" in question
     [line] = [c for c in result.changes if c.field == "constraints.office_areas"]
-    assert line.after == "Quilmes, Buenos Aires, AR + 20 km"
+    assert line.after == "Quilmes, Buenos Aires, AR and up to 20 km around"
 
 
 async def test_a_town_beaten_only_by_a_homonym_of_unknown_size_is_a_question(
@@ -122,7 +129,10 @@ async def test_a_town_beaten_only_by_a_homonym_of_unknown_size_is_a_question(
         office_areas=_areas(("Victoria, Buenos Aires", 20)),
     )
     [line] = [c for c in answered.changes if c.field == "constraints.office_areas"]
-    assert answered.not_applied == [] and line.after == "Victoria, Buenos Aires, AR + 20 km"
+    assert (
+        answered.not_applied == []
+        and line.after == "Victoria, Buenos Aires, AR and up to 20 km around"
+    )
     applied = await apply_profile_change_tool(places, user_id, answered.change_id)
     assert applied.status == "applied"
     areas = (await _saved(places, user_id)).office_areas

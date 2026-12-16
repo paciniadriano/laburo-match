@@ -85,7 +85,7 @@ class SuggestedFields(BaseModel):
 
 class SavedConstraints(Constraints):
     """The constraints as saved, with each office area as the line a person reads ("Palermo,
-    Ciudad Autónoma de Buenos Aires, AR (only there)"): coordinates and codes would only fill the
+    Ciudad Autónoma de Buenos Aires, AR, the whole area"): coordinates and codes would only fill the
     host's context."""
 
     office_areas: list[str] | None = None

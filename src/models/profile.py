@@ -34,10 +34,11 @@ class OfficeArea(BaseModel):
     radius_km: int = Field(ge=0)
 
     def describe(self) -> str:
-        """One line a person reads: "Palermo, … AR (only there)", "Quilmes, … AR + 30 km"."""
+        """One line a person reads: "Palermo, … AR, the whole area", "Quilmes, … AR and up to
+        30 km around"."""
         if self.radius_km == 0:
-            return f"{self.label} (only there)"
-        return f"{self.label} + {self.radius_km} km"
+            return f"{self.label}, the whole area"
+        return f"{self.label} and up to {self.radius_km} km around"
 
 
 class Constraints(BaseModel):

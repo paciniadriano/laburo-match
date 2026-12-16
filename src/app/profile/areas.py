@@ -49,6 +49,13 @@ async def resolve_office_areas(
         radius = default_radius_km if request.radius_km is None else request.radius_km
         if resolution.approximate:
             notes.append(f'"{request.place}" is not in the map; using {label} instead.')
+        if (
+            request.radius_km is None
+        ):  # no distance said: the default is said, with how to change it
+            notes.append(
+                f"{label}: up to {radius} km, the default distance. Say another (for example "
+                "'up to 20 km') to change it."
+            )
         if radius == 0 and _is_town(place):
             radius = default_radius_km
             notes.append(
