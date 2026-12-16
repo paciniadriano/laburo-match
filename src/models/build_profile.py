@@ -43,6 +43,13 @@ class CertificationLine(BaseModel):
     name: str
 
 
+class OtherLine(BaseModel):
+    """Anything else the CV shows ability with (leading a migration, mentoring), often at a job."""
+
+    label: str
+    name: str
+
+
 class EducationLine(BaseModel):
     label: str
     name: str
@@ -136,6 +143,7 @@ class BuildProfileResult(BaseModel):
     about: str = ""  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine] = []
     certifications: list[CertificationLine] = []
+    other: list[OtherLine] = []
     languages: list[LanguageLine] = []
     vague_mentions: list[VagueMention] = []
     saved: SavedProfile | None = None  # the profile as it stands; absent with an upload link

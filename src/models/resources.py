@@ -9,6 +9,7 @@ from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    OtherLine,
     ProjectLine,
     SavedProfile,
     SkillLine,
@@ -28,6 +29,7 @@ class ProfileResource(BaseModel):
     about: str  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine]
     certifications: list[CertificationLine]
+    other: list[OtherLine]
     languages: list[LanguageLine]
 
 

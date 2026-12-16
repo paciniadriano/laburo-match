@@ -19,6 +19,7 @@ from src.models.build_profile import (
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    OtherLine,
     ProjectLine,
     SavedConstraints,
     SavedProfile,
@@ -150,6 +151,10 @@ def certification_lines(rows: Sequence[Evidence]) -> list[CertificationLine]:
         for row in rows
         if row.kind == "certification"
     ]
+
+
+def other_lines(rows: Sequence[Evidence]) -> list[OtherLine]:
+    return [OtherLine(label=row.label, name=row.name) for row in rows if row.kind == "other"]
 
 
 def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
