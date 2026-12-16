@@ -62,8 +62,8 @@ SEARCH_SUMMARY = (
     "Searching: search_jobs, then screen_batch with the returned run_id, which judges the jobs "
     "in rounds of about 25 seconds and returns totals and questions, never jobs. Ask its "
     "questions before showing any job; list_jobs shows the jobs as cards (status='filtered': "
-    "what was left out and why). If jobs remain, offer to check more and call screen_batch "
-    "again only when the user asks."
+    "what was left out and why). While jobs remain, call screen_batch again at once, showing "
+    "nothing in between."
 )
 
 # Some hosts' web tools answer a prompt about the page instead of returning it, so a summary
@@ -110,7 +110,8 @@ REVIEW_STEPS = (
     "line what it found, with its warnings, and its source_notes in one more line (why a "
     "source brought nothing new for some roles). With no new jobs, "
     f"{next_steps.NO_NEW_JOBS}.",
-    "2. Call screen_batch with the run_id. Tell the user the totals (eligible, doubtful, "
+    "2. Call screen_batch with the run_id, and again at once while its hint says jobs are not "
+    "analyzed yet, showing nothing in between. Then tell the user the totals (eligible, doubtful, "
     f"discarded by reason); {next_steps.SEE_FILTERED}.",
     "3. If it returned profile_questions or common_gaps: do not show jobs yet, since the "
     f"answers change them. Ask them once, numbered; {next_steps.WHY_ANSWER}, and that 'ok' "
@@ -126,13 +127,13 @@ REVIEW_STEPS = (
     "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
     "card: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
-    "the disclaimer. Then one line: the next page if has_more, and checking more jobs only if "
-    "screen_batch said remaining > 0. Do not list on every page what else they can do: the "
-    "example phrases say it once (show them now if this conversation has not shown them yet). "
+    "the disclaimer. Then one line: the next page if has_more. Do not list on every page what "
+    "else they can do: the example phrases say it once (show them now if this conversation "
+    "has not shown them yet). "
     "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
-    "- More jobs: screen_batch again with the same run_id, then list_jobs, as in steps 2 to 4.",
+    "- More jobs: the next page of list_jobs.",
     "- 'Why?' or 'tell me about' a card: explain_match with that card's job_id. Give the "
     "verdict, then what they meet, what is missing, and the argue_with items they can name in "
     "a letter or an interview.",

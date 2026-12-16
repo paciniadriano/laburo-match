@@ -62,10 +62,12 @@ async def test_every_call_shows_the_best_jobs_so_far_and_the_last_one_says_it_is
     # The safety limit of 2 jobs per round stands in for the time budget here.
     assert (first.status, first.processed, first.remaining) == ("partial", 2, 3)
     assert (second.status, second.processed, second.remaining) == ("partial", 4, 1)
-    assert "3 jobs are not checked yet" in first.next_step_hint
+    # More is left: the host is sent back at once, with nothing to tell the user yet.
+    assert "3 jobs of this search are not analyzed yet" in first.next_step_hint
+    assert "Tell the user" not in first.next_step_hint
     assert first.disclaimer  # an estimate, also when partial
     assert (last.status, last.processed, last.remaining, last.failed) == ("done", 5, 0, 0)
-    assert "Every job of this search is checked" in last.next_step_hint  # the host says so
+    assert "Every job of this search is analyzed" in last.next_step_hint  # the host says so
     assert last.eligible_total == 5 and len(await _listed(committed_sessions, user_id)) == 5
     assert "not legal advice" in last.disclaimer
     assert model.calls == 5  # each job was extracted once, whichever call screened it
@@ -116,6 +118,26 @@ async def test_discards_and_not_eligible_jobs_are_counted_by_reason(committed_se
     assert result.processed == 2  # the prefilter discard was never screened
     assert result.profile_questions == ["Do you have US work authorization?"]
     assert "Do not show jobs yet" in result.next_step_hint  # questions come first
+
+
+async def test_jobs_another_call_is_processing_never_send_the_host_back(
+    committed_sessions: Sessions,
+):
+    # A call that finds nothing to take would be called again and again until those claims
+    # end; only jobs nobody took are worth another call.
+    user_id, run_id = await queue_run(committed_sessions, 2, lambda n: LATAM_BODY)
+    async with committed_sessions() as session:
+        rows = list(await session.scalars(select(RunJob).order_by(RunJob.position)))
+        rows[0].status, rows[0].eligibility = "done", "eligible"
+        rows[1].status, rows[1].claimed_at = "processing", NOW
+        await session.commit()
+
+    async with committed_sessions() as session:
+        result = await build_screen_result(session, run_id, user_id, "judged")
+
+    assert result.remaining == 1
+    assert "not analyzed yet" not in result.next_step_hint
+    assert "Tell the user the totals" in result.next_step_hint
 
 
 async def test_a_search_with_nothing_open_ends_saying_why_and_what_would_change_it(
