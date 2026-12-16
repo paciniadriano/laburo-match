@@ -128,8 +128,11 @@ def _hint(
     hint = f"{what} {page}"
     if profile_changed:
         hint += (
-            " The user's profile changed after their last search: the jobs judged with the "
-            "previous one are not shown until a search judges them again. Offer to search "
-            "again (search_jobs, then screen_batch)."
+            " The user's profile changed after their last search, and the jobs judged with the "
+            "previous one are not shown until a search judges them again. Do not show these "
+            "cards yet and do not ask: tell the user in one line that their jobs are analyzed "
+            "with the new profile, call search_jobs, then screen_batch until every job is "
+            "analyzed, then list_jobs again. If this comes back right after that search, show "
+            "the list as it is."
         )
     return hint

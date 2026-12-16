@@ -62,9 +62,11 @@ PREVIEW_HINT = (
     "them once confirmed: ask for them in the same message."
 )
 APPLIED_HINT = (
-    "Saved. Tell the user in one line. If earlier_results_stale is true and they are reviewing "
-    "jobs, call search_jobs and screen_batch now to judge them with the new profile, then "
-    "list_jobs; outside a review, say the next search uses it. If missing_required_fields is "
+    "Saved. Tell the user in one line. If earlier_results_stale is true: when the change "
+    "answers the questions of a search, call search_jobs and screen_batch now to judge the jobs "
+    "with it, then list_jobs; otherwise analyze nothing now, and add to that line that their "
+    "other jobs are analyzed again with it the next time they ask to see them (a job they "
+    "open or ask a letter for is checked again then). If missing_required_fields is "
     "not empty, ask for those fields in one message. If cv_updates is not empty, show them as "
     "they are: the CV should say what the profile now says. If they were setting up their "
     f"profile and missing_required_fields is empty, {next_steps.FIND_JOBS}."
