@@ -144,8 +144,9 @@ async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe()
     hints = {
         next_steps.FIND_JOBS: APPLIED_HINT,
         next_steps.NO_NEW_JOBS: search_next_step(to_screen=0, over_cap=0),
-        next_steps.SEE_FILTERED: screening_hint(remaining=0, failed=0, has_questions=False),
-        next_steps.WHY_ANSWER: screening_hint(remaining=0, failed=0, has_questions=True),
+        next_steps.TOTALS: screening_hint(pending=0, failed=0, has_questions=False),
+        next_steps.SEE_FILTERED: screening_hint(pending=0, failed=0, has_questions=False),
+        next_steps.WHY_ANSWER: screening_hint(pending=0, failed=0, has_questions=True),
         next_steps.OFFER_LETTER: _HINTS["saved"],
         next_steps.DISCARD_FILTERS: _HINTS["discarded"],
         next_steps.AFTER_DRAFT: _DONE_HINT,

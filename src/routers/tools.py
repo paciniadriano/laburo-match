@@ -168,9 +168,10 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         Takes the run_id returned by search_jobs. Each call works for about 25 seconds, most
         relevant jobs first, and returns totals and the questions to ask, never the jobs:
         list_jobs shows them. With questions, ask them before showing any job, since the
-        answers change the cards. If `remaining` is above 0, offer to check more and call again
-        with the same run_id only when the user wants it. Eligibility is an estimate from the
-        posting text, never legal advice.
+        answers change the cards. While its hint says jobs are not analyzed yet, call it
+        again at once with the same run_id, showing nothing in between: every job of the
+        search is analyzed before the totals. Eligibility is an estimate from the posting
+        text, never legal advice.
         """
         state = app_state(ctx)
         user_id = await current_user_id(state)

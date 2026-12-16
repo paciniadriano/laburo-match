@@ -38,6 +38,18 @@ class ProjectLine(BaseModel):
     name: str
 
 
+class CertificationLine(BaseModel):
+    label: str
+    name: str
+
+
+class OtherLine(BaseModel):
+    """Anything else the CV shows ability with (leading a migration, mentoring), often at a job."""
+
+    label: str
+    name: str
+
+
 class EducationLine(BaseModel):
     label: str
     name: str
@@ -73,7 +85,7 @@ class SuggestedFields(BaseModel):
 
 class SavedConstraints(Constraints):
     """The constraints as saved, with each office area as the line a person reads ("Palermo,
-    Ciudad Autónoma de Buenos Aires, AR (only there)"): coordinates and codes would only fill the
+    Ciudad Autónoma de Buenos Aires, AR, the whole area"): coordinates and codes would only fill the
     host's context."""
 
     office_areas: list[str] | None = None
@@ -130,6 +142,8 @@ class BuildProfileResult(BaseModel):
     projects: list[ProjectLine] = []
     about: str = ""  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine] = []
+    certifications: list[CertificationLine] = []
+    other: list[OtherLine] = []
     languages: list[LanguageLine] = []
     vague_mentions: list[VagueMention] = []
     saved: SavedProfile | None = None  # the profile as it stands; absent with an upload link

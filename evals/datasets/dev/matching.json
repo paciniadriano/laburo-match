@@ -17,7 +17,10 @@
     "3it": "fixtures/sources/getonbrd/programming/page-1.json: Desarrollador Front-end (Remplazo 1 Mes) (3IT)",
     "lifeblood": "fixtures/sources/google_jobs/search-7.json: Frontend Developer (Lifeblood)",
     "sapling": "fixtures/sources/getonbrd/machine-learning-ai/page-1.json: Founding AI Engineer (Sapling)",
-    "variants": "variants of the lifeblood and sapling requirements, written to tell the cases apart on the sample profile"
+    "variants": "variants of the lifeblood and sapling requirements, written to tell the cases apart on the sample profile",
+    "c4kv": "hand-written (C4k, 2026-12-16): versions, editions and rewrites",
+    "c4kc": "hand-written (C4k, 2026-12-16): categories and their concrete cases",
+    "c4kp": "hand-written (C4k, 2026-12-16): practices a job's work includes, and ones it may not"
   },
   "excluded_from_thresholds": [
     "p01-r04"
@@ -35,7 +38,9 @@
     "phase 6 (6.0): the label key for expected `direct` links renamed from `strong` (spike 1.7's name) to `direct`, in both splits; no result changed (re-run from the cache)",
     "phase 6 (6.0): p01-r05, p14-r03 and p14-r04 relabelled after the baseline (see `reviewed`): 5 links labelled `related` are the very thing an atom names, so `direct`, as every run linked them; levels unchanged; recorded as such",
     "phase 7 (7.5): 4 items added 2026-12-14 with labels agreed with the user before any run. An activity joined with a technology: plifeblood-r01 (real text, met: React rests on E1 and E2, 7.5 years) and pvariants-r01 (the same with 8+ years, partial: the 10.7 years of every web job are not years of React, the false met of phase 6's card). An industry: psapling-r01 (real text, met through Pampa Fintech) and pvariants-r02 (without fintech and payments, missing: an `any` group shows its best atom, so only this one can show developer infrastructure linked to Git or CI/CD)",
-    "phase 7 (7.5): plifeblood-r01 relabelled met -> partial, met accepted, after its first run (see `reviewed`); recorded as such"
+    "phase 7 (7.5): plifeblood-r01 relabelled met -> partial, met accepted, after its first run (see `reviewed`); recorded as such",
+    "phase 8 (C4k): 24 hand-written items added 2026-12-16 in jobs c4kv, c4kc and c4kp, one group per rule of the less literal linker with its exceptions, labels written before any run and reviewed by the user; the prompt's own examples are kept out of them (none names Java, Spring, .NET versions, FastAPI, ORMs, AngularJS, automated testing, authentication, Kubernetes or React Native)",
+    "phase 8 (C4k): pavalith-r02 relabelled partial -> met (partial accepted) after the less literal linker's runs (see `reviewed`); recorded as such"
   ],
   "items": [
     {
@@ -1099,16 +1104,20 @@
       "text": "Strong web development skills (HTML, CSS, JavaScript, web requests)",
       "equivalent_experience_ok": false,
       "label": {
-        "level": "partial",
+        "level": "met",
         "direct": [
-          "E17",
           "E1",
           "E2",
           "E3",
-          "E4"
+          "E4",
+          "E13",
+          "E17"
         ],
         "doubt": "'web requests' may become an atom the CV never names",
-        "reviewed": "by the user before any run (was met): nothing in the CV shows 'web requests'"
+        "reviewed": "by the user before any run (was met): nothing in the CV shows 'web requests'; relabelled partial -> met (partial accepted) by the user after the C4k runs of 2026-12-16: consuming GraphQL APIs (E13) is making web requests, a concrete case of the category",
+        "also_ok": [
+          "partial"
+        ]
       }
     },
     {
@@ -1365,6 +1374,364 @@
       "equivalent_experience_ok": false,
       "label": {
         "level": "missing"
+      }
+    },
+    {
+      "key": "pc4kv-r01",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "Node.js 20 or later",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E9"
+        ]
+      }
+    },
+    {
+      "key": "pc4kv-r02",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "Vue 3",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E15"
+        ]
+      }
+    },
+    {
+      "key": "pc4kv-r03",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "C#",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E18"
+        ],
+        "doubt": "ASP.NET MVC applications are written in C#: a framework is direct for the language its code is written in"
+      }
+    },
+    {
+      "key": "pc4kv-r04",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "ASP.NET Core",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E18"
+        ],
+        "doubt": "ASP.NET Core succeeded ASP.NET MVC keeping its language (C#) and model (controllers, Razor): another edition, direct; a successor that changed language or model (AngularJS to Angular) stays related",
+        "reviewed": "by the user before any run (was missing, related)"
+      }
+    },
+    {
+      "key": "pc4kv-r05",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "Nuxt",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E15"
+        ],
+        "doubt": "a framework built on Vue is another product, as React Native is for React"
+      }
+    },
+    {
+      "key": "pc4kc-r01",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "Modern JavaScript frameworks",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E5",
+          "E15",
+          "E7"
+        ]
+      }
+    },
+    {
+      "key": "pc4kc-r02",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "State management libraries",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E8"
+        ]
+      }
+    },
+    {
+      "key": "pc4kc-r03",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "End-to-end testing tools",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E12"
+        ]
+      }
+    },
+    {
+      "key": "pc4kc-r04",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "Object storage services",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E14"
+        ]
+      }
+    },
+    {
+      "key": "pc4kc-r05",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "NoSQL databases",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "doubt": "PostgreSQL is a database, but not of this category"
+      }
+    },
+    {
+      "key": "pc4kc-r06",
+      "job": "c4kc",
+      "type": "skill",
+      "required": "required",
+      "text": "Headless CMS",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E16"
+        ],
+        "doubt": "WordPress is a CMS, not a headless one"
+      }
+    },
+    {
+      "key": "pc4kp-r01",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Debugging",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "pc4kp-r02",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Code refactoring",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ]
+      }
+    },
+    {
+      "key": "pc4kp-r03",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Code review and pull requests",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E20",
+          "E1"
+        ],
+        "doubt": "E20 ran weekly code reviews; pull requests are part of every developer job's work"
+      }
+    },
+    {
+      "key": "pc4kp-r04",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Version control",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E21"
+        ]
+      }
+    },
+    {
+      "key": "pc4kp-r05",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Object-oriented programming and design patterns",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "also_ok": [
+          "partial"
+        ],
+        "direct": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E6",
+          "E18"
+        ],
+        "doubt": "nine years of front-end work in TypeScript and an ASP.NET MVC (C#) application; no back-end job"
+      }
+    },
+    {
+      "key": "pc4kp-r06",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Back-end development",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E9"
+        ]
+      }
+    },
+    {
+      "key": "pc4kp-r07",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Web accessibility (WCAG)",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "doubt": "not every front-end job does accessibility work, and the CV never names it"
+      }
+    },
+    {
+      "key": "pc4kp-r08",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Security hardening against the OWASP Top 10",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing"
+      }
+    },
+    {
+      "key": "pc4kp-r09",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "GitHub Actions workflows",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E27",
+          "E21"
+        ],
+        "doubt": "a specific CI tool next to a vague 'familiar with CI/CD' (weak): never direct"
+      }
+    },
+    {
+      "key": "pc4kv-r06",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "HTML5 and CSS3",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E17"
+        ]
+      }
+    },
+    {
+      "key": "pc4kv-r07",
+      "job": "c4kv",
+      "type": "skill",
+      "required": "required",
+      "text": "Laravel",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E16"
+        ],
+        "doubt": "a framework shows its language, never the other way: PHP does not show Laravel"
+      }
+    },
+    {
+      "key": "pc4kp-r10",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "GraphQL API development: schema design and resolvers",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "missing",
+        "related": [
+          "E13"
+        ],
+        "doubt": "consuming GraphQL APIs (E13) is not building one"
+      }
+    },
+    {
+      "key": "pc4kp-r11",
+      "job": "c4kp",
+      "type": "skill",
+      "required": "required",
+      "text": "Web performance optimization",
+      "equivalent_experience_ok": false,
+      "label": {
+        "level": "met",
+        "direct": [
+          "E7"
+        ],
+        "doubt": "the Next.js migration cut initial load by 40 %"
       }
     }
   ]

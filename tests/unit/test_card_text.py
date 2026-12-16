@@ -1,4 +1,4 @@
-from src.app.matching.card_text import fit_badges, fit_summary
+from src.app.matching.card_text import NO_REQUIREMENTS, fit_badges, fit_summary
 from src.models.matching import Gap
 
 
@@ -38,8 +38,14 @@ def test_no_gap_is_only_the_pro():
     assert fit_summary(5, 5, []) == "Meets 5 of 5 requirements"
 
 
-def test_nothing_scored_has_no_summary():
-    assert fit_summary(0, 0, []) == ""
+def test_a_matched_job_with_nothing_scored_says_its_posting_lists_no_requirements():
+    # Found in the C4 session: an empty line let the host say "not calculated yet".
+    assert fit_summary(0, 0, []) == NO_REQUIREMENTS
+    assert "open its link" in NO_REQUIREMENTS
+
+
+def test_a_job_never_matched_has_no_summary():
+    assert fit_summary(0, 0, [], matched=False) == ""
 
 
 def test_badges_show_seniority_and_qualifiers_except_the_gap_already_in_the_summary():

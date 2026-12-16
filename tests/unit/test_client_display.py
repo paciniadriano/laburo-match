@@ -58,9 +58,10 @@ def test_the_reasons_jobs_were_left_out_are_shown_in_words():
     assert "Left out: 20 hybrid or on-site in another country, 2 not open to your country" in text
 
 
-def test_a_round_says_whether_every_job_of_the_search_is_checked():
-    assert "Every job from this search is checked." in format_screening(_screening(0, 3))
-    assert "4 more jobs not checked yet" in format_screening(_screening(0, 3, remaining=4))
+def test_a_round_with_jobs_left_prints_only_how_many_and_the_last_one_the_totals():
+    assert "Every job of this search is analyzed." in format_screening(_screening(0, 3))
+    left = format_screening(_screening(0, 3, remaining=4))
+    assert left == "Analyzing more jobs: 4 left…"  # the totals come with the last round
 
 
 def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_ones():

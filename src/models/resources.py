@@ -5,9 +5,11 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from src.models.build_profile import (
+    CertificationLine,
     EducationLine,
     ExperienceLine,
     LanguageLine,
+    OtherLine,
     ProjectLine,
     SavedProfile,
     SkillLine,
@@ -26,6 +28,8 @@ class ProfileResource(BaseModel):
     projects: list[ProjectLine]
     about: str  # their "about me", as they wrote it; "" when they have none
     education: list[EducationLine]
+    certifications: list[CertificationLine]
+    other: list[OtherLine]
     languages: list[LanguageLine]
 
 

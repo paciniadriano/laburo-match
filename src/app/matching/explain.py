@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.extraction import extract_job_facts
-from src.app.matching.card_text import fit_badges, fit_summary
+from src.app.matching.card_text import NO_REQUIREMENTS, fit_badges, fit_summary
 from src.app.matching.job_match import level_job
 from src.config.constants import AVOIDED_STACK
 from src.core.discard_text import discard_text
@@ -121,7 +121,12 @@ def explanation(row: RunJob, job: Job, details: Details, hint: str) -> ExplainMa
         recruiter_questions=row.recruiter_questions,
         profile_questions=row.profile_questions,
         fit_band=row.fit_band,  # pyright: ignore[reportArgumentType]
-        fit_summary=fit_summary(row.requirements_met, row.requirements_scored, gaps),
+        fit_summary=fit_summary(
+            row.requirements_met,
+            row.requirements_scored,
+            gaps,
+            matched=not row.prefilter_reason and row.eligibility in ("eligible", "doubtful"),
+        ),
         badges=[*row.flags, *fit_badges(row.seniority_fit, gaps)],
         requirements=details.requirements,
         not_stated=details.not_stated,
@@ -186,7 +191,7 @@ def verdict_line(row: RunJob, filtered_text: str) -> str:
 def _may_and_fit(row: RunJob) -> str:
     may = "You may apply" if row.eligibility == "eligible" else "You may be able to apply"
     if row.fit_band is None:
-        return f"{may}; the posting asks for nothing the fit can be measured against."
+        return f"{may}. {NO_REQUIREMENTS}"
     gaps = [Gap.model_validate(gap) for gap in row.gaps]
     summary = fit_summary(row.requirements_met, row.requirements_scored, gaps)
     return f"{may}; {row.fit_band} fit. {summary.rstrip('.')}."  # a requirement may end in "."

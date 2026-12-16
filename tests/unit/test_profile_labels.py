@@ -13,9 +13,9 @@ def _item(label: str, kind: str, **columns: Any) -> Evidence:
 
 ACTIVE = [
     _item("E1", "experience", periods=[["2022-03-01", None]]),
-    _item("E2", "experience", periods=[["2019-07-01", "2022-03-01"]]),
+    _item("E2", "experience", name="QA at Example", periods=[["2019-07-01", "2022-03-01"]]),
     _item("E3", "language", name="English", language="en"),
-    _item("E4", "skill", strength="weak"),
+    _item("E4", "skill", name="Jest", strength="weak"),
     _item("E5", "education"),
 ]
 
@@ -56,7 +56,11 @@ def test_an_ended_job_cannot_be_confirmed_as_ongoing_or_closed_again():
     assert check.diff.ongoing_confirmed == ["E1"]
     assert check.diff.jobs_ended == []
     assert len(check.not_applied) == 2
-    assert all("E2 is not an ongoing job" in line for line in check.not_applied)
+    # The user never sees labels: a message names the item (C4 session, 2026-12-16).
+    assert check.not_applied == [
+        "Still working at QA at Example: it is not an ongoing job of yours.",
+        "QA at Example ended: it is not an ongoing job of yours.",
+    ]
 
 
 def test_a_label_that_is_not_active_is_taken_out_and_the_rest_stays():
@@ -66,7 +70,9 @@ def test_a_label_that_is_not_active_is_taken_out_and_the_rest_stays():
 
     assert check.diff.ongoing_confirmed == []
     assert check.diff.constraints.country == "AR"
-    assert check.not_applied == ["Still working at E9: E9 is not an ongoing job."]
+    assert check.not_applied == [
+        "Still working at an item no longer in your profile: it is not an ongoing job of yours."
+    ]
 
 
 def test_a_level_for_another_language_or_a_non_language_is_taken_out():
@@ -80,7 +86,10 @@ def test_a_level_for_another_language_or_a_non_language_is_taken_out():
     check = check_labels(diff, ACTIVE)
 
     assert check.diff.language_levels == []
-    assert len(check.not_applied) == 2
+    assert check.not_applied == [
+        "Level B1: English is not Portuguese.",
+        "Level C1: E1 is not one of your languages.",
+    ]
 
 
 def test_a_new_language_the_profile_already_has_goes_to_its_item():
@@ -104,8 +113,8 @@ def test_added_evidence_rests_only_on_jobs_studies_or_projects():
 
     assert check.diff.evidence_added == [_evidence([])]
     assert check.not_applied == [
-        "Docker: E4 is not a job, study or project of yours.",
-        "Docker: E8 is not a job, study or project of yours.",
+        "Docker: Jest is not a job, study or project of yours.",
+        "Docker: an item no longer in your profile is not a job, study or project of yours.",
     ]
 
 

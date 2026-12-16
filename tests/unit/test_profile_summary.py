@@ -142,10 +142,53 @@ def test_a_complete_profile_with_confirmed_levels_has_nothing_left_to_ask():
 def test_missing_fields_are_asked_with_what_the_cv_suggests():
     questions = _questions([], missing=["country", "target_roles", "cv"])
 
-    assert questions[-3:-1] == [
-        "Which country do you live in? The CV says: Example City, Argentina.",
-        "Which roles are you looking for? The CV suggests: QA Engineer.",
+    assert questions[-4:-2] == [
+        "Your CV says you live in Example City, Argentina: 'ok' keeps that country, or tell me "
+        "which country you live in.",
+        "Which roles are you looking for? Separate them with commas, up to 5: each one is "
+        "searched on its own. The CV suggests: QA Engineer.",
     ]
+
+
+def test_a_country_the_cv_does_not_state_is_asked():
+    questions = summary.review_questions(
+        [], [], [], [], _inferred(stated_location="", cv_language=""), ["country"]
+    )
+
+    assert questions[0] == "Which country do you live in?"
+
+
+def test_a_native_level_read_from_the_cv_is_not_asked_to_confirm():
+    # The CV reading maps only "native" and "bilingual" to C2 (C4 session: "Spanish: Native"
+    # was asked to confirm); other levels stay to confirm, and so does a certificate's.
+    rows = [
+        _row("E3", "language", "Spanish", language="es", cefr="C2", level_source="self_assessed"),
+        _row("E4", "language", "English", language="en", cefr="B2", level_source="self_assessed"),
+    ]
+
+    questions = _questions(rows, missing=[])
+
+    assert "Confirm your language levels: English B2 (as the CV describes it)." in questions
+    assert not any("Spanish C2" in q for q in questions)
+
+
+def test_setting_up_offers_a_lowest_level_never_proposed_from_the_cv():
+    """Optional and never filled from the CV: an "ok" to a CV's "lead" would drop every
+    Senior job."""
+    questions = _questions([], missing=["country"])
+
+    floor = [q for q in questions if "lowest level" in q]
+    assert len(floor) == 1
+    assert floor[0].startswith("Optional")
+    assert "The CV" not in floor[0]
+
+
+def test_a_lowest_level_already_set_is_not_offered_again():
+    questions = summary.review_questions(
+        [], [], [], [], _inferred(), ["country"], has_min_seniority=True
+    )
+
+    assert not [q for q in questions if "lowest level" in q]
 
 
 def test_setting_up_ends_inviting_the_about_me_and_projects_saying_what_they_buy():
@@ -249,7 +292,7 @@ def test_no_studies_question_when_every_outcome_is_known():
 
 
 def test_missing_office_areas_are_asked_with_the_cv_location():
-    question, _invitation = _questions([], missing=["office_areas"], cv_language="")
+    question, *_optional = _questions([], missing=["office_areas"], cv_language="")
 
     assert question.startswith("Where can you go to an office for hybrid or on-site work?")
     assert question.endswith("The CV says: Example City, Argentina.")
@@ -294,3 +337,19 @@ def test_a_job_counts_for_a_skill_however_either_writes_its_name():
         ("ReAct agent pattern", 0),
     ]
     assert total == 2
+
+
+def test_certifications_and_other_items_are_listed_apart_from_studies():
+    # Found in the C4 session: a certification read from the CV was stored, but no list showed
+    # it, so the user believed the CV reading had missed it.
+    rows = [
+        _row("E1", "education", "BSc Computer Science"),
+        _row("E2", "certification", "Professional Certification in Deep Learning"),
+        _row("E3", "other", "Mentored 3 junior developers"),
+    ]
+
+    assert [line.name for line in summary.certification_lines(rows)] == [
+        "Professional Certification in Deep Learning"
+    ]
+    assert [line.name for line in summary.education_lines(rows)] == ["BSc Computer Science"]
+    assert [line.name for line in summary.other_lines(rows)] == ["Mentored 3 junior developers"]

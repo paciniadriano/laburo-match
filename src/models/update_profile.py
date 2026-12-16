@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 class FieldChangeLine(BaseModel):
     field: str  # "preferences.target_roles"
-    before: str
+    before: str  # "" when the field had no value: show the new value alone
     after: str
 
 

@@ -99,16 +99,21 @@ async def _change_profile(sessions: Sessions, user_id: UUID) -> None:
         await session.commit()
 
 
-async def test_verdicts_from_an_older_profile_are_hidden_and_the_hint_offers_a_search(
+async def test_verdicts_from_an_older_profile_are_hidden_and_the_host_searches_without_asking(
     committed_sessions: Sessions,
 ):
+    # A profile change re-judges nothing by itself: the jobs are judged again when the user asks
+    # to see them, so the host searches at once instead of offering to.
     user_id, _ = await _screened_run(committed_sessions, 2)
     await _change_profile(committed_sessions, user_id)
 
     listed = await _list(committed_sessions, user_id)
 
     assert (listed.total, listed.items) == (0, [])
-    assert "profile changed after their last search" in listed.next_step_hint
+    hint = listed.next_step_hint
+    assert "profile changed after their last search" in hint
+    assert "do not ask" in hint
+    assert "call search_jobs, then screen_batch until every job is analyzed" in hint
 
 
 async def test_after_a_search_with_the_current_profile_old_verdicts_it_did_not_bring_go_unsaid(

@@ -1,7 +1,8 @@
 """Word a checked `ProfileDiff` for the person who confirms it.
 
 The host shows these lines as they are, so each one names the item by what the user knows
-(the job title, the language) and keeps the label only as a reference.
+(the job title, the language), never by its label. A field that had no value has no "before":
+its first value is shown alone, never as "not set -> X".
 """
 
 from collections.abc import Mapping
@@ -22,7 +23,7 @@ def field_lines(changes: list[FieldChange]) -> list[FieldChangeLine]:
     return [
         FieldChangeLine(
             field=change.field,
-            before=describe_value(change.before),
+            before="" if change.before in (None, []) else describe_value(change.before),
             after=describe_value(change.after),
         )
         for change in changes
@@ -33,7 +34,7 @@ def evidence_lines(diff: ProfileDiff, by_label: Mapping[str, Evidence]) -> list[
     """One line per evidence edit. Labels were checked, so every one is in `by_label`."""
 
     def name(label: str) -> str:
-        return f"{by_label[label].name} ({label})"
+        return by_label[label].name
 
     lines = [
         f"{name(edit.label)}: level {edit.cefr}, confirmed by you"

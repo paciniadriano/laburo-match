@@ -54,17 +54,21 @@ from src.models.update_profile import UpdateProfileResult
 from src.prompts import next_steps
 
 PREVIEW_HINT = (
-    "Show these changes to the user in plain words, with what each office area covers, the "
-    "notes, and anything not applied or not understood, and ask them to confirm. Only after "
+    "Show these changes to the user in plain words: a change with an empty `before` as its new "
+    "value alone; what each office area covers; the notes; and anything not applied or not "
+    "understood as a numbered list, so they can answer each by its number. Never show evidence "
+    "labels (E1...): name the item. Ask them to confirm. Only after "
     "they say yes, call update_profile with apply=true and this change_id. If they correct "
     "something, call update_profile again with their whole answer, corrected: the new preview "
     "replaces this one. If missing_required_fields is not empty, the profile will still lack "
     "them once confirmed: ask for them in the same message."
 )
 APPLIED_HINT = (
-    "Saved. Tell the user in one line. If earlier_results_stale is true and they are reviewing "
-    "jobs, call search_jobs and screen_batch now to judge them with the new profile, then "
-    "list_jobs; outside a review, say the next search uses it. If missing_required_fields is "
+    "Saved. Tell the user in one line. If earlier_results_stale is true: when the change "
+    "answers the questions of a search, call search_jobs and screen_batch now to judge the jobs "
+    "with it, then list_jobs; otherwise analyze nothing now, and add to that line that their "
+    "other jobs are analyzed again with it the next time they ask to see them (a job they "
+    "open or ask a letter for is checked again then). If missing_required_fields is "
     "not empty, ask for those fields in one message. If cv_updates is not empty, show them as "
     "they are: the CV should say what the profile now says. If they were setting up their "
     f"profile and missing_required_fields is empty, {next_steps.FIND_JOBS}."

@@ -30,13 +30,16 @@ def test_within_a_verdict_the_band_comes_before_the_age():
     assert _sorted(jobs) == ["high-old", "medium-new"]
 
 
-def test_a_job_without_band_goes_between_medium_and_low():
+def test_a_job_without_band_goes_after_the_low_ones():
+    # In practice a job with no band is an aggregator's summary that lists no requirement
+    # (16 of 117 Google Jobs postings, none of Get on Board's), while a Low one is a real
+    # posting the user can judge.
     jobs = [
-        ("low", "eligible", "low", NEW, "x"),
         ("none", "eligible", None, NEW, "x"),
+        ("low", "eligible", "low", OLD, "x"),
         ("medium", "eligible", "medium", NEW, "x"),
     ]
-    assert _sorted(jobs) == ["medium", "none", "low"]
+    assert _sorted(jobs) == ["medium", "low", "none"]
 
 
 def test_within_a_band_the_newest_comes_first_and_undated_is_oldest():

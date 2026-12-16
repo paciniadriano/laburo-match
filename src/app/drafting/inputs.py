@@ -221,6 +221,7 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     details: list[str] = []
     if item.label in job_years:
         details.append(f"{job_years[item.label]} years")
+        details.append(_job_status(item))
     if item.based_on:
         details.append("used at " + ", ".join(item.based_on))
     if item.kind == "education":
@@ -291,3 +292,12 @@ def _gaps(
         if level.level in ("partial", "missing"):
             names += [requirement.text, *atoms]
     return tuple(dict.fromkeys(names))
+
+
+def _job_status(item: Evidence) -> str:
+    """Whether a dated job goes on, as the profile holds it now. The CV's words may still say
+    "Present" after the user said they left: the letter's tense follows this, never the CV."""
+    ends = [end for _, end in item.periods]
+    if None not in ends:
+        return f"ended {max(e for e in ends if e)[:7]}"
+    return "ongoing" if item.counted_until is None else "not confirmed as ongoing"

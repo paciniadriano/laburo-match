@@ -16,12 +16,21 @@ SENIORITY_TEXT: dict[str, str] = {
 }
 
 
-def fit_summary(met: int, scored: int, gaps: Sequence[Gap]) -> str:
+# A matched job with nothing to score: in practice an aggregator's summary of a paragraph,
+# whose whole posting is behind its link. Said, so the host never invents "not calculated yet".
+NO_REQUIREMENTS = (
+    "The posting lists no requirements to compare with your profile: open its link to read "
+    "it whole, and paste it here to have it analyzed."
+)
+
+
+def fit_summary(met: int, scored: int, gaps: Sequence[Gap], matched: bool = True) -> str:
     """One line, as in `Meets 7 of 9 requirements; missing: Kubernetes (required)`. The con is
-    the first gap, which `gap_entries` already put first because it matters most. Empty when
-    nothing was scored: a posting that asks for nothing measurable has no band to sum up."""
+    the first gap, which `gap_entries` already put first because it matters most. With nothing
+    scored, a job that was matched says its posting lists no requirements; one never matched
+    (the user cannot apply to it) says nothing."""
     if not scored:
-        return ""
+        return NO_REQUIREMENTS if matched else ""
     pro = f"Meets {met} of {scored} requirements"
     return f"{pro}; {_gap_text(gaps[0])}" if gaps else pro
 

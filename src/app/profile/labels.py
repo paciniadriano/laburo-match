@@ -13,7 +13,7 @@ requirement, never from `based_on`.
 Pure function: the caller passes the active rows, so the rules are testable without a database.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from src.db.models import Evidence
@@ -46,14 +46,18 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
         if _is_ongoing_job(by_label.get(label)):
             ongoing_confirmed.append(label)
         else:
-            rejected.append(f"Still working at {label}: {label} is not an ongoing job.")
+            rejected.append(
+                f"Still working at {_named(label, by_label)}: it is not an ongoing job of yours."
+            )
 
     jobs_ended = []
     for ended in diff.jobs_ended:
         if _is_ongoing_job(by_label.get(ended.label)):
             jobs_ended.append(ended)
         else:
-            rejected.append(f"Job {ended.label} ended: {ended.label} is not an ongoing job.")
+            rejected.append(
+                f"{_named(ended.label, by_label)} ended: it is not an ongoing job of yours."
+            )
 
     education_status = []
     for edit in diff.education_status:
@@ -61,14 +65,18 @@ def check_labels(diff: ProfileDiff, active: Sequence[Evidence]) -> LabelCheck:
         if row is not None and row.kind == "education":
             education_status.append(edit)
         else:
-            rejected.append(f"Studies {edit.label} {edit.status}: it is not one of your studies.")
+            rejected.append(
+                f"{_named(edit.label, by_label)} {edit.status.replace('_', ' ')}: it is not one "
+                "of your studies."
+            )
 
     evidence_added = []
     for item in diff.evidence_added:
         wrong = [label for label in item.based_on if not _can_support(by_label.get(label))]
         if wrong:
             rejected.append(
-                f"{item.name}: {', '.join(wrong)} is not a job, study or project of yours."
+                f"{item.name}: {', '.join(_named(label, by_label) for label in wrong)} is not "
+                "a job, study or project of yours."
             )
         else:
             evidence_added.append(_shown_in_use(item))
@@ -111,12 +119,21 @@ def _language_edit(
         return edit if existing is None else edit.model_copy(update={"label": existing.label})
     row = by_label.get(edit.label)
     if row is None or row.kind != "language":
-        rejected.append(f"Level {edit.cefr}: {edit.label} is not one of your languages.")
+        rejected.append(
+            f"Level {edit.cefr}: {_named(edit.label, by_label)} is not one of your languages."
+        )
         return None
     if row.language != edit.language:
-        rejected.append(f"Level {edit.cefr}: {edit.label} is {row.name}, not {edit.language!r}.")
+        rejected.append(f"Level {edit.cefr}: {row.name} is not {edit.name or edit.language}.")
         return None
     return edit
+
+
+def _named(label: str, by_label: Mapping[str, Evidence]) -> str:
+    """The item as the user knows it: these lines are shown as they are, and the user never
+    sees labels. A label not in the active profile names something already replaced."""
+    row = by_label.get(label)
+    return row.name if row is not None else "an item no longer in your profile"
 
 
 def _is_ongoing_job(row: Evidence | None) -> bool:

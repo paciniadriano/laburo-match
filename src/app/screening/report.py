@@ -16,13 +16,22 @@ from src.models.screening import ScreenBatchResult
 from src.prompts import next_steps
 
 
-def _hint(remaining: int, failed: int, has_questions: bool) -> str:
-    """What the host does next. With questions, no jobs yet: the answers change the cards, so
-    showing them first would only show cards about to change."""
-    totals = (
-        "Tell the user the totals: eligible, doubtful and discarded by reason; "
-        f"{next_steps.SEE_FILTERED}."
-    )
+def _hint(pending: int, failed: int, has_questions: bool) -> str:
+    """What the host does next. While jobs are left, another round at once, saying nothing:
+    every job of a search is analyzed in the same reply, since checking them now costs what
+    checking them on request would, and "3 jobs not checked yet" told the user nothing they
+    could act on (2026-12-16). Then the totals; with questions, no jobs yet: the answers
+    change the cards, so showing them first would only show cards about to change.
+
+    Only jobs no call has taken (`pending`) send the host back: jobs another call is still
+    processing would make it call again and again, each call finding nothing to take."""
+    if pending:
+        return (
+            f"{pending} jobs of this search are not analyzed yet: call screen_batch again now "
+            "with the same run_id, before telling the user anything, until a call says every job "
+            "is analyzed (each call is short so that no call is cut)."
+        )
+    totals = f"Tell the user {next_steps.TOTALS}; {next_steps.SEE_FILTERED}."
     if has_questions:
         then = (
             " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered; "
@@ -32,14 +41,8 @@ def _hint(remaining: int, failed: int, has_questions: bool) -> str:
         )
     else:
         then = " Then call list_jobs to show the jobs."
-    more = (
-        f" {remaining} jobs are not checked yet: offer to check more, and call screen_batch "
-        "again with the same run_id only if the user wants it."
-        if remaining
-        else " Every job of this search is checked."
-    )
     lost = f" Tell the user {failed} jobs could not be processed." if failed else ""
-    return totals + then + more + lost
+    return totals + then + " Every job of this search is analyzed." + lost
 
 
 async def _counts(session: AsyncSession, query: Select[Any, int], group_by: Any) -> dict[Any, int]:
@@ -89,7 +92,7 @@ async def build_screen_result(
         asked_before or set(),
     )
     profile_questions = await _profile_questions(session, run_id)
-    hint = _hint(remaining, failed, bool(gaps or profile_questions))
+    hint = _hint(by_status.get("pending", 0), failed, bool(gaps or profile_questions))
     return ScreenBatchResult(
         status="partial" if remaining else "done",
         processed=processed,

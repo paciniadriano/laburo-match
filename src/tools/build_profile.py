@@ -33,7 +33,8 @@ UPLOAD_HINT = (
 READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
     "when the user answers, call update_profile with their answers, show its preview, and "
-    "apply it only after they confirm. Evidence labels (E1...) are how to refer to items."
+    "apply it only after they confirm. Evidence labels (E1...) are for you to refer to items in "
+    'update_profile; never show them to the user: name the item ("your job at Acme").'
 )
 
 
@@ -86,6 +87,7 @@ async def build_profile_tool(
         inferred,
         missing,
         has_about=bool(summary.about_text(rows)),
+        has_min_seniority=blocks.exclusions.min_seniority is not None,
     )
 
     # 5. What to change in the base CV, counted over the open jobs: nothing before a search,
@@ -100,6 +102,8 @@ async def build_profile_tool(
         projects=projects,
         about=summary.about_text(rows),
         education=education,
+        certifications=summary.certification_lines(rows),
+        other=summary.other_lines(rows),
         languages=languages,
         vague_mentions=vague,
         saved=summary.saved_profile(blocks),

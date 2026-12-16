@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.matching.common_gaps import asked_keys
 from src.app.profile.store import load_judging_profile
-from src.app.screening.empty_search import empty_search_hint
+from src.app.screening.discard_reasons import discard_lines, empty_search_hint
 from src.app.screening.report import build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
@@ -65,14 +65,19 @@ async def screen_batch_tool(
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
     # 3. Record what this call did and report the best jobs judged so far, with the common
-    #    gaps no earlier search asked; remember the ones asked now. A search that ends with no
-    #    job open to the user says why, and what would change it.
+    #    gaps no earlier search asked; remember the ones asked now. Once every job is analyzed,
+    #    each reason jobs were left out is said with its values and what would change it, and
+    #    a search that ends with no job open to the user leads with the main one.
     async with sessions() as session:
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         asked = await gaps_asked_before(session, user_id, run.id)
         result = await build_screen_result(
             session, run.id, user_id, judged_hash, asked_before=asked
         )
+        if result.status == "done":
+            result.discard_reasons = discard_lines(
+                result.discarded, judging, settings.job_max_age_days
+            )
         if result.status == "done" and not (result.eligible_total or result.doubtful_total):
             result.next_step_hint += empty_search_hint(
                 result.discarded, judging, settings.job_max_age_days

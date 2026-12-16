@@ -23,7 +23,7 @@ def test_office_areas_are_shown_as_the_lines_a_person_reads():
 
     saved = SavedConstraints.of(Constraints(country="AR", office_areas=[area]))
 
-    assert saved.office_areas == ["Quilmes, Buenos Aires, AR + 30 km"]
+    assert saved.office_areas == ["Quilmes, Buenos Aires, AR and up to 30 km around"]
     assert "-34.72" not in saved.model_dump_json()
     assert saved.country == "AR"
 
