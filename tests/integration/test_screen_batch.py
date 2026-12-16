@@ -316,9 +316,9 @@ async def test_among_eligible_jobs_the_band_comes_before_the_newest(committed_se
         await _call(committed_sessions, user_id, run_id)  # this file's rounds take 2 jobs
     await _set_bands(committed_sessions, run_id, {1: "low", 2: None, 3: "high"})
 
-    # High first, then no band (no evidence either way), then Low, whatever their age.
+    # High first, then Low, then no band (a posting listing no requirement), whatever their age.
     cards = await _listed(committed_sessions, user_id)
-    assert [card.title for card in cards] == ["Oldest", "Middle", "Newest"]
+    assert [card.title for card in cards] == ["Oldest", "Newest", "Middle"]
 
 
 async def test_the_closest_title_only_breaks_a_tie(committed_sessions: Sessions):

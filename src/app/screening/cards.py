@@ -38,7 +38,12 @@ def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
         quotes=run_job.eligibility_quotes,
         recruiter_questions=run_job.recruiter_questions,
         fit_band=run_job.fit_band,  # pyright: ignore[reportArgumentType]
-        fit_summary=fit_summary(run_job.requirements_met, run_job.requirements_scored, gaps),
+        fit_summary=fit_summary(
+            run_job.requirements_met,
+            run_job.requirements_scored,
+            gaps,
+            matched=run_job.eligibility in ("eligible", "doubtful"),
+        ),
         badges=[*run_job.flags, *fit_badges(run_job.seniority_fit, gaps)],
         apply_url=job.apply_url or job.url,
         posted_at=job.posted_at,
