@@ -103,7 +103,7 @@ async def test_the_table_behind_a_card_costs_no_llm_call(committed_sessions: Ses
 
     assert result.eligibility == "eligible" and result.fit_band == "low"
     assert result.verdict == (
-        "You may apply; low fit. Meets 1 of 2 requirements; missing: Kubernetes (required)."
+        "You may apply; low fit. Meets 1 of 2 requirements; missing: Kubernetes."
     )
     react, kubernetes, teamwork = result.requirements
     assert (react.level, react.evidence, react.why) == (

@@ -269,7 +269,7 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
 
     assert (card.fit_band, card.fit_summary) == (
         "low",
-        "Meets 1 of 2 requirements; missing: Kubernetes (required)",
+        "Meets 1 of 2 requirements; missing: Kubernetes",  # named by its part
     )
     # The extraction's "works for a client" flag is no longer shown (user decision, phase 5).
     assert card.badges[-1] == "Asks for a lower seniority than yours"

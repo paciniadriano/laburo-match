@@ -53,16 +53,17 @@ async def test_prompt_and_instructions_share_the_same_rules():
 
 async def test_review_jobs_asks_first_then_shows_the_jobs_and_stops_before_each_change():
     """Questions before any job (their answers change the cards), a stop before applying a
-    change, one after the jobs are shown, and one after each draft, so the user approves or
-    changes what they will send."""
+    change, one after the jobs are shown, one for the parts a user who says a fit is wrong has,
+    and one after each draft, so the user approves or changes what they will send."""
     text = await _prompt_text("review_jobs")
 
-    assert text.count("STOP.") == 5
+    assert text.count("STOP.") == 6
     stops = [i for i, _ in enumerate(text) if text.startswith("STOP.", i)]
-    questions, preview, jobs, draft, changed = stops
+    questions, preview, jobs, fit, draft, changed = stops
     assert text.index("screen_batch") < questions < text.index("update_profile") < preview
     assert preview < text.index("apply=true") < text.index("Call list_jobs") < jobs
     assert jobs < text.index("explain_match")
+    assert jobs < text.index("They say a fit is wrong") < fit < text.index("fit_wrong=")
     assert jobs < text.index("draft_application") < draft < text.index("`feedback`") < changed
     assert changed < text.index("record_decision with status 'applied'")
 

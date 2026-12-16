@@ -16,7 +16,7 @@ from src.core.observability import observed_tool
 from src.core.spending import ensure_budget, take_daily
 from src.models.account import DeleteMyDataResult
 from src.models.build_profile import BuildProfileResult
-from src.models.decisions import DecisionStatus, RecordDecisionResult
+from src.models.decisions import DecisionStatus, FitWrong, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
@@ -290,6 +290,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         status: DecisionStatus,
         reason: str = "",
         eligibility_wrong: bool = False,
+        fit_wrong: FitWrong = "",
     ) -> RecordDecisionResult:
         """Record what the user did with a job: 'saved' (interested), 'discarded' (not
         interested) or 'applied' (they sent their application).
@@ -297,13 +298,16 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         Call it when the user says so about a card ("save the 3", "discard the Acme one",
         "I applied to that one"). Pass the job_id from the card, never its position. `reason`
         is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
-        only when the user says the verdict on whether they can apply is wrong. Recording
-        again replaces the earlier decision about the same job.
+        only when the user says the verdict on whether they can apply is wrong. Set
+        `fit_wrong` to 'higher' or 'lower' only when the user still says the fit band is wrong
+        after you checked its missing parts with them (explain_match, then update_profile for
+        the ones they do have); it never changes the band. Recording again replaces the
+        earlier decision about the same job.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await record_decision_tool(
-                session, user_id, job_id, status, reason, eligibility_wrong
+                session, user_id, job_id, status, reason, eligibility_wrong, fit_wrong
             )
 
     @tool(

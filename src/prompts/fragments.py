@@ -147,6 +147,14 @@ REVIEW_STEPS = (
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
     "did not say).",
+    "- They say a fit is wrong ('I fit that one better', 'that one is too high'): "
+    "explain_match with that card's job_id; name what it finds missing or partly met and ask "
+    "which of those they do have and where they used them (if too high, which they do not "
+    "really have). STOP. Wait for the user's answer. Send what they have to update_profile "
+    "(preview, then apply), then explain_match again to show the new fit: what they tell "
+    "counts in every job from their next look at them. If they have none of it, or still say "
+    "the fit is wrong, record_decision with fit_wrong='higher' or 'lower' and the status they "
+    "chose ('saved' if they did not say); it does not change the band.",
     "- 'What did I save?' or 'where did I apply?': list_jobs with status='saved' or 'applied'.",
     "- Prepare the application for a card ('apply to the 2', 'write the letter'): if the job "
     "is not saved, record_decision with status 'saved' first: asking to apply is their "

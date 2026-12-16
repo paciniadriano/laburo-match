@@ -3,12 +3,12 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.models import Decision, Job
-from src.models.decisions import DecisionStatus
+from src.models.decisions import DecisionStatus, FitWrong
 
 
 async def upsert_decision(
@@ -20,12 +20,14 @@ async def upsert_decision(
     reason: str,
     eligibility_wrong: bool,
     now: datetime,
+    fit_wrong: FitWrong = "",
 ) -> Decision:
     """Record the decision, replacing the user's earlier one for this job.
 
     Status and reason are replaced: the latest decision is the one that counts. The
     `eligibility_wrong` report is kept once made (OR), because it is about the job's verdict,
-    not about the decision, so saving or applying later does not take it back.
+    not about the decision, so saving or applying later does not take it back. A `fit_wrong`
+    report is kept the same way, and a later report replaces it (the user changed their mind).
     """
     statement = insert(Decision).values(
         user_id=user_id,
@@ -33,6 +35,7 @@ async def upsert_decision(
         status=status,
         reason=reason,
         eligibility_wrong=eligibility_wrong,
+        fit_wrong=fit_wrong,
         created_at=now,
         updated_at=now,
     )
@@ -42,10 +45,16 @@ async def upsert_decision(
             "status": statement.excluded.status,
             "reason": statement.excluded.reason,
             "eligibility_wrong": Decision.eligibility_wrong | statement.excluded.eligibility_wrong,
+            "fit_wrong": case(
+                (statement.excluded.fit_wrong == "", Decision.fit_wrong),
+                else_=statement.excluded.fit_wrong,
+            ),
             "updated_at": statement.excluded.updated_at,
         },
     ).returning(Decision)
-    result = await session.execute(statement)
+    # The row RETURNING gives must replace a Decision already loaded in this session, which the
+    # ORM would otherwise hand back unchanged.
+    result = await session.execute(statement, execution_options={"populate_existing": True})
     return result.scalar_one()
 
 
