@@ -70,6 +70,21 @@ async def test_a_wrong_verdict_report_is_kept_when_the_user_decides_again(
     assert decision.eligibility_wrong is True
 
 
+async def test_a_wrong_fit_report_is_kept_until_the_user_reports_again(
+    session: AsyncSession, user_id: UUID
+):
+    # Like the verdict report, it is about the job: saving or applying later keeps it, while a
+    # new report replaces it, since only the user's latest view of the band counts.
+    job_id = await _job(session)
+
+    await _record(session, user_id, job_id, fit_wrong="higher")
+    kept = await _record(session, user_id, job_id, status="applied")
+    assert kept.fit_wrong == "higher"
+
+    changed = await _record(session, user_id, job_id, fit_wrong="lower")
+    assert changed.fit_wrong == "lower"
+
+
 async def test_each_user_has_their_own_decision_about_a_shared_job(
     session: AsyncSession, user_id: UUID
 ):

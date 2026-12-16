@@ -22,7 +22,8 @@ _HINT = (
     "Walk the user through the verdict, then the requirements: what they meet, what is "
     "missing, and the argue_with items they can name in a letter or interview. Offer to ask "
     "the recruiter the recruiter_questions and to check not_stated points before applying. "
-    "Eligibility is an estimate from the posting text, never legal advice."
+    "Eligibility is an estimate from the posting text, never legal advice. If the user says "
+    "the fit is wrong, ask which of the missing or partly met parts they do have and where."
 )
 
 

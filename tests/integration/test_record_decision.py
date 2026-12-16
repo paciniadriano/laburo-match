@@ -66,3 +66,18 @@ async def test_a_discard_keeps_the_reason_and_hints_at_excluding_the_company(
     assert "update_profile" in result.next_step_hint
     assert "verdict is wrong was saved" in result.next_step_hint
     assert result.eligibility_wrong is True
+
+
+async def test_a_wrong_fit_report_is_stored_and_the_host_told_the_band_stays(
+    session: AsyncSession, user_id: UUID
+):
+    job = await _job(session)
+
+    with clock.freeze(NOW):
+        result = await record_decision_tool(
+            session, user_id, str(job.id), "saved", fit_wrong="higher"
+        )
+
+    assert result.fit_wrong == "higher"
+    assert "fit is wrong was saved; it does not change the band" in result.next_step_hint
+    assert "verdict is wrong" not in result.next_step_hint
