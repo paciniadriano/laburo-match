@@ -33,7 +33,8 @@ UPLOAD_HINT = (
 READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
     "when the user answers, call update_profile with their answers, show its preview, and "
-    "apply it only after they confirm. Evidence labels (E1...) are how to refer to items."
+    "apply it only after they confirm. Evidence labels (E1...) are for you to refer to items in "
+    'update_profile; never show them to the user: name the item ("your job at Acme").'
 )
 
 

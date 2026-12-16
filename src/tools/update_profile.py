@@ -54,8 +54,10 @@ from src.models.update_profile import UpdateProfileResult
 from src.prompts import next_steps
 
 PREVIEW_HINT = (
-    "Show these changes to the user in plain words, with what each office area covers, the "
-    "notes, and anything not applied or not understood, and ask them to confirm. Only after "
+    "Show these changes to the user in plain words: a change with an empty `before` as its new "
+    "value alone; what each office area covers; the notes; and anything not applied or not "
+    "understood as a numbered list, so they can answer each by its number. Never show evidence "
+    "labels (E1...): name the item. Ask them to confirm. Only after "
     "they say yes, call update_profile with apply=true and this change_id. If they correct "
     "something, call update_profile again with their whole answer, corrected: the new preview "
     "replaces this one. If missing_required_fields is not empty, the profile will still lack "

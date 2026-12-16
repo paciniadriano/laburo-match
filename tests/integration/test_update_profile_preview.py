@@ -75,9 +75,9 @@ async def test_a_preview_shows_the_change_and_writes_nothing_to_the_profile(
         )
     ]
     assert result.evidence_changes == [
-        "English (E30): level C2, confirmed by you",
-        "Senior Frontend Engineer at Nimbus Logistics (E1): you still work there",
-        "New skill Docker, used at Senior Frontend Engineer at Nimbus Logistics (E1): "
+        "English: level C2, confirmed by you",
+        "Senior Frontend Engineer at Nimbus Logistics: you still work there",
+        "New skill Docker, used at Senior Frontend Engineer at Nimbus Logistics: "
         '"I containerized every service at Nimbus"',
     ]
     (stored,) = await _pending(session, user_id)
@@ -124,7 +124,9 @@ async def test_a_wrong_label_is_reported_and_the_rest_still_previews(
     assert result.status == "preview"
     assert [c.field for c in result.changes] == ["constraints.citizenships"]
     assert result.evidence_changes == []
-    assert result.not_applied == ["Still working at E2: E2 is not an ongoing job."]
+    assert result.not_applied == [
+        "Still working at Frontend Developer at Pampa Fintech: it is not an ongoing job of yours."
+    ]
     (stored,) = await _pending(session, user_id)
     assert stored.diff["ongoing_confirmed"] == []  # what is stored is the checked diff
 
@@ -206,9 +208,11 @@ async def test_a_study_status_on_a_label_that_is_not_a_study_is_reported(
 
     assert result.status == "preview"
     assert result.evidence_changes == [
-        "Systems Engineering, Universidad Tecnologica Nacional (E28): completed, as you said"
+        "Systems Engineering, Universidad Tecnologica Nacional: completed, as you said"
     ]
-    assert result.not_applied == ["Studies E1 completed: it is not one of your studies."]
+    assert result.not_applied == [
+        "Senior Frontend Engineer at Nimbus Logistics completed: it is not one of your studies."
+    ]
 
 
 # --- a correction is read next to the preview it answers ----------------------------------------
