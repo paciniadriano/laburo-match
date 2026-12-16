@@ -327,3 +327,26 @@ async def test_a_skill_told_again_joins_what_the_user_told_before(
         )
     )
     assert [row.label for row in told if row.name.lower() == "docker"] == ["E32"]
+
+
+async def test_saving_a_told_skill_points_once_at_the_cv_review(
+    session: AsyncSession, user_id: UUID, fake_llm: FakeLLM
+):
+    """What the user tells job by job is often what their CV took for granted; a basic one
+    would not go in a CV, and a change of fields has nothing for it."""
+    with clock.freeze(NOW):
+        told = await _preview(
+            session, user_id, fake_llm, make_diff(evidence_added=[_told("Git", "Every day")])
+        )
+        told_result = await apply_profile_change_tool(session, user_id, told)
+        basic = await _preview(
+            session,
+            user_id,
+            fake_llm,
+            make_diff(evidence_added=[_told("Go", "A course", strength="weak")]),
+        )
+        basic_result = await apply_profile_change_tool(session, user_id, basic)
+
+    assert "'how can I improve my CV?' gathers what they tell" in told_result.next_step_hint
+    assert "Once per conversation" in told_result.next_step_hint
+    assert "how can I improve my CV" not in basic_result.next_step_hint

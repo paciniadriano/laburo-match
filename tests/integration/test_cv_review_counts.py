@@ -1,6 +1,6 @@
-"""The general CV review on real data: counted over the user's current verdicts on jobs they may
-apply to, without the ones they discarded and never with another user's, and shown by
-`build_profile`."""
+"""The general CV review on real data: counted over the user's verdicts on jobs they may apply
+to, judged with today's profile or their last search's, without the ones they discarded and
+never with another user's, and shown by `build_profile`."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
@@ -32,12 +32,12 @@ FACTS = make_facts(
 TOLD = "Deployed our services on Kubernetes at Nimbus"
 
 
-async def _two_open_jobs(
+async def _three_open_jobs(
     sessions: Sessions, extra: tuple[tuple[str, str, str, str], ...] = ()
 ) -> tuple[UUID, list[UUID], str]:
-    """(user_id, job ids, the current screening hash): two jobs asking for Kubernetes, judged
+    """(user_id, job ids, the current screening hash): three jobs asking for Kubernetes, judged
     after the user told they used it (and the `extra` items: label, kind, name, quote)."""
-    user_id, run_id = await queue_run(sessions, 2, lambda n: LATAM_BODY)
+    user_id, run_id = await queue_run(sessions, 3, lambda n: LATAM_BODY)
     async with sessions() as session:
         for label, kind, name, quote in extra:
             session.add(
@@ -74,9 +74,9 @@ async def _two_open_jobs(
             )
         )
     fake = FakeLLM()
-    fake.script("job_extraction", FACTS, FACTS)
+    fake.script("job_extraction", FACTS, FACTS, FACTS)
     split = RequirementSplit(groups=[AtomGroup(key="r0", combinator="all", atoms=["Kubernetes"])])
-    fake.script("requirement_split", split, split)
+    fake.script("requirement_split", split, split, split)
     fake.script("requirement_linking", AtomLinking(results=[AtomAnswer(atom_id="a1", links=[])]))
     current = screening_hash(judging)
     with use_backend(fake):
@@ -87,7 +87,7 @@ async def _two_open_jobs(
 
 
 async def test_a_discarded_job_is_not_counted(committed_sessions: Sessions):
-    user_id, (_, discarded), _ = await _two_open_jobs(committed_sessions)
+    user_id, (_, _, discarded), _ = await _three_open_jobs(committed_sessions)
     async with committed_sessions() as session:
         await upsert_decision(
             session,
@@ -102,15 +102,15 @@ async def test_a_discarded_job_is_not_counted(committed_sessions: Sessions):
 
         review = await load_cv_review(session, user_id)
 
-    assert [(r.kind, r.item, r.asked_in, r.open_jobs) for r in review] == [("told", "", 1, 1)]
+    assert [(r.kind, r.item, r.asked_in, r.open_jobs) for r in review] == [("told", "", 2, 2)]
     assert [(line.name, line.told, line.asked_in) for line in review[0].told] == [
-        ("Kubernetes", TOLD, 1)
+        ("Kubernetes", TOLD, 2)
     ]
 
 
 async def test_another_users_verdicts_are_never_counted(committed_sessions: Sessions):
     """The user never judged the second job; someone else did, with an identical profile."""
-    user_id, (_, theirs), current = await _two_open_jobs(committed_sessions)
+    user_id, (_, _, theirs), current = await _three_open_jobs(committed_sessions)
     async with committed_sessions() as session:
         await session.execute(
             delete(RunJob).where(RunJob.user_id == user_id, RunJob.job_id == theirs)
@@ -138,12 +138,40 @@ async def test_another_users_verdicts_are_never_counted(committed_sessions: Sess
         review = await load_cv_review(session, user_id)
 
     assert [(r.asked_in, r.open_jobs, [line.name for line in r.told]) for r in review] == [
-        (1, 1, ["Kubernetes"])
+        (2, 2, ["Kubernetes"])
     ]
 
 
+async def test_a_skill_told_after_the_search_still_counts_the_searchs_jobs(
+    committed_sessions: Sessions,
+):
+    """Telling a skill changes the profile and nothing is judged again until the next search:
+    counted over today's verdicts alone, the review would find no open job right when the user
+    has just told what their CV lacks."""
+    user_id, _, _ = await _three_open_jobs(committed_sessions)
+    async with committed_sessions() as session:
+        session.add(
+            Evidence(
+                user_id=user_id,
+                label="E93",
+                kind="skill",
+                name="Git",
+                normalized_name="git",
+                quote="Git at Nimbus",
+                strength="detailed",
+                source="user",
+                content_hash="git",
+            )
+        )
+        await session.commit()
+
+        review = await load_cv_review(session, user_id)
+
+    assert [(r.asked_in, r.open_jobs) for r in review] == [(3, 3)]
+
+
 async def test_build_profile_shows_the_review(committed_sessions: Sessions):
-    user_id, _, _ = await _two_open_jobs(committed_sessions)
+    user_id, _, _ = await _three_open_jobs(committed_sessions)
 
     async with committed_sessions() as session:
         with clock.freeze(NOW):
@@ -151,7 +179,7 @@ async def test_build_profile_shows_the_review(committed_sessions: Sessions):
 
     review = result.cv_review
     assert [(r.asked_in, r.open_jobs, [line.name for line in r.told]) for r in review] == [
-        (2, 2, ["Kubernetes"])
+        (3, 3, ["Kubernetes"])
     ]
     assert "cv_review" in result.next_step_hint
 
@@ -165,12 +193,12 @@ async def test_build_profile_puts_the_skills_open_jobs_ask_for_first_with_projec
         ("E91", "project", "Checkout demo", "A checkout demo in React"),
         ("E92", "about", "About me", "Front-end developer who likes design systems."),
     )
-    user_id, _, _ = await _two_open_jobs(committed_sessions, extra)
+    user_id, _, _ = await _three_open_jobs(committed_sessions, extra)
 
     async with committed_sessions() as session:
         with clock.freeze(NOW):
             result = await build_profile_tool(session, Settings.from_env_file(None), user_id)
 
-    assert (result.top_skills[0].name, result.top_skills[0].asked_by_jobs) == ("Kubernetes", 2)
+    assert (result.top_skills[0].name, result.top_skills[0].asked_by_jobs) == ("Kubernetes", 3)
     assert ("E91", "Checkout demo") in [(line.label, line.name) for line in result.projects]
     assert result.about == "Front-end developer who likes design systems."

@@ -1,14 +1,18 @@
 """The general CV review: what to change in the base CV, counted over the user's open jobs.
 
 Code only, from what is already known, and nothing written in the user's name:
-- a skill or certification the user told in conversation (`source = user`) that open jobs ask
-  for: either the CV never names it, or it only names it without showing where it was used.
-  Their own words come with it; they write the line.
+- a language level the user confirmed that the CV does not write: recruiters filter by it;
+- a skill or certification the user told in conversation (`source = user`) that at least
+  COMMON_GAP_MIN_JOBS open jobs ask for, unless the CV already shows it at that place: the
+  names, the most asked first, by the CV's place where they used it; a place the user told about
+  that the CV lacks (a project) is named as one to add. Their own words come in `told`, for
+  writing the line; they write it;
 - a part the CV only lists where enough open jobs ask a level of it ("solid HTML"), with the
   common gaps' threshold: saying where it was used is what shows the level.
-Told items come first (already confirmed, they only need writing), each kind the most asked
-first, at most MAX_CV_REVIEW_ITEMS in all. Ongoing jobs to confirm are not here: `build_profile`
-already asks them among its questions.
+Languages first (the CV says less than is true), then told items (already confirmed, they only
+need writing), each kind the most asked first, at most MAX_CV_REVIEW_ITEMS in all. A told item
+the CV shows drops out, so the list shrinks as the user updates the CV. Ongoing jobs to confirm
+are not here: `build_profile` already asks them among its questions.
 
 For one job, its draft, `told_additions` is the same told rule, and `unwritten_terms` adds the
 posting's names for parts the CV shows without writing them ("JavaScript" next to a front-end
@@ -27,11 +31,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.app.matching.common_gaps import count_parts
 from src.app.matching.split import atom_key, stored_atom_keys, stored_atoms
 from src.app.profile.store import active_cv_text, load_judging_profile
-from src.app.screening.listing import open_verdicts
+from src.app.screening.listing import demand_hashes, open_verdicts
 from src.app.screening.screening_hash import screening_hash
-from src.config.constants import MAX_CV_REVIEW_ITEMS
-from src.core.text import fold
-from src.db.models import Evidence, Profile
+from src.config.constants import COMMON_GAP_MIN_JOBS, MAX_CV_REVIEW_ITEMS
+from src.core.text import fold, skill_key
+from src.db.models import Evidence, Profile, RunJob
 from src.models.build_profile import CvReviewItem, ToldLine
 from src.models.matching import Gap
 from src.models.profile_update import ProfileDiff
@@ -45,13 +49,16 @@ class Told:
     words: str  # the user's own statement
     named_in_cv: bool  # the CV names it, but did not show its use until the user told
     place: str  # the CV's job, study or project where they used it; "" when none
+    place_in_cv: bool = True  # False for a place the user told about (a project) the CV lacks
 
 
 def told_items(evidence: Iterable[Evidence], cv_text: str) -> dict[str, Told]:
-    """By atom key. A basic one ("Python, a little") is left out: it would not add to a CV. Told
+    """By atom key. A basic one ("Python, a little") is left out: it would not add to a CV, and
+    so is one the CV already shows where the user said they used it (`_shown_by_cv`). Told
     twice, the one tied to a place of the CV wins: that is where it can be written."""
     items = list(evidence)
-    names = {item.label: item.name for item in items if item.active}
+    active = {item.label: item for item in items if item.active}
+    shown = _shown_by_cv(items)
     told: dict[str, Told] = {}
     for item in items:
         if (
@@ -60,12 +67,39 @@ def told_items(evidence: Iterable[Evidence], cv_text: str) -> dict[str, Told]:
             and item.kind in ("skill", "certification")
             and item.strength != "weak"
         ):
-            places = [names[label] for label in item.based_on or () if label in names]
+            places = [active[label] for label in item.based_on or () if label in active]
+            if _already_shown(shown.get(skill_key(item.name)), places):
+                continue
             key = atom_key(item.name)
             if key not in told or (places and not told[key].place):
-                place = places[0] if places else ""
-                told[key] = Told(item.name, item.quote, _names(cv_text, item.name), place)
+                place = places[0] if places else None
+                told[key] = Told(
+                    item.name,
+                    item.quote,
+                    _names(cv_text, item.name),
+                    place.name if place else "",
+                    place is None or place.source == "cv",
+                )
     return told
+
+
+def _shown_by_cv(items: Iterable[Evidence]) -> dict[str, set[str]]:
+    """By skill key, the labels of the places where the CV itself shows a skill in use: a skill
+    read from the CV as `detailed` rests on them."""
+    shown: dict[str, set[str]] = {}
+    for item in items:
+        if item.active and item.source == "cv" and item.strength == "detailed":
+            shown.setdefault(skill_key(item.name), set()).update(item.based_on or ())
+    return shown
+
+
+def _already_shown(shown_at: set[str] | None, places: Sequence[Evidence]) -> bool:
+    """Whether the CV already shows a told skill where the user used it: at every place they
+    named, or anywhere when they named none. React told "at Publicis" next to a CV that lists
+    React in the Publicis job adds nothing to write."""
+    if not shown_at:
+        return False
+    return all(place.label in shown_at for place in places)
 
 
 def told_additions(
@@ -164,14 +198,16 @@ def cv_review(
     total = len(gaps_by_job)
     if not total:
         return []
-    told = told_items(evidence, cv_text)
+    items = list(evidence)
+    told = told_items(items, cv_text)
     asked = [
         (item, n)
         for key, item in told.items()
-        if (n := sum(key in keys for keys in atom_keys_by_job))
+        if (n := sum(key in keys for keys in atom_keys_by_job)) >= COMMON_GAP_MIN_JOBS
     ]
+    projects = _told_projects(items, cv_text)
     told_rows = sorted(
-        (_told_row(place, lines, total) for place, lines in by_place(asked).items()),
+        (_told_row(group, total, projects) for group in by_place(asked).values()),
         key=lambda row: -row.asked_in,
     )
     counts = count_parts(gaps_by_job)
@@ -179,36 +215,87 @@ def cv_review(
         _listed_item(counts.spelling(kind, key), n, total, counts.qualifiers.get(key))
         for kind, key, n in counts.common(("listed_only",), skip=told)
     ]
-    return [*told_rows, *listed_rows][:MAX_CV_REVIEW_ITEMS]
+    languages = _language_row(items, cv_text, total)
+    return [*languages, *told_rows, *listed_rows][:MAX_CV_REVIEW_ITEMS]
 
 
-def _told_row(place: str, asked: list[tuple[Told, int]], total: int) -> CvReviewItem:
+def _told_row(asked: list[tuple[Told, int]], total: int, projects: list[str]) -> CvReviewItem:
     lines = [
         ToldLine(name=t.name, told=t.words, asked_in=n, named_in_cv=t.named_in_cv)
         for t, n in sorted(asked, key=lambda pair: -pair[1])
     ]
-    where = (
-        f'In "{place}", write what you told me you did there: '
-        if place
-        else "Nothing in your CV shows where you used these; a projects or courses section can "
-        "hold them, in your own words: "
-    )
+    first = asked[0][0]
+    if not first.place:
+        told_about = (
+            f" (you told me about {_join(projects)}, which your CV does not have)"
+            if projects
+            else ""
+        )
+        where = (
+            "Nothing in your CV shows where you used these; a projects or courses section can "
+            f"hold them{told_about}"
+        )
+    elif first.place_in_cv:
+        where = f'In "{first.place}", write what you told me you did there'
+    else:
+        where = f'Your CV does not have "{first.place}", which you told me about: add it, with'
+        where += " what you used there"
+    names = ", ".join(_name_count(line) for line in lines)
     return CvReviewItem(
         kind="told",
-        item=place,
+        item=first.place,
         asked_in=lines[0].asked_in,
         open_jobs=total,
         told=lines,
-        advice=where + "; ".join(_told_line(line, total) for line in lines) + ".",
+        advice=f"{where}. The most asked first, with how many of your {total} open jobs ask "
+        f"for each: {names}.",
     )
 
 
-def _told_line(line: ToldLine, total: int) -> str:
-    named = ", and your CV names it but not where you used it" if line.named_in_cv else ""
-    return (
-        f"{line.name} ({line.asked_in} of your {total} open jobs ask for it; "
-        f'you told me "{line.told}"{named})'
-    )
+def _name_count(line: ToldLine) -> str:
+    named = "; your CV names it, not where you used it" if line.named_in_cv else ""
+    return f"{line.name} ({line.asked_in}{named})"
+
+
+def _told_projects(items: Iterable[Evidence], cv_text: str) -> list[str]:
+    """Projects the user told about that the CV never names: a projects section can hold them."""
+    return [
+        item.name
+        for item in items
+        if item.active
+        and item.source == "user"
+        and item.kind == "project"
+        and not _names(cv_text, item.name)
+    ]
+
+
+def _language_row(items: Iterable[Evidence], cv_text: str, total: int) -> list[CvReviewItem]:
+    """One row for the language levels the user confirmed that the CV does not write."""
+    levels = [
+        f"{item.name} {item.cefr}"
+        for item in items
+        if item.active
+        and item.kind == "language"
+        and item.cefr
+        and item.level_source == "user_confirmed"
+        and not _names(cv_text, item.cefr)
+    ]
+    if not levels:
+        return []
+    return [
+        CvReviewItem(
+            kind="language",
+            item=", ".join(levels),
+            asked_in=0,
+            open_jobs=total,
+            advice=f"Your CV does not write these language levels you confirmed: {_join(levels)}. "
+            "Write each next to its language (CEFR): recruiters filter by it.",
+        )
+    ]
+
+
+def _join(names: Sequence[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def _listed_item(
@@ -269,25 +356,31 @@ def _names(text: str, name: str) -> bool:
 
 async def skill_demand(session: AsyncSession, user_id: UUID) -> list[set[str]]:
     """What each of the user's open jobs asks for, part by part, as written: the jobs the CV
-    review counts. Empty while the profile is incomplete, since no verdict is current then."""
+    review counts (`demand_hashes`). Empty while the profile is incomplete."""
     profile = await session.get(Profile, user_id)
     if profile is None or not profile.is_complete:
         return []
     judging = await load_judging_profile(session, user_id)
-    rows = await open_verdicts(session, user_id, screening_hash(judging))
+    rows = await _open_jobs(session, user_id, screening_hash(judging))
     atoms = await stored_atoms(session, [row.job_id for row in rows])
     return [atoms[row.job_id] for row in rows]
 
 
 async def load_cv_review(session: AsyncSession, user_id: UUID) -> list[CvReviewItem]:
-    """The review over the user's open jobs, judged with today's profile. Needs a complete
-    profile (the caller checks): without one no verdict is current."""
+    """The review over the user's open jobs (`demand_hashes`), against today's evidence. Needs a
+    complete profile (the caller checks)."""
     judging = await load_judging_profile(session, user_id)
-    rows = await open_verdicts(session, user_id, screening_hash(judging))
+    rows = await _open_jobs(session, user_id, screening_hash(judging))
     keys = await stored_atom_keys(session, [row.job_id for row in rows])
     return cv_review(
         judging.evidence,
         await active_cv_text(session, user_id),
         [[Gap.model_validate(gap) for gap in row.gaps] for row in rows],
         [keys[row.job_id] for row in rows],
+    )
+
+
+async def _open_jobs(session: AsyncSession, user_id: UUID, current_hash: str) -> list[RunJob]:
+    return await open_verdicts(
+        session, user_id, await demand_hashes(session, user_id, current_hash)
     )

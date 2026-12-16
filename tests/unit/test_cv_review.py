@@ -1,8 +1,8 @@
-"""The general CV review and its per-job view: what the user told comes with their own words and
-a count of the open jobs asking for it, grouped by the CV's place where they used it; a
-listed-only skill only above the common gaps' threshold; told rows first, at most
-MAX_CV_REVIEW_ITEMS. For one job, the posting's names for parts the CV shows but never writes,
-never a variant of a name the profile holds."""
+"""The general CV review and its per-job view: language levels the CV does not write first; what
+the user told, by name with a count of the open jobs asking for it (at least two), grouped by
+the CV's place where they used it, never what the CV already shows there; a listed-only skill
+only above the common gaps' threshold; at most MAX_CV_REVIEW_ITEMS. For one job, the posting's
+names for parts the CV shows but never writes, never a variant of a name the profile holds."""
 
 from typing import Any
 
@@ -51,26 +51,103 @@ def _listed(part: str, qualifier: str = "solid") -> Gap:
     )
 
 
-def test_what_the_user_told_comes_by_place_with_their_words_and_how_many_jobs_ask_for_it():
+def test_what_the_user_told_comes_by_place_by_name_with_how_many_jobs_ask_for_it():
     review = cv_review(
         [JOB, SPRING, PYTHON, CI, BASIC, FROM_CV],
         CV,
-        [[], [], []],
-        [_keys("Spring Boot", "Go", "CI/CD"), _keys("Spring Boot", "Python"), _keys("React")],
+        [[], [], [], []],
+        [
+            _keys("Spring Boot", "Go", "CI/CD", "Python"),
+            _keys("Spring Boot", "Python", "CI/CD"),
+            _keys("Spring Boot", "React"),
+            _keys("Go"),
+        ],
     )
 
     assert [(r.kind, r.item, r.asked_in, r.open_jobs) for r in review] == [
-        ("told", NIMBUS, 2, 3),  # one edit of the Nimbus job
-        ("told", "", 1, 3),  # nothing in the CV shows where
+        ("told", NIMBUS, 3, 4),  # one edit of the Nimbus job
+        ("told", "", 2, 4),  # nothing in the CV shows where
     ]  # a basic one and one from the CV are not suggestions
     nimbus = review[0].told
-    assert [(t.name, t.asked_in, t.named_in_cv) for t in nimbus] == [
-        ("Spring Boot", 2, False),
-        ("Python", 1, True),  # the CV names it, not where it was used
+    assert [(t.name, t.told, t.asked_in, t.named_in_cv) for t in nimbus] == [
+        ("Spring Boot", "I used it at Nimbus for the billing service", 3, False),
+        ("Python", "Scripts for our data imports at Nimbus", 2, True),  # named, not where used
     ]
-    assert review[0].advice.startswith(f'In "{NIMBUS}", write what you told me you did there: ')
-    assert '(2 of your 3 open jobs ask for it; you told me "I used it at Nimbus' in review[0].advice
-    assert review[1].advice.startswith("Nothing in your CV shows where you used these")
+    assert review[0].advice == (
+        f'In "{NIMBUS}", write what you told me you did there. The most asked first, with how '
+        "many of your 4 open jobs ask for each: Spring Boot (3), Python (2; your CV names it, "
+        "not where you used it)."
+    )  # their words stay in `told`, for writing the line
+    assert review[1].advice.startswith("Nothing in your CV shows where you used these; ")
+
+
+def test_a_told_item_fewer_than_two_open_jobs_ask_for_is_not_suggested():
+    review = cv_review([JOB, SPRING, PYTHON], CV, [[], []], [_keys("Spring Boot"), _keys("Python")])
+
+    assert review == []
+
+
+def test_what_the_cv_already_shows_where_the_user_used_it_is_not_suggested():
+    """React read from the CV under the Nimbus job, then told "at Nimbus": nothing to write.
+    Told with no place, it is shown wherever the CV shows it. A CV skill only listed, or shown
+    at another job, leaves the suggestion: so a new CV that writes it clears it."""
+    shown = _told("React", "React at Nimbus", source="cv", based_on=["E1"])
+    listed = _told("Python", "Python", source="cv", strength="mention")
+    other_job = _told("Acme", "Acme", label="E2", kind="experience", source="cv")
+    told = [
+        _told("ReactJS", "I built the checkout in React at Nimbus", based_on=["E1"]),
+        _told("Python", "Scripts at Nimbus", based_on=["E1"]),
+        _told("Docker", "Docker at Acme", based_on=["E2"]),
+    ]
+    shown_docker = _told("Docker", "Docker at Nimbus", source="cv", based_on=["E1"])
+    keys = [_keys("React", "Python", "Docker")] * 2
+
+    review = cv_review([JOB, other_job, shown, listed, shown_docker, *told], CV, [[], []], keys)
+
+    assert [[t.name for t in r.told] for r in review] == [["Python"], ["Docker"]]
+    assert cv_review([JOB, shown, _told("React", "on my own")], CV, [[], []], keys) == []
+
+
+def test_a_place_the_user_told_about_that_the_cv_lacks_is_named_as_one_to_add():
+    project = _told("Checkout demo", "A checkout demo", label="E5", kind="project")
+    other = _told("Job board", "A job board", label="E6", kind="project")
+    told = [
+        _told("Stripe", "Payments in the checkout demo", based_on=["E5"]),
+        _told("Docker", "on my own"),
+    ]
+
+    review = cv_review([project, other, *told], CV, [[], []], [_keys("Stripe", "Docker")] * 2)
+
+    advice = [r.advice for r in review]
+    assert advice[0].startswith(
+        'Your CV does not have "Checkout demo", which you told me about: add it, with what you '
+        "used there. "
+    )
+    assert advice[1].startswith(
+        "Nothing in your CV shows where you used these; a projects or courses section can hold "
+        "them (you told me about Checkout demo and Job board, which your CV does not have). "
+    )
+
+
+def test_language_levels_the_user_confirmed_and_the_cv_does_not_write_come_first():
+    english = _told("English", "English", kind="language", cefr="B2", level_source="user_confirmed")
+    spanish = _told("Spanish", "", kind="language", cefr="C2", level_source="user_confirmed")
+    written = _told("Portuguese", "", kind="language", cefr="A2", level_source="user_confirmed")
+    read = _told("Italian", "", kind="language", cefr="B1", level_source="self_assessed")
+    cv = CV + "\nPortuguese A2"
+
+    review = cv_review(
+        [english, spanish, written, read, JOB, SPRING], cv, [[], []], [_keys("Spring Boot")] * 2
+    )
+
+    assert [(r.kind, r.item) for r in review] == [
+        ("language", "English B2, Spanish C2"),
+        ("told", NIMBUS),
+    ]
+    assert review[0].advice == (
+        "Your CV does not write these language levels you confirmed: English B2 and Spanish C2. "
+        "Write each next to its language (CEFR): recruiters filter by it."
+    )
 
 
 def test_a_told_item_no_open_job_asks_for_is_not_suggested():
@@ -88,7 +165,7 @@ def test_a_listed_only_skill_appears_only_when_enough_jobs_ask_a_level_of_it():
     assert 'ask for a "solid" level of it' in review[0].advice
 
 
-def test_told_rows_come_first_and_the_list_is_capped():
+def test_told_rows_come_before_listed_ones_and_the_list_is_capped():
     jobs = [
         _told(f"Job{n}", f"Job{n}", label=f"J{n}", kind="experience", source="cv") for n in range(4)
     ]
@@ -107,7 +184,12 @@ def test_before_any_search_there_is_nothing_to_review():
 
 
 def test_one_jobs_additions_are_what_the_user_told_that_it_asks_for():
-    additions = told_additions(_keys("Python", "Kubernetes"), [JOB, SPRING, PYTHON, BASIC], CV)
+    """A draft's CV additions share the rule: what the CV already shows there is not one."""
+    shown = _told("Kubernetes", "Kubernetes", source="cv", based_on=["E1"])
+    kubernetes = _told("Kubernetes", "Deployed on it at Nimbus", based_on=["E1"])
+    evidence = [JOB, SPRING, PYTHON, BASIC, shown, kubernetes]
+
+    additions = told_additions(_keys("Python", "Kubernetes"), evidence, CV)
 
     assert [(a.name, a.named_in_cv, a.place) for a in additions] == [("Python", True, NIMBUS)]
 

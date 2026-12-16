@@ -86,7 +86,7 @@ async def build_screen_result(
         ),
         RunJob.eligibility,
     )
-    open_jobs = await open_verdicts(session, user_id, current_hash)
+    open_jobs = await open_verdicts(session, user_id, {current_hash})
     gaps = common_gaps(
         ([Gap.model_validate(gap) for gap in run_job.gaps] for run_job in open_jobs),
         asked_before or set(),

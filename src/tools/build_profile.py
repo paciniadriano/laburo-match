@@ -48,7 +48,8 @@ COMPLETE_HINT = (
 
 _CV_REVIEW_HINT = (
     " When the user asks how to improve their CV, or after the profile part, show cv_review: "
-    "changes to their base CV, each with its advice; the words in `told` are theirs."
+    "changes to their base CV, each with its advice, as a list; the words in `told` are "
+    "theirs, for writing a line when they ask."
 )
 
 
