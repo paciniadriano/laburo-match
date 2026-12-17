@@ -99,3 +99,10 @@ def test_how_the_person_is_hired_and_the_source_s_own_lines_are_quotable():
     ]
     result = verify_answer(_answer("answered", "pet friendly"), job)
     assert result.quotes == ["As listed on Get on Board: Perks: flexible hours, pet friendly"]
+
+
+def test_the_level_the_source_declares_is_quotable():
+    job = _job()
+    job.declared_seniority = "mid"
+
+    assert board_lines(job) == ["Seniority: mid-level"]

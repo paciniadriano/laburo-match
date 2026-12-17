@@ -26,7 +26,7 @@ def _job(**fields: object) -> Candidate:
         ("modality", _job(modality="hybrid"), "hybrid"),
         ("excluded_company", _job(company="Acme Corp"), "Acme"),
         ("excluded_keyword", _job(raw_text="A casino platform"), "casino"),
-        ("below_seniority", _job(title="Junior Frontend Developer"), "junior"),
+        ("below_seniority", _job(title="Junior Frontend Developer"), "junior, from its title"),
         ("duplicate", _job(), ""),
     ],
 )
@@ -54,8 +54,8 @@ def test_the_prefilter_keeps_the_value_behind_each_reason(reason: str, job: Cand
         ("modality", "onsite", "On-site, a way of working your profile does not accept."),
         (
             "below_seniority",
-            "junior",
-            "Its title asks for a junior level, below the lowest you want.",
+            "junior, from its title",
+            "Below the lowest level you want: junior, from its title.",
         ),
         (
             "office_abroad",

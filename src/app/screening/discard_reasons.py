@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 from src.app.profile.store import JudgingProfile
 from src.config.constants import AVOIDED_STACK
-from src.config.data.seniority import RANK
+from src.config.data.seniority import LEVEL_WORDS, RANK
 from src.models.profile import Modality, Seniority
 
 # A duplicate's opening is shown through the posting that was kept, so it never explains an
@@ -21,14 +21,6 @@ _NOT_A_REASON = {"duplicate"}
 _EXTRA_AGE_DAYS = 30
 _TOWARDS_AN_OFFICE: tuple[Modality, ...] = ("hybrid", "onsite")
 _MODALITY_WORDS: dict[Modality, str] = {"remote": "remote", "hybrid": "hybrid", "onsite": "on-site"}
-_LEVEL_WORDS: dict[Seniority, str] = {
-    "intern": "intern",
-    "junior": "junior",
-    "mid": "mid-level",
-    "senior": "senior",
-    "staff": "staff",
-    "lead": "lead",
-}
 
 
 def discard_lines(
@@ -83,12 +75,12 @@ def _modality(count: int, profile: JudgingProfile, _: int) -> str:
 def _below_seniority(count: int, profile: JudgingProfile, _: int) -> str:
     floor = profile.exclusions.min_seniority
     if floor is None:
-        return f"{count} have a title that asks for a lower level than they want."
+        return f"{count} ask for a lower level than they want."
     below = _level_below(floor)
-    lever = f" To see them, they can say 'also show {_LEVEL_WORDS[below]} jobs'." if below else ""
+    lever = f" To see them, they can say 'also show {LEVEL_WORDS[below]} jobs'." if below else ""
     return (
-        f"{count} have a title that asks for a level below {_LEVEL_WORDS[floor]}, the lowest "
-        f"they want.{lever}"
+        f"{count} ask for a level below {LEVEL_WORDS[floor]} (in their title, or as the job site "
+        f"lists them when the title names none), the lowest they want.{lever}"
     )
 
 
@@ -143,7 +135,7 @@ def _excluded(count: int, what: str, names: list[str] | None) -> str:
 
 def _level_below(level: Seniority) -> Seniority | None:
     """The highest level ranked under `level`: the one step a user would add back."""
-    lower: list[Seniority] = [other for other in _LEVEL_WORDS if RANK[other] < RANK[level]]
+    lower: list[Seniority] = [other for other in LEVEL_WORDS if RANK[other] < RANK[level]]
     return max(lower, key=lambda other: RANK[other]) if lower else None
 
 

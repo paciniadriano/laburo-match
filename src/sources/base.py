@@ -11,6 +11,7 @@ import httpx
 
 from src.config.settings import Settings
 from src.core.text import visible_text
+from src.models.profile import Seniority
 
 # Each source keeps its recorded answers in its own folder here, in its own layout.
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
@@ -47,6 +48,9 @@ class SourceJob:
     # The pay, as the source declares it in its own fields (never read from the text), or "".
     salary_text: str = ""
     employment_type: EmploymentType = "unknown"
+    # The level the source declares on its form, in the profile's levels, or None when it
+    # declares none. Each adapter maps its own scale; a title's level words still come first.
+    declared_seniority: Seniority | None = None
     # Anything else the source declares that a person may ask about, one "Label: value" line
     # each, written by the adapter in its own words ("Perks: flexible hours, pet friendly",
     # "About the company: …"). No code reads them: questions about a job quote them, so a

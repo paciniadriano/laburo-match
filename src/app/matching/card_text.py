@@ -1,6 +1,7 @@
 """The words a card shows about fit: one pro/con line and short badges.
 
-Built in code from what screening stored (counts, gaps, seniority), so the card costs no LLM
+Built in code from what screening stored (counts, gaps) and the job's own fields (the level its
+site lists), so the card costs no LLM
 call and says the same thing every time. The full requirements table is `explain_match`'s job;
 the card only answers "how well, and what is short?". A person decides by named gaps ("no
 Django, but Python"), so the line names the parts that are short rather than quoting the first
@@ -8,19 +9,16 @@ requirement whole (2026-12-16, the user's blind labels).
 """
 
 from collections.abc import Iterable, Sequence
+from typing import cast
 
 from src.app.matching.split import atom_key
+from src.config.data.seniority import LEVEL_WORDS, title_levels
 from src.models.matching import Gap
+from src.models.profile import Seniority
 
 # Names on one card line: more is a list nobody scans; `explain_match` shows them all.
 MAX_NAMED_GAPS = 3
 _YEARS_SHORT = ("years_short", "relevant_years_short")
-
-SENIORITY_TEXT: dict[str, str] = {
-    "under": "Asks for a higher seniority than yours",
-    "over": "Asks for a lower seniority than yours",
-    "fit": "Seniority matches yours",
-}
 
 
 # A matched job with nothing to score: in practice an aggregator's summary of a paragraph,
@@ -100,13 +98,21 @@ def _is_name(text: str) -> bool:
     )
 
 
-def fit_badges(seniority: str | None, gaps: Sequence[Gap]) -> list[str]:
-    """Seniority, then each asked qualifier that alone made a listed skill partial. The first
-    gap is left out: the pro/con line already says it."""
-    seniority_text = SENIORITY_TEXT.get(seniority or "")
-    badges = [seniority_text] if seniority_text else []
-    badges += [_gap_text(gap) for gap in gaps[1:] if _only_the_qualifier(gap)]
-    return badges
+def level_badges(title: str, declared: str | None) -> list[str]:
+    """The level the job site lists ("Seniority: Mid-level"), only when the title names none:
+    a title's level is already on the card. Named, never compared with the user's: the person
+    reads the level and decides (user decision, 2026-12-17), and the model's reading of the
+    text is never shown, since it was wrong in 3 of the 8 jobs it called junior only."""
+    if not declared or title_levels(title):
+        return []
+    words = LEVEL_WORDS.get(cast(Seniority, declared))
+    return [f"Seniority: {words[:1].upper()}{words[1:]}"] if words else []
+
+
+def fit_badges(gaps: Sequence[Gap]) -> list[str]:
+    """Each asked qualifier that alone made a listed skill partial. The first gap is left out:
+    the pro/con line already says it."""
+    return [_gap_text(gap) for gap in gaps[1:] if _only_the_qualifier(gap)]
 
 
 def _only_the_qualifier(gap: Gap) -> bool:

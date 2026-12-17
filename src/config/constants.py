@@ -100,8 +100,9 @@ AVOIDED_STACK_RULE_VERSION = 2
 # Part of every screening fingerprint: bumped when code levels requirements differently, so the
 # next search judges every job again (no LLM call: the levels are code) instead of keeping a
 # band the rules no longer give. 2 = an amount of experience with no subject resolved in code
-# from the jobs behind the posting's links (2026-12-10).
-MATCHING_RULE_VERSION = 2
+# from the jobs behind the posting's links (2026-12-10). 3 = the seniority floor reads the level
+# the job site declares when the title names none, and no card compares levels (2026-12-17).
+MATCHING_RULE_VERSION = 3
 PREFILTER_REASON_TEXT = {
     "too_old": "Older than the maximum job age of your profile.",
     "office_abroad": "Hybrid or on-site, and every office is in another country.",
@@ -109,7 +110,7 @@ PREFILTER_REASON_TEXT = {
     "modality": "Hybrid or on-site, and your profile does not accept that way of working.",
     "excluded_company": "An employer you excluded in your profile.",
     "excluded_keyword": "Mentions a word you excluded in your profile.",
-    "below_seniority": "Its title asks for a lower seniority than the lowest you want.",
+    "below_seniority": "Asks for a lower level than the lowest you want.",
     "duplicate": "Another posting of the same opening was kept.",
     AVOIDED_STACK: "Requires a technology you said you do not want to work with.",
 }

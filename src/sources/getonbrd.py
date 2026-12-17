@@ -21,6 +21,7 @@ import httpx
 
 from src.core import clock
 from src.core.relevance import normalized_words
+from src.models.profile import Seniority
 from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
@@ -224,6 +225,23 @@ _PERK_WORDS = {
 _REMOTE_PERKS = frozenset({"remote_full", "remote_partial"})
 
 
+# Get on Board's `seniority`, by id: its public list (`/api/v0/seniorities`, read on 2026-12-17)
+# names 1 "Sin experiencia", 2 Junior, 3 Semi Senior, 4 Senior and 5 Expert. Read on the 721
+# recorded jobs, it agrees with the years their text asks for (Semi Senior: 2 to 4 years;
+# Junior: up to 2 or 3), and one company uses all of them: a choice, not a default.
+_SENIORITY: dict[str, Seniority] = {
+    "1": "intern",
+    "2": "junior",
+    "3": "mid",
+    "4": "senior",
+    "5": "staff",
+}
+
+
+def declared_seniority(attributes: dict[str, Any]) -> Seniority | None:
+    return _SENIORITY.get(str(_dig(attributes, "seniority", "data", "id")))
+
+
 def declared_employment(attributes: dict[str, Any]) -> EmploymentType:
     return _EMPLOYMENT.get(str(_dig(attributes, "modality", "data", "id")), "unknown")
 
@@ -285,6 +303,7 @@ def parse_job(item: Any) -> SourceJob | None:
         office_text=declared_offices(attributes),
         salary_text=declared_salary(attributes),
         employment_type=declared_employment(attributes),
+        declared_seniority=declared_seniority(attributes),
         declared_details=declared_details(attributes),
     )
 

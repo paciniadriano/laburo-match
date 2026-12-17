@@ -48,8 +48,9 @@ AFTER_DRAFT = (
 ARCHIVE_FILTERS = (
     "if their reason is something they never want, offer in one line the one filter that "
     "matches it (update_profile: preview, then apply when they confirm): the company itself -> "
-    "exclude that company; the job's level, too junior for them -> leave out jobs whose title "
-    "asks for a lower level; a technology the job requires -> leave out jobs that require it "
+    "exclude that company; the job's level, too junior for them -> leave out jobs below a "
+    "level (one level below theirs keeps the jobs a site labels lower than they are); a "
+    "technology the job requires -> leave out jobs that require it "
     "('don't show me jobs that ask for Java'); a topic or word -> leave out jobs that mention "
     "it ('nothing that mentions crypto'). A reason about this job alone (its pay, its "
     "posting) needs no filter"

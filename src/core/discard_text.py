@@ -32,8 +32,6 @@ _WITH_DETAIL: dict[str, Callable[[str], str]] = {
     ),
     "excluded_company": lambda company: f"From {company}, an employer you excluded.",
     "excluded_keyword": lambda word: f"Mentions '{word}', a word you excluded.",
-    "below_seniority": lambda level: (
-        f"Its title asks for a {level} level, below the lowest you want."
-    ),
+    "below_seniority": lambda level: f"Below the lowest level you want: {level}.",
     AVOIDED_STACK: lambda names: f"Requires {names}, which you said you do not want to work with.",
 }

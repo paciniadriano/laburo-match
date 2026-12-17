@@ -3,14 +3,13 @@
 Each item appears only when its data exists. A job the verdict rules out is drafted anyway,
 with that verdict first: the user saved it and has the final word. The apply route is the
 card's; the recruiter questions are the ones the eligibility rules wrote for a doubtful verdict;
-the pay is what the source declares, shown as written; the notes are the card's (contract,
-working hours, seniority); and the interview will ask about the gap the letter argues and the
+the pay is what the source declares, shown as written; the notes are the verdict's (contract,
+working hours); and the interview will ask about the gap the letter argues and the
 job's main gaps, which the letter leaves out when no real related evidence exists.
 """
 
 from src.app.drafting.checks import PLACEHOLDER
 from src.app.eligibility.result import DISCLAIMER
-from src.app.matching.card_text import fit_badges
 from src.core.text import fold
 from src.db.models import Job, RunJob
 from src.models.drafting import DraftContent
@@ -39,7 +38,7 @@ def application_checklist(
         items.append(DISCLAIMER)
     if job.salary_text:
         items.append(f"Pay, as the source declares it: {job.salary_text}.")
-    items += [f"Note: {note}" for note in [*row.flags, *fit_badges(row.seniority_fit, [])]]
+    items += [f"Note: {note}" for note in row.flags]
     gaps = _interview_gaps(draft, row)
     if gaps:
         items.append(

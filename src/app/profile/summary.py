@@ -297,8 +297,10 @@ _PROJECT_ASK = (
 _PROJECTS = f"Optional: any {_PROJECT_ASK}"
 # Never proposed from the CV: an "ok" to a CV's "lead" would leave out every Senior job.
 _LOWEST_LEVEL = (
-    "Optional: the lowest level of job to show, if any (for example 'nothing below senior'): "
-    "jobs whose title names only lower levels are left out. Skip it to see every level."
+    "Optional: the lowest level of job to show, if any (for example 'nothing below mid'): jobs "
+    "whose title, or the job site when the title names none, gives only lower levels are left "
+    "out. Sites label levels unevenly, so one level below yours keeps the jobs you could take. "
+    "Skip it to see every level."
 )
 _ABOUT_AND_PROJECTS = (
     "Optional, and it helps your letters: a few lines in your own words about who you are, what "

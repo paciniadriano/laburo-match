@@ -2,7 +2,7 @@ from datetime import date
 from typing import Any
 
 from src.app.matching.job_match import gap_entries
-from src.app.matching.match import atom_needs, level_requirements, professional_years
+from src.app.matching.match import atom_needs, level_requirements
 from src.db.models import Evidence
 from src.models.atom_linking import EvidenceLink
 from src.models.job_facts import Requirement
@@ -120,8 +120,6 @@ def test_equivalent_experience_weighs_the_jobs_linked_to_the_posting_once():
 
 def test_a_job_the_posting_links_to_nothing_is_not_equivalent_experience():
     # Eight years of paid work, none of it linked to anything this posting asks.
-    assert round(professional_years(EVIDENCE, TODAY)) == 8
-
     [level] = level_requirements([_degree()], {}, {}, EVIDENCE, TODAY)
 
     assert level.level == "missing"

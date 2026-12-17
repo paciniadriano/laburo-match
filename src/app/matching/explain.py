@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.extraction import extract_job_facts
-from src.app.matching.card_text import NO_REQUIREMENTS, fit_badges, fit_summary
+from src.app.matching.card_text import NO_REQUIREMENTS, fit_badges, fit_summary, level_badges
 from src.app.matching.job_match import level_job
 from src.config.constants import AVOIDED_STACK
 from src.core.discard_text import discard_text
@@ -127,7 +127,7 @@ def explanation(row: RunJob, job: Job, details: Details, hint: str) -> ExplainMa
             gaps,
             matched=not row.prefilter_reason and row.eligibility in ("eligible", "doubtful"),
         ),
-        badges=[*row.flags, *fit_badges(row.seniority_fit, gaps)],
+        badges=[*level_badges(job.title, job.declared_seniority), *row.flags, *fit_badges(gaps)],
         requirements=details.requirements,
         not_stated=details.not_stated,
         disclaimer=DISCLAIMER,
@@ -170,7 +170,7 @@ def not_stated(facts: JobFacts, job: Job) -> list[str]:
         silent.append("From which countries you may work")
     if modality in ("hybrid", "onsite") and not facts.office_locations and not job.office_text:
         silent.append("Where the office is")
-    if not facts.seniority:
+    if not facts.seniority and not job.declared_seniority:
         silent.append("The seniority it is for")
     if facts.requirements and all(r.required != "required" for r in facts.requirements):
         silent.append("Which requirements are mandatory")

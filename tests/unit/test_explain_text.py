@@ -73,3 +73,11 @@ def test_a_job_left_out_for_an_avoided_technology_still_says_whether_the_user_fi
 
     assert line.startswith("Left out of your list: Requires a technology you said you do not")
     assert "You may apply; medium fit." in line
+
+
+def test_a_level_the_job_site_declares_is_not_unsaid():
+    job = _job("remote")
+    job.declared_seniority = "senior"
+
+    assert "The seniority it is for" in not_stated(make_facts(), _job("remote"))
+    assert "The seniority it is for" not in not_stated(make_facts(), job)

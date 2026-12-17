@@ -80,7 +80,6 @@ async def screen_one(
                 job,
                 extracted,
                 judging.evidence,
-                judging.seniority,
                 now.date(),
                 judging.avoided_stack,
             )

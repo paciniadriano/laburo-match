@@ -14,6 +14,7 @@ it, "can I work from Uruguay?" on a fully remote job whose text is silent would 
 """
 
 import logging
+from typing import cast
 
 import anyio
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,11 +22,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src import llm
 from src.app.jobs.extraction import posting_text
 from src.app.jobs.verify import quote_in
+from src.config.data.seniority import LEVEL_WORDS
 from src.core.progress import Progress, no_progress
 from src.db.models import Job
 from src.db.session import release_connection
 from src.llm.tasks import JOB_QA
 from src.models.posting_qa import PostingAnswer
+from src.models.profile import Seniority
 from src.sources.registry import source_label
 
 logger = logging.getLogger(__name__)
@@ -57,6 +60,8 @@ def board_lines(job: Job) -> list[str]:
         lines.append(f"Salary: {job.salary_text}")
     if job.employment_type in _EMPLOYMENT_WORDS:
         lines.append(f"Employment type: {_EMPLOYMENT_WORDS[job.employment_type]}")
+    if level := LEVEL_WORDS.get(cast(Seniority, job.declared_seniority)):
+        lines.append(f"Seniority: {level}")
     # A job built in memory has no column defaults until it is stored.
     lines += [line for line in (job.declared_text or "").splitlines() if line.strip()]
     return lines

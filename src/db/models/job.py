@@ -44,6 +44,10 @@ class Job(Base):
             "employment_type IN ('full_time','part_time','freelance','internship','unknown')",
             name="employment_type",
         ),
+        CheckConstraint(
+            "declared_seniority IN ('intern','junior','mid','senior','staff','lead')",
+            name="declared_seniority",
+        ),
     )
 
     id: Mapped[UuidPk]
@@ -72,6 +76,8 @@ class Job(Base):
     salary_text: Mapped[str] = mapped_column(default="", server_default="")
     # How the person is hired, as the source declares it; "unknown" when it does not say.
     employment_type: Mapped[str] = mapped_column(default="unknown", server_default="unknown")
+    # The level the source declares on its form; NULL when it declares none.
+    declared_seniority: Mapped[str | None]
     # What else the source declares, one "Label: value" line each ("Perks: …", "About the
     # company: …"): quoted by questions about the job, never read by code.
     declared_text: Mapped[str] = mapped_column(default="", server_default="")

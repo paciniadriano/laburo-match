@@ -553,3 +553,20 @@ def test_the_perks_and_what_the_company_says_of_itself_become_declared_lines():
 def test_a_job_with_no_perks_and_a_company_that_says_nothing_declares_no_lines():
     job = parse_job(gob_item())
     assert job is not None and job.declared_details == ""
+
+
+@pytest.mark.parametrize(
+    ("seniority", "expected"),
+    [
+        ({"data": {"id": 1, "type": "seniority"}}, "intern"),  # "Sin experiencia"
+        ({"data": {"id": 2, "type": "seniority"}}, "junior"),
+        ({"data": {"id": "3", "type": "seniority"}}, "mid"),  # "Semi Senior"
+        ({"data": {"id": 4, "type": "seniority"}}, "senior"),
+        ({"data": {"id": 5, "type": "seniority"}}, "staff"),  # "Expert"
+        ({"data": {"id": 99, "type": "seniority"}}, None),
+        (None, None),
+    ],
+)
+def test_the_declared_level_is_read_from_its_id(seniority: object, expected: str | None):
+    job = parse_job(gob_item(seniority=seniority))
+    assert job is not None and job.declared_seniority == expected

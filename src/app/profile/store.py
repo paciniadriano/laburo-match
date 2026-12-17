@@ -13,7 +13,7 @@ from src.app.profile.evidence import evidence_set_hash
 from src.core.errors import ProfileRequiredError, ServerFullError
 from src.db.models import CvFile, Evidence, Profile, User
 from src.models.cv_profile import CvInferredFields
-from src.models.profile import Constraints, Exclusions, Preferences, Seniority
+from src.models.profile import Constraints, Exclusions, Preferences
 
 _LABEL = re.compile(r"E(\d+)")
 
@@ -29,13 +29,12 @@ async def load_constraints(session: AsyncSession, user_id: UUID) -> Constraints:
 @dataclass(frozen=True)
 class JudgingProfile:
     """The parts of a complete profile that decide which jobs a search keeps and how they are
-    judged: eligibility (constraints), the search (roles, exclusions), the fit (evidence,
-    seniority) and the technologies whose jobs the user does not want (avoided stack)."""
+    judged: eligibility (constraints), the search (roles, exclusions), the fit (evidence)
+    and the technologies whose jobs the user does not want (avoided stack)."""
 
     constraints: Constraints
     target_roles: tuple[str, ...]
     exclusions: Exclusions
-    seniority: Seniority | None
     evidence: tuple[Evidence, ...]  # active items only
     avoided_stack: tuple[str, ...] = ()
 
@@ -55,7 +54,6 @@ async def load_judging_profile(session: AsyncSession, user_id: UUID) -> JudgingP
         Constraints.model_validate(profile.constraints),
         tuple(preferences.target_roles or ()),
         Exclusions.model_validate(profile.exclusions),
-        preferences.seniority,
         tuple(await active_evidence(session, user_id)),
         tuple(preferences.avoided_stack or ()),
     )

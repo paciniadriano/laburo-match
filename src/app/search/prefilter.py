@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from src.app.jobs.candidate import Candidate
-from src.config.data.seniority import RANK, title_levels
+from src.config.data.seniority import LEVEL_WORDS, RANK, stated_levels, title_levels
 from src.core.job_age import too_old
 from src.core.places import resolve_places
 from src.core.text import has_word
@@ -67,12 +67,12 @@ def excluded_keyword(candidate: Candidate, keywords: tuple[str, ...]) -> bool:
 
 
 def below_seniority(candidate: Candidate, floor: Seniority | None) -> bool:
-    """The title names levels, and every one is below the lowest the user wants: "Junior
-    Developer" under a floor of mid. "Jr/SSr" names mid too, so it stays; a title that names
-    no level always stays."""
+    """The job states levels, and every one is below the lowest the user wants: "Junior
+    Developer" under a floor of mid. "Jr/SSr" names mid too, so it stays. A title that names no
+    level is judged by the level its source declares; with neither, the job always stays."""
     if floor is None:
         return False
-    levels = title_levels(candidate.title)
+    levels = stated_levels(candidate.title, candidate.declared_seniority)
     return bool(levels) and max(RANK[level] for level in levels) < RANK[floor]
 
 
@@ -127,7 +127,7 @@ def discard_detail(
         "modality": lambda: candidate.modality or "",
         "excluded_company": lambda: _first_found(candidate.company, excluded_companies),
         "excluded_keyword": lambda: _first_found(text, excluded_keywords),
-        "below_seniority": lambda: _title_level(candidate.title),
+        "below_seniority": lambda: _stated_level(candidate),
     }.get(reason)
     return found()[:DETAIL_MAX_CHARS] if found else ""
 
@@ -140,6 +140,10 @@ def _first_found(text: str, names: tuple[str, ...]) -> str:
     return next((name for name in names if has_word(text, (name,))), "")
 
 
-def _title_level(title: str) -> str:
-    levels = title_levels(title)
-    return max(levels, key=lambda level: RANK[level]) if levels else ""
+def _stated_level(candidate: Candidate) -> str:
+    """The highest level the job states and where it says it: "junior, from its title"."""
+    levels = stated_levels(candidate.title, candidate.declared_seniority)
+    if not levels:
+        return ""
+    origin = "from its title" if title_levels(candidate.title) else "as the job site lists it"
+    return f"{LEVEL_WORDS[max(levels, key=lambda level: RANK[level])]}, {origin}"
