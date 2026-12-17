@@ -131,7 +131,7 @@ async def draft_application_tool(
                 raise
             return sent
         decision = await get_decision(session, user_id, job.id)
-        if decision is None or decision.status == "discarded":
+        if decision is None or decision.status == "archived":
             raise ApprovalRequiredError()
         draft = await ensure_draft(session, user_id, job.id, now)
         sent_one = bool(await sent_letters(session, user_id, job.id, limit=1))

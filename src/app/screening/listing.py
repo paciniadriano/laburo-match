@@ -9,7 +9,7 @@ verdicts it hides: most of them may never come back, and a count would never go 
 its source no longer lists (see `freshness`) is left out too, and so is one past the profile's
 maximum age.
 
-A job the user decided on (saved, discarded, applied) leaves these lists for its decision's own
+A job the user decided on (saved, archived, applied) leaves these lists for its decision's own
 list (`list_decided_jobs`), which keeps it whatever its age or the profile it was judged with:
 the user's own record must not lose a job to either.
 
@@ -159,20 +159,20 @@ def _decided_card(
 async def open_verdicts(
     session: AsyncSession, user_id: UUID, judged_with: Collection[str]
 ) -> list[RunJob]:
-    """The user's latest verdicts on the jobs they may apply to, without the discarded ones:
+    """The user's latest verdicts on the jobs they may apply to, without the archived ones:
     what a count of "your open jobs" is about. No source is asked, so it never shows a job.
     Only verdicts judged with one of the profile fingerprints in `judged_with`."""
     latest = _latest_verdicts(user_id)
     row = aliased(RunJob, latest)
-    discarded = select(Decision.job_id).where(
-        Decision.user_id == user_id, Decision.status == "discarded"
+    archived = select(Decision.job_id).where(
+        Decision.user_id == user_id, Decision.status == "archived"
     )
     rows = await session.scalars(
         select(row).where(
             row.screening_hash.in_(tuple(judged_with)),
             row.prefilter_reason == "",
             row.eligibility.in_(("eligible", "doubtful")),
-            row.job_id.not_in(discarded),
+            row.job_id.not_in(archived),
         )
     )
     return list(rows)

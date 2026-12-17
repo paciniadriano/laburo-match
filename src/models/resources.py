@@ -45,5 +45,5 @@ class PipelineResource(BaseModel):
 
     saved: int
     applied: int
-    discarded: int
+    archived: int
     jobs: list[PipelineEntry]  # saved and applied, the latest decision first

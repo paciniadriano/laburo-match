@@ -197,7 +197,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         `status="to_review"` lists the jobs the user may apply to and has not decided on, the
         most useful first, with `new=true` on those their latest search brought; `"filtered"`
         lists what was left out, each with the reason, so the user can check it; `"saved"`,
-        `"applied"` and `"discarded"` list the user's own decisions, the latest first. Pages
+        `"applied"` and `"archived"` list the user's own decisions, the latest first. Pages
         of `limit` cards (at most 50): pass `offset` from the hint for the next one. Read-only.
         """
         state = app_state(ctx)
@@ -292,11 +292,13 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         eligibility_wrong: bool = False,
         fit_wrong: FitWrong = "",
     ) -> RecordDecisionResult:
-        """Record what the user did with a job: 'saved' (interested), 'discarded' (not
-        interested) or 'applied' (they sent their application).
+        """Record what the user did with a job: 'saved' (interested), 'archived' (out of the
+        list to review: not interested, or just done with it) or 'applied' (they sent their
+        application).
 
-        Call it when the user says so about a card ("save the 3", "discard the Acme one",
-        "I applied to that one"). Pass the job_id from the card, never its position. `reason`
+        Call it when the user says so about a card ("save the 3", "archive the Acme one", also
+        "discard it" or "not interested", "I applied to that one"). Pass the job_id from the
+        card, never its position. `reason`
         is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
         only when the user says the verdict on whether they can apply is wrong. Set
         `fit_wrong` to 'higher' or 'lower' only when the user still says the fit band is wrong

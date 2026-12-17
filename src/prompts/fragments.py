@@ -79,8 +79,8 @@ READ_A_LINK = (
 
 REVIEW_SUMMARY = (
     "Reviewing: explain_match when the user asks why about a card, ask_posting for a question "
-    "about one job, record_decision when they save, discard or apply to one (list_jobs with "
-    "status='saved', 'applied' or 'discarded' shows them), and for a posting or a link the "
+    "about one job, record_decision when they save, archive or apply to one (list_jobs with "
+    "status='saved', 'applied' or 'archived' shows them), and for a posting or a link the "
     f"user shares, {READ_A_LINK}."
 )
 
@@ -141,9 +141,9 @@ REVIEW_STEPS = (
     "a letter or an interview.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
-    "- Save, discard or 'I applied': record_decision with that card's job_id, the status and "
-    "their reason in their words, if they gave one. After a discard, "
-    f"{next_steps.DISCARD_FILTERS}. After a save, "
+    "- Save, archive (also when they say discard, remove or not interested) or 'I applied': "
+    "record_decision with that card's job_id, the status and their reason in their words, if "
+    f"they gave one. After archiving, {next_steps.ARCHIVE_FILTERS}. After a save, "
     f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "

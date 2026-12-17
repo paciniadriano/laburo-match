@@ -99,7 +99,7 @@ async def test_only_finished_drafts_of_jobs_applied_to_and_never_this_jobs(
 ):
     this_job = await _drafted(session, user_id, "This job, applied before")
     await _drafted(session, user_id, "Saved, not sent", status="saved")
-    await _drafted(session, user_id, "Discarded", status="discarded")
+    await _drafted(session, user_id, "Archived", status="archived")
     never_finished = await _drafted(session, user_id, "Never finished")
     draft = await session.scalar(select(Draft).where(Draft.job_id == never_finished))
     assert draft is not None

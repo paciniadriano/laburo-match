@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-DecisionStatus = Literal["saved", "discarded", "applied"]
+DecisionStatus = Literal["saved", "archived", "applied"]
 # The user's report that the fit band should be higher or lower; "" = no report.
 FitWrong = Literal["", "higher", "lower"]
 

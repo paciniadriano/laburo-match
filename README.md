@@ -30,7 +30,7 @@ Whether you can apply to a job is an estimate read from the posting's text, not 
 **What the server keeps about you**, in its database, until you delete it:
 - your profile and what was read from your CV (contact details such as email, phone and address are left out of it);
 - the CV files you uploaded, as PDFs, with their full text;
-- your searches and verdicts, the jobs you saved, discarded or applied to, your letters, and the postings you pasted (those are visible to you only);
+- your searches and verdicts, the jobs you saved, archived or applied to, your letters, and the postings you pasted (those are visible to you only);
 - the email you log in with, as your login provider gives it.
 
 **Who else sees what:**

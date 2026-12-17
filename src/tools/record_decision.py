@@ -1,4 +1,4 @@
-"""`record_decision`: what the user did with a job (saved, discarded or applied).
+"""`record_decision`: what the user did with a job (saved, archived or applied).
 
 Read it as the steps of the tool. It does not ask the source whether the job is still listed:
 the user's record of what they did must not depend on the source closing the posting.
@@ -17,7 +17,7 @@ from src.prompts import next_steps
 
 _HINTS: dict[DecisionStatus, str] = {
     "saved": f"Tell the user the job is saved, and {next_steps.OFFER_LETTER}.",
-    "discarded": f"Tell the user the job is discarded; {next_steps.DISCARD_FILTERS}.",
+    "archived": f"Tell the user the job is archived; {next_steps.ARCHIVE_FILTERS}.",
     "applied": "Tell the user the job is recorded as applied.",
 }
 _WRONG_VERDICT_HINT = " Their report that the verdict is wrong was saved."

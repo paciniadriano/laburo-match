@@ -1,6 +1,6 @@
 """`pipeline://me`: what the user did with their jobs, at a glance.
 
-Counts per decision, and the saved and applied jobs by title (discarded ones only counted: a
+Counts per decision, and the saved and applied jobs by title (archived ones only counted: a
 long list of them is no use as context). Titles only, so nothing is asked of the sources: a
 title may be shown even after its source stopped listing the job. Reading changes nothing.
 """
@@ -19,7 +19,7 @@ async def read_pipeline_resource(session: AsyncSession, user_id: UUID) -> Pipeli
     return PipelineResource(
         saved=counts.get("saved", 0),
         applied=counts.get("applied", 0),
-        discarded=counts.get("discarded", 0),
+        archived=counts.get("archived", 0),
         jobs=[
             PipelineEntry(job_id=str(job_id), title=title, status=status, decided_at=decided_at)  # pyright: ignore[reportArgumentType]
             for job_id, title, status, decided_at in rows

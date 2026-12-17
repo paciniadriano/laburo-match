@@ -110,7 +110,7 @@ async def test_the_pipeline_counts_every_decision_and_names_the_saved_and_applie
             )
         )
         for hours, (job_id, status) in enumerate(
-            zip(ids, ["applied", "saved", "discarded"], strict=True)
+            zip(ids, ["applied", "saved", "archived"], strict=True)
         ):
             with clock.freeze(NOW + timedelta(hours=hours)):
                 await record_decision_tool(session, user_id, str(job_id), status)  # pyright: ignore[reportArgumentType]
@@ -118,8 +118,8 @@ async def test_the_pipeline_counts_every_decision_and_names_the_saved_and_applie
 
     pipeline = json.loads(await _read(engine, "pipeline://me"))
 
-    assert (pipeline["saved"], pipeline["applied"], pipeline["discarded"]) == (1, 1, 1)
+    assert (pipeline["saved"], pipeline["applied"], pipeline["archived"]) == (1, 1, 1)
     assert [(job["title"], job["status"]) for job in pipeline["jobs"]] == [
-        ("Role 1", "saved"),  # the latest decision first; the discarded one only counted
+        ("Role 1", "saved"),  # the latest decision first; the archived one only counted
         ("Role 0", "applied"),
     ]

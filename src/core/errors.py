@@ -46,7 +46,7 @@ class UsageLimitError(DomainError):
         super().__init__(
             f"The user has used today's allowance for {what} on this server. It is available "
             "again at 00:00 UTC (tell them that time in their own time zone). Meanwhile they "
-            "can still list, save and discard the jobs already checked."
+            "can still list, save and archive the jobs already checked."
         )
 
 
@@ -79,7 +79,7 @@ class ServicePausedError(DomainError):
         super().__init__(
             "This server reached its spending limit for today and pauses what uses the model "
             "until 00:00 UTC (tell the user that time in their own time zone). Meanwhile they "
-            "can still list, save and discard the jobs already checked."
+            "can still list, save and archive the jobs already checked."
         )
 
 

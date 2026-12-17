@@ -1,7 +1,7 @@
 """The whole flow a user goes through, called the way a host calls it: through an MCP client
 against the real server, database and checkpointer, with only the model and the source faked.
 
-search → screen → list → save one job, discard another → draft → feedback → applied, and a
+search → screen → list → save one job, archive another → draft → feedback → applied, and a
 second search that judges nothing again. Each tool has its own tests; this one proves they fit
 together: the ids one tool returns are the ones the next accepts, and each decision moves the
 job to the list the next step reads.
@@ -111,14 +111,14 @@ async def test_a_user_finds_a_job_drafts_the_application_and_applies(
         assert {card["fit_band"] for card in cards} == {"high"}
         keep, drop = (card["job_id"] for card in cards)
 
-        # Decide: one is saved, the other discarded for its company.
+        # Decide: one is saved, the other archived for its company.
         await _call(client, "record_decision", {"job_id": keep, "status": "saved"})
-        discarded = await _call(
+        archived = await _call(
             client,
             "record_decision",
-            {"job_id": drop, "status": "discarded", "reason": "not this company"},
+            {"job_id": drop, "status": "archived", "reason": "not this company"},
         )
-        assert discarded["status"] == "discarded"
+        assert archived["status"] == "archived"
         assert (await _call(client, "list_jobs", {}))["total"] == 0  # nothing left to review
         saved = (await _call(client, "list_jobs", {"status": "saved"}))["items"]
         assert [card["job_id"] for card in saved] == [keep]

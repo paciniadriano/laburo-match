@@ -52,14 +52,14 @@ async def test_a_job_the_source_no_longer_lists_can_still_be_recorded(
     assert (result.status, result.title) == ("applied", "Frontend Engineer")
 
 
-async def test_a_discard_keeps_the_reason_and_hints_at_excluding_the_company(
+async def test_archiving_keeps_the_reason_and_hints_at_excluding_the_company(
     session: AsyncSession, user_id: UUID
 ):
     job = await _job(session)
 
     with clock.freeze(NOW):
         result = await record_decision_tool(
-            session, user_id, str(job.id), "discarded", "  " + "x" * 600, eligibility_wrong=True
+            session, user_id, str(job.id), "archived", "  " + "x" * 600, eligibility_wrong=True
         )
 
     assert result.reason == "x" * 500  # a note, cut to what the table keeps

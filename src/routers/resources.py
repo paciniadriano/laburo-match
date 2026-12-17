@@ -42,7 +42,7 @@ def register_mcp_resources(mcp: FastMCP) -> None:
         "pipeline://me",
         name="pipeline",
         title="My applications",
-        description="How many jobs you saved, applied to and discarded, and the saved and "
+        description="How many jobs you saved, applied to and archived, and the saved and "
         "applied ones by title, the latest first.",
         mime_type="application/json",
     )(maps_domain_errors(pipeline, raising=ResourceError))

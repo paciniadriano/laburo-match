@@ -9,7 +9,7 @@ from src.models.job_card import JobCard
 # `to_review`: jobs the user may apply to and has not decided on. `filtered`: jobs left out
 # automatically, not decided on either. The others: the user's own decisions. Every job is in
 # exactly one list.
-ListStatus = Literal["to_review", "saved", "applied", "discarded", "filtered"]
+ListStatus = Literal["to_review", "saved", "applied", "archived", "filtered"]
 
 
 class ListJobsResult(BaseModel):

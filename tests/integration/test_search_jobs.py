@@ -490,7 +490,7 @@ async def test_a_job_the_user_decided_on_is_not_judged_again_after_a_profile_cha
     with clock.freeze(NOW):
         await search_jobs_tool(session, [source], SETTINGS, user_id)
         job_id = await session.scalar(select(Job.id).where(Job.external_id == "office"))
-        await record_decision_tool(session, user_id, str(job_id), "discarded")
+        await record_decision_tool(session, user_id, str(job_id), "archived")
 
     profile = await session.get_one(Profile, user_id)
     profile.constraints = {**profile.constraints, "accepted_modalities": ["remote", "hybrid"]}

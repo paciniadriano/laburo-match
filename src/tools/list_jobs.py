@@ -103,14 +103,14 @@ _DECIDED = (
     "say the source no longer lists it."
 )
 _WHAT: dict[ListStatus, str] = {
-    "to_review": f"{_CARDS} The user can save, discard or say they applied (record_decision).",
+    "to_review": f"{_CARDS} The user can save, archive or say they applied (record_decision).",
     "filtered": (
         "These jobs were left out automatically; each reason says why. If the user says a "
         "verdict is wrong, record their decision with eligibility_wrong=true."
     ),
     "saved": f"The jobs the user saved, the latest first. {_CARDS}{_DECIDED}",
     "applied": f"The jobs the user applied to, the latest first. {_CARDS}{_DECIDED}",
-    "discarded": f"The jobs the user discarded, the latest first. {_CARDS}{_DECIDED}",
+    "archived": f"The jobs the user archived, the latest first. {_CARDS}{_DECIDED}",
 }
 
 

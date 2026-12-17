@@ -136,7 +136,7 @@ async def _row(sessions: Sessions, user_id: UUID) -> Draft:
     return draft
 
 
-@pytest.mark.parametrize("status", [None, "discarded"])
+@pytest.mark.parametrize("status", [None, "archived"])
 async def test_a_draft_is_written_only_for_a_job_the_user_chose(
     committed_sessions: Sessions, saver: AsyncPostgresSaver, status: DecisionStatus | None
 ):

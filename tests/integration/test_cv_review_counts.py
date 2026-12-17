@@ -1,5 +1,5 @@
 """The general CV review on real data: counted over the user's verdicts on jobs they may apply
-to, judged with today's profile or their last search's, without the ones they discarded and
+to, judged with today's profile or their last search's, without the ones they archived and
 never with another user's, and shown by `build_profile`."""
 
 from datetime import UTC, datetime, timedelta
@@ -86,14 +86,14 @@ async def _three_open_jobs(
     return user_id, job_ids, current
 
 
-async def test_a_discarded_job_is_not_counted(committed_sessions: Sessions):
-    user_id, (_, _, discarded), _ = await _three_open_jobs(committed_sessions)
+async def test_an_archived_job_is_not_counted(committed_sessions: Sessions):
+    user_id, (_, _, archived), _ = await _three_open_jobs(committed_sessions)
     async with committed_sessions() as session:
         await upsert_decision(
             session,
             user_id=user_id,
-            job_id=discarded,
-            status="discarded",
+            job_id=archived,
+            status="archived",
             reason="",
             eligibility_wrong=False,
             now=NOW,

@@ -68,16 +68,16 @@ async def test_a_decided_job_leaves_the_review_list_for_its_decisions_list(
     user_id, (first, second, third) = await _screened_jobs(committed_sessions, 3)
 
     await _decide(committed_sessions, user_id, first, "saved")
-    await _decide(committed_sessions, user_id, second, "discarded")
+    await _decide(committed_sessions, user_id, second, "archived")
 
     to_review = await _list(committed_sessions, user_id)
     saved = await _list(committed_sessions, user_id, "saved")
-    discarded = await _list(committed_sessions, user_id, "discarded")
+    archived = await _list(committed_sessions, user_id, "archived")
     assert [item.job_id for item in to_review.items] == [str(third)]
     assert [(i.job_id, i.decision, i.eligibility) for i in saved.items] == [
         (str(first), "saved", "eligible")  # the full card, with what the user decided
     ]
-    assert [item.job_id for item in discarded.items] == [str(second)]
+    assert [item.job_id for item in archived.items] == [str(second)]
     assert (await _list(committed_sessions, user_id, "applied")).total == 0
 
 

@@ -39,7 +39,7 @@ async def test_recording_again_replaces_the_decision_in_the_same_row(
     job_id = await _job(session)
     later = NOW + timedelta(days=2)
 
-    await _record(session, user_id, job_id, status="discarded", reason="Java only")
+    await _record(session, user_id, job_id, status="archived", reason="Java only")
     decision = await _record(session, user_id, job_id, status="applied", now=later)
 
     rows = await session.scalar(select(func.count()).select_from(Decision))
@@ -64,7 +64,7 @@ async def test_a_wrong_verdict_report_is_kept_when_the_user_decides_again(
     # The report is about the job's verdict, not the decision: applying later keeps it.
     job_id = await _job(session)
 
-    await _record(session, user_id, job_id, status="discarded", eligibility_wrong=True)
+    await _record(session, user_id, job_id, status="archived", eligibility_wrong=True)
     decision = await _record(session, user_id, job_id, status="applied")
 
     assert decision.eligibility_wrong is True
@@ -94,8 +94,8 @@ async def test_each_user_has_their_own_decision_about_a_shared_job(
     await session.flush()
 
     await _record(session, user_id, job_id, status="applied")
-    await _record(session, friend.id, job_id, status="discarded")
+    await _record(session, friend.id, job_id, status="archived")
 
     mine = await get_decision(session, user_id, job_id)
     theirs = await get_decision(session, friend.id, job_id)
-    assert (mine and mine.status, theirs and theirs.status) == ("applied", "discarded")
+    assert (mine and mine.status, theirs and theirs.status) == ("applied", "archived")
