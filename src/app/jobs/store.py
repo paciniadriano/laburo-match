@@ -19,7 +19,7 @@ from src.sources.registry import SOURCES
 # columns stay as they were: a job keeps its identity when its text changes.
 _REFRESHED = (
     "url", "apply_url", "company", "company_normalized", "title", "location_text", "modality",
-    "residence_text", "office_text", "salary_text", "raw_text",
+    "residence_text", "office_text", "salary_text", "employment_type", "declared_text", "raw_text",
     "content_hash", "language", "posted_at", "last_seen_at",
 )  # fmt: skip
 
@@ -65,6 +65,8 @@ async def upsert_shared_jobs(
             "residence_text": job.residence_text,
             "office_text": job.office_text,
             "salary_text": job.salary_text,
+            "employment_type": job.employment_type,
+            "declared_text": job.declared_details,
             "raw_text": job.body,
             "content_hash": job_content_hash(job.title, job.body),
             "language": job.language,

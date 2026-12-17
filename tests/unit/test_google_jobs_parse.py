@@ -1,4 +1,5 @@
-"""Reading what Google Jobs (through SerpApi) says about a posting: its age and its stable id."""
+"""Reading what Google Jobs (through SerpApi) says about a posting: its age, its stable id and
+how the person is hired."""
 
 import base64
 import json
@@ -7,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from src.core import clock
-from src.sources.google_jobs import parse_posted_at, stable_external_id
+from src.sources.google_jobs import declared_employment, parse_posted_at, stable_external_id
 
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 
@@ -210,3 +211,19 @@ def test_the_source_is_registered_by_its_spec_and_needs_a_key():
         "Google Jobs",
         "serpapi_api_key",
     )
+
+
+@pytest.mark.parametrize(
+    ("schedule", "expected"),
+    [
+        ("Tiempo completo", "full_time"),
+        ("Full-time", "full_time"),
+        ("Contratista", "freelance"),
+        ("Pasantía", "internship"),
+        ("Part-time", "part_time"),
+        ("Tempo integral", "unknown"),  # a language the table does not have: never a guess
+        (None, "unknown"),
+    ],
+)
+def test_how_the_person_is_hired_is_read_from_google_s_words(schedule: object, expected: str):
+    assert declared_employment({"schedule_type": schedule}) == expected

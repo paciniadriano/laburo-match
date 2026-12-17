@@ -16,6 +16,8 @@ from src.core.text import visible_text
 FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "sources"
 
 SourceModality = Literal["remote", "hybrid", "onsite", "unknown"]
+# How the person is hired, as the source declares it; "unknown" when it does not say.
+EmploymentType = Literal["full_time", "part_time", "freelance", "internship", "unknown"]
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,12 @@ class SourceJob:
     office_text: str = ""
     # The pay, as the source declares it in its own fields (never read from the text), or "".
     salary_text: str = ""
+    employment_type: EmploymentType = "unknown"
+    # Anything else the source declares that a person may ask about, one "Label: value" line
+    # each, written by the adapter in its own words ("Perks: flexible hours, pet friendly",
+    # "About the company: …"). No code reads them: questions about a job quote them, so a
+    # source adds what it has without changing anything else.
+    declared_details: str = ""
 
     def __post_init__(self) -> None:
         """Every text a source gives is kept as a person sees it: format and control
@@ -56,6 +64,7 @@ class SourceJob:
 
 _TEXT_FIELDS = (
     "title", "company", "location_text", "body", "residence_text", "office_text", "salary_text",
+    "declared_details",
 )  # fmt: skip
 
 

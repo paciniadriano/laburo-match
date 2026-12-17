@@ -6,8 +6,9 @@ would need a phrase table in every language, and a question routed wrongly gets 
 wrong answer; one call per question a user asks costs little. The posting text never reaches
 the host's context: it stays inside this bounded task, as untrusted data.
 
-What the source declares in its own form fields (Get on Board's work modality, where candidates
-may live, the office) is not in the posting text, so it goes in as a block of its own: without
+What the source declares in its own form fields (the work modality, where candidates may live,
+the office, the pay, how the person is hired, and the lines its adapter writes: perks, what the
+company says of itself) is not in the posting text, so it goes in as a block of its own: without
 it, "can I work from Uruguay?" on a fully remote job whose text is silent would come back as
 "not mentioned". A quote from that block is shown as the source's, never as the posting's.
 """
@@ -31,6 +32,12 @@ logger = logging.getLogger(__name__)
 
 MAX_QUOTES = 3
 _MODALITY_WORDS = {"remote": "remote", "hybrid": "hybrid", "onsite": "on-site"}
+_EMPLOYMENT_WORDS = {
+    "full_time": "full time",
+    "part_time": "part time",
+    "freelance": "freelance",
+    "internship": "internship",
+}
 
 
 def board_lines(job: Job) -> list[str]:
@@ -48,6 +55,10 @@ def board_lines(job: Job) -> list[str]:
             lines.append(f"Office: {job.office_text}")
     if job.salary_text:
         lines.append(f"Salary: {job.salary_text}")
+    if job.employment_type in _EMPLOYMENT_WORDS:
+        lines.append(f"Employment type: {_EMPLOYMENT_WORDS[job.employment_type]}")
+    # A job built in memory has no column defaults until it is stored.
+    lines += [line for line in (job.declared_text or "").splitlines() if line.strip()]
     return lines
 
 

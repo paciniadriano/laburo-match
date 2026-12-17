@@ -98,6 +98,6 @@ async def test_the_client_lists_tools_and_runs_one_scripted_turn(
     assert model.calls == 5  # search, screen (in progress), screen (done), list, answer
     listing = printed[-1]
     assert listing.startswith("Jobs (to review): 1-3 of 3")
-    assert listing.count("Full posting and apply (") == 3  # every card carries its link
+    assert listing.count("Full posting and apply on ") == 3  # every card names where its link goes
     assert any("Analyzing more jobs" in line for line in printed)  # a partial round came first
     assert not any("Apply (" in line for line in printed[:-1])  # rounds print no jobs

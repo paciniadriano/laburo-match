@@ -511,3 +511,45 @@ async def test_a_429_is_not_waited_out_when_the_wait_does_not_fit_in_the_time_le
     assert (route.call_count, sleeps.waits) == (1, [])  # 7 s of wait with 2 s left
     assert result.answered == {}
     assert "limiting requests" in result.warnings[0]
+
+
+@pytest.mark.parametrize(
+    ("modality", "expected"),
+    [
+        ({"data": {"id": 1, "type": "modality"}}, "full_time"),  # as the jobs carry it
+        ({"data": {"id": "2", "type": "modality"}}, "part_time"),  # as its own list writes it
+        ({"data": {"id": 3, "type": "modality"}}, "freelance"),
+        ({"data": {"id": 4, "type": "modality"}}, "internship"),
+        ({"data": {"id": 99, "type": "modality"}}, "unknown"),
+        (None, "unknown"),
+    ],
+)
+def test_how_the_person_is_hired_is_read_from_its_id(modality: object, expected: str):
+    job = parse_job(gob_item(modality=modality))
+    assert job is not None and job.employment_type == expected
+
+
+def test_the_perks_and_what_the_company_says_of_itself_become_declared_lines():
+    company = {
+        "data": {
+            "attributes": {
+                "name": "Acme",
+                "description": "<p>We build   maps</p>",
+                "long_description": "<p>for public hospitals.</p>",
+                "projects": "Misión del cargo: another job's text",
+                "benefits": "Modelo híbrido: another job's text",
+            }
+        }
+    }
+    perks = ["flexible_hours", "remote_full", "vacation_over_legal", "pet_friendly"]
+    job = parse_job(gob_item(perks=perks, company=company))
+
+    assert job is not None and job.declared_details.splitlines() == [
+        "Perks: flexible hours, more vacation days than the law requires, pet friendly",
+        "About the company: We build maps for public hospitals.",
+    ]
+
+
+def test_a_job_with_no_perks_and_a_company_that_says_nothing_declares_no_lines():
+    job = parse_job(gob_item())
+    assert job is not None and job.declared_details == ""

@@ -105,7 +105,8 @@ def _not_listed(count: int, warnings: list[str]) -> str:
 _CARDS = (
     "Show every card, numbered from first_number: title, company, source, whether they may "
     "apply with its quote, fit band and fit_summary, badges, and the link to the full posting, "
-    "where they also apply (apply_url). Use the job_id of each one."
+    "where they also apply (apply_url), naming the site it goes to (apply_site). Use the job_id "
+    "of each one."
 )
 _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "

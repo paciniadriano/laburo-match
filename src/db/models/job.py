@@ -40,6 +40,10 @@ class Job(Base):
             "(source = 'pasted') = (owner_user_id IS NOT NULL)", name="source_pasted_iff_owned"
         ),
         CheckConstraint("modality IN ('remote','hybrid','onsite','unknown')", name="modality"),
+        CheckConstraint(
+            "employment_type IN ('full_time','part_time','freelance','internship','unknown')",
+            name="employment_type",
+        ),
     )
 
     id: Mapped[UuidPk]
@@ -66,6 +70,11 @@ class Job(Base):
     # The pay, as the source declares it in its own fields: "USD 1500–2000 gross per month",
     # "105K–120K a year", or "". Shown and quoted, never compared.
     salary_text: Mapped[str] = mapped_column(default="", server_default="")
+    # How the person is hired, as the source declares it; "unknown" when it does not say.
+    employment_type: Mapped[str] = mapped_column(default="unknown", server_default="unknown")
+    # What else the source declares, one "Label: value" line each ("Perks: …", "About the
+    # company: …"): quoted by questions about the job, never read by code.
+    declared_text: Mapped[str] = mapped_column(default="", server_default="")
     raw_text: Mapped[str]
     content_hash: Mapped[str]
     language: Mapped[str] = mapped_column(default="")

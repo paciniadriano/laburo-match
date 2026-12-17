@@ -25,6 +25,7 @@ from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
     FIXTURES_DIR,
+    EmploymentType,
     RequestAnswer,
     SourceJob,
     SourceModality,
@@ -201,6 +202,59 @@ def declared_offices(attributes: dict[str, Any]) -> str:
     return "; ".join(places)
 
 
+# Get on Board's `modality` is how the person is hired, by id: its public list
+# (`/api/v0/modalities`, read on 2026-12-17) names 1 full time, 2 part time, 3 freelance and
+# 4 internship ("Práctica").
+_EMPLOYMENT: dict[str, EmploymentType] = {
+    "1": "full_time",
+    "2": "part_time",
+    "3": "freelance",
+    "4": "internship",
+}
+
+# Perks whose id does not read as words once its underscores are spaces; the rest do ("flexible
+# hours", "pet friendly"). The remote ones are left out: the work modality already says it.
+_PERK_WORDS = {
+    "vacation_over_legal": "more vacation days than the law requires",
+    "parental_leave_over_legal": "more parental leave than the law requires",
+    "vacation_on_birthday": "a day off on your birthday",
+    "informal_dresscode": "informal dress code",
+    "accessible": "accessible workplace",
+}
+_REMOTE_PERKS = frozenset({"remote_full", "remote_partial"})
+
+
+def declared_employment(attributes: dict[str, Any]) -> EmploymentType:
+    return _EMPLOYMENT.get(str(_dig(attributes, "modality", "data", "id")), "unknown")
+
+
+def declared_details(attributes: dict[str, Any]) -> str:
+    """What else the employer declares, as lines a question may quote: the perks of the job's
+    form (362 of 721 recorded jobs; half of the flexible hours are said only there) and what
+    the company says of itself on its profile (in the posting's own text in only 15 of 721).
+
+    The profile's `projects` and `benefits` are left out: they are texts of other postings of
+    the company ("Misión del cargo…", "Modelo de trabajo híbrido"), so they would answer for
+    another job."""
+    lines = []
+    perks = attributes.get("perks")
+    names = [
+        _PERK_WORDS.get(perk, perk.replace("_", " "))
+        for perk in (perks if isinstance(perks, list) else [])
+        if isinstance(perk, str) and perk and perk not in _REMOTE_PERKS
+    ]
+    if names:
+        lines.append("Perks: " + ", ".join(names))
+    company = _dig(attributes, "company", "data", "attributes") or {}
+    about = " ".join(
+        html_to_text(str(company.get(field) or "")) for field in ("description", "long_description")
+    )
+    about = " ".join(about.split())
+    if about:
+        lines.append(f"About the company: {about}")
+    return "\n".join(lines)
+
+
 def normalize_modality(value: object) -> SourceModality:
     return _MODALITIES.get(value, "unknown") if isinstance(value, str) else "unknown"
 
@@ -230,6 +284,8 @@ def parse_job(item: Any) -> SourceJob | None:
         residence_text=declared_residence(attributes),
         office_text=declared_offices(attributes),
         salary_text=declared_salary(attributes),
+        employment_type=declared_employment(attributes),
+        declared_details=declared_details(attributes),
     )
 
 

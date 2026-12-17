@@ -86,7 +86,8 @@ def format_card(position: int, card: JobCard) -> str:
     lines += [f'    "{quote}"' for quote in card.quotes]
     lines += [f"    Ask the recruiter: {question}" for question in card.recruiter_questions]
     lines += [f"    - {badge}" for badge in card.badges]
-    lines.append(f"    Full posting and apply ({card.source}): {card.apply_url}")
+    site = f" on {card.apply_site}" if card.apply_site else ""
+    lines.append(f"    Full posting and apply{site} ({card.source}): {card.apply_url}")
     return "\n".join(lines)
 
 

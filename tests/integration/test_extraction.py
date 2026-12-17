@@ -143,3 +143,20 @@ async def test_the_declared_pay_is_stored_and_refreshed(session: AsyncSession):
 
     stored = await session.get(Job, first.job_id, populate_existing=True)
     assert stored is not None and stored.salary_text == "USD 1,800 gross per month"
+
+
+async def test_how_the_person_is_hired_and_the_declared_lines_reach_a_job_stored_before_them(
+    session: AsyncSession,
+):
+    """A job stored before the source said them (or before these columns existed) gets them the
+    next time the source returns it."""
+    (first,) = await upsert_shared_jobs(session, [make_source_job("a")], NOW)
+    await upsert_shared_jobs(
+        session,
+        [make_source_job("a", employment_type="part_time", declared_details="Perks: pet friendly")],
+        NOW,
+    )
+
+    stored = await session.get(Job, first.job_id, populate_existing=True)
+    assert stored is not None
+    assert (stored.employment_type, stored.declared_text) == ("part_time", "Perks: pet friendly")

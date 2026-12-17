@@ -1,5 +1,7 @@
 """A judged job as a card: the one place a stored verdict becomes what the user reads."""
 
+from urllib.parse import urlparse
+
 from src.app.matching.card_text import fit_badges, fit_summary
 from src.core.discard_text import discard_text
 from src.db.models import Job, RunJob
@@ -10,6 +12,24 @@ from src.sources.registry import source_label
 
 # On a decision list, a verdict made with another profile is still shown, marked as such.
 OLDER_PROFILE_BADGE = "Judged with your previous profile"
+# How the person is hired, when it is not full time (most jobs are: a badge on each would be
+# noise).
+_EMPLOYMENT_BADGES = {
+    "part_time": "Part time",
+    "freelance": "Freelance",
+    "internship": "Internship",
+}
+
+
+def apply_site(url: str) -> str:
+    """The site a link goes to, without "www.": "ar.linkedin.com"; "" for no link."""
+    host = urlparse(url).hostname or ""
+    return host.removeprefix("www.")
+
+
+def _employment(job: Job) -> list[str]:
+    badge = _EMPLOYMENT_BADGES.get(job.employment_type)
+    return [badge] if badge else []
 
 
 def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
@@ -24,7 +44,9 @@ def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
             source=source_label(job.source),
             eligibility="filtered",
             reason=discard_text(reason, run_job.prefilter_detail),
+            badges=_employment(job),
             apply_url=job.apply_url or job.url,
+            apply_site=apply_site(job.apply_url or job.url),
             posted_at=job.posted_at,
         )
     gaps = [Gap.model_validate(gap) for gap in run_job.gaps]
@@ -44,8 +66,9 @@ def job_card(run_job: RunJob, job: Job, new: bool = False) -> JobCard:
             gaps,
             matched=run_job.eligibility in ("eligible", "doubtful"),
         ),
-        badges=[*run_job.flags, *fit_badges(run_job.seniority_fit, gaps)],
+        badges=[*_employment(job), *run_job.flags, *fit_badges(run_job.seniority_fit, gaps)],
         apply_url=job.apply_url or job.url,
+        apply_site=apply_site(job.apply_url or job.url),
         posted_at=job.posted_at,
         new=new,
     )
@@ -67,7 +90,9 @@ def title_only_card(job: Job, decision: DecisionStatus, no_longer_listed: bool) 
         title=job.title,
         company=job.company,
         source=source_label(job.source),
+        badges=_employment(job),
         apply_url=job.apply_url or job.url,
+        apply_site=apply_site(job.apply_url or job.url),
         posted_at=job.posted_at,
         decision=decision,
     )

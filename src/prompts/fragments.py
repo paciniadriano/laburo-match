@@ -130,11 +130,10 @@ REVIEW_STEPS = (
     "4. Call list_jobs. If new_total is above 0, start with how many are new. Present every "
     "card, numbered from first_number: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, and the link to "
-    "the full posting, where they also apply. Then the disclaimer. Then the one line the hint "
-    "gives: which ones they save, the rest archived, and the next page. Do not list on every "
-    "page what "
-    "else they can do: the example phrases say it once (show them now if this conversation "
-    "has not shown them yet). "
+    "the full posting, where they also apply, naming the site it goes to. Then the "
+    "disclaimer. Then the one line the hint gives: which ones they save, the rest archived, "
+    "and the next page. Do not list on every page what else they can do: the example "
+    "phrases say it once (show them now if this conversation has not shown them yet). "
     "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",

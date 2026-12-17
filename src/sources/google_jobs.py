@@ -24,6 +24,7 @@ from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
     FIXTURES_DIR,
+    EmploymentType,
     RequestAnswer,
     Reserve,
     SourceJob,
@@ -110,6 +111,25 @@ def build_body(item: dict[str, Any]) -> str:
     return "\n\n".join(block for block in blocks if block)
 
 
+# Google's `schedule_type`, in the words of the search's `hl` (71 of 73 recorded postings carry
+# it: "Tiempo completo", "Full-time", "Contratista", "Pasantía"). Only the `es` and `en` words:
+# a word not listed (another language) is "unknown", never a guess.
+_EMPLOYMENT: dict[str, EmploymentType] = {
+    "full-time": "full_time",
+    "tiempo completo": "full_time",
+    "part-time": "part_time",
+    "medio tiempo": "part_time",
+    "contractor": "freelance",
+    "contratista": "freelance",
+    "internship": "internship",
+    "pasantía": "internship",
+}
+
+
+def declared_employment(extensions: dict[str, Any]) -> EmploymentType:
+    return _EMPLOYMENT.get(_text(extensions.get("schedule_type")).casefold(), "unknown")
+
+
 def best_apply_url(item: dict[str, Any]) -> str:
     """The first apply link Google lists, or "" when it lists none.
 
@@ -158,6 +178,7 @@ def parse_job(item: Any) -> SourceJob | None:
         modality=modality,
         # Google's own reading of the pay ("105K–120K a year"), kept as Google words it.
         salary_text=_text(extensions.get("salary")),
+        employment_type=declared_employment(extensions),
     )
 
 
