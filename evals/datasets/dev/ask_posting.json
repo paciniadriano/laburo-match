@@ -31,10 +31,6 @@
     "vertice": {
       "fixture": "fixtures/postings/synthetic/qa-contradictory-modality.txt"
     },
-    "bomberos": {
-      "fixture": "fixtures/sources/getonbrd/programming/page-1.json",
-      "external_id": "jefe-a-de-proyectos-ti-bomberos-de-chile-santiago"
-    },
     "tcit": {
       "fixture": "fixtures/sources/getonbrd/programming/page-3.json",
       "external_id": "fullstack-developer-tcit-santiago"
@@ -406,31 +402,6 @@
       }
     },
     {
-      "key": "q23",
-      "job": "bomberos",
-      "question": "Does the company have a social impact?",
-      "label": {
-        "status": "answered",
-        "facts": [
-          [
-            "nonprofit",
-            "non-profit",
-            "not-for-profit",
-            "sin fines de lucro",
-            "firefight",
-            "bomber"
-          ]
-        ],
-        "quotes": [
-          [
-            "sin fines de lucro",
-            "Bomberos"
-          ]
-        ],
-        "doubt": "Only the company's own profile (the declared block) says it is a nonprofit serving Chile's fire brigades; the posting text says it works for the institution's management"
-      }
-    },
-    {
       "key": "q24",
       "job": "tcit",
       "question": "¿La empresa tiene impacto social?",
@@ -510,6 +481,26 @@
           "ambiguous"
         ],
         "doubt": "'our sustainable success' is about the business, not the environment"
+      }
+    },
+    {
+      "key": "q29",
+      "job": "datasolved",
+      "question": "¿Dónde está la empresa?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "Dallas",
+            "Texas"
+          ]
+        ],
+        "quotes": [
+          [
+            "Dallas"
+          ]
+        ],
+        "doubt": "Only the company's own profile (the declared block) says Dallas-Fort Worth, Texas; the text names only US clients and US Central hours"
       }
     }
   ]
