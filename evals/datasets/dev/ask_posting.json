@@ -30,6 +30,26 @@
     },
     "vertice": {
       "fixture": "fixtures/postings/synthetic/qa-contradictory-modality.txt"
+    },
+    "bomberos": {
+      "fixture": "fixtures/sources/getonbrd/programming/page-1.json",
+      "external_id": "jefe-a-de-proyectos-ti-bomberos-de-chile-santiago"
+    },
+    "tcit": {
+      "fixture": "fixtures/sources/getonbrd/programming/page-3.json",
+      "external_id": "fullstack-developer-tcit-santiago"
+    },
+    "softserve": {
+      "fixture": "fixtures/sources/getonbrd/data-science-analytics/page-1.json",
+      "external_id": "lead-data-scientist-softserve-remote"
+    },
+    "duoc": {
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "docente-ciberseguridad-defensiva-sede-san-joaquin-duoc-uc-santiago"
+    },
+    "neuralworks": {
+      "fixture": "fixtures/sources/getonbrd/data-science-analytics/page-1.json",
+      "external_id": "applied-scientist-neuralworks-santiago-7ba0"
     }
   },
   "items": [
@@ -383,6 +403,113 @@
             "1300"
           ]
         ]
+      }
+    },
+    {
+      "key": "q23",
+      "job": "bomberos",
+      "question": "Does the company have a social impact?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "nonprofit",
+            "non-profit",
+            "not-for-profit",
+            "sin fines de lucro",
+            "firefight",
+            "bomber"
+          ]
+        ],
+        "quotes": [
+          [
+            "sin fines de lucro",
+            "Bomberos"
+          ]
+        ],
+        "doubt": "Only the company's own profile (the declared block) says it is a nonprofit serving Chile's fire brigades; the posting text says it works for the institution's management"
+      }
+    },
+    {
+      "key": "q24",
+      "job": "tcit",
+      "question": "¿La empresa tiene impacto social?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "impacto social",
+            "social impact"
+          ]
+        ],
+        "quotes": [
+          [
+            "impacto social"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q25",
+      "job": "softserve",
+      "question": "Is it pet friendly?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "pet"
+          ]
+        ],
+        "quotes": [
+          [
+            "pet friendly"
+          ]
+        ],
+        "doubt": "Said only in Get on Board's perks, never in the text"
+      }
+    },
+    {
+      "key": "q26",
+      "job": "duoc",
+      "question": "Is it a full-time job?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "part"
+          ]
+        ],
+        "quotes": [
+          [
+            "part time",
+            "Sábado"
+          ]
+        ],
+        "doubt": "Get on Board lists it as part time; the text gives a Saturday evening schedule"
+      }
+    },
+    {
+      "key": "q27",
+      "job": "neuralworks",
+      "question": "¿Las vacaciones son días corridos o hábiles?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "The perks say more vacation days than the law requires, not how they are counted"
+      }
+    },
+    {
+      "key": "q28",
+      "job": "improving",
+      "question": "Is the company environmentally conscious?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "'our sustainable success' is about the business, not the environment"
       }
     }
   ]
