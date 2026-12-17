@@ -55,16 +55,21 @@ COUNTRIES: dict[str, tuple[str, ...]] = {
 _LATAM = "AR BO BR CL CO CR CU DO EC SV GT HN MX NI PA PY PE UY VE".split()
 _EU = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split()
 _SOUTH_AMERICA = "AR BO BR CL CO EC GY PY PE SR UY VE".split()
+_CENTRAL_AMERICA = "BZ CR SV GT HN NI PA".split()
 
 REGIONS: dict[str, frozenset[str]] = {
     "LATAM": frozenset(_LATAM),
     "EU": frozenset(_EU),
     "SOUTH_AMERICA": frozenset(_SOUTH_AMERICA),
+    "CENTRAL_AMERICA": frozenset(_CENTRAL_AMERICA),
 }
 REGION_NAMES: dict[str, tuple[str, ...]] = {
     "LATAM": ("LATAM", "Latin America", "Latinoamerica", "America Latina"),
     "EU": ("EU", "European Union", "Union Europea", "UE"),
     "SOUTH_AMERICA": ("South America", "Sudamerica", "America del Sur"),
+    # Get on Board declares remote jobs for "Sudamérica, Centroamérica" (31 of 35 regional ones
+    # in 8 live pages, 2026-12-17).
+    "CENTRAL_AMERICA": ("Central America", "Centroamerica", "America Central"),
 }
 
 # Words that say a name is an administrative area ("Partido de Lanús", "Provincia de Buenos

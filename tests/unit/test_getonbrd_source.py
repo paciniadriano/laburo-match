@@ -115,7 +115,7 @@ async def test_pages_are_requested_one_at_a_time_until_the_last(
     first, second = (call.request.url.params for call in route.calls)
     assert (first["page"], second["page"]) == ("1", "2")
     assert first["per_page"] == "120"
-    assert first["expand"] == '["company","location_tenants","location_cities"]'
+    assert first["expand"] == '["company","location_tenants","location_regions","location_cities"]'
 
 
 async def test_every_due_category_is_read_whole_however_many_jobs_the_search_asks_for(
@@ -367,6 +367,22 @@ def _tenants(*names: str) -> dict[str, object]:
         (  # an old recording without expanded names: not declared, never guessed
             {"remote_modality": "remote_local", "location_tenants": {"data": [{"id": 1}]}},
             "",
+        ),
+        (  # no country named: the regions are where candidates must reside
+            {
+                "remote_modality": "remote_local",
+                "location_tenants": {"data": []},
+                "location_regions": _tenants("Sudamérica", "Centroamérica"),
+            },
+            "Sudamérica, Centroamérica",
+        ),
+        (  # countries named: they are the list, the broader regions are not added
+            {
+                "remote_modality": "remote_local",
+                "location_tenants": _tenants("Chile"),
+                "location_regions": _tenants("Sudamérica"),
+            },
+            "Chile",
         ),
         ({"remote_modality": "hybrid", "location_tenants": _tenants("Chile")}, ""),
     ],

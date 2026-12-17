@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.app.eligibility.declared import Declared
+from src.app.eligibility.declared import Declared, read_declared
 from src.app.eligibility.job_places import JobOffice, JobPlaces, Precision
 from src.app.eligibility.result import DISCLAIMER
 from src.app.eligibility.rules import evaluate_eligibility
@@ -323,6 +323,23 @@ def test_fully_remote_with_a_silent_posting_is_eligible_and_cites_the_source():
     assert result.quotes == [
         "As listed on Get on Board: candidates can reside anywhere in the world"
     ]
+
+
+@pytest.mark.parametrize(
+    ("residence", "country", "opens"),
+    [
+        ("Sudamérica, Centroamérica", "AR", True),
+        ("Sudamérica, Centroamérica", "CR", True),
+        ("Sudamérica, Centroamérica", "ES", False),
+        ("Sudamérica, North America", "ES", None),  # a region the table cannot read: no signal
+    ],
+)
+def test_regions_the_source_declares_open_or_rule_out_like_countries(
+    residence: str, country: str, opens: bool | None
+):
+    signal = read_declared(declared("remote", residence=residence), country)
+
+    assert (signal.open if signal else None) == opens
 
 
 def test_fully_remote_turns_a_place_it_cannot_read_into_a_note():

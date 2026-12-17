@@ -101,9 +101,10 @@ _SECTIONS = (
 
 def page_params(page: int, per_page: int = PER_PAGE) -> dict[str, str | int]:
     """Query string of one jobs page. `expand` adds the company's name, for "locally remote"
-    jobs the names of the countries the candidate must live in (`location_tenants`), and for
-    hybrid and on-site jobs the cities of the office (`location_cities`)."""
-    expand = '["company","location_tenants","location_cities"]'
+    jobs the names of the countries (`location_tenants`) or, when it names none, the regions
+    (`location_regions`) the candidate must live in, and for hybrid and on-site jobs the cities
+    of the office (`location_cities`)."""
+    expand = '["company","location_tenants","location_regions","location_cities"]'
     return {"per_page": per_page, "page": page, "expand": expand}
 
 
@@ -138,16 +139,23 @@ def declared_residence(attributes: dict[str, Any]) -> str:
     """Who may apply to a remote job, as the employer declared it.
 
     "Fully remote" pages say "Candidates can reside anywhere in the world"; "Locally remote
-    only" pages say "candidates must reside in" the countries listed in `location_tenants`.
-    "" when it is not declared, or when the names were not expanded.
+    only" pages say "candidates must reside in" the countries listed in `location_tenants`, or,
+    when it lists none, in the regions of `location_regions` ("Sudamérica, Centroamérica": 15
+    of the 35 regional jobs in 8 live pages, 2026-12-17, named no country). "" when it is not
+    declared, or when the names were not expanded.
     """
     modality = attributes.get("remote_modality")
     if modality == "fully_remote":
         return "anywhere"
     if modality != "remote_local":
         return ""
-    tenants = _dig(attributes, "location_tenants", "data")
-    names = [_dig(t, "attributes", "name") for t in tenants] if isinstance(tenants, list) else []
+    return _names(attributes, "location_tenants") or _names(attributes, "location_regions")
+
+
+def _names(attributes: dict[str, Any], field: str) -> str:
+    """The expanded names of a list field, joined: "Chile, Argentina"; "" without names."""
+    items = _dig(attributes, field, "data")
+    names = [_dig(item, "attributes", "name") for item in items] if isinstance(items, list) else []
     return ", ".join(name for name in names if isinstance(name, str) and name)
 
 

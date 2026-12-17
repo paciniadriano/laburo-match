@@ -18,6 +18,7 @@ from src.core.places import resolve_places
         ("EEUU", {"US"}, set()),
         ("European Union", {"ES", "DE"}, {"GB", "AR"}),
         ("South America", {"AR", "BR"}, {"MX"}),
+        ("Centroamérica", {"CR", "GT", "PA"}, {"MX", "AR"}),
     ],
 )
 def test_places_resolve_to_the_countries_they_name(
