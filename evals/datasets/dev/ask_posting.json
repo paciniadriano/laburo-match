@@ -319,6 +319,71 @@
           ]
         ]
       }
+    },
+    {
+      "key": "q19",
+      "job": "lifeblood",
+      "question": "Does the company have a social impact?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "It names 'Lifeblood's mission' but never says what it is; the company's name is not a statement"
+      }
+    },
+    {
+      "key": "q20",
+      "job": "apex",
+      "question": "¿La empresa tiene impacto social?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "Its 'alto impacto' is business impact for financial institutions, not social impact"
+      }
+    },
+    {
+      "key": "q21",
+      "job": "datasolved",
+      "question": "Do they pay in US dollars?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "USD",
+            "dollar",
+            "dólar"
+          ]
+        ],
+        "quotes": [
+          [
+            "USD"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q22",
+      "job": "hubspot",
+      "question": "¿Pagan en dólares?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "USD",
+            "dólar",
+            "dollar"
+          ]
+        ],
+        "quotes": [
+          [
+            "1,300",
+            "1300"
+          ]
+        ]
+      }
     }
   ]
 }
