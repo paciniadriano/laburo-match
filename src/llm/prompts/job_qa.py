@@ -9,7 +9,7 @@ The input has the posting text, sometimes a block of what the job board itself l
 
 Return:
 - status:
-  - "answered": the posting or the board's block answers the question with clear, precise information. Saying that the posting "does not say" or "does not describe" it is not "answered": it is "not_mentioned" or "ambiguous".
+  - "answered": the quotes you return, read alone by someone who has never heard of the company, answer the question clearly. If answering needs what you know of the company, or a guess at what a word like "mission" or "impact" means for it, it is not "answered". A reply that the posting does not say it is never "answered".
   - "not_mentioned": neither says it. Do not guess from what similar jobs usually offer.
   - "ambiguous": they say something about it, but it leaves the answer unclear ("competitive salary" for "how much do they pay?").
   - "contradictory": two statements disagree ("100% remote" and "3 days a week at the office").
