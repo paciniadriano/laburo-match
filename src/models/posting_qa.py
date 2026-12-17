@@ -35,17 +35,17 @@ class JobAnswer(BaseModel):
     title: str
     company: str
     in_list: JobList
-    status: AnswerStatus  # never not_mentioned: those are only counted
+    status: AnswerStatus  # answered or contradictory: the others are only counted
     answer: str  # in English: the host says it in the user's language
     quotes: list[str]  # verbatim from the posting, or "As listed on <source>: ..."
 
 
 class AskJobsResult(BaseModel):
     asked: int  # jobs the question was asked about
-    answers: list[JobAnswer]  # the jobs whose posting says something about it, in list order
+    answers: list[JobAnswer]  # the jobs whose posting answers it, in list order
     answers_total: int  # all of them, when more than `answers` holds
-    not_mentioned: int
-    # The companies of the postings that do not mention it, for what the host itself may know.
-    not_mentioned_companies: list[str]
+    not_answered: int  # not mentioned, or mentioned without a clear answer (ambiguous)
+    # Those postings' companies, for what the host itself may know of them.
+    not_answered_companies: list[str]
     unchecked_job_ids: list[str]  # not asked in time, or the model failed on them
     next_step_hint: str

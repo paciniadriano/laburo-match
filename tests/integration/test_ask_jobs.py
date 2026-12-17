@@ -97,9 +97,30 @@ async def test_every_list_but_the_filtered_one_is_asked_and_archived_jobs_go_las
     assert result.asked == 4  # 2 to review, 1 saved, 1 archived; the filtered one never
     [answer] = result.answers
     assert (answer.job_id, answer.in_list, answer.quotes) == (hospital, "archived", [HOSPITALS])
-    assert (result.answers_total, result.not_mentioned, result.unchecked_job_ids) == (1, 3, [])
-    assert len(result.not_mentioned_companies) == 3
+    assert (result.answers_total, result.not_answered, result.unchecked_job_ids) == (1, 3, [])
+    assert len(result.not_answered_companies) == 3
     assert "your own knowledge and not the posting's" in result.next_step_hint
+
+
+def _unclear(messages) -> PostingAnswer:  # type: ignore[no-untyped-def]
+    """The model, where the posting touches the question without answering it."""
+    if HOSPITALS in messages[-1][1]:
+        return PostingAnswer(
+            status="ambiguous", answer="It names hospitals, not its impact.", quotes=[HOSPITALS]
+        )
+    return PostingAnswer(status="not_mentioned", answer="", quotes=[])
+
+
+async def test_an_unclear_answer_is_counted_with_the_silent_ones_never_listed(
+    committed_sessions: Sessions, fake_llm: FakeLLM
+):
+    user_id, ids = await _jobs(committed_sessions, 2)
+    fake_llm.script("job_qa", _unclear, _unclear)
+
+    result = await _ask(committed_sessions, user_id, "Does the company have a social impact?")
+
+    assert (result.answers, result.answers_total, result.not_answered) == ([], 0, 2)
+    assert "no posting answers it clearly" in result.next_step_hint
 
 
 async def test_a_follow_up_asks_only_the_jobs_it_names(

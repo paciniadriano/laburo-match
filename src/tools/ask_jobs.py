@@ -3,10 +3,12 @@
 Read it as the steps of the tool. Every job but the filtered ones is asked (the list to review,
 then saved, applied and archived: archiving only takes a job out of the way), through the same
 `job_qa` call `ask_posting` makes, one job per call, many at once. The postings never reach
-the host: it gets the jobs whose posting says something about the question, with verified
-quotes, and only a count of the rest. A question no posting answers ("is the company
-nonprofit?") is common, so the host gets those companies' names, to add what it knows of them
-as its own knowledge, never as the postings'.
+the host: it gets the jobs whose posting answers the question (or contradicts itself on it),
+with verified quotes, and only a count of the rest. An unclear answer ("competitive salary"
+for "do they pay in dollars?") counts with the silent ones: a question over every job filters
+them, and a list of maybes buries the jobs that say it. A question no posting answers ("is
+the company nonprofit?") is common, so the host gets those companies' names, to add what it
+knows of them as its own knowledge, never as the postings'.
 
 The clock starts with the call: refreshing the sources counts against the same budget, so the
 whole call ends in time for the host even after a cold start.
@@ -82,7 +84,7 @@ async def ask_jobs_tool(
         [job for job, _ in jobs], question, settings.llm_concurrency, deadline, progress
     )
 
-    # 5. The jobs whose posting says something about it, and only a count of the rest.
+    # 5. The jobs whose posting answers it, and only a count of the rest.
     return _result(jobs, answers)
 
 
@@ -101,13 +103,13 @@ def _only(jobs: list[tuple[Job, JobList]], job_ids: list[str]) -> list[tuple[Job
 
 def _result(jobs: list[tuple[Job, JobList]], answers: list[PostingAnswer | None]) -> AskJobsResult:
     said: list[JobAnswer] = []
-    silent: list[str] = []
+    unanswered: list[str] = []
     unchecked: list[str] = []
     for (job, in_list), answer in zip(jobs, answers, strict=True):
         if answer is None:
             unchecked.append(str(job.id))
-        elif answer.status == "not_mentioned":
-            silent.append(job.company)
+        elif answer.status in ("not_mentioned", "ambiguous"):
+            unanswered.append(job.company)
         else:
             said.append(
                 JobAnswer(
@@ -120,35 +122,35 @@ def _result(jobs: list[tuple[Job, JobList]], answers: list[PostingAnswer | None]
                     quotes=answer.quotes,
                 )
             )
-    companies = list(dict.fromkeys(company for company in silent if company))
+    companies = list(dict.fromkeys(company for company in unanswered if company))
     return AskJobsResult(
         asked=len(jobs),
         answers=said[:ASK_JOBS_MAX_ANSWERS],
         answers_total=len(said),
-        not_mentioned=len(silent),
-        not_mentioned_companies=companies[:ASK_JOBS_MAX_COMPANIES],
+        not_answered=len(unanswered),
+        not_answered_companies=companies[:ASK_JOBS_MAX_COMPANIES],
         unchecked_job_ids=unchecked,
-        next_step_hint=_hint(len(said), len(silent), len(unchecked)),
+        next_step_hint=_hint(len(said), len(unanswered), len(unchecked)),
     )
 
 
-def _hint(said: int, silent: int, unchecked: int) -> str:
+def _hint(said: int, unanswered: int, unchecked: int) -> str:
     hint = (
         "Tell the user which jobs' postings answer the question, numbered from 1, each with its "
         "answer in their language, its quote and the list it is in (in_list: to review, saved, "
-        "applied or archived); 'ambiguous' and 'contradictory' answers are doubts, not yeses. "
+        "applied or archived); a 'contradictory' one is a doubt, not a yes: show both quotes. "
         if said
-        else "Tell the user no posting says anything about it. "
+        else "Tell the user no posting answers it clearly. "
     )
     if said > ASK_JOBS_MAX_ANSWERS:
         hint += (
             f"Only the first {ASK_JOBS_MAX_ANSWERS} of {said} are here: say so, and suggest a "
             "narrower question. "
         )
-    if silent:
+    if unanswered:
         hint += (
-            f"{silent} postings do not mention it: say so. For their companies "
-            "(not_mentioned_companies) you may add what you yourself know of them, saying "
+            f"{unanswered} postings do not answer it clearly: say so. For their companies "
+            "(not_answered_companies) you may add what you yourself know of them, saying "
             "clearly that it is your own knowledge and not the posting's, and that you do not "
             "know a company when you do not. "
         )
