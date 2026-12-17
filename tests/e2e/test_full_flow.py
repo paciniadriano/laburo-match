@@ -112,11 +112,11 @@ async def test_a_user_finds_a_job_drafts_the_application_and_applies(
         keep, drop = (card["job_id"] for card in cards)
 
         # Decide: one is saved, the other archived for its company.
-        await _call(client, "record_decision", {"job_id": keep, "status": "saved"})
+        await _call(client, "record_decision", {"job_ids": [keep], "status": "saved"})
         archived = await _call(
             client,
             "record_decision",
-            {"job_id": drop, "status": "archived", "reason": "not this company"},
+            {"job_ids": [drop], "status": "archived", "reason": "not this company"},
         )
         assert archived["status"] == "archived"
         assert (await _call(client, "list_jobs", {}))["total"] == 0  # nothing left to review
@@ -134,7 +134,7 @@ async def test_a_user_finds_a_job_drafts_the_application_and_applies(
         assert "Shorter, please" in fake_llm.calls_for("draft_edit")[0].messages[-1][1]
 
         # The user sends it and says so: the job moves to the applied list.
-        await _call(client, "record_decision", {"job_id": keep, "status": "applied"})
+        await _call(client, "record_decision", {"job_ids": [keep], "status": "applied"})
         applied = (await _call(client, "list_jobs", {"status": "applied"}))["items"]
         assert [card["job_id"] for card in applied] == [keep]
         assert (await _call(client, "list_jobs", {"status": "saved"}))["total"] == 0

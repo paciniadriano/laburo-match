@@ -122,7 +122,8 @@ async def test_tools_do_not_expose_context_or_internal_parameters(tools: dict[st
     assert set(tools["list_jobs"].inputSchema["properties"]) == {"status", "limit", "offset"}
     decision = tools["record_decision"].inputSchema
     assert decision["properties"]["status"]["enum"] == ["saved", "archived", "applied"]
-    assert decision["required"] == ["job_id", "status"]
+    assert decision["required"] == ["job_ids", "status"]
+    assert decision["properties"]["job_ids"]["type"] == "array"
 
 
 async def test_list_jobs_offers_the_review_list_by_default_and_one_list_per_decision(

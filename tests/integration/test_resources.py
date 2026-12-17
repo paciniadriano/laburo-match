@@ -113,7 +113,7 @@ async def test_the_pipeline_counts_every_decision_and_names_the_saved_and_applie
             zip(ids, ["applied", "saved", "archived"], strict=True)
         ):
             with clock.freeze(NOW + timedelta(hours=hours)):
-                await record_decision_tool(session, user_id, str(job_id), status)  # pyright: ignore[reportArgumentType]
+                await record_decision_tool(session, user_id, [str(job_id)], status)  # pyright: ignore[reportArgumentType]
         await session.commit()
 
     pipeline = json.loads(await _read(engine, "pipeline://me"))

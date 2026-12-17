@@ -1,4 +1,4 @@
-"""The `record_decision` contract: what the user did with a job."""
+"""The `record_decision` contract: what the user did with one or several jobs."""
 
 from typing import Literal
 
@@ -9,12 +9,17 @@ DecisionStatus = Literal["saved", "archived", "applied"]
 FitWrong = Literal["", "higher", "lower"]
 
 
-class RecordDecisionResult(BaseModel):
+class DecidedJob(BaseModel):
     job_id: str
     title: str
+
+
+class RecordDecisionResult(BaseModel):
+    jobs: list[DecidedJob]  # every job the decision was recorded for, in the order given
     status: DecisionStatus
     reason: str
     # True once the user has reported the job's verdict as wrong, even in an earlier call.
+    # Reports are about one job: with several jobs they are never set.
     eligibility_wrong: bool
     # The user's latest report that the fit band is wrong, even from an earlier call.
     fit_wrong: FitWrong

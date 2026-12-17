@@ -110,8 +110,9 @@ class RunExpiredError(DomainError):
 class JobNotFoundError(DomainError):
     error_code = "JOB_NOT_FOUND"
 
-    def __init__(self) -> None:
-        super().__init__("Job not found. Pass the job_id from the card, not its position.")
+    def __init__(self, job_id: str = "") -> None:
+        which = f" ({job_id})" if job_id else ""
+        super().__init__(f"Job not found{which}. Pass the job_id from the card, not its position.")
 
 
 class InvalidInputError(DomainError):

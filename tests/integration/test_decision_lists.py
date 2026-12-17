@@ -44,7 +44,7 @@ async def _decide(
 ) -> None:
     async with sessions() as session:
         with clock.freeze(at):
-            await record_decision_tool(session, user_id, str(job_id), status)
+            await record_decision_tool(session, user_id, [str(job_id)], status)
         await session.commit()
 
 

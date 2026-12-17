@@ -109,6 +109,10 @@ PREFILTER_REASON_TEXT = {
     AVOIDED_STACK: "Requires a technology you said you do not want to work with.",
 }
 
+# Jobs one `record_decision` call may decide on: a page of cards with room to spare ("save the
+# 2 and the 5, archive the rest"), and a bound on what one mistaken call can move.
+DECISION_MAX_JOBS = 50
+
 # Pages of `list_jobs`: small enough for the host's context, large enough to browse.
 LIST_JOBS_MAX_LIMIT = 50
 # Cards per `list_jobs` page unless the host asks for more: a tool result stays in the host's

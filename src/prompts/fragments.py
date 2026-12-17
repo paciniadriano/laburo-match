@@ -142,8 +142,8 @@ REVIEW_STEPS = (
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
     "- Save, archive (also when they say discard, remove or not interested) or 'I applied': "
-    "record_decision with that card's job_id, the status and their reason in their words, if "
-    f"they gave one. After archiving, {next_steps.ARCHIVE_FILTERS}. After a save, "
+    "record_decision with those cards' job_ids, one call per status, and their reason in their "
+    f"words, if they gave one. After archiving, {next_steps.ARCHIVE_FILTERS}. After a save, "
     f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "

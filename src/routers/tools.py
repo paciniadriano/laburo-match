@@ -286,30 +286,32 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     )
     async def record_decision(
         ctx: Context,
-        job_id: str,
+        job_ids: list[str],
         status: DecisionStatus,
         reason: str = "",
         eligibility_wrong: bool = False,
         fit_wrong: FitWrong = "",
     ) -> RecordDecisionResult:
-        """Record what the user did with a job: 'saved' (interested), 'archived' (out of the
-        list to review: not interested, or just done with it) or 'applied' (they sent their
-        application).
+        """Record what the user did with one or several jobs: 'saved' (interested),
+        'archived' (out of the list to review: not interested, or just done with it) or
+        'applied' (they sent their application).
 
-        Call it when the user says so about a card ("save the 3", "archive the Acme one", also
-        "discard it" or "not interested", "I applied to that one"). Pass the job_id from the
-        card, never its position. `reason`
-        is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
-        only when the user says the verdict on whether they can apply is wrong. Set
-        `fit_wrong` to 'higher' or 'lower' only when the user still says the fit band is wrong
-        after you checked its missing parts with them (explain_match, then update_profile for
-        the ones they do have); it never changes the band. Recording again replaces the
-        earlier decision about the same job.
+        Call it when the user says so about cards ("save the 3", "archive the Acme one", also
+        "discard it" or "not interested", "I applied to that one"). One call per status:
+        "save the 2 and the 5, archive the rest" is one call with the two saved job_ids and
+        another with the rest. Pass the job_ids from the cards, never their positions; if one
+        is wrong, nothing is recorded and the error names it. `reason` is the user's reason in
+        their own words, when they gave one. Set `eligibility_wrong` only when the user says
+        the verdict on whether they can apply is wrong. Set `fit_wrong` to 'higher' or 'lower'
+        only when the user still says the fit band is wrong after you checked its missing
+        parts with them (explain_match, then update_profile for the ones they do have); it
+        never changes the band. Both reports are about one job: pass only its job_id.
+        Recording again replaces the earlier decision about the same job.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await record_decision_tool(
-                session, user_id, job_id, status, reason, eligibility_wrong, fit_wrong
+                session, user_id, job_ids, status, reason, eligibility_wrong, fit_wrong
             )
 
     @tool(

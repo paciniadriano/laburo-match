@@ -77,11 +77,11 @@ async def test_each_token_is_its_own_user_and_never_sees_the_others_jobs(
                 await session.commit()
 
             mine = await ana.call_tool(
-                "record_decision", {"job_id": str(pasted.id), "status": "saved"}
+                "record_decision", {"job_ids": [str(pasted.id)], "status": "saved"}
             )
             theirs = await beto.call_tool(
                 "record_decision",
-                {"job_id": str(pasted.id), "status": "saved"},
+                {"job_ids": [str(pasted.id)], "status": "saved"},
                 raise_on_error=False,
             )
 
