@@ -1,4 +1,5 @@
-"""Answer one question about one job from its own text, with quotes code has found in it.
+"""Answer one question about one job from its own text, with quotes code has found in it; or
+the same question about many jobs at once (`ask_jobs`), one call per job.
 
 Every question goes to the `job_qa` task. Routing some of them to extracted fields by keywords
 would need a phrase table in every language, and a question routed wrongly gets a confident
@@ -11,16 +12,22 @@ it, "can I work from Uruguay?" on a fully remote job whose text is silent would 
 "not mentioned". A quote from that block is shown as the source's, never as the posting's.
 """
 
+import logging
+
+import anyio
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import llm
 from src.app.jobs.extraction import posting_text
 from src.app.jobs.verify import quote_in
+from src.core.progress import Progress, no_progress
 from src.db.models import Job
 from src.db.session import release_connection
 from src.llm.tasks import JOB_QA
 from src.models.posting_qa import PostingAnswer
 from src.sources.registry import source_label
+
+logger = logging.getLogger(__name__)
 
 MAX_QUOTES = 3
 _MODALITY_WORDS = {"remote": "remote", "hybrid": "hybrid", "onsite": "on-site"}
@@ -85,6 +92,47 @@ def verify_answer(proposed: PostingAnswer, job: Job) -> PostingAnswer:
 async def answer_question(session: AsyncSession, job: Job, question: str) -> PostingAnswer:
     """No connection is held while the model answers: the job is already read."""
     await release_connection(session)
+    return await answer_from_posting(job, question)
+
+
+async def answer_from_posting(job: Job, question: str) -> PostingAnswer:
+    """The model's answer from the job's text, kept only as far as code can verify it."""
     result = await llm.run(JOB_QA.name, qa_input(job, question))
     assert isinstance(result.output, PostingAnswer)
     return verify_answer(result.output, job)
+
+
+async def answer_many(
+    jobs: list[Job],
+    question: str,
+    workers: int,
+    deadline: float,
+    progress: Progress = no_progress,
+) -> list[PostingAnswer | None]:
+    """The same question to every job, in parallel; None for a job left unchecked.
+
+    At most `workers` model calls at once. No call starts after `deadline` (anyio's clock),
+    so the whole call ends in time for the host; one that started is never cut, since it is
+    already paid for. A job whose call fails is left unchecked rather than failing the others.
+    """
+    answers: list[PostingAnswer | None] = [None] * len(jobs)
+    limiter = anyio.Semaphore(workers)
+    done = [0]
+
+    async def ask(index: int, job: Job) -> None:
+        async with limiter:
+            if anyio.current_time() >= deadline:
+                return
+            try:
+                answers[index] = await answer_from_posting(job, question)
+            except Exception as error:
+                # The type only: a provider's message could carry the posting's text.
+                logger.warning("job_qa failed for one job of ask_jobs: %s", type(error).__name__)
+                return
+            done[0] += 1
+            await progress(f"Checked {done[0]} of {len(jobs)} jobs…", done[0], len(jobs))
+
+    async with anyio.create_task_group() as group:
+        for index, job in enumerate(jobs):
+            group.start_soon(ask, index, job)
+    return answers

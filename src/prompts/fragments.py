@@ -20,7 +20,8 @@ PURPOSE = (
 CAPABILITIES = (
     "Once per conversation, at first contact or when the user asks what they can do, tell them "
     "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
-    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
+    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'which of my jobs have "
+    "a social impact?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
     "mentions crypto'; 'how can I improve my CV?'; or paste the text of any posting to see how "
     "well you match."
@@ -149,6 +150,10 @@ REVIEW_STEPS = (
     "a letter or an interview.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
+    "- A question about all their jobs ('which ones have a social impact?', 'which pay in "
+    "dollars?'): ask_jobs with their question, once, never ask_posting job by job; a "
+    "follow-up about some of those ('of those, which are remote?'): ask_jobs with their "
+    "job_ids.",
     "- Save, archive (also when they say discard, remove or not interested) or 'I applied': "
     "record_decision with those cards' job_ids, one call per status, and their reason in their "
     f"words, if they gave one. After archiving, {next_steps.ARCHIVE_FILTERS}. After a save, "

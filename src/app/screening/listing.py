@@ -185,6 +185,28 @@ async def list_decided_jobs(
     return JudgedPage(items, total or 0, 0, False, 0, shown + 1, next_after)
 
 
+async def decided_jobs(
+    session: AsyncSession,
+    user_id: UUID,
+    statuses: tuple[DecisionStatus, ...],
+    cutoffs: Cutoffs | None = None,
+) -> list[tuple[Job, DecisionStatus]]:
+    """The jobs the user decided on with one of `statuses` that their source still lists (a
+    closed one shows only its title), by status in the order given, the latest decision first."""
+    rows = await session.execute(
+        select(Job, Decision.status)
+        .join(Decision, Decision.job_id == Job.id)
+        .where(Decision.user_id == user_id, Decision.status.in_(statuses))
+        .order_by(Decision.updated_at.desc(), Decision.job_id)
+    )
+    listed = [
+        (job, status)
+        for job, status in rows.all()
+        if still_listed(job.source, job.last_seen_at, cutoffs or {})
+    ]
+    return sorted(listed, key=lambda pair: statuses.index(pair[1]))  # type: ignore[arg-type]
+
+
 def _comes_after(key: list[Any], after: Cursor | None) -> bool:
     """Whether a card goes after the cursor's; a cursor of another list does not compare."""
     try:

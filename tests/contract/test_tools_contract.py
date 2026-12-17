@@ -20,6 +20,7 @@ EXPECTED_TOOLS = {
     "list_jobs",
     "explain_match",
     "ask_posting",
+    "ask_jobs",
     "analyze_posting",
     "record_decision",
     "draft_application",

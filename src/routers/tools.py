@@ -20,7 +20,7 @@ from src.models.decisions import DecisionStatus, FitWrong, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
-from src.models.posting_qa import AskPostingResult
+from src.models.posting_qa import AskJobsResult, AskPostingResult
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
@@ -30,6 +30,7 @@ from src.routers.context import app_state, caller_subject, current_user_id, user
 from src.routers.error_mapping import maps_domain_errors
 from src.routers.progress import progress_for
 from src.tools.analyze_posting import analyze_posting_tool
+from src.tools.ask_jobs import ask_jobs_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
 from src.tools.delete_my_data import delete_my_data_tool
@@ -249,12 +250,47 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         Pass the job_id from the card, never its position, and the user's question as they
         asked it. The status says whether the posting answers it, does not mention it, leaves
         it unclear or contradicts itself; quotes are verbatim from the posting (or marked as
-        what the job board lists). It never guesses what the posting does not say.
+        what the job board lists). It never guesses what the posting does not say. For a
+        question about all their jobs, use ask_jobs.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             await ensure_budget()
             return await ask_posting_tool(session, state.sources, user_id, job_id, question)
+
+    @tool(
+        name="ask_jobs",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,  # answers from the postings, changes nothing
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,  # may confirm with Get on Board that the jobs are still listed
+        ),
+    )
+    # `[]` is never mutated (the tool only reads it); tool parameters take defaults, not None.
+    async def ask_jobs(ctx: Context, question: str, job_ids: list[str] = []) -> AskJobsResult:  # noqa: B006
+        """Ask one question about all the user's jobs at once ("which ones have a social
+        impact?", "which pay in dollars?"): the ones to review, saved, applied and archived,
+        never the filtered ones.
+
+        Pass the user's question as they asked it. Returns the jobs whose posting says
+        something about it, each with the answer, verbatim quotes and the list it is in, and
+        only a count of the postings that do not mention it, with their companies. For a
+        follow-up about some of those jobs only, pass their job_ids. It never guesses what a
+        posting does not say. Takes up to about 25 seconds.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            await ensure_budget()
+            return await ask_jobs_tool(
+                session,
+                state.sources,
+                state.settings,
+                user_id,
+                question,
+                job_ids,
+                progress_for(ctx),
+            )
 
     @tool(
         name="analyze_posting",

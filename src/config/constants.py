@@ -8,6 +8,11 @@ PASTED_URL_MAX_CHARS = 2000
 
 # A question to `ask_posting` is cut to this length: a question, not a second posting.
 QUESTION_MAX_CHARS = 500
+# `ask_jobs`: the answers one call returns (a question every posting answers, such as "is it
+# remote?", would put a few hundred in the host's context, where tool results stay), and the
+# companies named for the host's own knowledge.
+ASK_JOBS_MAX_ANSWERS = 30
+ASK_JOBS_MAX_COMPANIES = 40
 
 
 # A part the CV does not show becomes a question when at least this share of the user's open jobs

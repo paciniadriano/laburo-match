@@ -25,6 +25,7 @@ _TOOL_STATUS = {
     "list_jobs": "getting the jobs",
     "explain_match": "comparing the job with your profile",
     "ask_posting": "reading the posting",
+    "ask_jobs": "asking every posting (up to ~30 s)",
     "analyze_posting": "reading the posting and checking it against your profile",
     "record_decision": "saving it",
     "draft_application": "writing the application (up to ~30 s)",
