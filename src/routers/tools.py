@@ -273,9 +273,11 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         impact?", "which pay in dollars?"): the ones to review, saved, applied and archived,
         never the filtered ones.
 
-        Pass the user's question as they asked it. Returns the jobs whose posting says
-        something about it, each with the answer, verbatim quotes and the list it is in, and
-        only a count of the postings that do not mention it, with their companies. For a
+        Pass the user's question as they asked it, except a question for the jobs that lack
+        something ("which are not about politics?"): ask it in the positive ("is it about
+        politics?"), and the answer is every job but the ones returned. Returns the jobs whose
+        posting answers it, each with the answer, verbatim quotes and the list it is in, and
+        only a count of the postings that do not, with their companies. For a
         follow-up about some of those jobs only, pass their job_ids. It never guesses what a
         posting does not say. Takes up to about 25 seconds.
         """

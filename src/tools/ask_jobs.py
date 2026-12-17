@@ -160,6 +160,9 @@ def _hint(said: int, unanswered: int, unchecked: int) -> str:
             "(ask_jobs with unchecked_job_ids as job_ids). "
         )
     return hint + (
+        "If the question was asked in the positive for jobs that lack something, the answer "
+        "is every job but the ones returned, and a posting that does not mention it is not a "
+        "no. "
         "A question about some of these jobs only ('of those, which pay in dollars?'): "
         "ask_jobs with their job_ids. To save or archive some: record_decision with their "
         "job_ids."
