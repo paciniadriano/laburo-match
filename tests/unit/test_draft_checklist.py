@@ -16,7 +16,6 @@ def _row(**columns: Any) -> RunJob:
         "eligibility": "eligible",
         "recruiter_questions": [],
         "flags": [],
-        "seniority_fit": None,
         "gaps": [],
         "eligibility_reason": "",
     }
@@ -63,14 +62,13 @@ def test_a_doubtful_verdict_brings_its_questions_and_the_disclaimer():
 
 def test_pay_and_the_cards_notes_appear_when_they_exist():
     job = Job(url="https://x", apply_url="", salary_text="USD 1,500–2,000 gross per month")
-    row = _row(flags=["Contractor"], seniority_fit="under")
+    row = _row(flags=["Contractor"])
 
     items = application_checklist(job, row, "", PLAIN)
 
     assert items[1:] == [
         "Pay, as the source declares it: USD 1,500–2,000 gross per month.",
         "Note: Contractor",
-        "Note: Asks for a higher seniority than yours",
     ]
 
 

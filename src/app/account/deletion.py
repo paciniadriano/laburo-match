@@ -30,7 +30,7 @@ async def stored_counts(session: AsyncSession, user_id: UUID) -> dict[str, int]:
         "pasted postings": select(func.count())
         .select_from(Job)
         .where(Job.owner_user_id == user_id),
-        "saved, discarded or applied jobs": select(func.count())
+        "saved, archived or applied jobs": select(func.count())
         .select_from(Decision)
         .where(Decision.user_id == user_id),
         "letters": select(func.count()).select_from(Draft).where(Draft.user_id == user_id),

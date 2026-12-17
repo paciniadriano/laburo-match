@@ -22,7 +22,6 @@ PROFILE = JudgingProfile(
     constraints=_constraints(),
     target_roles=("Frontend Engineer",),
     exclusions=Exclusions(),
-    seniority="mid",
     evidence=(_item("E1", "a"), _item("E2", "b")),
 )
 
@@ -63,9 +62,8 @@ def test_what_the_search_filters_on_changes_the_hash_too():
 
 
 def test_what_the_fit_comes_from_changes_the_hash():
-    # The fit band and the seniority badge come from the evidence and the seniority: a corrected
-    # CV must not keep showing the bands of the old one.
-    assert _hash(seniority="senior") != _hash()
+    # The fit band comes from the evidence: a corrected CV must not keep showing the bands of
+    # the old one.
     assert _hash(evidence=(_item("E1", "a"), _item("E2", "edited"))) != _hash()  # edited
     assert _hash(evidence=(_item("E1", "a"),)) != _hash()  # removed
     assert _hash(evidence=(*PROFILE.evidence, _item("E3", "c"))) != _hash()  # added
@@ -103,9 +101,9 @@ def test_office_areas_hash_and_their_order_does_not_matter():
 
 
 def test_an_avoided_stack_changes_the_hash_and_an_empty_one_keeps_stored_hashes():
-    # Pinned for matching rule 2 with no avoided stack: an empty one must leave every stored
+    # Pinned for matching rule 3 with no avoided stack: an empty one must leave every stored
     # fingerprint valid, or setting nothing would make every verdict look old.
-    assert _hash() == "1f7c795fb4ee915ef844c284bb0c885da576b9e59ec50514ff78cd42adb860e4"
+    assert _hash() == "2d7b0a6cfb900de23366defc0fd67f14d0ad187d4099d9fa24b97920a68ee241"
     assert _hash(avoided_stack=("Java",)) != _hash()
     assert _hash(avoided_stack=("java",)) == _hash(avoided_stack=("Java",))
 

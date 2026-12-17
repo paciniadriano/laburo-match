@@ -30,7 +30,7 @@ Whether you can apply to a job is an estimate read from the posting's text, not 
 **What the server keeps about you**, in its database, until you delete it:
 - your profile and what was read from your CV (contact details such as email, phone and address are left out of it);
 - the CV files you uploaded, as PDFs, with their full text;
-- your searches and verdicts, the jobs you saved, discarded or applied to, your letters, and the postings you pasted (those are visible to you only);
+- your searches and verdicts, the jobs you saved, archived or applied to, your letters, and the postings you pasted (those are visible to you only);
 - the email you log in with, as your login provider gives it.
 
 **Who else sees what:**
@@ -38,5 +38,6 @@ Whether you can apply to a job is an estimate read from the posting's text, not 
 - **Descope** runs the login and keeps your email and login details.
 - **Opik**, where the server's traces go, receives timings, costs and a code that stands for you (a keyed hash), never your text, while `OBS_CAPTURE_PII` is off, as it is in production.
 - **Whoever runs the server** can read its database. Ask them before you share a CV you would not show them.
+- **Your own computer:** an assistant that can write files (Claude Code, for one) also saves each letter in `~/laburo-cartas/` so you can edit it there. Your assistant writes those files, never the server, and deleting your data does not remove them: delete the folder yourself when you no longer need it.
 
 **Deleting your data:** ask the assistant to delete your data. It shows what is stored and a 6-character code; when you type the code, everything listed above that the server keeps is deleted at once. What stays: the jobs from Get on Board and Google Jobs, which are public and shared by every user; your daily usage counters and the server's traces, which name you only by that hash; the database's automatic backups until they expire; and your Descope login, which the person who runs the server can remove.

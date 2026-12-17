@@ -96,7 +96,7 @@ async def test_the_first_call_deletes_nothing_and_says_what_would_go(
     assert result.status == "confirm" and len(result.code) == 6
     assert result.stored["searches"] == 1
     assert result.stored["pasted postings"] == 1
-    assert result.stored["saved, discarded or applied jobs"] == 1
+    assert result.stored["saved, archived or applied jobs"] == 1
     assert result.stored["letters"] == 1
     assert result.stored["profile items"] > 0
     assert await _rows(committed_sessions, User, "id", ana) == 1

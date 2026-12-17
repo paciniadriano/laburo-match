@@ -18,7 +18,6 @@ from src.app.matching.code_types import (
 )
 from src.app.matching.levels import atom_level, requirement_level
 from src.app.matching.split import atom_key, requirement_key
-from src.app.profile.evidence import intervals_of, union_years
 from src.db.models import Evidence
 from src.models.atom_linking import EvidenceLink
 from src.models.job_facts import Requirement
@@ -166,10 +165,3 @@ def relevant_jobs(
     return [
         item for item in items if item is not None and item.active and item.kind == "experience"
     ]
-
-
-def professional_years(evidence: Sequence[Evidence], today: date) -> float:
-    """Years of paid work, overlaps counted once: the user's level when they confirmed none."""
-    jobs = [item for item in evidence if item.active and item.kind == "experience"]
-    intervals = [span for job in jobs for span in intervals_of(job, today)]
-    return union_years(intervals) if intervals else 0.0

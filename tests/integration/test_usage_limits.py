@@ -85,7 +85,9 @@ async def test_a_spent_day_stops_what_uses_the_model_but_never_listing_or_saving
                 await session.commit()
 
             refused = await _preview(ana)
-            saved = await _error(ana, "record_decision", {"job_id": str(job.id), "status": "saved"})
+            saved = await _error(
+                ana, "record_decision", {"job_ids": [str(job.id)], "status": "saved"}
+            )
 
     assert (refused, saved) == ("USAGE_LIMIT", "")
 

@@ -1,5 +1,8 @@
 """Read the jobs a user already has a verdict for, one page of cards at a time.
 
+A page starts after the last card of the one before (`cursor`): deciding on cards never shifts
+what comes next.
+
 Each job is shown with the user's most recent finished row across all their runs, so a job
 seen in several searches appears once, with its latest judgement. A latest verdict made with
 another profile is left out: the next search judges again whatever it still brings, and what it
@@ -9,7 +12,7 @@ verdicts it hides: most of them may never come back, and a count would never go 
 its source no longer lists (see `freshness`) is left out too, and so is one past the profile's
 maximum age.
 
-A job the user decided on (saved, discarded, applied) leaves these lists for its decision's own
+A job the user decided on (saved, archived, applied) leaves these lists for its decision's own
 list (`list_decided_jobs`), which keeps it whatever its age or the profile it was judged with:
 the user's own record must not lose a job to either.
 
@@ -21,10 +24,10 @@ away from jobs they have not seen yet. Nothing is new on the user's first search
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select, true
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -32,6 +35,8 @@ from sqlalchemy.sql import Subquery
 
 from src.app.jobs.freshness import Cutoffs, still_listed
 from src.app.screening.cards import OLDER_PROFILE_BADGE, job_card, title_only_card
+from src.app.screening.cursor import BAD_CURSOR, Cursor, as_key, encode
+from src.core.errors import InvalidInputError
 from src.core.job_age import too_old
 from src.core.job_order import most_useful_first
 from src.db.models import Decision, Job, RunJob, SearchRun
@@ -50,21 +55,27 @@ class JudgedPage:
     # search judges it again.
     profile_changed: bool
     no_longer_listed: int  # left out: their source has not confirmed them recently enough
+    first_number: int  # the number of the first card: 11 on the page after 1-10
+    next_after: str  # the cursor of the next page; "" when this is the last one
 
 
-async def list_judged_jobs(
+@dataclass(frozen=True)
+class JudgedJobs:
+    ordered: list[tuple[RunJob, Job]]  # the list, in its order
+    no_longer_listed: int  # left out: their source has not confirmed them recently enough
+
+
+async def judged_jobs(
     session: AsyncSession,
     user_id: UUID,
     status: TriageStatus,
-    limit: int,
-    offset: int,
     current_hash: str,
     now: datetime,
     target_roles: tuple[str, ...] = (),
     cutoffs: Cutoffs | None = None,
     max_age_days: int | None = None,
-) -> JudgedPage:
-    """One page of the undecided jobs in `status`, with what was left out and why.
+) -> JudgedJobs:
+    """Every undecided job in `status`, in the list's order.
 
     `to_review`: most useful first (`core.job_order`). `filtered`: the newest first.
     """
@@ -79,7 +90,6 @@ async def list_judged_jobs(
         .join(Job, Job.id == row.job_id)
         .where(in_status, row.screening_hash == current_hash)
     )
-    last_search = await _last_search_hash(session, user_id)
     # Ordered in Python: title relevance (the last tiebreak) is not something SQL can compute.
     # A user has at most a few hundred judged jobs, so reading them all to sort one page is cheap.
     judged = [
@@ -91,19 +101,45 @@ async def list_judged_jobs(
         pair for pair in judged if still_listed(pair[1].source, pair[1].last_seen_at, cutoffs or {})
     ]
     ordered = sorted(listed, key=lambda pair: _order(*pair, status, target_roles))
+    return JudgedJobs(ordered, len(judged) - len(listed))
+
+
+async def list_judged_jobs(
+    session: AsyncSession,
+    user_id: UUID,
+    status: TriageStatus,
+    limit: int,
+    after: Cursor | None,
+    current_hash: str,
+    now: datetime,
+    target_roles: tuple[str, ...] = (),
+    cutoffs: Cutoffs | None = None,
+    max_age_days: int | None = None,
+) -> JudgedPage:
+    """One page of the undecided jobs in `status`, starting after the cursor's card, with what
+    was left out and why."""
+    jobs = await judged_jobs(
+        session, user_id, status, current_hash, now, target_roles, cutoffs, max_age_days
+    )
+    last_search = await _last_search_hash(session, user_id)
     new_ids = (
-        await _newest_batch(session, user_id, [job.id for _, job in ordered])
+        await _newest_batch(session, user_id, [job.id for _, job in jobs.ordered])
         if status == "to_review"
         else set()
     )
-    page = ordered[offset : offset + limit]
-    items = [job_card(run_job, job, new=job.id in new_ids) for run_job, job in page]
+    keyed = [(as_key(_order(*pair, status, target_roles)), pair) for pair in jobs.ordered]
+    rest = [(key, pair) for key, pair in keyed if _comes_after(key, after)]
+    page = rest[:limit]
+    items = [job_card(run_job, job, new=job.id in new_ids) for _, (run_job, job) in page]
+    shown = after.shown if after else 0
     return JudgedPage(
         items,
-        len(ordered),
+        len(jobs.ordered),
         len(new_ids),
         last_search is not None and last_search != current_hash,
-        len(judged) - len(listed),
+        jobs.no_longer_listed,
+        shown + 1,
+        encode(page[-1][0], shown + len(page)) if len(rest) > len(page) else "",
     )
 
 
@@ -112,11 +148,12 @@ async def list_decided_jobs(
     user_id: UUID,
     status: DecisionStatus,
     limit: int,
-    offset: int,
+    after: Cursor | None,
     current_hash: str,
     cutoffs: Cutoffs | None = None,
 ) -> JudgedPage:
-    """One page of the jobs the user decided on with `status`, the latest decision first.
+    """One page of the jobs the user decided on with `status`, the latest decision first,
+    starting after the cursor's card.
 
     No maximum age, and a verdict made with another profile is shown with a badge: this is the
     user's record of what they did. A job its source no longer lists (or one never judged)
@@ -127,20 +164,69 @@ async def list_decided_jobs(
     mine = (Decision.user_id == user_id) & (Decision.status == status)
     total = await session.scalar(select(func.count()).select_from(Decision).where(mine))
     rows = await session.execute(
-        select(Job, row)
+        select(Job, row, Decision.updated_at)
         .select_from(Decision)
         .join(Job, Job.id == Decision.job_id)
         .outerjoin(row, row.job_id == Decision.job_id)
-        .where(mine)
+        .where(mine, _after_decision(after))
         .order_by(Decision.updated_at.desc(), Decision.job_id)
-        .limit(limit)
-        .offset(offset)
+        .limit(limit + 1)  # one more says whether there is a next page
     )
+    found = rows.all()
+    page = found[:limit]
     items = [
-        _decided_card(job, run_job, status, current_hash, cutoffs or {})
-        for job, run_job in rows.all()
+        _decided_card(job, run_job, status, current_hash, cutoffs or {}) for job, run_job, _ in page
     ]
-    return JudgedPage(items, total or 0, 0, False, 0)
+    shown = after.shown if after else 0
+    next_after = ""
+    if len(found) > limit:
+        job, _, decided_at = page[-1]
+        next_after = encode([decided_at.isoformat(), str(job.id)], shown + len(page))
+    return JudgedPage(items, total or 0, 0, False, 0, shown + 1, next_after)
+
+
+async def decided_jobs(
+    session: AsyncSession,
+    user_id: UUID,
+    statuses: tuple[DecisionStatus, ...],
+    cutoffs: Cutoffs | None = None,
+) -> list[tuple[Job, DecisionStatus]]:
+    """The jobs the user decided on with one of `statuses` that their source still lists (a
+    closed one shows only its title), by status in the order given, the latest decision first."""
+    rows = await session.execute(
+        select(Job, Decision.status)
+        .join(Decision, Decision.job_id == Job.id)
+        .where(Decision.user_id == user_id, Decision.status.in_(statuses))
+        .order_by(Decision.updated_at.desc(), Decision.job_id)
+    )
+    listed = [
+        (job, status)
+        for job, status in rows.all()
+        if still_listed(job.source, job.last_seen_at, cutoffs or {})
+    ]
+    return sorted(listed, key=lambda pair: statuses.index(pair[1]))  # type: ignore[arg-type]
+
+
+def _comes_after(key: list[Any], after: Cursor | None) -> bool:
+    """Whether a card goes after the cursor's; a cursor of another list does not compare."""
+    try:
+        return after is None or key > after.key
+    except TypeError:
+        raise InvalidInputError(BAD_CURSOR) from None
+
+
+def _after_decision(after: Cursor | None) -> ColumnElement[bool]:
+    """The decisions that come after the cursor's card: older, or as old with a later id."""
+    if after is None:
+        return true()
+    try:
+        decided_at, job_id = datetime.fromisoformat(after.key[0]), UUID(after.key[1])
+    except IndexError, TypeError, ValueError:
+        raise InvalidInputError(BAD_CURSOR) from None
+    return or_(
+        Decision.updated_at < decided_at,
+        and_(Decision.updated_at == decided_at, Decision.job_id > job_id),
+    )
 
 
 def _decided_card(
@@ -159,20 +245,20 @@ def _decided_card(
 async def open_verdicts(
     session: AsyncSession, user_id: UUID, judged_with: Collection[str]
 ) -> list[RunJob]:
-    """The user's latest verdicts on the jobs they may apply to, without the discarded ones:
+    """The user's latest verdicts on the jobs they may apply to, without the archived ones:
     what a count of "your open jobs" is about. No source is asked, so it never shows a job.
     Only verdicts judged with one of the profile fingerprints in `judged_with`."""
     latest = _latest_verdicts(user_id)
     row = aliased(RunJob, latest)
-    discarded = select(Decision.job_id).where(
-        Decision.user_id == user_id, Decision.status == "discarded"
+    archived = select(Decision.job_id).where(
+        Decision.user_id == user_id, Decision.status == "archived"
     )
     rows = await session.scalars(
         select(row).where(
             row.screening_hash.in_(tuple(judged_with)),
             row.prefilter_reason == "",
             row.eligibility.in_(("eligible", "doubtful")),
-            row.job_id.not_in(discarded),
+            row.job_id.not_in(archived),
         )
     )
     return list(rows)

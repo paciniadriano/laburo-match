@@ -24,3 +24,28 @@ class AskPostingResult(BaseModel):
     # Verbatim from the posting, or "As listed on <source>: ..." for what the source declares.
     quotes: list[str]
     next_step_hint: str
+
+
+# The list a job is in for the user: `ask_jobs` asks every list but the filtered one.
+JobList = Literal["to_review", "saved", "applied", "archived"]
+
+
+class JobAnswer(BaseModel):
+    job_id: str
+    title: str
+    company: str
+    in_list: JobList
+    status: AnswerStatus  # answered or contradictory: the others are only counted
+    answer: str  # in English: the host says it in the user's language
+    quotes: list[str]  # verbatim from the posting, or "As listed on <source>: ..."
+
+
+class AskJobsResult(BaseModel):
+    asked: int  # jobs the question was asked about
+    answers: list[JobAnswer]  # the jobs whose posting answers it, in list order
+    answers_total: int  # all of them, when more than `answers` holds
+    not_answered: int  # not mentioned, or mentioned without a clear answer (ambiguous)
+    # Those postings' companies, for what the host itself may know of them.
+    not_answered_companies: list[str]
+    unchecked_job_ids: list[str]  # not asked in time, or the model failed on them
+    next_step_hint: str

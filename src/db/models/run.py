@@ -60,7 +60,6 @@ class RunJob(Base):
             "eligibility IN ('eligible','doubtful','not_eligible')", name="eligibility"
         ),
         CheckConstraint("fit_band IN ('high','medium','low')", name="fit_band"),
-        CheckConstraint("seniority_fit IN ('under','fit','over')", name="seniority_fit"),
     )
 
     run_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
@@ -83,7 +82,6 @@ class RunJob(Base):
     distance_km: Mapped[float | None]
     # Matching, for eligible and doubtful jobs only (NULL / empty / 0 for the others).
     fit_band: Mapped[str | None]  # NULL also when the posting asks for nothing scoreable
-    seniority_fit: Mapped[str | None]  # under / fit / over; NULL when either side is unknown
     requirements_met: Mapped[int] = mapped_column(default=0, server_default="0")
     requirements_scored: Mapped[int] = mapped_column(default=0, server_default="0")
     # The scored requirements not fully met, required ones first (see `matching.job_match`).

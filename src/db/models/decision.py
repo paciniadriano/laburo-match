@@ -1,4 +1,4 @@
-"""What the user did with a job: saved it, discarded it or applied to it."""
+"""What the user did with a job: saved it, archived it or applied to it."""
 
 import uuid
 from datetime import datetime
@@ -23,7 +23,7 @@ class Decision(Base):
 
     __tablename__ = "decisions"
     __table_args__ = (
-        CheckConstraint("status IN ('saved','discarded','applied')", name="status"),
+        CheckConstraint("status IN ('saved','archived','applied')", name="status"),
         CheckConstraint(f"char_length(reason) <= {REASON_MAX_CHARS}", name="reason_length"),
         CheckConstraint("fit_wrong IN ('','higher','lower')", name="fit_wrong"),
     )

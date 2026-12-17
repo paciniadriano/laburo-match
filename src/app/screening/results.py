@@ -42,7 +42,6 @@ async def save_verdict(
             profile_questions=result.profile_questions,
             flags=result.warnings,
             fit_band=match.band if match else None,
-            seniority_fit=match.seniority if match else None,
             requirements_met=match.met if match else 0,
             requirements_scored=match.scored if match else 0,
             gaps=[gap.model_dump(mode="json") for gap in match.gaps] if match else [],

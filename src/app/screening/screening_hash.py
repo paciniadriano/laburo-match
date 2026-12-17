@@ -1,9 +1,8 @@
 """A fingerprint of the profile a job was judged with.
 
 Every `run_jobs` row stores the fingerprint of the profile that judged it: the constraints
-screening compares, the roles and exclusions the search filters and ranks with, and the
-evidence and seniority the fit band and the seniority badge come from, and the version of the
-rules that level requirements. When it differs from
+screening compares, the roles and exclusions the search filters and ranks with, the evidence the
+fit band comes from, and the version of the rules that level requirements. When it differs from
 today's, the verdict belongs to a profile the user no longer has: the next search judges the
 job again (cheap: the extracted facts, the split and most atom links are cached, and the rules
 are code), and until then `list_jobs` leaves it out. The column keeps its first name,
@@ -44,7 +43,6 @@ def screening_hash(judging: JudgingProfile) -> str:
         "constraints": _block(judging.constraints),
         "target_roles": sorted(" ".join(role.split()).casefold() for role in judging.target_roles),
         "exclusions": _block(judging.exclusions),
-        "seniority": judging.seniority,
         "evidence": judging.evidence_set_hash,
         "matching_rule": MATCHING_RULE_VERSION,
     }

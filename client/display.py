@@ -25,6 +25,7 @@ _TOOL_STATUS = {
     "list_jobs": "getting the jobs",
     "explain_match": "comparing the job with your profile",
     "ask_posting": "reading the posting",
+    "ask_jobs": "asking every posting (up to ~30 s)",
     "analyze_posting": "reading the posting and checking it against your profile",
     "record_decision": "saving it",
     "draft_application": "writing the application (up to ~30 s)",
@@ -85,7 +86,8 @@ def format_card(position: int, card: JobCard) -> str:
     lines += [f'    "{quote}"' for quote in card.quotes]
     lines += [f"    Ask the recruiter: {question}" for question in card.recruiter_questions]
     lines += [f"    - {badge}" for badge in card.badges]
-    lines.append(f"    Apply ({card.source}): {card.apply_url}")
+    site = f" on {card.apply_site}" if card.apply_site else ""
+    lines.append(f"    Full posting and apply{site} ({card.source}): {card.apply_url}")
     return "\n".join(lines)
 
 
@@ -105,7 +107,7 @@ def format_listing(result: ListJobsResult) -> str:
     """The cards, numbered across pages so "the 12th" means the same card to everyone."""
     if not result.items:
         return f"No jobs ({result.status.replace('_', ' ')})."
-    first, last = result.offset + 1, result.offset + len(result.items)
+    first, last = result.first_number, result.first_number + len(result.items) - 1
     header = f"Jobs ({result.status.replace('_', ' ')}): {first}-{last} of {result.total}"
     if result.new_total:
         header += f", {result.new_total} new"
@@ -176,7 +178,11 @@ def for_model(name: str, data: Any) -> Any:
     if name == "draft_application":
         return {"printed": PRINTED, **{key: data[key] for key in _DRAFT_KEPT if key in data}}
     if name == "list_jobs":
-        cards = [{key: card.get(key) for key in _CARD_FACTS} for card in data.get("items", [])]
+        first = data.get("first_number", 1)
+        cards = [
+            {"number": first + n, **{key: card.get(key) for key in _CARD_FACTS}}
+            for n, card in enumerate(data.get("items", []))
+        ]
         rest = {key: value for key, value in data.items() if key not in _LIST_PRINTED}
         return {"printed": PRINTED, **rest, "cards": cards}
     return data

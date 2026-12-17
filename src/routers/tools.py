@@ -20,7 +20,7 @@ from src.models.decisions import DecisionStatus, FitWrong, RecordDecisionResult
 from src.models.drafting import DraftApplicationResult
 from src.models.explain import ExplainMatchResult
 from src.models.listing import ListJobsResult, ListStatus
-from src.models.posting_qa import AskPostingResult
+from src.models.posting_qa import AskJobsResult, AskPostingResult
 from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
@@ -30,6 +30,7 @@ from src.routers.context import app_state, caller_subject, current_user_id, user
 from src.routers.error_mapping import maps_domain_errors
 from src.routers.progress import progress_for
 from src.tools.analyze_posting import analyze_posting_tool
+from src.tools.ask_jobs import ask_jobs_tool
 from src.tools.ask_posting import ask_posting_tool
 from src.tools.build_profile import build_profile_tool
 from src.tools.delete_my_data import delete_my_data_tool
@@ -190,20 +191,22 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def list_jobs(
-        ctx: Context, status: ListStatus = "to_review", limit: int = 10, offset: int = 0
+        ctx: Context, status: ListStatus = "to_review", limit: int = 10, after: str = ""
     ) -> ListJobsResult:
         """Show the user's jobs as cards: the one place jobs are shown.
 
         `status="to_review"` lists the jobs the user may apply to and has not decided on, the
         most useful first, with `new=true` on those their latest search brought; `"filtered"`
         lists what was left out, each with the reason, so the user can check it; `"saved"`,
-        `"applied"` and `"discarded"` list the user's own decisions, the latest first. Pages
-        of `limit` cards (at most 50): pass `offset` from the hint for the next one. Read-only.
+        `"applied"` and `"archived"` list the user's own decisions, the latest first. Pages
+        of `limit` cards (at most 50); for the next page pass `after` exactly as this page's
+        `next_after` gave it (empty starts the list again). Cards are numbered from
+        `first_number`. Read-only.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await list_jobs_tool(
-                session, state.sources, state.settings, user_id, status, limit, offset
+                session, state.sources, state.settings, user_id, status, limit, after
             )
 
     @tool(
@@ -247,12 +250,49 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         Pass the job_id from the card, never its position, and the user's question as they
         asked it. The status says whether the posting answers it, does not mention it, leaves
         it unclear or contradicts itself; quotes are verbatim from the posting (or marked as
-        what the job board lists). It never guesses what the posting does not say.
+        what the job board lists). It never guesses what the posting does not say. For a
+        question about all their jobs, use ask_jobs.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             await ensure_budget()
             return await ask_posting_tool(session, state.sources, user_id, job_id, question)
+
+    @tool(
+        name="ask_jobs",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,  # answers from the postings, changes nothing
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,  # may confirm with Get on Board that the jobs are still listed
+        ),
+    )
+    # `[]` is never mutated (the tool only reads it); tool parameters take defaults, not None.
+    async def ask_jobs(ctx: Context, question: str, job_ids: list[str] = []) -> AskJobsResult:  # noqa: B006
+        """Ask one question about all the user's jobs at once ("which ones have a social
+        impact?", "which pay in dollars?"): the ones to review, saved, applied and archived,
+        never the filtered ones.
+
+        Pass the user's question as they asked it, except a question for the jobs that lack
+        something ("which are not about politics?"): ask it in the positive ("is it about
+        politics?"), and the answer is every job but the ones returned. Returns the jobs whose
+        posting answers it, each with the answer, verbatim quotes and the list it is in, and
+        only a count of the postings that do not, with their companies. For a
+        follow-up about some of those jobs only, pass their job_ids. It never guesses what a
+        posting does not say. Takes up to about 25 seconds.
+        """
+        state = app_state(ctx)
+        async with user_session(state) as (session, user_id):
+            await ensure_budget()
+            return await ask_jobs_tool(
+                session,
+                state.sources,
+                state.settings,
+                user_id,
+                question,
+                job_ids,
+                progress_for(ctx),
+            )
 
     @tool(
         name="analyze_posting",
@@ -286,28 +326,32 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     )
     async def record_decision(
         ctx: Context,
-        job_id: str,
+        job_ids: list[str],
         status: DecisionStatus,
         reason: str = "",
         eligibility_wrong: bool = False,
         fit_wrong: FitWrong = "",
     ) -> RecordDecisionResult:
-        """Record what the user did with a job: 'saved' (interested), 'discarded' (not
-        interested) or 'applied' (they sent their application).
+        """Record what the user did with one or several jobs: 'saved' (interested),
+        'archived' (out of the list to review: not interested, or just done with it) or
+        'applied' (they sent their application).
 
-        Call it when the user says so about a card ("save the 3", "discard the Acme one",
-        "I applied to that one"). Pass the job_id from the card, never its position. `reason`
-        is the user's reason in their own words, when they gave one. Set `eligibility_wrong`
-        only when the user says the verdict on whether they can apply is wrong. Set
-        `fit_wrong` to 'higher' or 'lower' only when the user still says the fit band is wrong
-        after you checked its missing parts with them (explain_match, then update_profile for
-        the ones they do have); it never changes the band. Recording again replaces the
-        earlier decision about the same job.
+        Call it when the user says so about cards ("save the 3", "archive the Acme one", also
+        "discard it" or "not interested", "I applied to that one"). One call per status:
+        "save the 2 and the 5, archive the rest" is one call with the two saved job_ids and
+        another with the rest. Pass the job_ids from the cards, never their positions; if one
+        is wrong, nothing is recorded and the error names it. `reason` is the user's reason in
+        their own words, when they gave one. Set `eligibility_wrong` only when the user says
+        the verdict on whether they can apply is wrong. Set `fit_wrong` to 'higher' or 'lower'
+        only when the user still says the fit band is wrong after you checked its missing
+        parts with them (explain_match, then update_profile for the ones they do have); it
+        never changes the band. Both reports are about one job: pass only its job_id.
+        Recording again replaces the earlier decision about the same job.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await record_decision_tool(
-                session, user_id, job_id, status, reason, eligibility_wrong, fit_wrong
+                session, user_id, job_ids, status, reason, eligibility_wrong, fit_wrong
             )
 
     @tool(

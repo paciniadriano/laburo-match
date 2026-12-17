@@ -20,7 +20,8 @@ PURPOSE = (
 CAPABILITIES = (
     "Once per conversation, at first contact or when the user asks what they can do, tell them "
     "in a few lines what they can say, as examples: 'find me jobs'; 'tell me about the 3: what "
-    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'write the letter for "
+    "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'which of my jobs have "
+    "a social impact?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
     "mentions crypto'; 'how can I improve my CV?'; or paste the text of any posting to see how "
     "well you match."
@@ -79,8 +80,8 @@ READ_A_LINK = (
 
 REVIEW_SUMMARY = (
     "Reviewing: explain_match when the user asks why about a card, ask_posting for a question "
-    "about one job, record_decision when they save, discard or apply to one (list_jobs with "
-    "status='saved', 'applied' or 'discarded' shows them), and for a posting or a link the "
+    "about one job, record_decision when they save, archive or apply to one (list_jobs with "
+    "status='saved', 'applied' or 'archived' shows them), and for a posting or a link the "
     f"user shares, {READ_A_LINK}."
 )
 
@@ -126,24 +127,35 @@ REVIEW_STEPS = (
     "the jobs with what they added. Its new questions, if any, go after the jobs this time. If "
     "the preview changes nothing, skip the apply.",
     "- 'ok', no answers, or 'show me the jobs': go on to step 4.",
-    "4. Call list_jobs. If new_total is above 0, start with how many are new. Present each "
-    "card: title, company, source, 'new' when new is true, "
-    "whether they may apply with its quote, fit band and fit_summary, badges, apply link. Then "
-    "the disclaimer. Then one line: the next page if has_more. Do not list on every page what "
-    "else they can do: the example phrases say it once (show them now if this conversation "
-    "has not shown them yet). "
+    "4. Call list_jobs. If new_total is above 0, start with how many are new. Present every "
+    "card, numbered from first_number: title, company, source, 'new' when new is true, "
+    "whether they may apply with its quote, fit band and fit_summary, badges, and the link to "
+    "the full posting, where they also apply, naming the site it goes to. Then the "
+    "disclaimer. Then the one line the hint gives: which ones they save, the rest archived, "
+    "and the next page. Do not list on every page what else they can do: the example "
+    "phrases say it once (show them now if this conversation has not shown them yet). "
     "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
-    "- More jobs: the next page of list_jobs.",
+    "- Which ones they save, after a page ('the 2 and the 5'): record_decision once with "
+    "those job_ids as 'saved' and once with the other cards of the page as 'archived', then the "
+    "next page (list_jobs with after=next_after). Only when they said which ones they save: a "
+    "question about a card is not a decision.",
+    "- More jobs without deciding: list_jobs with after=next_after; the numbers go on.",
+    "- An archived job they want back: list_jobs with status='archived', then record_decision "
+    "with status 'saved'.",
     "- 'Why?' or 'tell me about' a card: explain_match with that card's job_id. Give the "
     "verdict, then what they meet, what is missing, and the argue_with items they can name in "
     "a letter or an interview.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
-    "- Save, discard or 'I applied': record_decision with that card's job_id, the status and "
-    "their reason in their words, if they gave one. After a discard, "
-    f"{next_steps.DISCARD_FILTERS}. After a save, "
+    "- A question about all their jobs ('which ones have a social impact?', 'which pay in "
+    "dollars?'): ask_jobs with their question, once, never ask_posting job by job; a "
+    "follow-up about some of those ('of those, which are remote?'): ask_jobs with their "
+    "job_ids.",
+    "- Save, archive (also when they say discard, remove or not interested) or 'I applied': "
+    "record_decision with those cards' job_ids, one call per status, and their reason in their "
+    f"words, if they gave one. After archiving, {next_steps.ARCHIVE_FILTERS}. After a save, "
     f"{next_steps.OFFER_LETTER}.",
     "- They say a verdict is wrong ('I can apply to that one', 'that one is US only'): "
     "record_decision with eligibility_wrong=true and the status they chose ('saved' if they "
@@ -165,8 +177,16 @@ REVIEW_STEPS = (
     f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
     "update_profile). STOP. Wait for the user's answer.",
+    "- If you can write files on the user's computer, also save the letter in "
+    "~/laburo-cartas/ (outside any repository), one file per job named by company and title, "
+    "and say where, once: they can edit it there, or select a passage and tell you what to "
+    "change. Before writing a new version over it, compare the file with the last version you "
+    "wrote: if they changed it, tell them their edits would be lost and ask first. When they "
+    "say they sent it, read the file: if it differs from the draft, that is the letter they "
+    "sent (pass it in `sent_letter`).",
     "- Changes to a draft: draft_application with the same job_id and their words in "
-    "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
+    "`feedback` (a passage they selected goes quoted, with what to change in it). Show the new "
+    "draft the same way and ask again. If a change is about how they "
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "
     "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "

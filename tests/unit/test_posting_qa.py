@@ -85,3 +85,24 @@ def test_the_declared_pay_is_in_the_source_block_even_when_the_modality_is_unkno
     assert "[As listed on Get on Board]\nSalary: 105K–120K a year" in qa_input(job, "How much?")
     result = verify_answer(_answer("answered", "Salary: 105K–120K a year"), job)
     assert result.quotes == ["As listed on Get on Board: Salary: 105K–120K a year"]
+
+
+def test_how_the_person_is_hired_and_the_source_s_own_lines_are_quotable():
+    job = _job()
+    job.employment_type = "part_time"
+    job.declared_text = "Perks: flexible hours, pet friendly\nAbout the company: We make maps."
+
+    assert board_lines(job) == [
+        "Employment type: part time",
+        "Perks: flexible hours, pet friendly",
+        "About the company: We make maps.",
+    ]
+    result = verify_answer(_answer("answered", "pet friendly"), job)
+    assert result.quotes == ["As listed on Get on Board: Perks: flexible hours, pet friendly"]
+
+
+def test_the_level_the_source_declares_is_quotable():
+    job = _job()
+    job.declared_seniority = "mid"
+
+    assert board_lines(job) == ["Seniority: mid-level"]

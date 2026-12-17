@@ -24,6 +24,9 @@ class JobCard(BaseModel):
     fit_summary: str = ""  # "Meets 7 of 9 requirements; missing: Kubernetes (required)"
     badges: list[str] = []  # short notes that never change the verdict or the order
     apply_url: str = ""  # the best route: the page where the user applies
+    # The site that link goes to ("jobleads.com"), read from the link: Google Jobs sends most
+    # postings to sites that repost them, and a link shows no address in a chat.
+    apply_site: str = ""
     posted_at: datetime | None = None
     # Arrived with the user's latest search that brought new jobs (never on their first search).
     new: bool = False

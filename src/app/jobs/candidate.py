@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
+from src.models.profile import Seniority
+
 
 @dataclass(frozen=True)
 class Candidate:
@@ -17,3 +19,4 @@ class Candidate:
     residence_text: str = ""  # who may apply to a remote job: "anywhere", "Chile, Peru", ""
     first_seen_at: datetime | None = None  # when we first stored it: a floor for its age
     office_text: str = ""  # office cities of a hybrid or on-site job: "Santiago, Chile; …"
+    declared_seniority: Seniority | None = None  # the level its source declares, if any

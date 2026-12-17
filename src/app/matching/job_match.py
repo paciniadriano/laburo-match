@@ -1,4 +1,4 @@
-"""Match one job against one user: split, link, level, then band, seniority and gaps.
+"""Match one job against one user: split, link, level, then band and gaps.
 
 The two LLM steps are cached: the split once per job for every user, each atom's links once per
 user for every job. A job whose atoms were all seen before costs no call. Everything after the
@@ -17,14 +17,12 @@ from src.app.matching.atom_links import link_atoms
 from src.app.matching.avoided import avoided_parts
 from src.app.matching.band import CREDIT, FitBand, fit_band
 from src.app.matching.code_types import resolved_in_code
-from src.app.matching.match import atom_needs, level_requirements, professional_years
-from src.app.matching.seniority import SeniorityBadge, seniority_badge
+from src.app.matching.match import atom_needs, level_requirements
 from src.app.matching.split import requirement_key, split_requirements
 from src.db.models import Evidence, Job
 from src.llm.backend import Usage
 from src.models.job_facts import Requirement
 from src.models.matching import Gap, RequirementLevel
-from src.models.profile import Seniority
 from src.models.requirement_split import AtomGroup
 
 
@@ -42,7 +40,6 @@ class MatchWork:
 @dataclass(frozen=True)
 class JobMatch:
     band: FitBand | None
-    seniority: SeniorityBadge | None
     gaps: list[Gap]
     met: int  # scored requirements fully met
     scored: int  # requirements that count for the band (not soft skills or conditions)
@@ -104,23 +101,18 @@ async def match_job(
     job: Job,
     extracted: Extracted,
     evidence: Sequence[Evidence],
-    seniority: Seniority | None,
     today: date,
     avoided_stack: tuple[str, ...] = (),
 ) -> JobMatch:
-    """`evidence` is the user's active evidence; `seniority` the level they confirmed;
-    `avoided_stack` the technologies whose jobs they do not want."""
+    """`evidence` is the user's active evidence; `avoided_stack` the technologies whose jobs
+    they do not want."""
     requirements = extracted.facts.requirements
     levelled = await level_job(session, user_id, job, extracted, evidence, today)
     levels = levelled.levels
 
     scored = [level for level in levels if level.level in CREDIT]
-    badge = seniority_badge(
-        extracted.facts.seniority, requirements, seniority, professional_years(evidence, today)
-    )
     return JobMatch(
         band=fit_band(requirements, levels),
-        seniority=badge,
         gaps=gap_entries(requirements, levels),
         met=sum(level.level == "met" for level in scored),
         scored=len(scored),

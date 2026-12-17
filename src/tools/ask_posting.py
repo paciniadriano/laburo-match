@@ -18,15 +18,23 @@ from src.core.errors import QuestionRequiredError
 from src.models.posting_qa import AnswerStatus, AskPostingResult
 from src.sources.base import JobSource
 
+# What the posting does not say about its company, the host may know; said as the host's own, so
+# it is never taken for what the posting states.
+_OWN_KNOWLEDGE = (
+    "If the question is about the company, you may add what you yourself know of it, saying "
+    "clearly that it is your own knowledge and not the posting's, and that you do not know it "
+    "when you do not."
+)
+
 _HINTS: dict[AnswerStatus, str] = {
     "answered": "Give the user the answer with its quotes.",
     "not_mentioned": (
         "Tell the user the posting does not say it, and offer to add it to the questions for "
-        "the recruiter."
+        "the recruiter. " + _OWN_KNOWLEDGE
     ),
     "ambiguous": (
         "Tell the user the posting leaves it unclear, show the quotes, and suggest asking the "
-        "recruiter."
+        "recruiter. " + _OWN_KNOWLEDGE
     ),
     "contradictory": (
         "Tell the user the posting says two different things, show both quotes, and suggest "

@@ -41,14 +41,16 @@ AFTER_DRAFT = (
     "it if they changed it"
 )
 
-# A discard's reason is the best signal of what the user never wants to see again; the filter
-# that matches it saves them the next discards. Only the matching one, and only on their reason:
-# two discards of one company do not say the company is the problem (2026-12-08).
-DISCARD_FILTERS = (
+# The reason the user gives for archiving a job is the best signal of what they never want to
+# see again; the filter that matches it saves them the next ones. Only the matching one, and only
+# on their reason: two archived jobs of one company do not say the company is the problem
+# (2026-12-08), and a job archived with no reason ("I'm done with it") needs nothing.
+ARCHIVE_FILTERS = (
     "if their reason is something they never want, offer in one line the one filter that "
     "matches it (update_profile: preview, then apply when they confirm): the company itself -> "
-    "exclude that company; the job's level, too junior for them -> leave out jobs whose title "
-    "asks for a lower level; a technology the job requires -> leave out jobs that require it "
+    "exclude that company; the job's level, too junior for them -> leave out jobs below a "
+    "level (one level below theirs keeps the jobs a site labels lower than they are); a "
+    "technology the job requires -> leave out jobs that require it "
     "('don't show me jobs that ask for Java'); a topic or word -> leave out jobs that mention "
     "it ('nothing that mentions crypto'). A reason about this job alone (its pay, its "
     "posting) needs no filter"

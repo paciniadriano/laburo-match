@@ -1,4 +1,4 @@
-"""Matching inside a screening round: band, seniority, counts and gaps saved on `run_jobs`.
+"""Matching inside a screening round: band, counts and gaps saved on `run_jobs`.
 
 The model is a strict `FakeLLM`: any call not scripted fails, so "this job was not matched" and
 "this atom was not linked again" are checked by omission. One worker keeps the calls in order.
@@ -72,7 +72,7 @@ async def _rows(sessions: Sessions, run_id: UUID) -> list[RunJob]:
         return list(await session.scalars(select(RunJob).where(RunJob.run_id == run_id)))
 
 
-async def test_an_open_job_gets_its_band_counts_seniority_and_gaps(committed_sessions: Sessions):
+async def test_an_open_job_gets_its_band_counts_and_gaps(committed_sessions: Sessions):
     user_id, run_id = await queue_run(committed_sessions, 1, lambda n: LATAM_BODY)
     fake = FakeLLM()
     fake.script("job_extraction", OPEN_JOB)
@@ -87,7 +87,6 @@ async def test_an_open_job_gets_its_band_counts_seniority_and_gaps(committed_ses
     # React met (required, 2) + Kubernetes missing (required, 2) = 2 of 4, under the Medium
     # cut: low; the soft skill does not count.
     assert (row.fit_band, row.requirements_met, row.requirements_scored) == ("low", 1, 2)
-    assert row.seniority_fit == "over"
     assert [(gap["text"], gap["level"], gap["required"]) for gap in row.gaps] == [
         ("Kubernetes", "missing", "required")
     ]
@@ -242,12 +241,7 @@ async def test_a_job_the_user_cannot_apply_to_is_not_matched(committed_sessions:
 
     [row] = await _rows(committed_sessions, run_id)
     assert (row.status, row.eligibility) == ("done", "not_eligible")
-    assert (row.fit_band, row.seniority_fit, row.gaps, row.requirements_scored) == (
-        None,
-        None,
-        [],
-        0,
-    )
+    assert (row.fit_band, row.gaps, row.requirements_scored) == (None, [], 0)
     assert stats.llm_calls == 1
 
 
@@ -271,9 +265,9 @@ async def test_the_card_shows_band_summary_and_badges(committed_sessions: Sessio
         "low",
         "Meets 1 of 2 requirements; missing: Kubernetes",  # named by its part
     )
-    # The extraction's "works for a client" flag is no longer shown (user decision, phase 5).
-    assert card.badges[-1] == "Asks for a lower seniority than yours"
-    assert not any(badge.startswith("Works for a client") for badge in card.badges)
+    # The extraction's "works for a client" flag is no longer shown (user decision, phase 5), and
+    # the level its text asks ("intern") is never compared with the user's (2026-12-17).
+    assert card.badges == []
 
 
 class ConnectionCountingLLM(FakeLLM):

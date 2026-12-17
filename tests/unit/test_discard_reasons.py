@@ -11,7 +11,6 @@ PROFILE = JudgingProfile(
     constraints=Constraints(country="AR", accepted_modalities=["remote"]),
     target_roles=("Frontend Engineer",),
     exclusions=Exclusions(),
-    seniority="senior",
     evidence=(),
 )
 

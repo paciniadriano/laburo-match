@@ -83,6 +83,8 @@ def load_job(posting: dict[str, str]) -> Job:
         residence_text=found.residence_text,
         office_text=found.office_text,
         salary_text=found.salary_text,
+        employment_type=found.employment_type,
+        declared_text=found.declared_details,
     )
 
 

@@ -21,10 +21,12 @@ import httpx
 
 from src.core import clock
 from src.core.relevance import normalized_words
+from src.models.profile import Seniority
 from src.sources.base import (
     ALL_KEY,
     EMPTY_DUE,
     FIXTURES_DIR,
+    EmploymentType,
     RequestAnswer,
     SourceJob,
     SourceModality,
@@ -101,9 +103,10 @@ _SECTIONS = (
 
 def page_params(page: int, per_page: int = PER_PAGE) -> dict[str, str | int]:
     """Query string of one jobs page. `expand` adds the company's name, for "locally remote"
-    jobs the names of the countries the candidate must live in (`location_tenants`), and for
-    hybrid and on-site jobs the cities of the office (`location_cities`)."""
-    expand = '["company","location_tenants","location_cities"]'
+    jobs the names of the countries (`location_tenants`) or, when it names none, the regions
+    (`location_regions`) the candidate must live in, and for hybrid and on-site jobs the cities
+    of the office (`location_cities`)."""
+    expand = '["company","location_tenants","location_regions","location_cities"]'
     return {"per_page": per_page, "page": page, "expand": expand}
 
 
@@ -138,16 +141,23 @@ def declared_residence(attributes: dict[str, Any]) -> str:
     """Who may apply to a remote job, as the employer declared it.
 
     "Fully remote" pages say "Candidates can reside anywhere in the world"; "Locally remote
-    only" pages say "candidates must reside in" the countries listed in `location_tenants`.
-    "" when it is not declared, or when the names were not expanded.
+    only" pages say "candidates must reside in" the countries listed in `location_tenants`, or,
+    when it lists none, in the regions of `location_regions` ("Sudamérica, Centroamérica": 15
+    of the 35 regional jobs in 8 live pages, 2026-12-17, named no country). "" when it is not
+    declared, or when the names were not expanded.
     """
     modality = attributes.get("remote_modality")
     if modality == "fully_remote":
         return "anywhere"
     if modality != "remote_local":
         return ""
-    tenants = _dig(attributes, "location_tenants", "data")
-    names = [_dig(t, "attributes", "name") for t in tenants] if isinstance(tenants, list) else []
+    return _names(attributes, "location_tenants") or _names(attributes, "location_regions")
+
+
+def _names(attributes: dict[str, Any], field: str) -> str:
+    """The expanded names of a list field, joined: "Chile, Argentina"; "" without names."""
+    items = _dig(attributes, field, "data")
+    names = [_dig(item, "attributes", "name") for item in items] if isinstance(items, list) else []
     return ", ".join(name for name in names if isinstance(name, str) and name)
 
 
@@ -193,6 +203,76 @@ def declared_offices(attributes: dict[str, Any]) -> str:
     return "; ".join(places)
 
 
+# Get on Board's `modality` is how the person is hired, by id: its public list
+# (`/api/v0/modalities`, read on 2026-12-17) names 1 full time, 2 part time, 3 freelance and
+# 4 internship ("Práctica").
+_EMPLOYMENT: dict[str, EmploymentType] = {
+    "1": "full_time",
+    "2": "part_time",
+    "3": "freelance",
+    "4": "internship",
+}
+
+# Perks whose id does not read as words once its underscores are spaces; the rest do ("flexible
+# hours", "pet friendly"). The remote ones are left out: the work modality already says it.
+_PERK_WORDS = {
+    "vacation_over_legal": "more vacation days than the law requires",
+    "parental_leave_over_legal": "more parental leave than the law requires",
+    "vacation_on_birthday": "a day off on your birthday",
+    "informal_dresscode": "informal dress code",
+    "accessible": "accessible workplace",
+}
+_REMOTE_PERKS = frozenset({"remote_full", "remote_partial"})
+
+
+# Get on Board's `seniority`, by id: its public list (`/api/v0/seniorities`, read on 2026-12-17)
+# names 1 "Sin experiencia", 2 Junior, 3 Semi Senior, 4 Senior and 5 Expert. Read on the 721
+# recorded jobs, it agrees with the years their text asks for (Semi Senior: 2 to 4 years;
+# Junior: up to 2 or 3), and one company uses all of them: a choice, not a default.
+_SENIORITY: dict[str, Seniority] = {
+    "1": "intern",
+    "2": "junior",
+    "3": "mid",
+    "4": "senior",
+    "5": "staff",
+}
+
+
+def declared_seniority(attributes: dict[str, Any]) -> Seniority | None:
+    return _SENIORITY.get(str(_dig(attributes, "seniority", "data", "id")))
+
+
+def declared_employment(attributes: dict[str, Any]) -> EmploymentType:
+    return _EMPLOYMENT.get(str(_dig(attributes, "modality", "data", "id")), "unknown")
+
+
+def declared_details(attributes: dict[str, Any]) -> str:
+    """What else the employer declares, as lines a question may quote: the perks of the job's
+    form (362 of 721 recorded jobs; half of the flexible hours are said only there) and what
+    the company says of itself on its profile (in the posting's own text in only 15 of 721).
+
+    The profile's `projects` and `benefits` are left out: they are texts of other postings of
+    the company ("Misión del cargo…", "Modelo de trabajo híbrido"), so they would answer for
+    another job."""
+    lines = []
+    perks = attributes.get("perks")
+    names = [
+        _PERK_WORDS.get(perk, perk.replace("_", " "))
+        for perk in (perks if isinstance(perks, list) else [])
+        if isinstance(perk, str) and perk and perk not in _REMOTE_PERKS
+    ]
+    if names:
+        lines.append("Perks: " + ", ".join(names))
+    company = _dig(attributes, "company", "data", "attributes") or {}
+    about = " ".join(
+        html_to_text(str(company.get(field) or "")) for field in ("description", "long_description")
+    )
+    about = " ".join(about.split())
+    if about:
+        lines.append(f"About the company: {about}")
+    return "\n".join(lines)
+
+
 def normalize_modality(value: object) -> SourceModality:
     return _MODALITIES.get(value, "unknown") if isinstance(value, str) else "unknown"
 
@@ -222,6 +302,9 @@ def parse_job(item: Any) -> SourceJob | None:
         residence_text=declared_residence(attributes),
         office_text=declared_offices(attributes),
         salary_text=declared_salary(attributes),
+        employment_type=declared_employment(attributes),
+        declared_seniority=declared_seniority(attributes),
+        declared_details=declared_details(attributes),
     )
 
 

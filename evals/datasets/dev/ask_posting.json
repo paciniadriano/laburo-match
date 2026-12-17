@@ -30,6 +30,22 @@
     },
     "vertice": {
       "fixture": "fixtures/postings/synthetic/qa-contradictory-modality.txt"
+    },
+    "tcit": {
+      "fixture": "fixtures/sources/getonbrd/programming/page-3.json",
+      "external_id": "fullstack-developer-tcit-santiago"
+    },
+    "softserve": {
+      "fixture": "fixtures/sources/getonbrd/data-science-analytics/page-1.json",
+      "external_id": "lead-data-scientist-softserve-remote"
+    },
+    "duoc": {
+      "fixture": "fixtures/sources/getonbrd/cybersecurity/page-1.json",
+      "external_id": "docente-ciberseguridad-defensiva-sede-san-joaquin-duoc-uc-santiago"
+    },
+    "neuralworks": {
+      "fixture": "fixtures/sources/getonbrd/data-science-analytics/page-1.json",
+      "external_id": "applied-scientist-neuralworks-santiago-7ba0"
     }
   },
   "items": [
@@ -318,6 +334,173 @@
             "martes y jueves"
           ]
         ]
+      }
+    },
+    {
+      "key": "q19",
+      "job": "lifeblood",
+      "question": "Does the company have a social impact?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "It names 'Lifeblood's mission' but never says what it is; the company's name is not a statement"
+      }
+    },
+    {
+      "key": "q20",
+      "job": "apex",
+      "question": "¿La empresa tiene impacto social?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "Its 'alto impacto' is business impact for financial institutions, not social impact"
+      }
+    },
+    {
+      "key": "q21",
+      "job": "datasolved",
+      "question": "Do they pay in US dollars?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "USD",
+            "dollar",
+            "dólar"
+          ]
+        ],
+        "quotes": [
+          [
+            "USD"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q22",
+      "job": "hubspot",
+      "question": "¿Pagan en dólares?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "USD",
+            "dólar",
+            "dollar"
+          ]
+        ],
+        "quotes": [
+          [
+            "1,300",
+            "1300"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q24",
+      "job": "tcit",
+      "question": "¿La empresa tiene impacto social?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "impacto social",
+            "social impact"
+          ]
+        ],
+        "quotes": [
+          [
+            "impacto social"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "q25",
+      "job": "softserve",
+      "question": "Is it pet friendly?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "pet"
+          ]
+        ],
+        "quotes": [
+          [
+            "pet friendly"
+          ]
+        ],
+        "doubt": "Said only in Get on Board's perks, never in the text"
+      }
+    },
+    {
+      "key": "q26",
+      "job": "duoc",
+      "question": "Is it a full-time job?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "part"
+          ]
+        ],
+        "quotes": [
+          [
+            "part time",
+            "Sábado"
+          ]
+        ],
+        "doubt": "Get on Board lists it as part time; the text gives a Saturday evening schedule"
+      }
+    },
+    {
+      "key": "q27",
+      "job": "neuralworks",
+      "question": "¿Las vacaciones son días corridos o hábiles?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "The perks say more vacation days than the law requires, not how they are counted"
+      }
+    },
+    {
+      "key": "q28",
+      "job": "improving",
+      "question": "Is the company environmentally conscious?",
+      "label": {
+        "status": "not_mentioned",
+        "also_ok": [
+          "ambiguous"
+        ],
+        "doubt": "'our sustainable success' is about the business, not the environment"
+      }
+    },
+    {
+      "key": "q29",
+      "job": "datasolved",
+      "question": "¿Dónde está la empresa?",
+      "label": {
+        "status": "answered",
+        "facts": [
+          [
+            "Dallas",
+            "Texas"
+          ]
+        ],
+        "quotes": [
+          [
+            "Dallas"
+          ]
+        ],
+        "doubt": "Only the company's own profile (the declared block) says Dallas-Fort Worth, Texas; the text names only US clients and US Central hours"
       }
     }
   ]

@@ -76,7 +76,7 @@ class Exclusions(BaseModel):
     companies: list[str] | None = None
     keywords: list[str] | None = None
     max_job_age_days: int | None = None
-    # The lowest level they want: a job whose title names only lower levels is left out.
+    # The lowest level they want: a job whose stated levels are all lower is left out.
     min_seniority: Seniority | None = None
 
 

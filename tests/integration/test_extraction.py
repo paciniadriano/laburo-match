@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.jobs.extraction import extract_job_facts, posting_text
-from src.app.jobs.store import upsert_shared_jobs
+from src.app.jobs.store import load_candidates, upsert_shared_jobs
 from src.config.constants import JOB_TEXT_MAX_CHARS
 from src.db.models import Job, JobExtraction
 from tests.factories import make_facts, make_restriction, make_source_job
@@ -143,3 +143,41 @@ async def test_the_declared_pay_is_stored_and_refreshed(session: AsyncSession):
 
     stored = await session.get(Job, first.job_id, populate_existing=True)
     assert stored is not None and stored.salary_text == "USD 1,800 gross per month"
+
+
+async def test_what_the_source_declares_reaches_a_job_stored_before_it(
+    session: AsyncSession,
+):
+    """A job stored before the source said them (or before these columns existed) gets them the
+    next time the source returns it."""
+    (first,) = await upsert_shared_jobs(session, [make_source_job("a")], NOW)
+    await upsert_shared_jobs(
+        session,
+        [
+            make_source_job(
+                "a",
+                employment_type="part_time",
+                declared_details="Perks: pet friendly",
+                declared_seniority="mid",
+            )
+        ],
+        NOW,
+    )
+
+    stored = await session.get(Job, first.job_id, populate_existing=True)
+    assert stored is not None
+    assert (stored.employment_type, stored.declared_text, stored.declared_seniority) == (
+        "part_time",
+        "Perks: pet friendly",
+        "mid",
+    )
+
+
+async def test_a_candidate_carries_the_level_its_source_declares(session: AsyncSession):
+    """The seniority floor reads it in the search prefilter, from the candidate alone."""
+    (job,) = await upsert_shared_jobs(
+        session, [make_source_job("a", declared_seniority="junior")], NOW
+    )
+
+    (candidate,) = await load_candidates(session, [job.job_id])
+    assert (job.declared_seniority, candidate.declared_seniority) == ("junior", "junior")
