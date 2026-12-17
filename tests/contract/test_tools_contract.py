@@ -119,7 +119,7 @@ async def test_tools_do_not_expose_context_or_internal_parameters(tools: dict[st
     assert set(tools["search_jobs"].inputSchema["properties"]) == {"max_new"}
     assert set(tools["screen_batch"].inputSchema["properties"]) == {"run_id"}
     assert tools["screen_batch"].inputSchema["required"] == ["run_id"]
-    assert set(tools["list_jobs"].inputSchema["properties"]) == {"status", "limit", "offset"}
+    assert set(tools["list_jobs"].inputSchema["properties"]) == {"status", "limit", "after"}
     decision = tools["record_decision"].inputSchema
     assert decision["properties"]["status"]["enum"] == ["saved", "archived", "applied"]
     assert decision["required"] == ["job_ids", "status"]

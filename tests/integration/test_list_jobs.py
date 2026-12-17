@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
+import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -10,9 +11,11 @@ from src.app.profile.store import load_judging_profile
 from src.app.screening.screening_hash import screening_hash
 from src.config.settings import Settings
 from src.core import clock
+from src.core.errors import InvalidInputError
 from src.db.models import Job, Profile, RunJob, SearchRun, User
 from src.llm import use_backend
 from src.tools.list_jobs import list_jobs_tool
+from src.tools.record_decision import record_decision_tool
 from src.tools.screen_batch import screen_batch_tool
 from tests.factories import queue_run
 from tests.fakes.latam_llm import LATAM_BODY, LatamLLM
@@ -41,12 +44,16 @@ async def test_every_judged_job_can_be_listed_page_by_page(committed_sessions: S
     user_id, _ = await _screened_run(committed_sessions, 5)
 
     first = await _list(committed_sessions, user_id, limit=2)
-    last = await _list(committed_sessions, user_id, limit=2, offset=4)
+    second = await _list(committed_sessions, user_id, limit=2, after=first.next_after)
+    last = await _list(committed_sessions, user_id, limit=2, after=second.next_after)
 
-    assert (first.total, len(first.items), first.has_more) == (5, 2, True)
-    assert "offset=2" in first.next_step_hint
-    assert (len(last.items), last.has_more) == (1, False)
-    assert "no more jobs" in last.next_step_hint
+    assert (first.total, len(first.items), first.has_more, first.first_number) == (5, 2, True, 1)
+    assert f"after='{first.next_after}'" in first.next_step_hint
+    assert (len(second.items), second.first_number) == (2, 3)
+    assert (len(last.items), last.has_more, last.next_after, last.first_number) == (1, False, "", 5)
+    assert "no more jobs to review" in last.next_step_hint
+    listed = [item.job_id for page in (first, second, last) for item in page.items]
+    assert len(set(listed)) == 5  # every job once, none skipped
     assert all(item.eligibility == "eligible" and item.apply_url for item in first.items)
     assert first.items[0].source == "Get on Board"  # attribution the source requires
     assert "not legal advice" in first.disclaimer
@@ -156,7 +163,8 @@ async def test_a_page_never_exceeds_the_limit_the_host_can_take(committed_sessio
 
     assert len((await _list(committed_sessions, user_id, limit=10_000)).items) == 3
     assert len((await _list(committed_sessions, user_id, limit=0)).items) == 1
-    assert (await _list(committed_sessions, user_id, offset=-5)).offset == 0
+    with pytest.raises(InvalidInputError, match="next_after"):
+        await _list(committed_sessions, user_id, after="not-a-cursor")
 
 
 async def test_another_users_jobs_are_never_listed(committed_sessions: Sessions):
@@ -209,3 +217,59 @@ async def test_new_marks_what_the_latest_search_with_new_jobs_brought_and_surviv
         assert listed.new_total == 2
         assert sorted(card.title for card in listed.items if card.new) == ["Role 2", "Role 3"]
     assert "2 are new" in wednesday.next_step_hint
+
+
+async def _decide(sessions: Sessions, user_id: UUID, job_ids: list[str], status: str) -> None:
+    async with sessions() as session:
+        with clock.freeze(NOW):
+            await record_decision_tool(session, user_id, job_ids, status)  # pyright: ignore[reportArgumentType]
+        await session.commit()
+
+
+async def test_deciding_on_cards_of_a_page_never_skips_a_job_of_the_next(
+    committed_sessions: Sessions,
+):
+    # With an offset, the two decided jobs left the list and "skip 2" skipped two never shown.
+    user_id, _ = await _screened_run(committed_sessions, 6)
+    first = await _list(committed_sessions, user_id, limit=2)
+    second = await _list(committed_sessions, user_id, limit=2, after=first.next_after)
+    await _decide(committed_sessions, user_id, [first.items[0].job_id], "saved")
+    await _decide(committed_sessions, user_id, [first.items[1].job_id], "archived")
+
+    again = await _list(committed_sessions, user_id, limit=2, after=first.next_after)
+
+    assert [item.job_id for item in again.items] == [item.job_id for item in second.items]
+    assert again.first_number == 3  # the numbers go on whatever was decided
+
+
+async def test_the_page_asks_which_to_save_and_the_end_counts_the_decided_lists(
+    committed_sessions: Sessions,
+):
+    user_id, _ = await _screened_run(committed_sessions, 3)
+    first = await _list(committed_sessions, user_id, limit=2)
+    await _decide(committed_sessions, user_id, [first.items[0].job_id], "saved")
+    await _decide(committed_sessions, user_id, [first.items[1].job_id], "archived")
+
+    last = await _list(committed_sessions, user_id, limit=2, after=first.next_after)
+    empty = await _list(committed_sessions, user_id)
+    await _decide(committed_sessions, user_id, [last.items[0].job_id], "archived")
+    none_left = await _list(committed_sessions, user_id)
+
+    assert "Which ones do you save? I archive the rest and show you the next" in (
+        first.next_step_hint
+    )
+    assert "only when the user says which ones they save" in first.next_step_hint
+    assert "and show you the next" not in last.next_step_hint  # nothing after it
+    assert "1 saved and 1 archived" in last.next_step_hint
+    assert len(empty.items) == 1  # the one left undecided comes back first
+    assert none_left.items == [] and "1 saved and 2 archived" in none_left.next_step_hint
+
+
+async def test_a_cursor_of_another_list_is_refused(committed_sessions: Sessions):
+    user_id, _ = await _screened_run(committed_sessions, 3)
+    jobs = (await _list(committed_sessions, user_id)).items
+    await _decide(committed_sessions, user_id, [job.job_id for job in jobs[:2]], "saved")
+    saved = await _list(committed_sessions, user_id, status="saved", limit=1)
+
+    with pytest.raises(InvalidInputError):
+        await _list(committed_sessions, user_id, after=saved.next_after)

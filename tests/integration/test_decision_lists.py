@@ -54,10 +54,20 @@ async def _list(
     status: str = "to_review",
     sources: list[JobSource] | None = None,
     at: datetime = NOW,
+    limit: int = 10,
+    after: str = "",
 ):
     async with sessions() as session:
         with clock.freeze(at):
-            result = await list_jobs_tool(session, sources or [], SETTINGS, user_id, status)  # pyright: ignore[reportArgumentType]
+            result = await list_jobs_tool(
+                session,
+                sources or [],
+                SETTINGS,
+                user_id,
+                status,  # pyright: ignore[reportArgumentType]
+                limit,
+                after,
+            )
         await session.commit()
         return result
 
@@ -157,3 +167,24 @@ async def test_a_job_its_source_closed_shows_only_its_title(committed_sessions: 
     )  # no posting data beyond the title
     assert cards[str(open_job)].eligibility == "eligible"
     assert "no_longer_listed=true" in applied.next_step_hint
+
+
+async def test_saving_the_last_archived_card_does_not_lose_the_next_page(
+    committed_sessions: Sessions,
+):
+    # Saving a card moves its decision to now; the cursor keeps where it was when shown.
+    user_id, (a, b, c) = await _screened_jobs(committed_sessions, 3)
+    for minutes, job_id in enumerate((c, b, a)):  # a archived last, so it comes first
+        await _decide(
+            committed_sessions, user_id, job_id, "archived", NOW + timedelta(minutes=minutes)
+        )
+
+    first = await _list(committed_sessions, user_id, "archived", limit=2)
+    await _decide(
+        committed_sessions, user_id, UUID(first.items[1].job_id), "saved", NOW + timedelta(hours=1)
+    )
+    rest = await _list(committed_sessions, user_id, "archived", limit=2, after=first.next_after)
+
+    assert [item.job_id for item in first.items] == [str(a), str(b)]
+    assert ([item.job_id for item in rest.items], rest.first_number) == ([str(c)], 3)
+    assert "To bring one back, save it" in first.next_step_hint

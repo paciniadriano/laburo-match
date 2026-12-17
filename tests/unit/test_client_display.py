@@ -70,8 +70,8 @@ def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_on
         _card(12),
     ]
     result = ListJobsResult(
-        status="to_review", items=cards, total=25, new_total=4, offset=10, has_more=True,
-        next_step_hint="", disclaimer="An estimate, not legal advice.",
+        status="to_review", items=cards, total=25, new_total=4, first_number=11, has_more=True,
+        next_after="c", next_step_hint="", disclaimer="An estimate, not legal advice.",
     )  # fmt: skip
 
     text = format_listing(result)
@@ -80,7 +80,7 @@ def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_on
     assert "11. [DOUBTFUL] NEW Role 11 - Acme" in text
     assert '"Remote in LATAM"' in text and "Fit: Medium. Meets 3" in text
     assert "12. [DOUBTFUL] Role 12 - Acme" in text
-    assert "Apply (Get on Board): https://example.com/12" in text
+    assert "Full posting and apply (Get on Board): https://example.com/12" in text
     assert "Ask for more to see the next page." in text
     assert text.endswith("An estimate, not legal advice.")
 
@@ -88,8 +88,8 @@ def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_on
 def test_a_left_out_job_says_why():
     card = _card(1, eligibility="filtered", reason="Older than the maximum job age.")
     result = ListJobsResult(
-        status="filtered", items=[card], total=1, offset=0, has_more=False, next_step_hint="",
-        disclaimer="",
+        status="filtered", items=[card], total=1, first_number=1, has_more=False, next_after="",
+        next_step_hint="", disclaimer="",
     )  # fmt: skip
 
     assert "1. [LEFT OUT] Role 1 - Acme\n    Older than the maximum job age." in format_listing(
@@ -103,8 +103,8 @@ def test_a_decision_list_shows_the_decision_and_only_the_title_of_a_closed_job()
         job_id="2", title="Role 2", source="Get on Board", decision="applied", no_longer_listed=True
     )
     result = ListJobsResult(
-        status="applied", items=[saved, closed], total=2, offset=0, has_more=False,
-        next_step_hint="", disclaimer="",
+        status="applied", items=[saved, closed], total=2, first_number=1, has_more=False,
+        next_after="", next_step_hint="", disclaimer="",
     )  # fmt: skip
 
     text = format_listing(result)
@@ -191,9 +191,10 @@ def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
         status="to_review",
         items=[_card(1, eligibility="eligible", fit_band="high", new=True, quotes=["Remote"])],
         total=11,
-        offset=0,
+        first_number=1,
         has_more=True,
-        next_step_hint="Call list_jobs with offset=10 for the next page.",
+        next_after="c",
+        next_step_hint="For the next page, list_jobs with after='c'.",
         disclaimer="Eligibility is an estimate.",
     ).model_dump(mode="json")
 
@@ -201,6 +202,7 @@ def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
 
     assert seen["cards"] == [
         {
+            "number": 1,
             "job_id": "1",
             "title": "Role 1",
             "company": "Acme",
@@ -213,7 +215,7 @@ def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
     assert (seen["printed"], seen["has_more"], seen["next_step_hint"]) == (
         PRINTED,
         True,
-        "Call list_jobs with offset=10 for the next page.",
+        "For the next page, list_jobs with after='c'.",
     )
     assert "items" not in seen and "disclaimer" not in seen
 

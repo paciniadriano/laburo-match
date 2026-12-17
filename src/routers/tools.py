@@ -190,7 +190,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         ),
     )
     async def list_jobs(
-        ctx: Context, status: ListStatus = "to_review", limit: int = 10, offset: int = 0
+        ctx: Context, status: ListStatus = "to_review", limit: int = 10, after: str = ""
     ) -> ListJobsResult:
         """Show the user's jobs as cards: the one place jobs are shown.
 
@@ -198,12 +198,14 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         most useful first, with `new=true` on those their latest search brought; `"filtered"`
         lists what was left out, each with the reason, so the user can check it; `"saved"`,
         `"applied"` and `"archived"` list the user's own decisions, the latest first. Pages
-        of `limit` cards (at most 50): pass `offset` from the hint for the next one. Read-only.
+        of `limit` cards (at most 50); for the next page pass `after` exactly as this page's
+        `next_after` gave it (empty starts the list again). Cards are numbered from
+        `first_number`. Read-only.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await list_jobs_tool(
-                session, state.sources, state.settings, user_id, status, limit, offset
+                session, state.sources, state.settings, user_id, status, limit, after
             )
 
     @tool(

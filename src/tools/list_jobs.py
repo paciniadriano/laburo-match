@@ -5,15 +5,22 @@ computed with another profile is left out, the hint says when the profile change
 last search, and the next search judges again what it still brings; the decision lists show it
 with a badge. It only confirms with their source the jobs that must be confirmed to be shown
 (Get on Board, daily).
+
+A page starts after the last card of the one before (the `after` cursor it returned), so
+deciding on cards never skips a job. In the list to review, the hint ends every page with the
+one question that decides it ("Which ones do you save? I archive the rest…"), so seen jobs stop
+coming back without the user paging by hand.
 """
 
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.decisions.store import decision_counts
 from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import unseen_cutoffs
 from src.app.profile.store import load_judging_profile
+from src.app.screening.cursor import decode
 from src.app.screening.listing import JudgedPage, list_decided_jobs, list_judged_jobs
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
@@ -32,7 +39,7 @@ async def list_jobs_tool(
     user_id: UUID,
     status: ListStatus = "to_review",
     limit: int = LIST_JOBS_DEFAULT_LIMIT,
-    offset: int = 0,
+    after: str = "",
 ) -> ListJobsResult:
     # 1. The current profile tells which verdicts still apply, which jobs are too old to show
     #    and which titles go first.
@@ -45,9 +52,9 @@ async def list_jobs_tool(
     query = source_query(target_roles, judging.constraints)
     warnings = await refresh_before_showing(session, sources, query, now)
 
-    # 3. Read one page, within the size the host's context can take.
+    # 3. Read one page after the last card shown, within the size the host's context can take.
     limit = max(1, min(limit, LIST_JOBS_MAX_LIMIT))
-    offset = max(0, offset)
+    cursor = decode(after)
     cutoffs = unseen_cutoffs(sources, now)
     page: JudgedPage
     if status in ("to_review", "filtered"):
@@ -56,7 +63,7 @@ async def list_jobs_tool(
             user_id,
             status,
             limit,
-            offset,
+            cursor,
             current_hash,
             now,
             target_roles,
@@ -65,19 +72,20 @@ async def list_jobs_tool(
         )
     else:
         page = await list_decided_jobs(
-            session, user_id, status, limit, offset, current_hash, cutoffs
+            session, user_id, status, limit, cursor, current_hash, cutoffs
         )
 
     # 4. Say whether there is more, and what the host should do with it.
-    has_more = offset + len(page.items) < page.total
-    hint = _hint(status, has_more, offset + len(page.items), page.profile_changed, page.new_total)
+    counts = await decision_counts(session, user_id)
+    hint = _hint(status, page, counts)
     return ListJobsResult(
         status=status,
         items=page.items,
         total=page.total,
         new_total=page.new_total,
-        offset=offset,
-        has_more=has_more,
+        first_number=page.first_number,
+        has_more=bool(page.next_after),
+        next_after=page.next_after,
         next_step_hint=hint + _not_listed(page.no_longer_listed, warnings),
         disclaimer=DISCLAIMER,
     )
@@ -95,38 +103,35 @@ def _not_listed(count: int, warnings: list[str]) -> str:
 
 
 _CARDS = (
-    "Show each card: title, company, source, whether they may apply with its quote, fit band "
-    "and fit_summary, badges, apply link. Use the job_id of each one."
+    "Show every card, numbered from first_number: title, company, source, whether they may "
+    "apply with its quote, fit band and fit_summary, badges, and the link to the full posting, "
+    "where they also apply (apply_url). Use the job_id of each one."
 )
 _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "
     "say the source no longer lists it."
 )
 _WHAT: dict[ListStatus, str] = {
-    "to_review": f"{_CARDS} The user can save, archive or say they applied (record_decision).",
+    "to_review": _CARDS,
     "filtered": (
         "These jobs were left out automatically; each reason says why. If the user says a "
         "verdict is wrong, record their decision with eligibility_wrong=true."
     ),
     "saved": f"The jobs the user saved, the latest first. {_CARDS}{_DECIDED}",
     "applied": f"The jobs the user applied to, the latest first. {_CARDS}{_DECIDED}",
-    "archived": f"The jobs the user archived, the latest first. {_CARDS}{_DECIDED}",
+    "archived": (
+        f"The jobs the user archived, the latest first. {_CARDS}{_DECIDED} To bring one back, "
+        "save it (record_decision with status 'saved')."
+    ),
 }
 
 
-def _hint(
-    status: ListStatus, has_more: bool, next_offset: int, profile_changed: bool, new_total: int
-) -> str:
+def _hint(status: ListStatus, page: JudgedPage, counts: dict[str, int]) -> str:
     what = _WHAT[status]
-    if new_total:
-        what += f" {new_total} are new since the searches before: say which ones (new=true)."
-    page = (
-        f"Call list_jobs with offset={next_offset} for the next page."
-        if has_more
-        else "This is the last page: there are no more jobs in this list."
-    )
-    hint = f"{what} {page}"
-    if profile_changed:
+    if page.new_total:
+        what += f" {page.new_total} are new since the searches before: say which ones (new=true)."
+    hint = f"{what} {_next(status, page, counts)}"
+    if page.profile_changed:
         hint += (
             " The user's profile changed after their last search, and the jobs judged with the "
             "previous one are not shown until a search judges them again. Do not show these "
@@ -136,3 +141,34 @@ def _hint(
             "the list as it is."
         )
     return hint
+
+
+def _next(status: ListStatus, page: JudgedPage, counts: dict[str, int]) -> str:
+    """What comes after the cards: in the list to review, the one question that decides the
+    page and moves on; elsewhere, the next page or the end."""
+    more = f"list_jobs with after='{page.next_after}'"
+    if status == "to_review" and page.items:
+        ask = (
+            "Then ask in one line: 'Which ones do you save? I archive the rest"
+            + (" and show you the next ones" if page.next_after else "")
+            + ". Archived jobs can be listed and saved whenever you want.' Archive the rest "
+            "only when the user says which ones they save (a question about a card is not a "
+            "decision): record_decision once with the saved job_ids and once with the other "
+            "cards of this page as 'archived'"
+        )
+        if page.next_after:
+            return f"{ask}, then {more}. If they ask for more without deciding, {more}."
+        return f"{ask}. This is the end of the list: {_end(counts)}"
+    if page.next_after:
+        return f"For the next page, {more} (the numbers go on)."
+    if status == "to_review":
+        return f"There are no jobs to review: {_end(counts)}"
+    return "This is the last page: there are no more jobs in this list."
+
+
+def _end(counts: dict[str, int]) -> str:
+    saved, archived = counts.get("saved", 0), counts.get("archived", 0)
+    return (
+        f"say there are no more jobs to review, and that they have {saved} saved and "
+        f"{archived} archived (list_jobs with that status shows them)."
+    )
