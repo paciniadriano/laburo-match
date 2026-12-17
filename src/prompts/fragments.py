@@ -178,8 +178,16 @@ REVIEW_STEPS = (
     f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
     "update_profile). STOP. Wait for the user's answer.",
+    "- If you can write files on the user's computer, also save the letter in "
+    "~/laburo-cartas/ (outside any repository), one file per job named by company and title, "
+    "and say where, once: they can edit it there, or select a passage and tell you what to "
+    "change. Before writing a new version over it, compare the file with the last version you "
+    "wrote: if they changed it, tell them their edits would be lost and ask first. When they "
+    "say they sent it, read the file: if it differs from the draft, that is the letter they "
+    "sent (pass it in `sent_letter`).",
     "- Changes to a draft: draft_application with the same job_id and their words in "
-    "`feedback`. Show the new draft the same way and ask again. If a change is about how they "
+    "`feedback` (a passage they selected goes quoted, with what to change in it). Show the new "
+    "draft the same way and ask again. If a change is about how they "
     "write in general rather than this job ('less formal', 'never say passionate'), offer once "
     "to save it as their writing style (update_profile, preview first). STOP.",
     "- A draft is ready: remind them to send it through the checklist's apply route and to "
