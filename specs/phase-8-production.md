@@ -123,4 +123,4 @@ Found in the user's Claude session on the phone, on Azure: the upload page shows
 - The user's whole flow from Claude Desktop with a new Descope account, read in Opik.
 - C5 figures written in this spec.
 
-Stopped at: block M built (2026-12-18): M1, M2 and M4 built and tested (1857 tests), M3 measured and dropped by the user, decisions in CLAUDE.md, the host points out likely copies; PR #14 open with CI green. Next: merge and deploy, then a short Claude Desktop check (ask for roles in setup, two pages then "save 1 and 2", the link on the phone, two letters asked at once give one, the checklist in Spanish), C5, D, E1.
+Stopped at: block N built (2026-12-18): N1–N6 built and tested (1875 tests), decisions in CLAUDE.md; PR open. Next: merge and deploy, then a phone check (upload spinner, a new CV with "Inglés: C1" and "Español: Nativo" asks nothing about them nor about courses, "the letters for 1 and 2" gives one, a web search opens with "outside laburo-match", a Get on Board or company link is read, a LinkedIn one asks for the text and says why), C5, D, E1.
