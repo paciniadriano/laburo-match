@@ -146,7 +146,9 @@ def test_missing_fields_are_asked_with_what_the_cv_suggests():
         "Your CV says you live in Example City, Argentina: 'ok' keeps that country, or tell me "
         "which country you live in.",
         "Which roles are you looking for? Separate them with commas, up to 5: each one is "
-        "searched on its own. The CV suggests: QA Engineer.",
+        "searched on its own, and variants of one role ('Frontend Developer', 'Frontend "
+        "Engineer') bring almost the same jobs, so one per kind of work is enough. Not sure "
+        "what they are called? Ask me and I suggest some. The CV suggests: QA Engineer.",
     ]
 
 

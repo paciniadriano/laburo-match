@@ -137,8 +137,9 @@ def _result(jobs: list[tuple[Job, JobList]], answers: list[PostingAnswer | None]
 def _hint(said: int, unanswered: int, unchecked: int) -> str:
     hint = (
         "Tell the user which jobs' postings answer the question, numbered from 1, each with its "
-        "answer in their language, its quote and the list it is in (in_list: to review, saved, "
-        "applied or archived); a 'contradictory' one is a doubt, not a yes: show both quotes. "
+        "answer in their language and its quote; name its list only when in_list is saved, "
+        "applied or archived (to_review is the default: saying it reads as 'not seen yet'); a "
+        "'contradictory' one is a doubt, not a yes: show both quotes. "
         if said
         else "Tell the user no posting answers it clearly. "
     )

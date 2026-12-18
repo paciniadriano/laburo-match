@@ -29,6 +29,15 @@ NO_NEW_JOBS = (
     "say in one line that new postings appear every day, so a search in a few days brings new ones"
 )
 
+# The host never sees the CV's text, only what build_profile returns: advice about what the CV
+# lacks would be a guess (the user's CV already had the summary and links it was told to add,
+# 2026-12-18).
+EMPTY_CV_REVIEW = (
+    "if cv_review is empty, say the system found nothing to add for their jobs; you never see "
+    "their CV, so never advise adding something as if it were missing, at most ask whether "
+    "their CV already shows it"
+)
+
 # A saved job is the step before the letter.
 OFFER_LETTER = (
     "unless they already asked for it, offer in one line to write the letter for it ('want me "

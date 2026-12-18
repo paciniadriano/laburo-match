@@ -259,6 +259,8 @@ async def test_the_page_asks_which_to_save_and_the_end_counts_the_decided_lists(
         first.next_step_hint
     )
     assert "only when the user says which ones they save" in first.next_step_hint
+    # Pages shown with no decision in between are decided together (block M).
+    assert "every other card you showed since they last decided" in first.next_step_hint
     assert "and show you the next" not in last.next_step_hint  # nothing after it
     assert "1 saved and 1 archived" in last.next_step_hint
     assert len(empty.items) == 1  # the one left undecided comes back first

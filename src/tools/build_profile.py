@@ -25,6 +25,7 @@ from src.core import clock
 from src.core.errors import UploadNotConfiguredError
 from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
 from src.models.build_profile import BuildProfileResult
+from src.prompts import next_steps
 
 UPLOAD_HINT = (
     "Give the user this link to upload their CV as a PDF; it works for {minutes} minutes and "
@@ -49,7 +50,7 @@ COMPLETE_HINT = (
 _CV_REVIEW_HINT = (
     " When the user asks how to improve their CV, or after the profile part, show cv_review: "
     "changes to their base CV, each with its advice, as a list; the words in `told` are "
-    "theirs, for writing a line when they ask."
+    f"theirs, for writing a line when they ask; {next_steps.EMPTY_CV_REVIEW}."
 )
 
 

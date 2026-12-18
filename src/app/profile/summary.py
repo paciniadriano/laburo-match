@@ -305,7 +305,9 @@ _LOWEST_LEVEL = (
 _ABOUT_AND_PROJECTS = (
     "Optional, and it helps your letters: a few lines in your own words about who you are, what "
     "you have mostly done and what interests you, so your letters take your voice and style and "
-    f"read more naturally. And any {_PROJECT_ASK}"
+    "read more naturally. If your CV opens with a summary you wrote, you can paste it; your "
+    "letters already read the rest of your CV, so add what it does not say, like what "
+    f"interests you. And any {_PROJECT_ASK}"
 )
 
 
@@ -338,6 +340,9 @@ def _missing_field_question(field: str, inferred: CvInferredFields) -> str:
         hint = f" The CV suggests: {roles}." if roles else ""
         return (
             f"Which roles are you looking for? Separate them with commas, up to "
-            f"{MAX_SEARCHED_ROLES}: each one is searched on its own.{hint}"
+            f"{MAX_SEARCHED_ROLES}: each one is searched on its own, and variants of one role "
+            "('Frontend Developer', 'Frontend Engineer') bring almost the same jobs, so one per "
+            "kind of work is enough. Not sure what they are called? Ask me and I suggest some."
+            f"{hint}"
         )
     return f"Please tell me your {field.replace('_', ' ')}."

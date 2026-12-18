@@ -105,8 +105,9 @@ def _not_listed(count: int, warnings: list[str]) -> str:
 _CARDS = (
     "Show every card, numbered from first_number: title, company, source, whether they may "
     "apply with its quote, fit band and fit_summary, badges, and the link to the full posting, "
-    "where they also apply (apply_url), naming the site it goes to (apply_site). Use the job_id "
-    "of each one."
+    "where they also apply (apply_url), on its own line, its text naming the action and the "
+    "site it goes to (apply_site): 'See and apply on jobleads.com', in their language, never "
+    "the site alone. Use the job_id of each one."
 )
 _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "
@@ -154,8 +155,9 @@ def _next(status: ListStatus, page: JudgedPage, counts: dict[str, int]) -> str:
             + (" and show you the next ones" if page.next_after else "")
             + ". Archived jobs can be listed and saved whenever you want.' Archive the rest "
             "only when the user says which ones they save (a question about a card is not a "
-            "decision): record_decision once with the saved job_ids and once with the other "
-            "cards of this page as 'archived'"
+            "decision): record_decision once with the saved job_ids and once as 'archived' with "
+            "every other card you showed since they last decided (every page shown since then, "
+            "not only this one)"
         )
         if page.next_after:
             return f"{ask}, then {more}. If they ask for more without deciding, {more}."
