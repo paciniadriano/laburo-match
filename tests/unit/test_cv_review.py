@@ -284,3 +284,37 @@ def test_the_cv_should_say_what_the_user_corrected():
         "English: you confirmed B2. If your CV does not say it, write the level next to it "
         "(B2, CEFR): recruiters filter by it.",
     ]  # the CV already writes Portuguese's level
+
+
+def test_a_native_language_line_is_never_advised_to_write_c2():
+    """ "Español: Nativo" says more than "C2"; a level read from other words is still advised."""
+    spanish = _told(
+        "Spanish",
+        "Español: Nativo",
+        label="E3",
+        kind="language",
+        cefr="C2",
+        level_source="user_confirmed",
+        source="cv",
+    )
+    english = _told(
+        "English",
+        "Inglés: avanzado",
+        label="E4",
+        kind="language",
+        cefr="C1",
+        level_source="user_confirmed",
+        source="cv",
+    )
+    diff = make_diff(
+        language_levels=[
+            {"label": "E3", "language": "es", "name": "Spanish", "cefr": "C2"},
+            {"label": "E4", "language": "en", "name": "English", "cefr": "C1"},
+        ]
+    )
+
+    updates = cv_updates(diff, [spanish, english], "Español: Nativo\nInglés: avanzado")
+    review = cv_review([spanish, english, JOB, SPRING], CV, [[], []], [_keys("Spring Boot")] * 2)
+
+    assert [line.split(":")[0] for line in updates] == ["English"]
+    assert review[0].item == "English C1"

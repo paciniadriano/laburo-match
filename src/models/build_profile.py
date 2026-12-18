@@ -63,7 +63,8 @@ class LanguageLine(BaseModel):
     name: str
     cefr: str | None  # None: the CV gives no level, so the user is asked
     level_source: str | None  # certificate / self_assessed / user_confirmed
-    to_confirm: bool  # every level not yet confirmed by the user
+    # A certificate's level or one read from words; never one the CV's line writes itself.
+    to_confirm: bool
 
 
 class VagueMention(BaseModel):

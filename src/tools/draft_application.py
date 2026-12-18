@@ -60,7 +60,8 @@ _DONE_HINT = (
     "rewritten, never rebuilt from changes they describe), which also records the job as "
     "applied: their next letters learn their voice from it; if they sent it as written, call "
     "record_decision with status 'applied'. After asking about changes, "
-    f"{next_steps.AFTER_DRAFT}."
+    f"{next_steps.AFTER_DRAFT}. If they asked for more letters: "
+    f"{next_steps.ONE_LETTER_AT_A_TIME}."
 )
 _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "

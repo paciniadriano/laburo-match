@@ -3,6 +3,7 @@
 from fastmcp import Client
 from mcp.types import TextContent
 
+from src.config.data.known_sites import blocked_site_names
 from src.config.settings import Settings
 from src.prompts import fragments
 from src.prompts.workflow import server_instructions
@@ -130,6 +131,45 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
     for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
         assert "full text as written, never a summary" in text
         assert "ask the user to paste it" in text
+        assert "say why in one line" in text
+
+
+async def test_the_user_learns_from_the_start_to_share_a_link_and_when_to_paste():
+    """A link is one tap on a phone; pasting a long posting is not."""
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (server_instructions(), recipes):
+        assert fragments.SHARE_A_POSTING in text
+    assert "share the link" in fragments.SHARE_A_POSTING
+    assert blocked_site_names() in fragments.SHARE_A_POSTING
+
+
+async def test_the_host_says_what_does_not_come_from_laburo_match():
+    """In the instructions and in list_jobs, which every job search calls: a host may not read
+    the instructions. The capabilities say where laburo-match ends."""
+    async with Client(_server()) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    instructions = server_instructions()
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (tools["list_jobs"].description or "", instructions, recipes):
+        assert fragments.SAID_AS_YOURS in text
+    assert "does not look for companies" in instructions
+
+
+async def test_several_letters_are_written_one_at_a_time_wherever_the_host_reads():
+    """Naming several jobs is not asking for every letter at once. The host decides before the
+    call (the tool's description) and after the first letter (its hint); the recipe agrees."""
+    from src.prompts import next_steps
+    from src.tools.draft_application import _DONE_HINT
+
+    async with Client(_server()) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (tools["draft_application"].description or "", _DONE_HINT, recipes):
+        assert next_steps.ONE_LETTER_AT_A_TIME in text
+    assert "write only the first one" in next_steps.ONE_LETTER_AT_A_TIME
 
 
 async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe():
@@ -185,7 +225,7 @@ async def test_what_the_desktop_session_got_wrong_is_said_to_the_host():
     # The host never sees the CV: an empty review is not an invitation to guess.
     assert next_steps.EMPTY_CV_REVIEW in _CV_REVIEW_HINT and next_steps.EMPTY_CV_REVIEW in review
     # Several letters asked at once: one, then the next.
-    assert "write one letter, work on it until it is ready or sent" in review
+    assert next_steps.ONE_LETTER_AT_A_TIME in review
     # Two pages shown before deciding: the rest of both is archived.
     assert "every other card you showed since they last decided" in review
     # On a phone the bare site read as nothing.

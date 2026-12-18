@@ -160,18 +160,56 @@ def test_a_country_the_cv_does_not_state_is_asked():
     assert questions[0] == "Which country do you live in?"
 
 
-def test_a_native_level_read_from_the_cv_is_not_asked_to_confirm():
-    # The CV reading maps only "native" and "bilingual" to C2 (C4 session: "Spanish: Native"
-    # was asked to confirm); other levels stay to confirm, and so does a certificate's.
+def test_a_level_the_cv_writes_is_never_asked_to_confirm():
+    """The person's own word, as a CEFR level or as native, is not asked again after every
+    new CV; a level the model read from words and a certificate's level are."""
     rows = [
-        _row("E3", "language", "Spanish", language="es", cefr="C2", level_source="self_assessed"),
-        _row("E4", "language", "English", language="en", cefr="B2", level_source="self_assessed"),
+        _row(
+            "E1",
+            "language",
+            "Spanish",
+            language="es",
+            cefr="C2",
+            level_source="self_assessed",
+            quote="Español: Nativo",
+        ),
+        _row(
+            "E2",
+            "language",
+            "English",
+            language="en",
+            cefr="C1",
+            level_source="self_assessed",
+            quote="Inglés: C1",
+        ),
+        _row(
+            "E3",
+            "language",
+            "Portuguese",
+            language="pt",
+            cefr="B2",
+            level_source="self_assessed",
+            quote="Portugués: avanzado",
+        ),
+        _row(
+            "E4",
+            "language",
+            "Italian",
+            language="it",
+            cefr="B1",
+            level_source="certificate",
+            quote="Italiano B1 (CILS UNO)",
+        ),
     ]
 
+    lines = {line.name: line.to_confirm for line in summary.language_lines(rows)}
     questions = _questions(rows, missing=[])
 
-    assert "Confirm your language levels: English B2 (as the CV describes it)." in questions
-    assert not any("Spanish C2" in q for q in questions)
+    assert lines == {"Spanish": False, "English": False, "Portuguese": True, "Italian": True}
+    assert [q for q in questions if q.startswith("Confirm")] == [
+        "Confirm your language levels: Portuguese B2 (as the CV describes it), "
+        "Italian B1 (from a certificate)."
+    ]
 
 
 def test_setting_up_offers_a_lowest_level_never_proposed_from_the_cv():
@@ -275,9 +313,27 @@ def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmatio
 
 def test_studies_without_a_known_outcome_are_asked_about_once_in_one_question():
     rows = [
-        _row("E1", "education", "Systems Engineering", education_status="unknown"),
-        _row("E2", "education", "Professional Music", education_status=None),
-        _row("E3", "education", "High School", education_status="completed"),
+        _row(
+            "E1",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="unknown",
+        ),
+        _row(
+            "E2",
+            "education",
+            "Professional Music",
+            education_level="technical",
+            education_status=None,
+        ),
+        _row(
+            "E3",
+            "education",
+            "High School",
+            education_level="secondary",
+            education_status="completed",
+        ),
     ]
 
     questions = [q for q in _questions(rows, []) if "studies" in q]
@@ -288,9 +344,42 @@ def test_studies_without_a_known_outcome_are_asked_about_once_in_one_question():
 
 
 def test_no_studies_question_when_every_outcome_is_known():
-    rows = [_row("E1", "education", "Systems Engineering", education_status="in_progress")]
+    rows = [
+        _row(
+            "E1",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="in_progress",
+        )
+    ]
 
     assert not [q for q in _questions(rows, []) if "studies" in q]
+
+
+def test_a_course_is_never_asked_how_it_ended():
+    """A course never meets a degree requirement, so its outcome changes nothing."""
+    rows = [
+        _row(
+            "E1",
+            "education",
+            "Agent Engineering",
+            education_level="course",
+            education_status="unknown",
+        ),
+        _row(
+            "E2",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="unknown",
+        ),
+    ]
+
+    questions = [q for q in _questions(rows, []) if "studies" in q]
+
+    assert len(questions) == 1
+    assert "Systems Engineering" in questions[0] and "Agent Engineering" not in questions[0]
 
 
 def test_missing_office_areas_are_asked_with_the_cv_location():
