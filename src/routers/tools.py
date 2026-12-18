@@ -25,6 +25,7 @@ from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
 from src.models.workflow import WorkflowInstructions
+from src.prompts import next_steps
 from src.prompts.workflow import Workflow, workflow_text
 from src.routers.context import app_state, caller_subject, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
@@ -57,6 +58,26 @@ def _analyze_posting_description() -> str:
         "posting writes it, when you can tell; it is kept only if the text contains it. The job "
         "stays private to the user. Returns the "
         "same full explanation as explain_match."
+    )
+
+
+def _draft_application_description() -> str:
+    """Built with `next_steps.ONE_LETTER_AT_A_TIME`, the sentence the result's hint and the
+    recipe say too: read before the call, it is where the host decides how many letters."""
+    return (
+        "Write the application for a job the user saved: a cover letter, answers to the "
+        "questions the posting asks, and suggestions for their CV, all from their own profile."
+        "\n\n"
+        "Call it when the user asks to prepare or write the application for a saved job. Pass "
+        "the job_id from the card, never its position; save the job first with record_decision "
+        "if it is not saved. One job per call: "
+        f"{next_steps.ONE_LETTER_AT_A_TIME}. With status 'in_progress', call again with the "
+        "same job_id. To change a finished draft, pass the user's requests in `feedback`, in "
+        "their words. Calling again without feedback returns the stored draft. When the user "
+        "changed the letter by hand before sending it, pass it in `sent_letter` exactly as they "
+        "pasted it, never rewritten or rebuilt from changes they describe (if they only "
+        "describe them, ask them to paste the letter): it is kept as their letter, with no "
+        "model call."
     )
 
 
@@ -356,6 +377,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
 
     @tool(
         name="draft_application",
+        description=_draft_application_description(),
         annotations=ToolAnnotations(
             readOnlyHint=False,  # stores the draft
             destructiveHint=False,  # changes replace the draft the user asked to change
@@ -366,18 +388,6 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     async def draft_application(
         ctx: Context, job_id: str, feedback: str = "", sent_letter: str = ""
     ) -> DraftApplicationResult:
-        """Write the application for a job the user saved: a cover letter, answers to the
-        questions the posting asks, and suggestions for their CV, all from their own profile.
-
-        Call it when the user asks to prepare or write the application for a saved job. Pass
-        the job_id from the card, never its position; save the job first with record_decision
-        if it is not saved. With status 'in_progress', call again with the same job_id. To
-        change a finished draft, pass the user's requests in `feedback`, in their words.
-        Calling again without feedback returns the stored draft. When the user changed the
-        letter by hand before sending it, pass it in `sent_letter` exactly as they pasted it,
-        never rewritten or rebuilt from changes they describe (if they only describe them, ask
-        them to paste the letter): it is kept as their letter, with no model call.
-        """
         state = app_state(ctx)
         user_id = await current_user_id(state)
         if not sent_letter.strip():  # pasting the letter they sent costs nothing

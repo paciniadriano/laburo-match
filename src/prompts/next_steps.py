@@ -51,6 +51,15 @@ OFFER_LETTER = (
     "to write the letter for this one?')"
 )
 
+# Several letters asked together are written one at a time: what the user corrects in one
+# reaches the next. Naming several jobs ("the letters for 1 and 2") is not asking for them all at
+# once (phone session, 2026-12-18: two letters came at once and could not be worked one by one).
+ONE_LETTER_AT_A_TIME = (
+    "when the user names several jobs ('the letters for 1 and 2'), write only the first one, "
+    "and offer the next once they are done with it (ready or sent): what they correct in one "
+    "reaches the next; all at once only if they say so ('all at once')"
+)
+
 # After a draft: the letter they send teaches the next ones, but only if they say so.
 AFTER_DRAFT = (
     "end with one line: when they send it, they tell you 'I sent it', or paste it as they sent "

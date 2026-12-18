@@ -102,7 +102,8 @@ DRAFT_SUMMARY = (
     "Applying: draft_application writes the application for a saved job (letter, answers to "
     "the posting's questions, CV suggestions, checklist); call it again while it says "
     "in_progress, show the letter as returned, and pass the user's changes in `feedback`, or "
-    "the letter as they sent it, changed by hand, in `sent_letter`. One job at a time."
+    "the letter as they sent it, changed by hand, in `sent_letter`. One letter at a time, "
+    "also when the user names several jobs."
 )
 
 # The draft is checked sentence by sentence: retold in other words, it could say again what
@@ -196,9 +197,7 @@ REVIEW_STEPS = (
     f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
     "update_profile; a summary their CV opens with can be pasted, if it is theirs). STOP. Wait "
-    "for the user's answer. For several jobs at once ('apply to the 3 I saved'), write one "
-    "letter, work on it until it is ready or sent, then offer the next: what they correct in "
-    "one reaches the next. All at once only if they ask for that.",
+    f"for the user's answer. Several letters: {next_steps.ONE_LETTER_AT_A_TIME}.",
     "- If you can write files on the user's computer, also save the letter in "
     "~/laburo-cartas/ (outside any repository), one file per job named by company and title, "
     "and say where, once: they can edit it there, or select a passage and tell you what to "

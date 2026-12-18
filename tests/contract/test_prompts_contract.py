@@ -132,6 +132,21 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
         assert "ask the user to paste it" in text
 
 
+async def test_several_letters_are_written_one_at_a_time_wherever_the_host_reads():
+    """Naming several jobs is not asking for every letter at once. The host decides before the
+    call (the tool's description) and after the first letter (its hint); the recipe agrees."""
+    from src.prompts import next_steps
+    from src.tools.draft_application import _DONE_HINT
+
+    async with Client(_server()) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (tools["draft_application"].description or "", _DONE_HINT, recipes):
+        assert next_steps.ONE_LETTER_AT_A_TIME in text
+    assert "write only the first one" in next_steps.ONE_LETTER_AT_A_TIME
+
+
 async def test_each_step_ends_with_its_next_step_in_the_hint_and_in_the_recipe():
     """A new user learns what to do next when a step ends. The hint and the recipe carry the
     same sentence, so the host says it whichever text it follows."""
@@ -185,7 +200,7 @@ async def test_what_the_desktop_session_got_wrong_is_said_to_the_host():
     # The host never sees the CV: an empty review is not an invitation to guess.
     assert next_steps.EMPTY_CV_REVIEW in _CV_REVIEW_HINT and next_steps.EMPTY_CV_REVIEW in review
     # Several letters asked at once: one, then the next.
-    assert "write one letter, work on it until it is ready or sent" in review
+    assert next_steps.ONE_LETTER_AT_A_TIME in review
     # Two pages shown before deciding: the rest of both is archived.
     assert "every other card you showed since they last decided" in review
     # On a phone the bare site read as nothing.
