@@ -60,6 +60,21 @@ CELPE_BRAS: tuple[tuple[str, Cefr], ...] = (
     ("intermediario", "B1"),
     ("avancado", "C1"),
 )
+# How a CV says a language is the person's own (C2), in English, Spanish and Portuguese, compared
+# as whole words with accents folded ("bilingüe" is "bilingue"). Read only in the CV's line for
+# that language, never in the whole CV, where "React Native" is a skill.
+NATIVE_LEVEL_WORDS = (
+    "native",
+    "nativo",
+    "nativa",
+    "bilingual",
+    "bilingue",
+    "mother tongue",
+    "lengua materna",
+    "idioma materno",
+    "lingua materna",
+)
+
 # Exams whose name carries the level ("DELE B2", "Goethe-Zertifikat C1").
 LEVEL_IN_NAME = ("dele", "delf", "dalf", "goethe", "telc", "cils", "cambridge")
 

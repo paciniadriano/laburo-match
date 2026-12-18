@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
+from src.app.profile.language_levels import cv_writes_level
 from src.config.constants import MAX_SEARCHED_ROLES
 from src.config.data.education import EDUCATION_ORDER
 from src.core.text import group_same_skills, skill_key
@@ -169,11 +170,18 @@ def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
             name=row.name,
             cefr=row.cefr,
             level_source=row.level_source,
-            to_confirm=row.level_source != "user_confirmed",
+            to_confirm=_to_confirm(row),
         )
         for row in rows
         if row.kind == "language"
     ]
+
+
+def _to_confirm(row: Evidence) -> bool:
+    """A certificate's level and one the model read from words; never a level the CV writes."""
+    if row.level_source == "user_confirmed":
+        return False
+    return not (row.level_source == "self_assessed" and cv_writes_level(row.quote, row.cefr))
 
 
 def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:
@@ -251,14 +259,10 @@ def review_questions(
     unknown = [lang.name for lang in languages if lang.cefr is None]
     if unknown:
         questions.append(f"What is your level of {', '.join(unknown)}? (A1 to C2, or native)")
-    # A native level the CV states is not asked again: the reading maps only "native" and
-    # "bilingual" to C2. A certificate's level is still confirmed, as every certificate is.
     known = [
         f"{lang.name} {lang.cefr} ({_level_origin(lang.level_source)})"
         for lang in languages
-        if lang.cefr is not None
-        and lang.to_confirm
-        and not (lang.cefr == "C2" and lang.level_source == "self_assessed")
+        if lang.cefr is not None and lang.to_confirm
     ]
     if known:
         questions.append(f"Confirm your language levels: {', '.join(known)}.")

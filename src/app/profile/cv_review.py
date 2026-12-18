@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.matching.common_gaps import count_parts
 from src.app.matching.split import atom_key, stored_atom_keys, stored_atoms
+from src.app.profile.language_levels import cv_writes_level
 from src.app.profile.store import active_cv_text, load_judging_profile
 from src.app.screening.listing import demand_hashes, open_verdicts
 from src.app.screening.screening_hash import screening_hash
@@ -279,6 +280,7 @@ def _language_row(items: Iterable[Evidence], cv_text: str, total: int) -> list[C
         and item.cefr
         and item.level_source == "user_confirmed"
         and not _names(cv_text, item.cefr)
+        and not cv_writes_level(item.quote, item.cefr)
     ]
     if not levels:
         return []
@@ -319,7 +321,8 @@ def cv_updates(diff: ProfileDiff, evidence: Iterable[Evidence], cv_text: str) ->
     """What the CV should now say after the user corrected their background: a job that ended,
     how a study ended up, a language level. Said once, when the change is saved: the CV is the
     user's to edit, and the next application reads it."""
-    names = {item.label: item.name for item in evidence}
+    rows = {item.label: item for item in evidence}
+    names = {label: item.name for label, item in rows.items()}
     lines = [
         f'"{names[job.label]}": you told me it ended in {job.last_month}. If your CV still says '
         "it is ongoing, write the end date."
@@ -337,6 +340,7 @@ def cv_updates(diff: ProfileDiff, evidence: Iterable[Evidence], cv_text: str) ->
         f"next to it ({level.cefr}, CEFR): recruiters filter by it."
         for level in diff.language_levels
         if not _names(cv_text, level.cefr)
+        and not (level.label in rows and cv_writes_level(rows[level.label].quote, level.cefr))
     ]
     return lines
 

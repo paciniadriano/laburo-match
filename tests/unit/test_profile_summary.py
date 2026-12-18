@@ -160,18 +160,56 @@ def test_a_country_the_cv_does_not_state_is_asked():
     assert questions[0] == "Which country do you live in?"
 
 
-def test_a_native_level_read_from_the_cv_is_not_asked_to_confirm():
-    # The CV reading maps only "native" and "bilingual" to C2 (C4 session: "Spanish: Native"
-    # was asked to confirm); other levels stay to confirm, and so does a certificate's.
+def test_a_level_the_cv_writes_is_never_asked_to_confirm():
+    """The person's own word, as a CEFR level or as native, is not asked again after every
+    new CV; a level the model read from words and a certificate's level are."""
     rows = [
-        _row("E3", "language", "Spanish", language="es", cefr="C2", level_source="self_assessed"),
-        _row("E4", "language", "English", language="en", cefr="B2", level_source="self_assessed"),
+        _row(
+            "E1",
+            "language",
+            "Spanish",
+            language="es",
+            cefr="C2",
+            level_source="self_assessed",
+            quote="Español: Nativo",
+        ),
+        _row(
+            "E2",
+            "language",
+            "English",
+            language="en",
+            cefr="C1",
+            level_source="self_assessed",
+            quote="Inglés: C1",
+        ),
+        _row(
+            "E3",
+            "language",
+            "Portuguese",
+            language="pt",
+            cefr="B2",
+            level_source="self_assessed",
+            quote="Portugués: avanzado",
+        ),
+        _row(
+            "E4",
+            "language",
+            "Italian",
+            language="it",
+            cefr="B1",
+            level_source="certificate",
+            quote="Italiano B1 (CILS UNO)",
+        ),
     ]
 
+    lines = {line.name: line.to_confirm for line in summary.language_lines(rows)}
     questions = _questions(rows, missing=[])
 
-    assert "Confirm your language levels: English B2 (as the CV describes it)." in questions
-    assert not any("Spanish C2" in q for q in questions)
+    assert lines == {"Spanish": False, "English": False, "Portuguese": True, "Italian": True}
+    assert [q for q in questions if q.startswith("Confirm")] == [
+        "Confirm your language levels: Portuguese B2 (as the CV describes it), "
+        "Italian B1 (from a certificate)."
+    ]
 
 
 def test_setting_up_offers_a_lowest_level_never_proposed_from_the_cv():
