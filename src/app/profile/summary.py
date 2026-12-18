@@ -181,7 +181,9 @@ def _to_confirm(row: Evidence) -> bool:
     """A certificate's level and one the model read from words; never a level the CV writes."""
     if row.level_source == "user_confirmed":
         return False
-    return not (row.level_source == "self_assessed" and cv_writes_level(row.quote, row.cefr))
+    return not (
+        row.level_source == "self_assessed" and cv_writes_level(row.quote, row.name, row.cefr)
+    )
 
 
 def vague_mentions(rows: Sequence[Evidence]) -> list[VagueMention]:

@@ -280,7 +280,7 @@ def _language_row(items: Iterable[Evidence], cv_text: str, total: int) -> list[C
         and item.cefr
         and item.level_source == "user_confirmed"
         and not _names(cv_text, item.cefr)
-        and not cv_writes_level(item.quote, item.cefr)
+        and not cv_writes_level(item.quote, item.name, item.cefr)
     ]
     if not levels:
         return []
@@ -340,7 +340,10 @@ def cv_updates(diff: ProfileDiff, evidence: Iterable[Evidence], cv_text: str) ->
         f"next to it ({level.cefr}, CEFR): recruiters filter by it."
         for level in diff.language_levels
         if not _names(cv_text, level.cefr)
-        and not (level.label in rows and cv_writes_level(rows[level.label].quote, level.cefr))
+        and not (
+            level.label in rows
+            and cv_writes_level(rows[level.label].quote, rows[level.label].name, level.cefr)
+        )
     ]
     return lines
 
