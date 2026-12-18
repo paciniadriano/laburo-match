@@ -15,6 +15,7 @@ from datetime import date
 
 from src.app.matching.levels import gap_size
 from src.app.profile.evidence import intervals_of, union_years
+from src.config.data.education import EDUCATION_ORDER
 from src.core.text import fold
 from src.db.models import Evidence
 from src.models.job_facts import Requirement
@@ -93,8 +94,6 @@ def general_experience_level(
 
 
 CEFR_ORDER = ("A1", "A2", "B1", "B2", "C1", "C2")
-# A course is not on the scale: it never satisfies a degree requirement.
-EDUCATION_ORDER = ("secondary", "technical", "bachelor", "master", "doctorate")
 # "A degree" without a level means studies beyond school.
 UNSTATED_DEGREE = "technical"
 # Years of work that stand for a degree when the posting accepts equivalent experience but

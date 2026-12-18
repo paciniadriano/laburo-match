@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from src.app.profile.diff import ProfileBlocks
 from src.app.profile.evidence import years_of
 from src.config.constants import MAX_SEARCHED_ROLES
+from src.config.data.education import EDUCATION_ORDER
 from src.core.text import group_same_skills, skill_key
 from src.db.models import Evidence
 from src.models.build_profile import (
@@ -267,7 +268,12 @@ def review_questions(
     if inferred.cv_language == "en" and not _native_language_known(languages):
         questions.append("What is your native language? Your CV does not say.")
 
-    unfinished = [item.name for item in education if item.status in (None, "", "unknown")]
+    # Only degrees: a course never meets a degree requirement, so its outcome changes nothing.
+    unfinished = [
+        item.name
+        for item in education
+        if item.level in EDUCATION_ORDER and item.status in (None, "", "unknown")
+    ]
     if unfinished:
         questions.append(
             "Your CV does not say how these studies ended: "

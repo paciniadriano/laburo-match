@@ -275,9 +275,27 @@ def test_periods_show_the_last_month_worked_and_whether_a_job_awaits_confirmatio
 
 def test_studies_without_a_known_outcome_are_asked_about_once_in_one_question():
     rows = [
-        _row("E1", "education", "Systems Engineering", education_status="unknown"),
-        _row("E2", "education", "Professional Music", education_status=None),
-        _row("E3", "education", "High School", education_status="completed"),
+        _row(
+            "E1",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="unknown",
+        ),
+        _row(
+            "E2",
+            "education",
+            "Professional Music",
+            education_level="technical",
+            education_status=None,
+        ),
+        _row(
+            "E3",
+            "education",
+            "High School",
+            education_level="secondary",
+            education_status="completed",
+        ),
     ]
 
     questions = [q for q in _questions(rows, []) if "studies" in q]
@@ -288,9 +306,42 @@ def test_studies_without_a_known_outcome_are_asked_about_once_in_one_question():
 
 
 def test_no_studies_question_when_every_outcome_is_known():
-    rows = [_row("E1", "education", "Systems Engineering", education_status="in_progress")]
+    rows = [
+        _row(
+            "E1",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="in_progress",
+        )
+    ]
 
     assert not [q for q in _questions(rows, []) if "studies" in q]
+
+
+def test_a_course_is_never_asked_how_it_ended():
+    """A course never meets a degree requirement, so its outcome changes nothing."""
+    rows = [
+        _row(
+            "E1",
+            "education",
+            "Agent Engineering",
+            education_level="course",
+            education_status="unknown",
+        ),
+        _row(
+            "E2",
+            "education",
+            "Systems Engineering",
+            education_level="bachelor",
+            education_status="unknown",
+        ),
+    ]
+
+    questions = [q for q in _questions(rows, []) if "studies" in q]
+
+    assert len(questions) == 1
+    assert "Systems Engineering" in questions[0] and "Agent Engineering" not in questions[0]
 
 
 def test_missing_office_areas_are_asked_with_the_cv_location():
