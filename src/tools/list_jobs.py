@@ -107,7 +107,9 @@ _CARDS = (
     "apply with its quote, fit band and fit_summary, badges, and the link to the full posting, "
     "where they also apply (apply_url), on its own line, its text naming the action and the "
     "site it goes to (apply_site): 'See and apply on jobleads.com', in their language, never "
-    "the site alone. Use the job_id of each one."
+    "the site alone. When a card looks like a copy of one you showed (the same company or "
+    "description, another site), say so next to it as your own reading ('looks like a copy "
+    "of 2'), never hiding or skipping it. Use the job_id of each one."
 )
 _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "

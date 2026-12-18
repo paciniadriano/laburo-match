@@ -190,6 +190,8 @@ async def test_what_the_desktop_session_got_wrong_is_said_to_the_host():
     assert "every other card you showed since they last decided" in review
     # On a phone the bare site read as nothing.
     assert "never the site alone" in review and "never the site alone" in _CARDS
+    # Copies of one opening across job boards stay (M3): the host points them out, never hides.
+    assert "looks like a copy of one you showed" in _CARDS and "never hiding" in _CARDS
     # The letter stays exact; the checklist, built from fixed English phrases, is translated.
     assert "show the checklist in the user's language" in fragments.SHOW_DRAFT
     assert "exactly as returned, never reworded; show the checklist" in review
