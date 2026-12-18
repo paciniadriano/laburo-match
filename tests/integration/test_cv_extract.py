@@ -9,6 +9,8 @@ import pytest
 
 from src.app.profile.cv import extract
 from src.app.profile.cv.extract import read_pdf
+from src.app.profile.cv.hidden_links import LINKS_LABEL
+from src.app.profile.cv.intake import read_cv_pages
 from src.app.profile.cv.text_quality import ensure_readable
 from src.core.errors import (
     CvParseFailedError,
@@ -62,6 +64,63 @@ async def test_the_document_date_bounds_an_old_cv(mod_date: str, expected: date 
     pdf = await read_pdf(make_pdf([CV_PAGE], mod_date=mod_date))
 
     assert pdf.document_date == expected
+
+
+GITHUB = "https://github.com/ana-example"
+WRITTEN = "https://ana-example.dev"
+LINKS = (GITHUB, WRITTEN, "mailto:ana@example.com", "https://wa.me/5491155550000")
+
+
+async def test_the_worker_returns_only_web_links():
+    pdf = await read_pdf(make_pdf([CV_PAGE], links=LINKS))
+
+    assert pdf.links == (GITHUB, WRITTEN, "https://wa.me/5491155550000")
+
+
+async def test_only_the_hidden_link_reaches_the_cv_text():
+    # "GitHub" shows no address; the portfolio is written; the mail and WhatsApp links carry
+    # contact data.
+    page = f"{CV_PAGE}\nGitHub\nPortfolio: {WRITTEN}"
+
+    pages, _ = await read_cv_pages(make_pdf([page], links=LINKS))
+
+    assert pages[-1].rstrip().endswith(f"{LINKS_LABEL} {GITHUB}")
+    assert "mailto" not in pages[-1] and "wa.me" not in pages[-1]
+
+
+async def test_links_do_not_make_a_pdf_without_text_readable():
+    with pytest.raises(CvScannedError):
+        await read_cv_pages(make_pdf([""], links=(GITHUB,)))
+
+
+def _worker_answering(tmp_path: Path, links: str) -> Path:
+    """A worker whose answer is the given JSON for `links`, like a hostile or broken one."""
+    worker = tmp_path / "links.py"
+    worker.write_text(
+        "import json, sys\nsys.stdin.buffer.read()\n"
+        f"json.dump({{'pages': ['text'], 'links': {links}}}, sys.stdout)\n"
+    )
+    return worker
+
+
+async def test_the_worker_links_are_checked_like_untrusted_data(tmp_path: Path):
+    links = repr(
+        [GITHUB, 7, "javascript:alert(1)", "https://a b.dev", "https://x.dev/" + "a" * 300]
+        + [f"https://site{i}.dev" for i in range(30)]
+    )
+
+    pdf = await read_pdf(make_pdf([CV_PAGE]), worker=_worker_answering(tmp_path, links))
+
+    assert pdf.links[0] == GITHUB
+    assert len(pdf.links) == 20
+    assert all(link.startswith("https://") and " " not in link for link in pdf.links)
+    assert not any(len(link) > 300 for link in pdf.links)
+
+
+async def test_a_worker_answer_without_a_list_of_links_gives_none(tmp_path: Path):
+    worker = _worker_answering(tmp_path, "'https://github.com/ana-example'")
+
+    assert (await read_pdf(make_pdf([CV_PAGE]), worker=worker)).links == ()
 
 
 async def test_a_scanned_cv_is_rejected_before_any_llm_call():

@@ -146,7 +146,9 @@ def test_missing_fields_are_asked_with_what_the_cv_suggests():
         "Your CV says you live in Example City, Argentina: 'ok' keeps that country, or tell me "
         "which country you live in.",
         "Which roles are you looking for? Separate them with commas, up to 5: each one is "
-        "searched on its own. The CV suggests: QA Engineer.",
+        "searched on its own, and variants of one role ('Frontend Developer', 'Frontend "
+        "Engineer') bring almost the same jobs, so one per kind of work is enough. Not sure "
+        "what they are called? Ask me and I suggest some. The CV suggests: QA Engineer.",
     ]
 
 
@@ -224,10 +226,10 @@ def test_with_no_search_yet_skills_shown_in_use_come_first_then_the_ones_used_in
         _row("E8", "skill", "Python", strength="weak"),
     ]
 
-    top, total = summary.skill_lines(rows, open_jobs=[])
+    top, names = summary.skill_lines(rows, open_jobs=[])
 
     assert [line.name for line in top] == ["Postman", "Playwright", "Jira", "Python"]
-    assert total == 4
+    assert names == ["Postman", "Playwright", "Jira", "Python"]
 
 
 def test_the_skills_the_open_jobs_ask_for_most_come_first_with_their_count():
@@ -318,10 +320,10 @@ def test_a_skill_read_from_the_cv_and_told_by_the_user_is_one_line():
         _row("E71", "skill", "ASP.NET", strength="detailed", based_on=["E1"], source="user"),
     ]
 
-    top, total = summary.skill_lines(rows, open_jobs=[])
+    top, names = summary.skill_lines(rows, open_jobs=[])
 
     assert [(line.label, line.name) for line in top] == [("E9", "ASP .NET"), ("E73", "Angular")]
-    assert total == 2
+    assert names == ["ASP .NET", "Angular"]
 
 
 def test_a_job_counts_for_a_skill_however_either_writes_its_name():
@@ -330,13 +332,27 @@ def test_a_job_counts_for_a_skill_however_either_writes_its_name():
         _row("E65", "skill", "ReactJS", strength="detailed"),
     ]
 
-    top, total = summary.skill_lines(rows, open_jobs=[{"React"}, {"React.js", "Redux"}])
+    top, names = summary.skill_lines(rows, open_jobs=[{"React"}, {"React.js", "Redux"}])
 
     assert [(line.name, line.asked_by_jobs) for line in top] == [
         ("ReactJS", 2),
         ("ReAct agent pattern", 0),
     ]
-    assert total == 2
+    assert names == ["ReactJS", "ReAct agent pattern"]
+
+
+def test_every_skill_name_goes_with_the_first_few():
+    """Before any search, a skill used at one job sorts below the skills of three; a host read
+    the first ones as every skill and said React was missing from the CV (2026-12-18)."""
+    rows = [
+        _row(f"E{n}", "skill", f"Skill {n}", strength="detailed", based_on=["E1", "E2", "E3"])
+        for n in range(10, 10 + summary.MAX_TOP_SKILLS)
+    ] + [_row("E99", "skill", "React", strength="detailed", based_on=["E1"])]
+
+    top, names = summary.skill_lines(rows, open_jobs=[])
+
+    assert "React" not in [line.name for line in top]
+    assert names[-1] == "React" and len(names) == summary.MAX_TOP_SKILLS + 1
 
 
 def test_certifications_and_other_items_are_listed_apart_from_studies():

@@ -6,6 +6,7 @@ exist: a recipe that names a missing tool sends the host into an error. Hints, n
 every guard is enforced in server code.
 """
 
+from src.config.constants import MAX_SEARCHED_ROLES
 from src.config.data.known_sites import blocked_site_names
 from src.prompts import next_steps
 
@@ -34,6 +35,16 @@ NUMBERED_ANSWERS = (
     'never "1-Yes"'
 )
 
+# A person moving to another field may not know what its roles are called (user review,
+# 2026-12-18). Each role is its own paid search, so variants of one role waste places.
+SUGGEST_ROLES = (
+    "If they are unsure what roles to search for or what to call them, ask what kind of work "
+    "they want to do, then suggest job titles from your own knowledge, said as yours: one "
+    "title per kind of work, since variants such as 'Frontend Developer' and 'Frontend "
+    f"Engineer' bring almost the same jobs and each role is its own search, up to "
+    f"{MAX_SEARCHED_ROLES}"
+)
+
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.
 PROFILE_SETUP_STEPS = (
     "1. Call build_profile. If it returns an upload link, give it to the user, say it works "
@@ -42,7 +53,9 @@ PROFILE_SETUP_STEPS = (
     "2. Show briefly what the CV shows (experience, main skills, education and "
     "certifications, languages, anything else) and what it suggests (target roles, location, "
     "citizenships), then ask every question from `questions` in ONE message, numbered. Say "
-    "that 'ok' accepts the suggestions.",
+    "they may answer only the ones they want: 'ok', or leaving a question out, keeps its "
+    f"suggestion, and one with no suggestion stays unanswered; {next_steps.ALL_SKILLS}. "
+    f"{SUGGEST_ROLES}.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "3. Call update_profile with their whole answer in `change`, in their words, each "
     f"numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the "
@@ -88,17 +101,20 @@ REVIEW_SUMMARY = (
 DRAFT_SUMMARY = (
     "Applying: draft_application writes the application for a saved job (letter, answers to "
     "the posting's questions, CV suggestions, checklist); call it again while it says "
-    "in_progress, show it as returned, and pass the user's changes in `feedback`, or the letter "
-    "as they sent it, changed by hand, in `sent_letter`."
+    "in_progress, show the letter as returned, and pass the user's changes in `feedback`, or "
+    "the letter as they sent it, changed by hand, in `sent_letter`. One job at a time."
 )
 
 # The draft is checked sentence by sentence: retold in other words, it could say again what
-# the checks removed.
+# the checks removed. The checklist is built in code from fixed English phrases and quotes, so
+# translating its phrases changes no claim; left in English, it was unread (user review,
+# 2026-12-18).
 SHOW_DRAFT = (
-    "Show the letter, the answers, the CV suggestions (an 'add' is theirs to write, from their "
-    "own words in `told`, in the CV's `place`, or in a projects or courses section without "
-    "one; a 'term' is a word to write in the `shown_by` items) and the checklist exactly as "
-    "returned, never reworded"
+    "Show the letter, the answers and the CV suggestions (an 'add' is theirs to write, from "
+    "their own words in `told`, in the CV's `place`, or in a projects or courses section "
+    "without one; a 'term' is a word to write in the `shown_by` items) exactly as returned, "
+    "never reworded; show the checklist in the user's language, keeping its quotes and links "
+    "as they are"
 )
 
 WORKFLOW_SUMMARY = (
@@ -130,7 +146,9 @@ REVIEW_STEPS = (
     "4. Call list_jobs. If new_total is above 0, start with how many are new. Present every "
     "card, numbered from first_number: title, company, source, 'new' when new is true, "
     "whether they may apply with its quote, fit band and fit_summary, badges, and the link to "
-    "the full posting, where they also apply, naming the site it goes to. Then the "
+    "the full posting, where they also apply, on its own line, its text naming the action and "
+    "the site ('See and apply on jobleads.com', in their language), never the site alone. "
+    "Then the "
     "disclaimer. Then the one line the hint gives: which ones they save, the rest archived, "
     "and the next page. Do not list on every page what else they can do: the example "
     "phrases say it once (show them now if this conversation has not shown them yet). "
@@ -138,9 +156,10 @@ REVIEW_STEPS = (
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- Which ones they save, after a page ('the 2 and the 5'): record_decision once with "
-    "those job_ids as 'saved' and once with the other cards of the page as 'archived', then the "
-    "next page (list_jobs with after=next_after). Only when they said which ones they save: a "
-    "question about a card is not a decision.",
+    "those job_ids as 'saved' and once as 'archived' with every other card you showed since "
+    "they last decided (every page shown since then, not only the last), then the next page "
+    "(list_jobs with after=next_after). Only when they said which ones they save: a question "
+    "about a card is not a decision.",
     "- More jobs without deciding: list_jobs with after=next_after; the numbers go on.",
     "- An archived job they want back: list_jobs with status='archived', then record_decision "
     "with status 'saved'.",
@@ -176,7 +195,10 @@ REVIEW_STEPS = (
     "Ask whether they want changes or it is ready, and "
     f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
-    "update_profile). STOP. Wait for the user's answer.",
+    "update_profile; a summary their CV opens with can be pasted, if it is theirs). STOP. Wait "
+    "for the user's answer. For several jobs at once ('apply to the 3 I saved'), write one "
+    "letter, work on it until it is ready or sent, then offer the next: what they correct in "
+    "one reaches the next. All at once only if they ask for that.",
     "- If you can write files on the user's computer, also save the letter in "
     "~/laburo-cartas/ (outside any repository), one file per job named by company and title, "
     "and say where, once: they can edit it there, or select a passage and tell you what to "
@@ -197,7 +219,8 @@ REVIEW_STEPS = (
     "record_decision with status 'applied'.",
     "- 'How can I improve my CV?' or yes to that offer: build_profile, then its cv_review: "
     "each change with its advice, as a list; when they want help writing a line, use their "
-    "words in `told`, never facts they did not tell.",
+    f"words in `told`, never facts they did not tell; {next_steps.EMPTY_CV_REVIEW}.",
+    f"- Changing the roles they search for: update_profile with their words. {SUGGEST_ROLES}.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",

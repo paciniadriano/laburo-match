@@ -167,3 +167,34 @@ def test_archiving_offers_the_filter_that_matches_its_reason():
     for case in ("the company", "level", "technology the job requires", "topic or word"):
         assert case in next_steps.ARCHIVE_FILTERS
     assert "one filter" in next_steps.ARCHIVE_FILTERS
+
+
+async def test_what_the_desktop_session_got_wrong_is_said_to_the_host():
+    """Block M (2026-12-18): each rule reaches the host from the recipe and, where a tool's
+    result is what the host acts on, from that tool's hint too."""
+    from src.prompts import next_steps
+    from src.tools.ask_jobs import _hint as ask_jobs_hint
+    from src.tools.build_profile import _CV_REVIEW_HINT
+    from src.tools.list_jobs import _CARDS
+
+    setup = await _prompt_text()
+    review = await _prompt_text("review_jobs")
+
+    assert "they may answer only the ones they want" in setup
+    assert fragments.SUGGEST_ROLES in setup and fragments.SUGGEST_ROLES in review
+    # The host never sees the CV: an empty review is not an invitation to guess.
+    assert next_steps.EMPTY_CV_REVIEW in _CV_REVIEW_HINT and next_steps.EMPTY_CV_REVIEW in review
+    # Several letters asked at once: one, then the next.
+    assert "write one letter, work on it until it is ready or sent" in review
+    # Two pages shown before deciding: the rest of both is archived.
+    assert "every other card you showed since they last decided" in review
+    # On a phone the bare site read as nothing.
+    assert "never the site alone" in review and "never the site alone" in _CARDS
+    # Copies of one opening across job boards stay (M3): the host points them out, never hides.
+    assert "looks like a copy of one you showed" in _CARDS and "never hiding" in _CARDS
+    # The letter stays exact; the checklist, built from fixed English phrases, is translated.
+    assert "show the checklist in the user's language" in fragments.SHOW_DRAFT
+    assert "exactly as returned, never reworded; show the checklist" in review
+    # "to review" read as "not seen yet".
+    answered = ask_jobs_hint(said=1, unanswered=0, unchecked=0)
+    assert "name its list only when in_list is saved, applied or archived" in answered
