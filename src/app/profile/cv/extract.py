@@ -24,6 +24,7 @@ WORKER = Path(__file__).with_name("pdf_worker.py")
 class PdfText:
     pages: list[str]
     document_date: date | None  # when the PDF was last saved, if it says
+    links: tuple[str, ...] = ()  # web addresses its clickable areas open, in page order
 
 
 async def read_pdf(content: bytes, worker: Path = WORKER) -> PdfText:
@@ -61,7 +62,29 @@ async def read_pdf(content: bytes, worker: Path = WORKER) -> PdfText:
     pages: list[str] = result["pages"]
     if len(pages) > CV_MAX_PAGES:
         raise CvTooManyPagesError(CV_MAX_PAGES)
-    return PdfText(pages, _parse_date(result.get("document_date")))
+    return PdfText(
+        pages, _parse_date(result.get("document_date")), _parse_links(result.get("links"))
+    )
+
+
+# A CV links a handful of profiles and projects; a file with hundreds of links is not a CV.
+_MAX_LINKS = 20
+_MAX_LINK_CHARS = 300
+
+
+def _parse_links(value: object) -> tuple[str, ...]:
+    """Untrusted like the dates: only short http(s) addresses, at most a few."""
+    if not isinstance(value, list):
+        return ()
+    links = [
+        link
+        for link in value
+        if isinstance(link, str)
+        and len(link) <= _MAX_LINK_CHARS
+        and link.lower().startswith(("http://", "https://"))
+        and not any(char.isspace() for char in link)
+    ]
+    return tuple(links[:_MAX_LINKS])
 
 
 def _parse_date(value: object) -> date | None:

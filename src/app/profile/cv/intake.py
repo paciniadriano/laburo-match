@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.profile.cv.extract import read_pdf
+from src.app.profile.cv.hidden_links import with_hidden_links
 from src.app.profile.cv.repeated_blocks import drop_repeated_blocks
 from src.app.profile.cv.text_quality import ensure_readable
 from src.app.profile.store import bump_profile_version, ensure_profile, refresh_completeness
@@ -48,7 +49,7 @@ async def read_cv_pages(content: bytes) -> tuple[list[str], date | None]:
     pdf = await read_pdf(content)
     pages = drop_repeated_blocks(pdf.pages)
     ensure_readable(pages)
-    return pages, pdf.document_date
+    return with_hidden_links(pages, pdf.links), pdf.document_date
 
 
 async def store_cv(session: AsyncSession, user_id: UUID, content: bytes) -> StoredCv:

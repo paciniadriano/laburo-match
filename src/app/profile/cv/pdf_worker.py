@@ -61,13 +61,51 @@ def document_date(content: bytes) -> str | None:
     return None
 
 
+def link_targets(content: bytes, max_pages: int) -> list[str]:
+    """The web addresses the PDF's clickable areas open, in page order, each once.
+
+    A template may show "GitHub" and keep the address only in the link, which the text never
+    has; letters can name only links they read. Only http(s): a mailto or tel link carries
+    contact data the CV's reading must not keep. Anything odd gives fewer links, never an
+    error: the text is what the CV is read from.
+    """
+    from pdfminer.pdfdocument import PDFDocument
+    from pdfminer.pdfpage import PDFPage
+    from pdfminer.pdfparser import PDFParser
+    from pdfminer.pdftypes import resolve1
+
+    found: list[str] = []
+    try:
+        document = PDFDocument(PDFParser(io.BytesIO(content)))
+        for number, page in enumerate(PDFPage.create_pages(document)):
+            if number >= max_pages:
+                break
+            for annotation in resolve1(page.annots) or []:
+                action = resolve1(resolve1(annotation).get("A"))
+                uri = resolve1(action.get("URI")) if isinstance(action, dict) else None
+                if isinstance(uri, bytes):
+                    uri = uri.decode("utf-8", "replace")
+                if isinstance(uri, str) and uri.strip().lower().startswith(("http://", "https://")):
+                    found.append(uri.strip())
+    except Exception:  # links are extra; a broken annotation must not fail the upload
+        return list(dict.fromkeys(found))
+    return list(dict.fromkeys(found))
+
+
 def main() -> None:
     max_pages, memory_bytes = int(sys.argv[1]), int(sys.argv[2])
     # Above this the OS refuses more memory and the parser fails here, not in the server.
     resource.setrlimit(resource.RLIMIT_AS, (memory_bytes, memory_bytes))
     content = sys.stdin.buffer.read()
     pages = extract_pages(content, max_pages)
-    json.dump({"pages": pages, "document_date": document_date(content)}, sys.stdout)
+    json.dump(
+        {
+            "pages": pages,
+            "document_date": document_date(content),
+            "links": link_targets(content, max_pages),
+        },
+        sys.stdout,
+    )
 
 
 if __name__ == "__main__":

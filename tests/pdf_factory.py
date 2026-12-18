@@ -11,26 +11,36 @@ def _show_line(line: str) -> str:
     return "[" + f" -{JUSTIFIED_GAP} ".join(f"({part})" for part in parts) + "] TJ"
 
 
-def make_pdf(pages: list[str], mod_date: str = "") -> bytes:
+def make_pdf(pages: list[str], mod_date: str = "", links: tuple[str, ...] = ()) -> bytes:
     """One page per string, each line in Helvetica. Offsets in the xref table are exact.
 
     `mod_date` ("D:20140206094544") adds an /Info dictionary saying when the PDF was saved.
+    `links` puts one clickable area per address on the first page, over no text: what a
+    template does when it shows "GitHub" and keeps the address only in the link.
     """
     count = len(pages)
     page_ids = [4 + 2 * i for i in range(count)]
+    link_ids = [4 + 2 * count + i for i in range(len(links))]
+    annots = f" /Annots [{' '.join(f'{i} 0 R' for i in link_ids)}]" if links else ""
     objects = [
         "<< /Type /Catalog /Pages 2 0 R >>",
         f"<< /Type /Pages /Kids [{' '.join(f'{i} 0 R' for i in page_ids)}] /Count {count} >>",
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
-    for page_id, text in zip(page_ids, pages, strict=True):
+    for number, (page_id, text) in enumerate(zip(page_ids, pages, strict=True)):
         lines = "".join(f"{_show_line(line)} 0 -14 Td " for line in text.split("\n"))
         stream = f"BT /F1 11 Tf 50 780 Td {lines}ET"
         objects.append(
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
-            f"/Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R >>"
+            f"/Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R"
+            f"{annots if number == 0 else ''} >>"
         )
         objects.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
+    for link in links:
+        objects.append(
+            "<< /Type /Annot /Subtype /Link /Rect [50 760 150 780] /Border [0 0 0] "
+            f"/A << /S /URI /URI ({link}) >> >>"
+        )
     info = ""
     if mod_date:
         objects.append(f"<< /ModDate ({mod_date}) >>")
