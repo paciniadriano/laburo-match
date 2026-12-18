@@ -132,6 +132,19 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
         assert "ask the user to paste it" in text
 
 
+async def test_the_host_says_what_does_not_come_from_laburo_match():
+    """In the instructions and in list_jobs, which every job search calls: a host may not read
+    the instructions. The capabilities say where laburo-match ends."""
+    async with Client(_server()) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    instructions = server_instructions()
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (tools["list_jobs"].description or "", instructions, recipes):
+        assert fragments.SAID_AS_YOURS in text
+    assert "does not look for companies" in instructions
+
+
 async def test_several_letters_are_written_one_at_a_time_wherever_the_host_reads():
     """Naming several jobs is not asking for every letter at once. The host decides before the
     call (the tool's description) and after the first letter (its hint); the recipe agrees."""

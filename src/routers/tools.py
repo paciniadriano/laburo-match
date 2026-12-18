@@ -25,7 +25,7 @@ from src.models.screening import ScreenBatchResult
 from src.models.search import SearchSummary
 from src.models.update_profile import UpdateProfileResult
 from src.models.workflow import WorkflowInstructions
-from src.prompts import next_steps
+from src.prompts import fragments, next_steps
 from src.prompts.workflow import Workflow, workflow_text
 from src.routers.context import app_state, caller_subject, current_user_id, user_session
 from src.routers.error_mapping import maps_domain_errors
@@ -58,6 +58,21 @@ def _analyze_posting_description() -> str:
         "posting writes it, when you can tell; it is kept only if the text contains it. The job "
         "stays private to the user. Returns the "
         "same full explanation as explain_match."
+    )
+
+
+def _list_jobs_description() -> str:
+    """Carries `fragments.SAID_AS_YOURS`, also in the server's instructions: a host may not
+    read those, and every job search shows cards."""
+    return (
+        "Show the user's jobs as cards: the one place jobs are shown.\n\n"
+        '`status="to_review"` lists the jobs the user may apply to and has not decided on, the '
+        "most useful first, with `new=true` on those their latest search brought; "
+        '`"filtered"` lists what was left out, each with the reason, so the user can check it; '
+        '`"saved"`, `"applied"` and `"archived"` list the user\'s own decisions, the latest '
+        "first. Pages of `limit` cards (at most 50); for the next page pass `after` exactly as "
+        "this page's `next_after` gave it (empty starts the list again). Cards are numbered "
+        f"from `first_number`. Read-only. {fragments.SAID_AS_YOURS}."
     )
 
 
@@ -204,6 +219,7 @@ def register_mcp_tools(mcp: FastMCP) -> None:
 
     @tool(
         name="list_jobs",
+        description=_list_jobs_description(),
         annotations=ToolAnnotations(
             readOnlyHint=True,  # reads verdicts, never changes them
             destructiveHint=False,
@@ -214,16 +230,6 @@ def register_mcp_tools(mcp: FastMCP) -> None:
     async def list_jobs(
         ctx: Context, status: ListStatus = "to_review", limit: int = 10, after: str = ""
     ) -> ListJobsResult:
-        """Show the user's jobs as cards: the one place jobs are shown.
-
-        `status="to_review"` lists the jobs the user may apply to and has not decided on, the
-        most useful first, with `new=true` on those their latest search brought; `"filtered"`
-        lists what was left out, each with the reason, so the user can check it; `"saved"`,
-        `"applied"` and `"archived"` list the user's own decisions, the latest first. Pages
-        of `limit` cards (at most 50); for the next page pass `after` exactly as this page's
-        `next_after` gave it (empty starts the list again). Cards are numbered from
-        `first_number`. Read-only.
-        """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
             return await list_jobs_tool(
