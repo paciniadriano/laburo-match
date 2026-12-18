@@ -29,6 +29,13 @@ NO_NEW_JOBS = (
     "say in one line that new postings appear every day, so a search in a few days brings new ones"
 )
 
+# A host read the first ten skills as all of them and told the user React was missing from
+# their CV (2026-12-18).
+ALL_SKILLS = (
+    "top_skills are only the first ones, the ones their jobs ask for most: a skill is missing "
+    "only if skill_names lacks it"
+)
+
 # The host never sees the CV's text, only what build_profile returns: advice about what the CV
 # lacks would be a guess (the user's CV already had the summary and links it was told to add,
 # 2026-12-18).

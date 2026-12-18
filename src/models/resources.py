@@ -24,6 +24,8 @@ class ProfileResource(BaseModel):
     saved: SavedProfile  # writing style included
     experiences: list[ExperienceLine]
     top_skills: list[SkillLine]
+    # Every skill, in top_skills' order: a skill is missing only if this list lacks it.
+    skill_names: list[str]
     skills_total: int
     projects: list[ProjectLine]
     about: str  # their "about me", as they wrote it; "" when they have none

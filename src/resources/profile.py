@@ -20,12 +20,13 @@ async def read_profile_resource(session: AsyncSession, user_id: UUID) -> Profile
     blocks = profile_blocks(await read_profile(session, user_id))  # PROFILE_REQUIRED without one
     rows = await active_evidence(session, user_id)
     today = clock.now().date()
-    top_skills, skills_total = summary.skill_lines(rows, await skill_demand(session, user_id))
+    top_skills, skill_names = summary.skill_lines(rows, await skill_demand(session, user_id))
     return ProfileResource(
         saved=summary.saved_profile(blocks),
         experiences=summary.experience_lines(rows, today),
         top_skills=top_skills,
-        skills_total=skills_total,
+        skill_names=skill_names,
+        skills_total=len(skill_names),
         projects=summary.project_lines(rows),
         about=summary.about_text(rows),
         education=summary.education_lines(rows),

@@ -54,7 +54,8 @@ PROFILE_SETUP_STEPS = (
     "certifications, languages, anything else) and what it suggests (target roles, location, "
     "citizenships), then ask every question from `questions` in ONE message, numbered. Say "
     "they may answer only the ones they want: 'ok', or leaving a question out, keeps its "
-    f"suggestion, and one with no suggestion stays unanswered. {SUGGEST_ROLES}.",
+    f"suggestion, and one with no suggestion stays unanswered; {next_steps.ALL_SKILLS}. "
+    f"{SUGGEST_ROLES}.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "3. Call update_profile with their whole answer in `change`, in their words, each "
     f"numbered answer next to what it answers: {NUMBERED_ANSWERS}. Show the "

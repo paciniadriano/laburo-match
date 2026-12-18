@@ -96,14 +96,16 @@ def _last_month(end: str) -> str:
 
 def skill_lines(
     rows: Sequence[Evidence], open_jobs: Sequence[Collection[str]]
-) -> tuple[list[SkillLine], int]:
-    """The skills the user's open jobs ask for most, and how many skills there are.
-    `open_jobs` holds what each open job asks for, part by part; with none (before a search) or
-    on a tie, the ones shown in use come first, then the ones used in more jobs, studies or
-    projects. Alphabetical order said nothing about what their market rewards. A skill has no
-    years of its own (see `intervals_of`). A skill both read from the CV and told by the user
-    is one line, its strongest row: two rows of one name are by design (see `merge`), two lines
-    are noise."""
+) -> tuple[list[SkillLine], list[str]]:
+    """The skills the user's open jobs ask for most, and the name of every skill in the same
+    order. `open_jobs` holds what each open job asks for, part by part; with none (before a
+    search) or on a tie, the ones shown in use come first, then the ones used in more jobs,
+    studies or projects. Alphabetical order said nothing about what their market rewards. A
+    skill has no years of its own (see `intervals_of`). A skill both read from the CV and told
+    by the user is one line, its strongest row: two rows of one name are by design (see
+    `merge`), two lines are noise. Every name goes with the first few because a host read the
+    first ten as the whole list and told the user React was missing from their CV (React was
+    used at one job, so it sorted below the skills of three)."""
     groups = group_same_skills((row for row in rows if row.kind == "skill"), lambda r: r.name)
     skills = [min(group, key=_skill_rank) for group in groups]
     job_keys = [{skill_key(atom) for atom in atoms} for atoms in open_jobs]
@@ -120,7 +122,7 @@ def skill_lines(
         )
         for row in skills[:MAX_TOP_SKILLS]
     ]
-    return top, len(skills)
+    return top, [row.name for row in skills]
 
 
 def _skill_rank(row: Evidence) -> tuple[int, int]:

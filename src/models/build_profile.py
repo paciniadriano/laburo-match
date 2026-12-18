@@ -139,7 +139,9 @@ class BuildProfileResult(BaseModel):
     upload_url: str = ""  # only with status "upload_needed"
     upload_link_minutes: int = 0
     experiences: list[ExperienceLine] = []
-    top_skills: list[SkillLine] = []
+    top_skills: list[SkillLine] = []  # the first few: never read it as every skill
+    # Every skill, in top_skills' order: a skill is missing only if this list lacks it.
+    skill_names: list[str] = []
     skills_total: int = 0
     projects: list[ProjectLine] = []
     about: str = ""  # their "about me", as they wrote it; "" when they have none

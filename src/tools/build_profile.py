@@ -35,7 +35,8 @@ READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
     "when the user answers, call update_profile with their answers, show its preview, and "
     "apply it only after they confirm. Evidence labels (E1...) are for you to refer to items in "
-    'update_profile; never show them to the user: name the item ("your job at Acme").'
+    'update_profile; never show them to the user: name the item ("your job at Acme"). '
+    f"{next_steps.ALL_SKILLS}."
 )
 
 
@@ -43,7 +44,8 @@ COMPLETE_HINT = (
     "The profile is complete. Show what is saved (`saved`) and the summary briefly, and ask "
     "whether they want to change anything. If they do, call update_profile with their words, "
     "show its preview, and apply it only after they confirm. Never present the CV as a source "
-    "of pending suggestions: what is saved is what they decided."
+    "of pending suggestions: what is saved is what they decided. "
+    f"{next_steps.ALL_SKILLS}."
 )
 
 
@@ -75,7 +77,7 @@ async def build_profile_tool(
     missing = await refresh_completeness(session, user_id)
     today = clock.now().date()
     experiences = summary.experience_lines(rows, today)
-    top_skills, skills_total = summary.skill_lines(rows, await skill_demand(session, user_id))
+    top_skills, skill_names = summary.skill_lines(rows, await skill_demand(session, user_id))
     languages = summary.language_lines(rows)
     education = summary.education_lines(rows)
     projects = summary.project_lines(rows)
@@ -100,7 +102,8 @@ async def build_profile_tool(
         status="ready",
         experiences=experiences,
         top_skills=top_skills,
-        skills_total=skills_total,
+        skill_names=skill_names,
+        skills_total=len(skill_names),
         projects=projects,
         about=summary.about_text(rows),
         education=education,
