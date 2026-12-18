@@ -15,6 +15,14 @@ PURPOSE = (
     "apply from where they live, with the evidence from their own CV."
 )
 
+# Sharing a link is one tap on a phone; pasting a long posting is not. The user learns from the
+# start that some sites cannot be read, so a request to paste does not come as a surprise.
+SHARE_A_POSTING = (
+    "share the link of any posting to see how well you match (some sites cannot be read: "
+    f"{blocked_site_names()}, by their rules, or a page that blocks reading; for those, paste "
+    "its text)"
+)
+
 # A new user learns what the system does from the system, not from a README. Once per
 # conversation is enough, and the host knows its own conversation, so the server keeps no
 # state about what was explained.
@@ -24,9 +32,9 @@ CAPABILITIES = (
     "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'which of my jobs have "
     "a social impact?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
-    "mentions crypto'; 'how can I improve my CV?'; or paste the text of any posting to see how "
-    "well you match. It does not look for companies, compare market salaries or write the CV "
-    "file itself (it suggests what to change in it)."
+    f"mentions crypto'; 'how can I improve my CV?'; or {SHARE_A_POSTING}. It does not look for "
+    "companies, compare market salaries or write the CV file itself (it suggests what to "
+    "change in it)."
 )
 
 # The host also answers from its own knowledge, its memory of other conversations and web
@@ -99,7 +107,8 @@ SEARCH_SUMMARY = (
 READ_A_LINK = (
     "read the link with your own web tools if you have them, asking them for the posting's full "
     "text as written, never a summary (if the page cannot be read whole, ask the user to paste "
-    f"it), except for {blocked_site_names()}, where you ask the user to paste the text; then "
+    f"it), except for {blocked_site_names()}, where you ask the user to paste the text; when "
+    "you ask, say why in one line (that site's rules, or the page would not load whole); then "
     "call analyze_posting with the text (the link as url, the employer's name as company)"
 )
 

@@ -47,13 +47,15 @@ from src.tools.update_profile import update_profile_tool
 def _analyze_posting_description() -> str:
     """Built from `known_sites.py`, the single list of sites the server never reads."""
     return (
-        "Judge a job posting the user pastes: can they apply from where they live, and how "
+        "Judge a job posting the user shares, as a link you read or as text they paste: can "
+        "they apply from where they live, and how "
         "well do they fit?\n\n"
         "Pass the posting's full text in `text`. The server never opens links: if the user "
         "shares a link, read the page with your own web tools when you have them and pass its "
         "full text as written, never a summary: one sentence can decide where they may work "
         "from (if the page cannot be read whole, ask the user to paste it). Except for "
-        f"{blocked_site_names()}: there ask the user to paste it. `url` "
+        f"{blocked_site_names()}: there ask the user to paste it. When you ask, say why in one "
+        "line (that site's rules, or the page would not load whole). `url` "
         "is kept only as the link to apply. Pass in `company` the employer's name exactly as the "
         "posting writes it, when you can tell; it is kept only if the text contains it. The job "
         "stays private to the user. Returns the "

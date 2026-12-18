@@ -3,6 +3,7 @@
 from fastmcp import Client
 from mcp.types import TextContent
 
+from src.config.data.known_sites import blocked_site_names
 from src.config.settings import Settings
 from src.prompts import fragments
 from src.prompts.workflow import server_instructions
@@ -130,6 +131,17 @@ async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
     for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
         assert "full text as written, never a summary" in text
         assert "ask the user to paste it" in text
+        assert "say why in one line" in text
+
+
+async def test_the_user_learns_from_the_start_to_share_a_link_and_when_to_paste():
+    """A link is one tap on a phone; pasting a long posting is not."""
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    for text in (server_instructions(), recipes):
+        assert fragments.SHARE_A_POSTING in text
+    assert "share the link" in fragments.SHARE_A_POSTING
+    assert blocked_site_names() in fragments.SHARE_A_POSTING
 
 
 async def test_the_host_says_what_does_not_come_from_laburo_match():

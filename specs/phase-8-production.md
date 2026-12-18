@@ -101,7 +101,7 @@ Found in the user's Claude session on the phone, on Azure: the upload page shows
 - [x] N3 **Language levels the CV writes are not asked**: a level the CV states as a CEFR level (found in the item's quote) or as native (C2) is not marked `to_confirm` nor asked; a certificate's level and a level read from words ("Advanced", "Fluent") still are; `cv_updates` does not advise writing a level the CV's own reading already gave.
 - [x] N4 **One letter at a time**: `draft_application`'s description and its result's hint: when the user names several jobs, write the first, and offer the next once they are done with it; all at once only when they say so.
 - [x] N5 **Said as the host's own**: anything not from a laburo-match tool (the host's knowledge, memory or web searches) opens with one line saying so, and a posting found that way is offered to analyze; the capabilities name what laburo-match does not do (find companies, compare market salaries).
-- [ ] N6 **A link first**: the capabilities and the posting texts ask for the posting's link; some sites cannot be read (LinkedIn, Bumeran…, or a page that will not load whole), and then the user pastes the text; the user is told this from the start.
+- [x] N6 **A link first**: the capabilities and the posting texts ask for the posting's link; some sites cannot be read (LinkedIn, Bumeran…, or a page that will not load whole), and then the user pastes the text; the user is told this from the start.
 - [ ] N7 Decisions in `CLAUDE.md`, contracts in `specs/system.md` with their code, PR with CI green.
 
 ### D. Carried from phase 7
