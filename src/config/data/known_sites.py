@@ -1,8 +1,7 @@
 """Job portals the server never fetches or scrapes: the single list.
 
-Their terms forbid it, and the server never fetches a posting URL anyway. The list tells hosts to
-ask the user to paste the text, and ranks apply links so that a company or ATS page comes before a
-portal's.
+Their terms forbid it. No one reads a posting's page anyway (the user pastes every posting), so
+the list is what no source adapter may ever add.
 """
 
 from urllib.parse import urlsplit
@@ -17,11 +16,6 @@ BLOCKED_SITES: dict[str, str] = {
     "indeed": "Indeed",
 }
 BLOCKED_BRANDS = frozenset(BLOCKED_SITES)
-
-
-def blocked_site_names() -> str:
-    """ "LinkedIn, Bumeran, ..." for texts the host reads."""
-    return ", ".join(BLOCKED_SITES.values())
 
 
 def is_known_site(url: str) -> bool:

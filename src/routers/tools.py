@@ -10,7 +10,6 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
-from src.config.data.known_sites import blocked_site_names
 from src.core.errors import UsageLimitError
 from src.core.observability import observed_tool
 from src.core.spending import ensure_budget, take_daily
@@ -45,17 +44,14 @@ from src.tools.update_profile import update_profile_tool
 
 
 def _analyze_posting_description() -> str:
-    """Built from `known_sites.py`, the single list of sites the server never reads."""
+    """Carries `fragments.PASTE_A_POSTING`'s rule: a host may not read the instructions."""
     return (
-        "Judge a job posting the user shares, as a link you read or as text they paste: can "
-        "they apply from where they live, and how "
+        "Judge a job posting the user pastes: can they apply from where they live, and how "
         "well do they fit?\n\n"
-        "Pass the posting's full text in `text`. The server never opens links: if the user "
-        "shares a link, read the page with your own web tools when you have them and pass its "
-        "full text as written, never a summary: one sentence can decide where they may work "
-        "from (if the page cannot be read whole, ask the user to paste it). Except for "
-        f"{blocked_site_names()}: there ask the user to paste it. When you ask, say why in one "
-        "line (that site's rules, or the page would not load whole). `url` "
+        "Pass the posting's full text in `text`, as the user pasted it. Never open a posting's "
+        "link, even with your own web tools: laburo-match judges only text the user pastes, to "
+        "avoid possible legal problems with what job sites allow. If they share only a link, "
+        "ask them to paste the whole posting and say that is why, in one line. `url` "
         "is kept only as the link to apply. Pass in `company` the employer's name exactly as the "
         "posting writes it, when you can tell; it is kept only if the text contains it. The job "
         "stays private to the user. Returns the "

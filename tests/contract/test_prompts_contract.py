@@ -3,7 +3,6 @@
 from fastmcp import Client
 from mcp.types import TextContent
 
-from src.config.data.known_sites import blocked_site_names
 from src.config.settings import Settings
 from src.prompts import fragments
 from src.prompts.workflow import server_instructions
@@ -123,25 +122,23 @@ def test_the_instructions_stay_short():
     assert len(server_instructions().splitlines()) <= 8
 
 
-async def test_a_link_is_read_as_the_postings_full_text_never_a_summary():
-    """A host whose web tool answers a prompt about the page could pass a summary without the
-    one sentence that decides eligibility."""
+async def test_every_posting_is_pasted_and_the_user_learns_why():
+    """No one reads a posting's page, to avoid possible legal problems with what job sites
+    allow: the user learns it from the start, and every channel a host reads says it, since a
+    host may not read the instructions."""
     async with Client(_server()) as client:
         tools = {tool.name: tool for tool in await client.list_tools()}
-    for text in (fragments.READ_A_LINK, tools["analyze_posting"].description or ""):
-        assert "full text as written, never a summary" in text
-        assert "ask the user to paste it" in text
-        assert "say why in one line" in text
-
-
-async def test_the_user_learns_from_the_start_to_share_a_link_and_when_to_paste():
-    """A link is one tap on a phone; pasting a long posting is not."""
     recipes = await _prompt_text() + await _prompt_text("review_jobs")
 
     for text in (server_instructions(), recipes):
         assert fragments.SHARE_A_POSTING in text
-    assert "share the link" in fragments.SHARE_A_POSTING
-    assert blocked_site_names() in fragments.SHARE_A_POSTING
+    assert fragments.PASTE_A_POSTING in recipes
+    for text in (fragments.SHARE_A_POSTING, fragments.PASTE_A_POSTING):
+        assert "legal problems" in text
+    description = tools["analyze_posting"].description or ""
+    assert "Never open a posting's link, even with your own web tools" in description
+    assert "legal problems" in description
+    assert "say that is why, in one line" in description
 
 
 async def test_the_host_says_what_does_not_come_from_laburo_match():
