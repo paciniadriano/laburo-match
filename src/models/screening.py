@@ -41,3 +41,6 @@ class ScreenBatchResult(BaseModel):
     profile_questions: list[str] = []  # aggregated: asked once, not job by job
     common_gaps: list[CommonGap] = []  # asked once, with the profile questions
     disclaimer: str = ""
+    # The decision list this run judged again with today's profile ("saved"); "" for a search,
+    # whose totals and questions are the ones above.
+    list_status: str = ""

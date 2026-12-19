@@ -1,10 +1,11 @@
 """`list_jobs`: one page of the jobs the user already has a verdict for, or decided on.
 
-Read it as the steps of the tool. It never re-screens: in `to_review` and `filtered` a verdict
-computed with another profile is left out, the hint says when the profile changed after the
-last search, and the next search judges again what it still brings; the decision lists show it
-with a badge. It only confirms with their source the jobs that must be confirmed to be shown
-(Get on Board, daily).
+Read it as the steps of the tool. It never screens a job itself: in `to_review` and `filtered`
+a verdict computed with another profile is left out, the hint says when the profile changed
+after the last search, and the next search judges again what it still brings; a decision list
+with such verdicts hands the host a run of those jobs to analyze before it is shown, and a job
+its source closed keeps its old verdict behind its title. It only confirms with their source the
+jobs that must be confirmed to be shown (Get on Board, daily).
 
 A page starts after the last card of the one before (the `after` cursor it returned), so
 deciding on cards never skips a job. In the list to review, the hint ends every page with the
@@ -21,6 +22,7 @@ from src.app.eligibility.result import DISCLAIMER
 from src.app.jobs.freshness import unseen_cutoffs
 from src.app.profile.store import load_judging_profile
 from src.app.screening.cursor import decode
+from src.app.screening.list_refresh import run_to_judge_list
 from src.app.screening.listing import JudgedPage, list_decided_jobs, list_judged_jobs
 from src.app.screening.screening_hash import screening_hash
 from src.app.search.fetch import refresh_before_showing
@@ -52,10 +54,19 @@ async def list_jobs_tool(
     query = source_query(target_roles, judging.constraints)
     warnings = await refresh_before_showing(session, sources, query, now)
 
-    # 3. Read one page after the last card shown, within the size the host's context can take.
+    # 3. A decision list asked for is judged with today's profile first: when some of its jobs
+    #    were judged with another one, the host analyzes them and lists again.
+    cutoffs = unseen_cutoffs(sources, now)
+    if status in ("saved", "applied", "archived"):
+        run_id = await run_to_judge_list(
+            session, user_id, status, current_hash, cutoffs, now, settings.claim_stale_seconds
+        )
+        if run_id is not None:
+            return _judge_first(status, run_id)
+
+    # 4. Read one page after the last card shown, within the size the host's context can take.
     limit = max(1, min(limit, LIST_JOBS_MAX_LIMIT))
     cursor = decode(after)
-    cutoffs = unseen_cutoffs(sources, now)
     page: JudgedPage
     if status in ("to_review", "filtered"):
         page = await list_judged_jobs(
@@ -75,7 +86,7 @@ async def list_jobs_tool(
             session, user_id, status, limit, cursor, current_hash, cutoffs
         )
 
-    # 4. Say whether there is more, and what the host should do with it.
+    # 5. Say whether there is more, and what the host should do with it.
     counts = await decision_counts(session, user_id)
     hint = _hint(status, page, counts)
     return ListJobsResult(
@@ -88,6 +99,26 @@ async def list_jobs_tool(
         next_after=page.next_after,
         next_step_hint=hint + _not_listed(page.no_longer_listed, warnings),
         disclaimer=DISCLAIMER,
+    )
+
+
+def _judge_first(status: ListStatus, run_id: UUID) -> ListJobsResult:
+    hint = (
+        "Some jobs of this list were judged with the user's previous profile. Do not show "
+        "cards yet and do not ask: tell the user in one line that they are analyzed with their "
+        f"current profile, call screen_batch with run_id='{run_id}' until every job is "
+        f"analyzed, then list_jobs with status='{status}' again."
+    )
+    return ListJobsResult(
+        status=status,
+        items=[],
+        total=0,
+        first_number=1,
+        has_more=False,
+        next_after="",
+        next_step_hint=hint,
+        disclaimer=DISCLAIMER,
+        run_id=str(run_id),
     )
 
 

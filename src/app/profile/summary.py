@@ -51,14 +51,34 @@ MAX_EDUCATION_QUESTIONS = 4
 _STRENGTH_RANK = {"detailed": 0, "mention": 1, "weak": 2}
 
 
+def skills_used_at(rows: Sequence[Evidence]) -> dict[str, list[str]]:
+    """The skills used at each job, study or project, by the item's label, alphabetically.
+
+    `based_on` points from a skill to the items it rests on; a person asks the other way
+    round ("which did I use at each job?"), and a host that could not see it guessed from the
+    job titles (Claude Desktop, 2026-12-19). A skill read from the CV and the same one told
+    by the user are one name, used wherever either rests."""
+    groups = group_same_skills((row for row in rows if row.kind == "skill"), lambda r: r.name)
+    named = sorted(
+        ((min(group, key=_skill_rank).name, group) for group in groups),
+        key=lambda pair: pair[0].casefold(),
+    )
+    used: dict[str, list[str]] = {}
+    for name, group in named:
+        for label in dict.fromkeys(label for row in group for label in row.based_on):
+            used.setdefault(label, []).append(name)
+    return used
+
+
 def experience_lines(rows: Sequence[Evidence], today: date) -> list[ExperienceLine]:
     """Most recent first, with years as of today. An open period is a job still going on."""
     jobs = [row for row in rows if row.kind == "experience"]
     jobs.sort(key=lambda row: _latest_period(row)[0] if row.periods else "", reverse=True)
-    return [_experience(row, today) for row in jobs]
+    used = skills_used_at(rows)
+    return [_experience(row, today, used.get(row.label, [])) for row in jobs]
 
 
-def _experience(row: Evidence, today: date) -> ExperienceLine:
+def _experience(row: Evidence, today: date, skills: list[str]) -> ExperienceLine:
     if not row.periods:
         return ExperienceLine(
             label=row.label,
@@ -67,6 +87,7 @@ def _experience(row: Evidence, today: date) -> ExperienceLine:
             years=None,
             ongoing=False,
             counted_until=None,
+            skills=skills,
         )
     start, end = _latest_period(row)
     ongoing = end is None
@@ -83,6 +104,7 @@ def _experience(row: Evidence, today: date) -> ExperienceLine:
         years=years_of(row, today),
         ongoing=ongoing,
         counted_until=row.counted_until if ongoing else None,
+        skills=skills,
     )
 
 
@@ -132,7 +154,12 @@ def _skill_rank(row: Evidence) -> tuple[int, int]:
 
 
 def project_lines(rows: Sequence[Evidence]) -> list[ProjectLine]:
-    return [ProjectLine(label=row.label, name=row.name) for row in rows if row.kind == "project"]
+    used = skills_used_at(rows)
+    return [
+        ProjectLine(label=row.label, name=row.name, skills=used.get(row.label, []))
+        for row in rows
+        if row.kind == "project"
+    ]
 
 
 def about_text(rows: Sequence[Evidence]) -> str:
@@ -141,9 +168,14 @@ def about_text(rows: Sequence[Evidence]) -> str:
 
 
 def education_lines(rows: Sequence[Evidence]) -> list[EducationLine]:
+    used = skills_used_at(rows)
     return [
         EducationLine(
-            label=row.label, name=row.name, level=row.education_level, status=row.education_status
+            label=row.label,
+            name=row.name,
+            level=row.education_level,
+            status=row.education_status,
+            skills=used.get(row.label, []),
         )
         for row in rows
         if row.kind == "education"

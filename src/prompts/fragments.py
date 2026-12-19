@@ -97,9 +97,14 @@ PROFILE_SETUP_STEPS = (
     "applying, ask for those fields in one message and repeat steps 3 and 4. Once it is "
     f"complete, {next_steps.FIND_JOBS}.",
 )
+# The upload hint lives in build_profile's result, which comes too late: asked to update the
+# CV, a host offered to take it as a chat attachment before calling any tool (2026-12-19).
 PROFILE_SETUP_SUMMARY = (
     "Setting up the profile: build_profile, then all its questions in one message, then "
-    "update_profile to preview the answer, and apply only after the user confirms."
+    "update_profile to preview the answer, and apply only after the user confirms. A CV, first "
+    "or new, reaches laburo-match only through build_profile's upload link "
+    "(new_upload_link=true to replace it): a file attached to the chat never does, so never "
+    "ask for one."
 )
 
 SEARCH_SUMMARY = (

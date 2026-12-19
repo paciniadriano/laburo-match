@@ -45,6 +45,42 @@ def _hint(pending: int, failed: int, has_questions: bool) -> str:
     return totals + then + " Every job of this search is analyzed." + lost
 
 
+async def build_list_result(
+    session: AsyncSession, run_id: UUID, list_status: str
+) -> ScreenBatchResult:
+    """A decision list judged again: how far it is, and the list to show once it is done. No
+    totals and no questions: those are a search's, and these jobs are already decided."""
+    by_status = await _counts(
+        session,
+        select(RunJob.status, func.count()).where(RunJob.run_id == run_id),
+        RunJob.status,
+    )
+    pending = by_status.get("pending", 0)
+    remaining = pending + by_status.get("processing", 0)
+    failed = by_status.get("failed", 0)
+    if pending:
+        hint = (
+            f"{pending} jobs of this list are not analyzed yet: call screen_batch again now with "
+            "the same run_id, before telling the user anything."
+        )
+    else:
+        hint = f"The list is analyzed: call list_jobs with status='{list_status}' and show it."
+        if failed:
+            hint += (
+                f" {failed} jobs could not be analyzed and keep their previous verdict: say so "
+                "in one line."
+            )
+    return ScreenBatchResult(
+        status="partial" if remaining else "done",
+        processed=by_status.get("done", 0),
+        failed=failed,
+        remaining=remaining,
+        next_step_hint=hint,
+        disclaimer=DISCLAIMER,
+        list_status=list_status,
+    )
+
+
 async def _counts(session: AsyncSession, query: Select[Any, int], group_by: Any) -> dict[Any, int]:
     """Rows of (value, count) as a dict. `dict(result)` would not work: a result has `keys()`."""
     rows = await session.execute(query.group_by(group_by))

@@ -458,3 +458,22 @@ def test_certifications_and_other_items_are_listed_apart_from_studies():
     ]
     assert [line.name for line in summary.education_lines(rows)] == ["BSc Computer Science"]
     assert [line.name for line in summary.other_lines(rows)] == ["Mentored 3 junior developers"]
+
+
+def test_each_item_lists_the_skills_used_there_one_name_per_skill():
+    rows = [
+        _row("E1", "experience", "Developer at Example", periods=[["2020-01-01", "2024-01-01"]]),
+        _row("E2", "experience", "Intern at Sample", periods=[["2018-01-01", "2019-01-01"]]),
+        _row("E3", "project", "Side project"),
+        _row("E4", "education", "BSc Computer Science", education_level="bachelor"),
+        _row("E5", "skill", "TypeScript", strength="detailed", based_on=["E1"]),
+        _row("E6", "skill", "React", strength="detailed", based_on=["E1", "E3"]),
+        # The same skill told by the user, resting on another job: one name, both places.
+        _row("E7", "skill", "ReactJS", strength="detailed", based_on=["E2"], source="user"),
+        _row("E8", "skill", "algorithms", strength="detailed", based_on=["E4"]),
+        _row("E9", "skill", "Kubernetes"),  # only listed: used nowhere
+    ]
+    jobs = {line.label: line.skills for line in summary.experience_lines(rows, UNTIL)}
+    assert jobs == {"E1": ["React", "TypeScript"], "E2": ["React"]}
+    assert [line.skills for line in summary.project_lines(rows)] == [["React"]]
+    assert [line.skills for line in summary.education_lines(rows)] == [["algorithms"]]

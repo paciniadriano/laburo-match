@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, delete, exists, select, text, update
+from sqlalchemy import ColumnElement, delete, exists, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.search.plan import SearchPlan
@@ -161,6 +161,63 @@ async def create_single_run(
     session.add(RunJob(run_id=run.id, job_id=job_id, user_id=user_id, position=1))
     await session.flush()
     return run
+
+
+async def list_run(
+    session: AsyncSession, user_id: UUID, status: str, judged_hash: str, now: datetime
+) -> SearchRun | None:
+    """The run that judged a decided list again with this profile, while it can still be used.
+
+    One per list and profile: a job that fails in it is shown with its old verdict instead of
+    starting another run, which would fail again and send the host round in a loop."""
+    return await session.scalar(
+        select(SearchRun)
+        .where(
+            SearchRun.user_id == user_id,
+            SearchRun.kind == "single",
+            SearchRun.plan["list"].astext == status,
+            SearchRun.plan["judged_hash"].astext == judged_hash,
+            SearchRun.expires_at > now,
+        )
+        .order_by(SearchRun.created_at.desc())
+        .limit(1)
+    )
+
+
+async def create_list_run(
+    session: AsyncSession,
+    user_id: UUID,
+    status: str,
+    judged_hash: str,
+    job_ids: list[UUID],
+    now: datetime,
+    stale_before: datetime,
+) -> SearchRun:
+    """A run of the jobs of one decided list (saved, applied, archived) judged with another
+    profile: how a list the user asks for is judged with today's profile. Like a `single` run,
+    it is outside any search, so it marks nothing new and asks no review questions."""
+    run = SearchRun(
+        id=uuid4(),
+        user_id=user_id,
+        kind="single",
+        plan={"list": status, "judged_hash": judged_hash},
+        expires_at=now + timedelta(hours=RUN_TTL_HOURS),
+    )
+    session.add(run)
+    await session.flush()
+    await take_over_unfinished(session, user_id, run.id, job_ids, stale_before)
+    for position, job_id in enumerate(job_ids, start=1):
+        session.add(RunJob(run_id=run.id, job_id=job_id, user_id=user_id, position=position))
+    await session.flush()
+    return run
+
+
+async def pending_jobs(session: AsyncSession, run_id: UUID) -> int:
+    """Jobs of the run no call has taken yet."""
+    count = await session.scalar(
+        select(func.count()).where(RunJob.run_id == run_id, RunJob.status == "pending")
+    )
+    return count or 0
 
 
 async def load_run(session: AsyncSession, user_id: UUID, run_id: str, now: datetime) -> SearchRun:

@@ -96,6 +96,8 @@ def format_screening(result: ScreenBatchResult) -> str:
     is followed at once by another, so it prints only how many are left."""
     if result.remaining:
         return f"Analyzing more jobs: {result.remaining} left…"
+    if result.list_status:
+        return f"Your {result.list_status} jobs are analyzed with your current profile."
     counts = f"Judged: {result.eligible_total} eligible, {result.doubtful_total} doubtful"
     discards = format_discards(result.discarded)
     return "\n".join(
@@ -105,6 +107,8 @@ def format_screening(result: ScreenBatchResult) -> str:
 
 def format_listing(result: ListJobsResult) -> str:
     """The cards, numbered across pages so "the 12th" means the same card to everyone."""
+    if result.run_id:
+        return f"Analyzing your {result.status} jobs with your current profile…"
     if not result.items:
         return f"No jobs ({result.status.replace('_', ' ')})."
     first, last = result.first_number, result.first_number + len(result.items) - 1

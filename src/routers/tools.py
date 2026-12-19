@@ -154,8 +154,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         everything they said before that still stands, not the correction alone. The server
         reads it next to the preview it answers, but do not rely on that. On
         PROFILE_CHANGED, preview again.
-        An "about me" for their letters goes exactly as the user wrote it: never summarize,
-        translate or improve it.
+        An "about me" is stored exactly as the user wrote it: pass it whole, never summarize,
+        translate or improve it. Letters take its ideas and voice; they never copy it whole.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):
@@ -219,7 +219,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         name="list_jobs",
         description=_list_jobs_description(),
         annotations=ToolAnnotations(
-            readOnlyHint=True,  # reads verdicts, never changes them
+            # Changes no verdict or decision; a decision list judged with another profile only
+            # queues its jobs for screen_batch, the same run on every call until it is done.
+            readOnlyHint=True,
             destructiveHint=False,
             idempotentHint=True,
             openWorldHint=True,  # may confirm with Get on Board that its jobs are still listed
