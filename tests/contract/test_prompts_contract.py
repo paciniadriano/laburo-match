@@ -157,6 +157,14 @@ async def test_the_host_says_what_does_not_come_from_laburo_match():
     assert "does not look for companies" in instructions
 
 
+async def test_the_user_learns_they_can_ask_which_roles_suit_them():
+    """The host answers as its own, grounded in the profile and the jobs the user fits best."""
+    recipes = await _prompt_text() + await _prompt_text("review_jobs")
+
+    assert "'which roles suit me?'" in server_instructions()
+    assert fragments.RECOMMEND_ROLES in recipes
+
+
 async def test_several_letters_are_written_one_at_a_time_wherever_the_host_reads():
     """Naming several jobs is not asking for every letter at once. The host decides before the
     call (the tool's description) and after the first letter (its hint); the recipe agrees."""

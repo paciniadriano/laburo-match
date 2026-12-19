@@ -32,9 +32,9 @@ CAPABILITIES = (
     "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'which of my jobs have "
     "a social impact?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
-    f"mentions crypto'; 'how can I improve my CV?'; or {SHARE_A_POSTING}. It does not look for "
-    "companies, compare market salaries or write the CV file itself (it suggests what to "
-    "change in it)."
+    "mentions crypto'; 'how can I improve my CV?'; 'which roles suit me?'; or "
+    f"{SHARE_A_POSTING}. It does not look for companies, compare market salaries or write the "
+    "CV file itself (it suggests what to change in it)."
 )
 
 # The host also answers from its own knowledge, its memory of other conversations and web
@@ -63,6 +63,15 @@ SUGGEST_ROLES = (
     "title per kind of work, since variants such as 'Frontend Developer' and 'Frontend "
     f"Engineer' bring almost the same jobs and each role is its own search, up to "
     f"{MAX_SEARCHED_ROLES}"
+)
+
+# Which roles suit someone is general knowledge the host has, not a list the server should keep
+# (2026-12-18); what laburo-match adds is the user's own profile and which of their jobs they fit
+# best, which `list_jobs` already orders first (Claude Desktop session, 2026-12-19).
+RECOMMEND_ROLES = (
+    "answer as your own reading, saying so, from their profile (build_profile: experience, "
+    "skills, projects) and the titles of the jobs they fit best (list_jobs shows the best fit "
+    "first); then offer to change the roles they search for (update_profile)"
 )
 
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.
@@ -241,6 +250,7 @@ REVIEW_STEPS = (
     "each change with its advice, as a list; when they want help writing a line, use their "
     f"words in `told`, never facts they did not tell; {next_steps.EMPTY_CV_REVIEW}.",
     f"- Changing the roles they search for: update_profile with their words. {SUGGEST_ROLES}.",
+    f"- 'Which roles suit me?': {RECOMMEND_ROLES}.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
     f"- A posting or a link they share: {READ_A_LINK}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",
