@@ -119,7 +119,7 @@ Found after uploading the re-exported CV on Azure: asked "how many years of each
 - [x] P1 **Where each skill was used**: every experience, project and study of `build_profile` (and `profile://me`) lists the skills that rest on it (`skills`, one name per skill, CV and told rows joined); the hint says an item's period is the item's, never a skill's years.
 - [x] P2 **A decided list is judged with today's profile when asked**: `list_jobs` with `saved`, `applied` or `archived`, holding jobs still listed by their source but judged with another profile, shows no cards and queues those jobs in a run of their own; the host analyzes them (`screen_batch`, no review questions) and lists again. Only the list asked, only when asked; `to_review` keeps its search; a closed job keeps its title only.
 - [x] P3 **Texts**: `build_profile`'s hint says the writing style is optional and learned from letters (never listed as missing; if asked: tone formal, neutral or casual, phrases to avoid, signature, short notes); `update_profile`'s line on the "about me" says it is stored as written and letters take its ideas; the server instructions say a CV is uploaded or replaced only through `build_profile`'s link, never attached to the chat.
-- [ ] P4 Decisions in `CLAUDE.md`, contracts in `specs/system.md` with their code, PR with CI green.
+- [x] P4 Decisions in `CLAUDE.md`, contracts in `specs/system.md` with their code, PR with CI green.
 
 ### D. Carried from phase 7
 - [ ] D1 **Letter experiment with sent letters**, once the user has 3 letters they corrected and sent: Luna with the 3 letters as examples vs Sol with them, plus Sol with 3 examples vs 2 (`MAX_STYLE_EXAMPLES`); the user reads blind; the rule is written before the run (Luna replaces Sol only on a tie). About USD 1.
@@ -140,4 +140,4 @@ Found after uploading the re-exported CV on Azure: asked "how many years of each
 - The user's whole flow from Claude Desktop with a new Descope account, read in Opik.
 - C5 figures written in this spec.
 
-Stopped at: block O built (2026-12-19): O0–O5 done (1880 tests), O6 measured and left open; merged and deployed. Next: the user uploads a re-exported CV on Azure (read with O4's per-item technologies) and checks that TypeScript, Node.js and Git now rest on Publicis; recount O6's "years not shown"; a Claude Desktop check (a shared link asks for the text and says why; "which roles suit me?"; no offer to attach the CV); then C5, D, E1.
+Stopped at: block P built (2026-12-19): P1–P4 done (1887 tests), PR open. Next: merge and deploy; recount O6's "years not shown" on Azure (read-only, user OK given); a Claude Desktop check ("which did I use at each job?", saved list after a profile change, CV update without an attachment offer); then C5, D, E1.
