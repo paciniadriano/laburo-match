@@ -12,7 +12,8 @@ from src.db.base import Base, CreatedAt, UuidPk
 
 
 class SearchRun(Base):
-    """One search (`search`) or one job screened alone (`single`). Users never see the term."""
+    """One search (`search`), or jobs judged outside a search (`single`: one job screened
+    alone, or a decision list judged again when asked). Users never see the term."""
 
     __tablename__ = "search_runs"
     __table_args__ = (

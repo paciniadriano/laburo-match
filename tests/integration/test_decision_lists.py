@@ -1,5 +1,6 @@
 """`list_jobs` with decisions: every job is in one list, and a decision list is the user's own
-record, kept whatever the job's age, the profile it was judged with or the source closing it."""
+record, kept whatever the job's age, the profile it was judged with or the source closing it;
+asked for after a profile change, it is judged again with today's profile before it is shown."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -128,18 +129,89 @@ async def test_the_latest_decision_comes_first_however_old_the_job_is(
     assert applied.total == 2
 
 
-async def test_a_verdict_from_an_older_profile_stays_with_a_badge(committed_sessions: Sessions):
-    user_id, (job_id,) = await _screened_jobs(committed_sessions, 1)
-    await _decide(committed_sessions, user_id, job_id, "saved")
-    async with committed_sessions() as session:
+async def _change_profile(sessions: Sessions, user_id: UUID) -> None:
+    async with sessions() as session:
         profile = await session.get_one(Profile, user_id)
         profile.constraints = {**profile.constraints, "work_authorizations": ["AR", "EU"]}
         await session.commit()
 
-    saved = await _list(committed_sessions, user_id, "saved")
 
-    assert [item.badges[0] for item in saved.items] == [OLDER_PROFILE_BADGE]
-    assert saved.items[0].eligibility == "eligible"
+async def _screen(sessions: Sessions, user_id: UUID, run_id: str, at: datetime = NOW):
+    with use_backend(LatamLLM()), clock.freeze(at):
+        return await screen_batch_tool(sessions, SETTINGS, user_id, run_id)
+
+
+async def test_a_decision_list_judged_with_an_older_profile_is_judged_again_when_asked(
+    committed_sessions: Sessions,
+):
+    user_id, (job_id,) = await _screened_jobs(committed_sessions, 1)
+    await _decide(committed_sessions, user_id, job_id, "saved")
+    await _change_profile(committed_sessions, user_id)
+
+    later = NOW + timedelta(hours=1)  # the profile changed after the first verdict
+    first = await _list(committed_sessions, user_id, "saved", at=later)
+    assert first.items == [] and first.run_id  # no cards yet: the host analyzes them first
+    assert f"run_id='{first.run_id}'" in first.next_step_hint
+
+    screened = await _screen(committed_sessions, user_id, first.run_id, later)
+    assert (screened.status, screened.processed, screened.remaining) == ("done", 1, 0)
+    assert "list_jobs with status='saved'" in screened.next_step_hint
+    assert screened.list_status == "saved"
+    assert not (screened.common_gaps or screened.profile_questions or screened.eligible_total)
+
+    saved = await _list(committed_sessions, user_id, "saved", at=later)
+    assert saved.run_id == ""
+    assert [item.job_id for item in saved.items] == [str(job_id)]
+    assert OLDER_PROFILE_BADGE not in saved.items[0].badges
+
+
+async def test_only_the_list_asked_for_is_judged_again(committed_sessions: Sessions):
+    user_id, (saved_job, archived_job) = await _screened_jobs(committed_sessions, 2)
+    await _decide(committed_sessions, user_id, saved_job, "saved")
+    await _decide(committed_sessions, user_id, archived_job, "archived")
+    await _change_profile(committed_sessions, user_id)
+
+    first = await _list(committed_sessions, user_id, "saved")
+
+    async with committed_sessions() as session:
+        queued = await session.scalars(
+            select(RunJob.job_id).where(RunJob.run_id == UUID(first.run_id))
+        )
+        assert list(queued) == [saved_job]
+
+
+async def test_a_run_the_host_left_unfinished_is_handed_out_again(committed_sessions: Sessions):
+    user_id, (job_id,) = await _screened_jobs(committed_sessions, 1)
+    await _decide(committed_sessions, user_id, job_id, "archived")
+    await _change_profile(committed_sessions, user_id)
+
+    first = await _list(committed_sessions, user_id, "archived")
+    again = await _list(committed_sessions, user_id, "archived")
+
+    assert again.run_id == first.run_id
+
+
+async def test_a_job_that_could_not_be_judged_keeps_its_badge_and_starts_no_other_run(
+    committed_sessions: Sessions,
+):
+    # A second run would fail the same way and send the host round in a loop.
+    user_id, (job_id,) = await _screened_jobs(committed_sessions, 1)
+    await _decide(committed_sessions, user_id, job_id, "applied")
+    await _change_profile(committed_sessions, user_id)
+    first = await _list(committed_sessions, user_id, "applied")
+    async with committed_sessions() as session:
+        await session.execute(
+            update(RunJob)
+            .where(RunJob.run_id == UUID(first.run_id))
+            .values(status="failed", attempts=2)
+        )
+        await session.commit()
+
+    applied = await _list(committed_sessions, user_id, "applied")
+
+    assert applied.run_id == ""
+    assert [item.badges[0] for item in applied.items] == [OLDER_PROFILE_BADGE]
+    assert applied.items[0].eligibility == "eligible"
 
 
 async def test_a_job_its_source_closed_shows_only_its_title(committed_sessions: Sessions):

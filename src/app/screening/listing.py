@@ -185,6 +185,37 @@ async def list_decided_jobs(
     return JudgedPage(items, total or 0, 0, False, 0, shown + 1, next_after)
 
 
+async def stale_decided_jobs(
+    session: AsyncSession,
+    user_id: UUID,
+    status: DecisionStatus,
+    current_hash: str,
+    cutoffs: Cutoffs | None = None,
+) -> list[UUID]:
+    """The jobs of a decision list whose verdict was made with another profile (or that have
+    none), latest decision first; only the ones their source still lists, since a closed job
+    shows its title alone and may not be judged again."""
+    latest = _latest_verdicts(user_id)
+    row = aliased(RunJob, latest)
+    rows = await session.execute(
+        select(Job)
+        .select_from(Decision)
+        .join(Job, Job.id == Decision.job_id)
+        .outerjoin(row, row.job_id == Decision.job_id)
+        .where(
+            Decision.user_id == user_id,
+            Decision.status == status,
+            or_(row.job_id.is_(None), row.screening_hash != current_hash),
+        )
+        .order_by(Decision.updated_at.desc(), Decision.job_id)
+    )
+    return [
+        job.id
+        for job in rows.scalars()
+        if still_listed(job.source, job.last_seen_at, cutoffs or {})
+    ]
+
+
 async def decided_jobs(
     session: AsyncSession,
     user_id: UUID,

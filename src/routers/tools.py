@@ -219,7 +219,9 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         name="list_jobs",
         description=_list_jobs_description(),
         annotations=ToolAnnotations(
-            readOnlyHint=True,  # reads verdicts, never changes them
+            # Changes no verdict or decision; a decision list judged with another profile only
+            # queues its jobs for screen_batch, the same run on every call until it is done.
+            readOnlyHint=True,
             destructiveHint=False,
             idempotentHint=True,
             openWorldHint=True,  # may confirm with Get on Board that its jobs are still listed

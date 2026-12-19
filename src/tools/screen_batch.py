@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.app.matching.common_gaps import asked_keys
 from src.app.profile.store import load_judging_profile
 from src.app.screening.discard_reasons import discard_lines, empty_search_hint
-from src.app.screening.report import build_screen_result
+from src.app.screening.report import build_list_result, build_screen_result
 from src.app.screening.round import RoundLimits, screen_round
 from src.app.screening.screen import ScreenStats
 from src.app.screening.screening_hash import screening_hash
@@ -64,7 +64,17 @@ async def screen_batch_tool(
     )
     elapsed_ms = int((anyio.current_time() - started) * 1000)
 
-    # 3. Record what this call did and report the best jobs judged so far, with the common
+    # 3. A decision list judged again reports only how far it is: its jobs are no search's.
+    if list_status := run.plan.get("list", ""):
+        async with sessions() as session:
+            await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
+            result = await build_list_result(session, run.id, list_status)
+            if result.status == "done":
+                await mark_run_done(session, run.id)
+            await session.commit()
+        return result
+
+    # 4. Record what this call did and report the best jobs judged so far, with the common
     #    gaps no earlier search asked; remember the ones asked now. Once every job is analyzed,
     #    each reason jobs were left out is said with its values and what would change it, and
     #    a search that ends with no job open to the user leads with the main one.

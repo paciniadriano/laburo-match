@@ -22,3 +22,6 @@ class ListJobsResult(BaseModel):
     next_after: str  # pass it as `after` for the next page; "" on the last one
     next_step_hint: str
     disclaimer: str
+    # A decision list asked for with jobs judged with another profile: no cards yet, the host
+    # analyzes this run with screen_batch and lists again. "" when the list is shown.
+    run_id: str = ""

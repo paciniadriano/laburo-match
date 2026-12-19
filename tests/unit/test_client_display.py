@@ -64,6 +64,23 @@ def test_a_round_with_jobs_left_prints_only_how_many_and_the_last_one_the_totals
     assert left == "Analyzing more jobs: 4 left…"  # the totals come with the last round
 
 
+def test_a_decision_list_judged_again_prints_no_totals_and_no_empty_list():
+    judged = format_screening(_screening(0, 0, list_status="saved"))
+    assert judged == "Your saved jobs are analyzed with your current profile."
+    waiting = ListJobsResult(
+        status="saved",
+        items=[],
+        total=0,
+        first_number=1,
+        has_more=False,
+        next_after="",
+        next_step_hint="",
+        disclaimer="",
+        run_id="r1",
+    )
+    assert format_listing(waiting) == "Analyzing your saved jobs with your current profile…"
+
+
 def test_a_listing_prints_whole_cards_numbered_across_pages_and_marks_the_new_ones():
     cards = [
         _card(11, new=True, quotes=["Remote in LATAM"], fit_band="medium", fit_summary="Meets 3"),
