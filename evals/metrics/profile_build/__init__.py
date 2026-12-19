@@ -112,3 +112,44 @@ def leaks(personal: list[str], texts: list[tuple[str, str]]) -> list[str]:
 
 def evidence_items(evidence: list[EvidenceDraft]) -> list[tuple[str, str]]:
     return [(item.name, item.quote) for item in evidence]
+
+
+@dataclass(frozen=True)
+class AttributionScore:
+    tied: tuple[int, int]  # (labelled technologies tied to their item, labelled technologies)
+    misses: list[str]  # "Go not tied to Corvid Labs", "gRPC not read", "Python tied to an item"
+
+
+def score_attribution(
+    expected: list[dict[str, Any]], untied: list[str], evidence: list[EvidenceDraft]
+) -> AttributionScore:
+    """Whether each technology a job, project or study names in its own technology line ("Tech
+    stack: …") rests on that item (`based_on`), which is what lets a letter or a years count use
+    it; and whether one named only in the skills section rests on none.
+
+    An item label is a part of the item's name or quote ("Corvid Labs" in "Senior Backend
+    Engineer at Corvid Labs"), since a model may name one employer's projects either way; a
+    technology may be listed under several items and must rest on each, and "QTP|QuickTest"
+    accepts either name. A tie to an item the label does not list is not judged: a bullet may
+    name a technology too.
+    """
+    skills = {_key(item.name): set(item.based_on) for item in evidence if item.kind == "skill"}
+    total = 0
+    misses: list[str] = []
+    for label in expected:
+        wanted = _key(label["item"])
+        item_refs = {
+            item.ref
+            for item in evidence
+            if item.kind != "skill" and (wanted in _key(item.name) or wanted in _key(item.quote))
+        }
+        for name in label["skills"]:
+            total += 1
+            read = [skills[key] for key in map(_key, name.split("|")) if key in skills]
+            if not read:
+                misses.append(f"{name} not read")
+            elif not any(item_refs & refs for refs in read):
+                misses.append(f"{name} not tied to {label['item']}")
+    misses += [f"{name} tied to an item" for name in untied if skills.get(_key(name))]
+    total += len(untied)
+    return AttributionScore((total - len(misses), total), misses)

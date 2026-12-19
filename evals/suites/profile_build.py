@@ -11,6 +11,7 @@ from typing import Any
 
 from evals.eligibility_run import REPO_ROOT
 from evals.metrics.profile_build import (
+    AttributionScore,
     ExperienceScore,
     citizenships_match,
     draft_items,
@@ -18,6 +19,7 @@ from evals.metrics.profile_build import (
     language_recall,
     leaks,
     quote_rate,
+    score_attribution,
     score_experiences,
     skill_recall,
 )
@@ -44,6 +46,7 @@ class CvScore:
     quotes: tuple[int, int]  # proposed items whose quote is in the CV
     leaked_by_model: list[str]  # in the raw draft: the prompt's quality
     leaked_kept: list[str]  # in the stored evidence: the gate
+    attribution: AttributionScore | None = None  # only CVs labelled with technology lines
 
 
 @dataclass
@@ -76,6 +79,9 @@ async def read_one(item: dict[str, Any]) -> CvScore:
         quotes=quote_rate(draft, text),
         leaked_by_model=leaks(item["personal_identifiers"], draft_items(draft)),
         leaked_kept=leaks(item["personal_identifiers"], evidence_items(verified.evidence)),
+        attribution=score_attribution(item["attribution"], item["untied"], verified.evidence)
+        if "attribution" in item
+        else None,
     )
 
 
@@ -125,6 +131,9 @@ def format_report(run: Run) -> str:
         ]
         if s.missing_skills:
             lines.append(f"  skills not read: {', '.join(s.missing_skills)}")
+        if s.attribution:
+            lines.append(f"  technology lines tied to their item {_ratio(*s.attribution.tied)}")
+            lines += [f"  attribution miss: {miss}" for miss in s.attribution.misses]
         lines += [f"  LEAK KEPT: {value}" for value in s.leaked_kept]
     all_jobs = [e for s in run.scores for e in s.experiences]
     skills_total = sum(s.skills[1] for s in run.scores)
@@ -150,7 +159,12 @@ async def run(dataset: dict[str, Any], concurrency: int) -> SuiteResult:
         report=format_report(result),
         payload={
             "scores": [
-                vars(s) | {"experiences": [vars(e) for e in s.experiences]} for s in result.scores
+                vars(s)
+                | {
+                    "experiences": [vars(e) for e in s.experiences],
+                    "attribution": vars(s.attribution) if s.attribution else None,
+                }
+                for s in result.scores
             ],
             "failed": result.failed,
         },
