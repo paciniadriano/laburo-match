@@ -12,6 +12,11 @@ from pydantic import BaseModel
 
 from src.models.profile import Constraints, Exclusions, Preferences, WritingStyle
 
+# What an item says of its skills: the ones used there, joined by name across the CV's reading
+# and what the user told. The item's period is the item's, never a skill's years: a skill used
+# at a 14-year job may have been used for two of them (see `intervals_of`).
+SkillsUsed = list[str]
+
 
 class ExperienceLine(BaseModel):
     label: str
@@ -22,6 +27,7 @@ class ExperienceLine(BaseModel):
     years: float | None  # as of today
     ongoing: bool
     counted_until: date | None  # set while an ongoing job waits for the user's confirmation
+    skills: SkillsUsed = []
 
 
 class SkillLine(BaseModel):
@@ -36,6 +42,7 @@ class SkillLine(BaseModel):
 class ProjectLine(BaseModel):
     label: str
     name: str
+    skills: SkillsUsed = []
 
 
 class CertificationLine(BaseModel):
@@ -55,6 +62,7 @@ class EducationLine(BaseModel):
     name: str
     level: str | None
     status: str | None
+    skills: SkillsUsed = []
 
 
 class LanguageLine(BaseModel):

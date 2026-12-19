@@ -36,6 +36,14 @@ ALL_SKILLS = (
     "only if skill_names lacks it"
 )
 
+# Asked "how many years of each technology, and which did I use at each job?", a host said
+# skills have no job and guessed from the titles (Claude Desktop, 2026-12-19).
+SKILLS_BY_ITEM = (
+    "each job, study and project lists the skills used there (`skills`); its period is the "
+    "item's, never a skill's years: how long each skill was used is not known, so say where "
+    "it was used and when that job was, never 'N years of' it"
+)
+
 # The host never sees the CV's text, only what build_profile returns: advice about what the CV
 # lacks would be a guess (the user's CV already had the summary and links it was told to add,
 # 2026-12-18).
