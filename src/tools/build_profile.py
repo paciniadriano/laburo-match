@@ -27,9 +27,13 @@ from src.core.security import UPLOAD_LINK_TTL, sign_upload_token, upload_url
 from src.models.build_profile import BuildProfileResult
 from src.prompts import next_steps
 
+# A file attached to the chat reaches the host as extracted text, never laburo-match: offering
+# it sent the user's CV to the wrong place (Claude Desktop session, 2026-12-19).
 UPLOAD_HINT = (
     "Give the user this link to upload their CV as a PDF; it works for {minutes} minutes and "
-    "only for them. When they say it is uploaded, call build_profile again."
+    "only for them. The CV reaches laburo-match only through this link: a file attached to the "
+    "chat never does, so never offer that. When they say it is uploaded, call build_profile "
+    "again."
 )
 READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
