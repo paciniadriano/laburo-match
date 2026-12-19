@@ -31,6 +31,10 @@ class CvExperience(BaseModel):
     start: str
     end: str
     quote: str  # verbatim: the line that names the role
+    # Every technology or tool this job's own text names, its "Tech stack:" line included, as
+    # written. Read item by item, it ties each one to the job it was used at; code turns them
+    # into `detailed` skills resting on the job (see `cv_verify`).
+    technologies: list[str]
 
 
 class CvSkill(BaseModel):
@@ -55,6 +59,7 @@ class CvOtherItem(BaseModel):
     level: EducationLevel | Literal[""]
     status: EducationStatus | Literal[""]
     quote: str
+    technologies: list[str]  # as in CvExperience: what this study or project's text names
 
 
 class CvLanguage(BaseModel):

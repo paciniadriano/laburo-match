@@ -34,6 +34,7 @@ def nimbus(company: str = "Nimbus Logistics") -> CvExperience:
         start="2022-03",
         end="present",
         quote="Senior Frontend Engineer",
+        technologies=[],
     )
 
 

@@ -31,7 +31,9 @@ Inglés avanzado
 
 
 def _job(title: str, company: str, start: str, end: str, quote: str) -> CvExperience:
-    return CvExperience(title=title, company=company, start=start, end=end, quote=quote)
+    return CvExperience(
+        title=title, company=company, start=start, end=end, quote=quote, technologies=[]
+    )
 
 
 def _skill(name: str, strength: str, quote: str, jobs=(), others=()) -> CvSkill:
@@ -73,6 +75,7 @@ def _draft(**overrides: object) -> CvProfileDraft:
                 level="bachelor",
                 status="incomplete",
                 quote="Systems Engineering, Example University",
+                technologies=[],
             ),
         ],
         languages=[],
@@ -110,6 +113,38 @@ def test_a_skill_rests_on_the_kept_jobs_that_use_it_and_copies_no_dates():
     assert react.periods == []
 
 
+def test_a_technology_an_item_names_rests_on_that_item():
+    # Read item by item, so a long skills list cannot lose a job's whole "Tech stack:" line.
+    jobs = _draft().experiences
+    jobs[0] = jobs[0].model_copy(update={"technologies": ["React", "Redux"]})
+    studies = _draft().other_items
+    studies[0] = studies[0].model_copy(update={"technologies": ["Python"]})
+    draft = _draft(
+        experiences=jobs,
+        other_items=studies,
+        skills=[_skill("React", "mention", "Skills: React, Python")],
+    )
+
+    evidence = verify_cv_draft(draft, CV_TEXT, TODAY).evidence
+
+    react = _named(evidence, "React")  # the skills list's mention, upgraded and tied
+    assert (react.strength, react.based_on) == ("detailed", ["experience:0"])
+    assert _named(evidence, "Redux").based_on == ["experience:0"]
+    assert _named(evidence, "Python").based_on == ["other:0"]
+
+
+def test_a_technology_not_written_as_is_or_of_a_dropped_item_is_left_out():
+    jobs = _draft().experiences
+    jobs[0] = jobs[0].model_copy(update={"technologies": ["ReactJS"]})  # the CV says "React"
+    jobs[1] = jobs[1].model_copy(update={"quote": "Not in the CV", "technologies": ["React"]})
+    draft = _draft(experiences=jobs)
+
+    result = verify_cv_draft(draft, CV_TEXT, TODAY)
+
+    assert [item.name for item in result.evidence if item.kind == "skill"] == []
+    assert result.inferred.dropped_unverified == 1  # the job; a technology is never counted
+
+
 def test_an_item_with_a_personal_identifier_is_dropped_even_if_verbatim():
     draft = _draft(
         other_items=[
@@ -121,6 +156,7 @@ def test_an_item_with_a_personal_identifier_is_dropped_even_if_verbatim():
                 level="",
                 status="",
                 quote="DNI 12.345.678",
+                technologies=[],
             ),
         ]
     )

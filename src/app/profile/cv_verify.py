@@ -98,7 +98,14 @@ def verify_cv_draft(
         if kept(item.name, item.quote)
     }
     skills = _merge_skills(
-        _skill(skill, jobs, others) for skill in draft.skills if kept(skill.name, skill.quote)
+        [
+            *(
+                _skill(skill, jobs, others)
+                for skill in draft.skills
+                if kept(skill.name, skill.quote)
+            ),
+            *_item_technologies(draft, jobs, others, cv_text),
+        ]
     )
     languages = _merge_languages(
         _language(lang) for lang in draft.languages if kept(lang.name, lang.quote)
@@ -168,6 +175,27 @@ def _skill(
         strength=strength,
         based_on=based_on,
     )
+
+
+def _item_technologies(
+    draft: CvProfileDraft,
+    jobs: dict[int, EvidenceDraft],
+    others: dict[int, EvidenceDraft],
+    cv_text: str,
+) -> list[EvidenceDraft]:
+    """Each technology a kept job, study or project names becomes a `detailed` skill resting on
+    it, quoted by its own name: one written otherwise in the CV is left out, never counted as
+    dropped, since the skills list usually names it too (merged by name after this)."""
+    items = [
+        *((jobs[i], job.technologies) for i, job in enumerate(draft.experiences) if i in jobs),
+        *((others[i], o.technologies) for i, o in enumerate(draft.other_items) if i in others),
+    ]
+    return [
+        EvidenceDraft(kind="skill", name=name, quote=name, strength="detailed", based_on=[item.ref])
+        for item, names in items
+        for name in _unique(name.strip() for name in names)
+        if name and not looks_personal(name) and contains_verbatim(name, cv_text)
+    ]
 
 
 def _merge_skills(skills: Iterable[EvidenceDraft]) -> list[EvidenceDraft]:

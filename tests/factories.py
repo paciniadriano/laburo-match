@@ -169,6 +169,7 @@ def sample_reading() -> CvProfileDraft:
                 start="2022-03",
                 end="present",
                 quote="Senior Frontend Engineer · Nimbus Logistics (remote)",
+                technologies=[],
             ),
             CvExperience(
                 title="Frontend Developer",
@@ -176,6 +177,7 @@ def sample_reading() -> CvProfileDraft:
                 start="2019-06",
                 end="2022-02",
                 quote="Frontend Developer · Pampa Fintech",
+                technologies=[],
             ),
         ],
         skills=[
@@ -203,6 +205,7 @@ def sample_reading() -> CvProfileDraft:
                 level="",
                 status="",
                 quote="DNI 12.345.678",
+                technologies=[],
             ),
         ],
         languages=[
@@ -233,6 +236,7 @@ def example_studio_reading() -> CvProfileDraft:
                 start="2020-01",
                 end="present",
                 quote="Frontend Engineer at Example Studio",
+                technologies=[],
             )
         ],
         skills=[],
