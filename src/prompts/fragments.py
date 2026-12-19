@@ -7,7 +7,6 @@ every guard is enforced in server code.
 """
 
 from src.config.constants import MAX_SEARCHED_ROLES
-from src.config.data.known_sites import blocked_site_names
 from src.prompts import next_steps
 
 PURPOSE = (
@@ -15,12 +14,11 @@ PURPOSE = (
     "apply from where they live, with the evidence from their own CV."
 )
 
-# Sharing a link is one tap on a phone; pasting a long posting is not. The user learns from the
-# start that some sites cannot be read, so a request to paste does not come as a surprise.
+# Job sites' terms limit automated reading, so laburo-match judges only text the user pastes.
+# The user learns it from the start, with the reason, so a request to paste is no surprise.
 SHARE_A_POSTING = (
-    "share the link of any posting to see how well you match (some sites cannot be read: "
-    f"{blocked_site_names()}, by their rules, or a page that blocks reading; for those, paste "
-    "its text)"
+    "paste the whole text of any posting to see how well you match (laburo-match never reads "
+    "a posting's web page, to avoid possible legal problems with what job sites allow)"
 )
 
 # A new user learns what the system does from the system, not from a README. Once per
@@ -32,9 +30,9 @@ CAPABILITIES = (
     "I meet and what I'm missing' or 'how much do they pay in the 2?'; 'which of my jobs have "
     "a social impact?'; 'write the letter for "
     "the 4'; 'don't show me jobs that ask for Java', 'exclude company X' or 'nothing that "
-    f"mentions crypto'; 'how can I improve my CV?'; or {SHARE_A_POSTING}. It does not look for "
-    "companies, compare market salaries or write the CV file itself (it suggests what to "
-    "change in it)."
+    "mentions crypto'; 'how can I improve my CV?'; 'which roles suit me?'; or "
+    f"{SHARE_A_POSTING}. It does not look for companies, compare market salaries or write the "
+    "CV file itself (it suggests what to change in it)."
 )
 
 # The host also answers from its own knowledge, its memory of other conversations and web
@@ -45,7 +43,8 @@ SAID_AS_YOURS = (
     "Anything that does not come from a laburo-match tool (your own knowledge, your memory of "
     "other conversations, a web search) opens with one line saying so, such as 'Outside "
     "laburo-match, from a web search:', and is never mixed into its results; a posting found "
-    "that way can be judged against their profile with analyze_posting: offer it"
+    "that way can be judged against their profile with analyze_posting once they paste its "
+    "text: offer it"
 )
 
 # The server never sees the numbered list the host showed: "1-Yes" reached it as is and could
@@ -63,6 +62,15 @@ SUGGEST_ROLES = (
     "title per kind of work, since variants such as 'Frontend Developer' and 'Frontend "
     f"Engineer' bring almost the same jobs and each role is its own search, up to "
     f"{MAX_SEARCHED_ROLES}"
+)
+
+# Which roles suit someone is general knowledge the host has, not a list the server should keep
+# (2026-12-18); what laburo-match adds is the user's own profile and which of their jobs they fit
+# best, which `list_jobs` already orders first (Claude Desktop session, 2026-12-19).
+RECOMMEND_ROLES = (
+    "answer as your own reading, saying so, from their profile (build_profile: experience, "
+    "skills, projects) and the titles of the jobs they fit best (list_jobs shows the best fit "
+    "first); then offer to change the roles they search for (update_profile)"
 )
 
 # Shown in full by the `setup_profile` prompt; summarized in one line in the instructions.
@@ -102,21 +110,22 @@ SEARCH_SUMMARY = (
     "nothing in between."
 )
 
-# Some hosts' web tools answer a prompt about the page instead of returning it, so a summary
-# could reach analyze_posting without the one line that decides where the user may work from.
-READ_A_LINK = (
-    "read the link with your own web tools if you have them, asking them for the posting's full "
-    "text as written, never a summary (if the page cannot be read whole, ask the user to paste "
-    f"it), except for {blocked_site_names()}, where you ask the user to paste the text; when "
-    "you ask, say why in one line (that site's rules, or the page would not load whole); then "
-    "call analyze_posting with the text (the link as url, the employer's name as company)"
+# Job sites' terms limit automated reading, so no one reads a posting's page: not the server,
+# not the host's web tools. The text the user pastes is also all of it, where a web tool's
+# summary could lose the one line that decides where the user may work from.
+PASTE_A_POSTING = (
+    "never open a posting's link, even with your own web tools: laburo-match judges only the "
+    "text the user pastes, to avoid possible legal problems with what job sites allow; when "
+    "they share only a link, ask them to paste the whole posting and say that is why, in one "
+    "line; then call analyze_posting with the text as pasted (the link, if any, as url; the "
+    "employer's name as company)"
 )
 
 REVIEW_SUMMARY = (
     "Reviewing: explain_match when the user asks why about a card, ask_posting for a question "
     "about one job, record_decision when they save, archive or apply to one (list_jobs with "
     "status='saved', 'applied' or 'archived' shows them), and for a posting or a link the "
-    f"user shares, {READ_A_LINK}."
+    f"user shares, {PASTE_A_POSTING}."
 )
 
 DRAFT_SUMMARY = (
@@ -241,8 +250,9 @@ REVIEW_STEPS = (
     "each change with its advice, as a list; when they want help writing a line, use their "
     f"words in `told`, never facts they did not tell; {next_steps.EMPTY_CV_REVIEW}.",
     f"- Changing the roles they search for: update_profile with their words. {SUGGEST_ROLES}.",
+    f"- 'Which roles suit me?': {RECOMMEND_ROLES}.",
     "- Answers to questions asked after the jobs: as in step 3, then list_jobs again.",
-    f"- A posting or a link they share: {READ_A_LINK}.",
+    f"- A posting or a link they share: {PASTE_A_POSTING}.",
     "6. 'The third one' means the job_id of the third card: never pass a position as job_id.",
 )
 

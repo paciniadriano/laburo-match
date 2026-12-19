@@ -66,7 +66,7 @@ async def test_hints_describe_what_each_tool_really_does(tools: dict[str, Tool])
     assert explain.openWorldHint is True and not explain.destructiveHint
     ask = tools["ask_posting"].annotations
     assert ask is not None and ask.readOnlyHint is True  # it answers, it changes nothing
-    assert "Computrabajo" in (tools["analyze_posting"].description or "")  # the single list
+    assert "Never open a posting's link" in (tools["analyze_posting"].description or "")
     paste = tools["analyze_posting"].annotations
     assert paste is not None and paste.openWorldHint is False  # it never opens the link
     assert paste.idempotentHint is True  # the same text is the same job

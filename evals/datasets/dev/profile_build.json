@@ -230,9 +230,140 @@
         "14/03/1993",
         "555-0100"
       ]
+    },
+    {
+      "cv": "data/samples/hard/tech_lines.pdf",
+      "layout": "single column, a technology line under each job and the project, under four labels",
+      "experiences": [
+        {
+          "company": "Corvid Labs",
+          "title": "Senior Backend Engineer",
+          "start": "2021-03",
+          "end": "present"
+        },
+        {
+          "company": "Altamar Software",
+          "title": "Full-Stack Developer",
+          "start": "2017-06",
+          "end": "2021-02"
+        },
+        {
+          "company": "Estudio Brisa",
+          "title": "Web Developer",
+          "start": "2014-01",
+          "end": "2017-05"
+        }
+      ],
+      "skills": [
+        "Go",
+        "gRPC",
+        "Kafka",
+        "PostgreSQL",
+        "Redis",
+        "Kubernetes",
+        "Terraform",
+        "Datadog",
+        "GitHub Actions",
+        "OpenTelemetry",
+        "AWS",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "NestJS",
+        "MongoDB",
+        "Jest",
+        "Docker",
+        "PHP",
+        "Laravel",
+        "MySQL",
+        "jQuery",
+        "Sass",
+        "Gulp",
+        "SvelteKit",
+        "Supabase",
+        "Mapbox",
+        "Vercel",
+        "Python",
+        "GraphQL",
+        "Figma",
+        "Scrum"
+      ],
+      "languages": [
+        {
+          "language": "es",
+          "stated_level": "native",
+          "certificate": false
+        },
+        {
+          "language": "en",
+          "stated_level": "B2",
+          "certificate": false
+        }
+      ],
+      "citizenships": [],
+      "personal_identifiers": [
+        "lucia.ferrer@example.com"
+      ],
+      "attribution": [
+        {
+          "item": "Corvid Labs",
+          "skills": [
+            "Go",
+            "gRPC",
+            "Kafka",
+            "PostgreSQL",
+            "Redis",
+            "Kubernetes",
+            "Terraform",
+            "Datadog",
+            "GitHub Actions",
+            "OpenTelemetry",
+            "AWS"
+          ]
+        },
+        {
+          "item": "Altamar Software",
+          "skills": [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "NestJS",
+            "MongoDB",
+            "Jest",
+            "Docker"
+          ]
+        },
+        {
+          "item": "Estudio Brisa",
+          "skills": [
+            "PHP",
+            "Laravel",
+            "MySQL",
+            "jQuery",
+            "Sass",
+            "Gulp"
+          ]
+        },
+        {
+          "item": "Ruta Verde",
+          "skills": [
+            "SvelteKit",
+            "Supabase",
+            "Mapbox",
+            "Vercel"
+          ]
+        }
+      ],
+      "untied": [
+        "Python",
+        "GraphQL",
+        "Figma",
+        "Scrum"
+      ]
     }
   ],
   "notes": [
-    "A job with no employer (freelance, self-employed) has company \"\": the schema says so, and 'Self-employed' is not a company. Such a label is matched by title."
+    "A job with no employer (freelance, self-employed) has company \"\": the schema says so, and 'Self-employed' is not a company. Such a label is matched by title.",
+    "attribution lists, per item (a part of its name), the technologies its own technology line names; untied lists those named only in the skills section. Written for phase 8's O4 before any reading of tech_lines.pdf."
   ]
 }

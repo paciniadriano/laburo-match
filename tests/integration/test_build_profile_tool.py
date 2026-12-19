@@ -61,6 +61,8 @@ async def test_a_new_user_gets_an_upload_link_only_they_can_use(
     token = result["upload_url"].split("#t=", 1)[1]
     assert verify_upload_token(token, SECRET, clock.now()) == user_id
     assert "call build_profile again" in result["next_step_hint"]
+    # A file attached to the chat never reaches the server: the host must not offer it.
+    assert "attached to the chat never does" in result["next_step_hint"]
 
 
 async def test_without_a_signing_secret_the_host_is_told_what_to_configure(

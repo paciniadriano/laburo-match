@@ -7,6 +7,7 @@ from evals.metrics.profile_build import (
     citizenships_match,
     language_recall,
     leaks,
+    score_attribution,
     score_experiences,
     skill_recall,
 )
@@ -103,3 +104,58 @@ def test_a_job_without_an_employer_is_matched_by_its_title():
     read = job("Freelance Web Developer", date(2018, 1, 1), date(2021, 1, 1))
     (score,) = score_experiences([freelance], [read], AS_OF)
     assert score.complete
+
+
+def tied_skill(name: str, *based_on: str) -> EvidenceDraft:
+    return EvidenceDraft(
+        kind="skill", name=name, quote=name, strength="detailed", based_on=list(based_on)
+    )
+
+
+CORVID_READ = EvidenceDraft(
+    kind="experience",
+    name="Backend Engineer at Corvid Labs",
+    quote="q",
+    strength="detailed",
+    ref="experience:0",
+)
+ALTAMAR_READ = EvidenceDraft(
+    kind="experience",
+    name="Developer at Altamar",
+    quote="q",
+    strength="detailed",
+    ref="experience:1",
+)
+
+
+def test_a_technology_must_rest_on_every_item_whose_line_names_it():
+    labels = [
+        {"item": "Corvid Labs", "skills": ["Go", "Docker"]},
+        {"item": "Altamar", "skills": ["Docker"]},
+    ]
+    evidence = [
+        CORVID_READ,
+        ALTAMAR_READ,
+        tied_skill("Go", "experience:0"),
+        tied_skill("Docker", "experience:1"),  # rests on Altamar, not on Corvid
+    ]
+    score = score_attribution(labels, [], evidence)
+    assert score.tied == (2, 3)
+    assert score.misses == ["Docker not tied to Corvid Labs"]
+
+
+def test_a_technology_only_in_the_skills_section_rests_on_nothing():
+    evidence = [CORVID_READ, tied_skill("Python", "experience:0"), tied_skill("Figma")]
+    score = score_attribution([], ["Python", "Figma"], evidence)
+    assert score.tied == (1, 2)
+    assert score.misses == ["Python tied to an item"]
+
+
+def test_a_technology_not_read_at_all_is_a_miss_and_names_compare_loosely():
+    labels = [{"item": "corvid labs", "skills": ["Node.js", "gRPC", "HP QTP|QuickTest"]}]
+    evidence = [
+        CORVID_READ,
+        tied_skill("NodeJS", "experience:0"),
+        tied_skill("QuickTest", "experience:0"),
+    ]
+    assert score_attribution(labels, [], evidence).misses == ["gRPC not read"]
