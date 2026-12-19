@@ -40,7 +40,7 @@ READY_HINT = (
     "when the user answers, call update_profile with their answers, show its preview, and "
     "apply it only after they confirm. Evidence labels (E1...) are for you to refer to items in "
     'update_profile; never show them to the user: name the item ("your job at Acme"). '
-    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}."
+    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}."
 )
 
 
@@ -49,7 +49,7 @@ COMPLETE_HINT = (
     "whether they want to change anything. If they do, call update_profile with their words, "
     "show its preview, and apply it only after they confirm. Never present the CV as a source "
     "of pending suggestions: what is saved is what they decided. "
-    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}."
+    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}."
 )
 
 

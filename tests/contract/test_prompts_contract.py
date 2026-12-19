@@ -243,3 +243,17 @@ async def test_what_the_desktop_session_got_wrong_is_said_to_the_host():
     # "to review" read as "not seen yet".
     answered = ask_jobs_hint(said=1, unanswered=0, unchecked=0)
     assert "name its list only when in_list is saved, applied or archived" in answered
+
+
+async def test_the_host_knows_from_the_start_that_a_cv_never_comes_as_an_attachment():
+    """The upload hint in build_profile's result comes after the host's first answer."""
+    assert "a file attached to the chat never does" in server_instructions()
+
+
+def test_the_profile_hints_say_where_skills_were_used_and_what_the_writing_style_is():
+    from src.prompts import next_steps
+    from src.tools.build_profile import COMPLETE_HINT, READY_HINT
+
+    for hint in (READY_HINT, COMPLETE_HINT):
+        assert next_steps.SKILLS_BY_ITEM in hint
+        assert next_steps.WRITING_STYLE in hint

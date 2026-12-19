@@ -154,8 +154,8 @@ def register_mcp_tools(mcp: FastMCP) -> None:
         everything they said before that still stands, not the correction alone. The server
         reads it next to the preview it answers, but do not rely on that. On
         PROFILE_CHANGED, preview again.
-        An "about me" for their letters goes exactly as the user wrote it: never summarize,
-        translate or improve it.
+        An "about me" is stored exactly as the user wrote it: pass it whole, never summarize,
+        translate or improve it. Letters take its ideas and voice; they never copy it whole.
         """
         state = app_state(ctx)
         async with user_session(state) as (session, user_id):

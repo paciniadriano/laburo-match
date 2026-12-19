@@ -44,6 +44,14 @@ SKILLS_BY_ITEM = (
     "it was used and when that job was, never 'N years of' it"
 )
 
+# A setup listed the writing style as "not set yet" next to salary and exclusions, then
+# described fields it guessed (2026-12-19).
+WRITING_STYLE = (
+    "the writing style (saved.writing_style) is optional and learned while writing letters: "
+    "never list it as missing; if they ask, it is a tone (formal, neutral or casual), phrases "
+    "to avoid, a signature and short notes, set by saying how their letters should read"
+)
+
 # The host never sees the CV's text, only what build_profile returns: advice about what the CV
 # lacks would be a guess (the user's CV already had the summary and links it was told to add,
 # 2026-12-18).
