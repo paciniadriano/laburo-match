@@ -128,3 +128,32 @@ def test_a_part_of_a_requirement_also_listed_is_not_named_twice():
     [_, interview] = application_checklist(JOB, _row(gaps=gaps), "", draft)
 
     assert "expect questions about Kubernetes or ECS in production; GraphQL, which" in interview
+
+
+def test_a_requirement_partly_met_names_only_what_is_missing():
+    # "React, Next.js and TypeScript" read as if React were missing to a React developer.
+    whole = "React, Next.js and TypeScript in production"
+    draft = _draft(Sentence(text="I built React apps.", evidence_ids=["E3"], gap=whole))
+    gaps = [
+        Gap(
+            text=whole,
+            required="required",
+            level="partial",
+            reason="some_parts_short",
+            missing=["Next.js"],
+        ).model_dump(),
+        Gap(
+            text="AWS Bedrock, Azure AI Foundry or Vertex AI",
+            required="required",
+            level="missing",
+            reason="no_evidence",
+            missing=["AWS Bedrock", "Azure AI Foundry", "Vertex AI"],
+        ).model_dump(),  # missing whole: the requirement keeps its "or"
+    ]
+
+    [_, interview] = application_checklist(JOB, _row(gaps=gaps), "", draft)
+
+    assert (
+        "expect questions about Next.js; AWS Bedrock, Azure AI Foundry or Vertex AI, which"
+        in interview
+    )

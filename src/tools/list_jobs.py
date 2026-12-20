@@ -83,7 +83,7 @@ async def list_jobs_tool(
         )
     else:
         page = await list_decided_jobs(
-            session, user_id, status, limit, cursor, current_hash, cutoffs
+            session, user_id, status, limit, cursor, current_hash, cutoffs, target_roles
         )
 
     # 5. Say whether there is more, and what the host should do with it.
@@ -146,16 +146,17 @@ _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "
     "say the source no longer lists it."
 )
+_DECIDED_ORDER = "most useful first, as in the list to review."
 _WHAT: dict[ListStatus, str] = {
     "to_review": _CARDS,
     "filtered": (
         "These jobs were left out automatically; each reason says why. If the user says a "
         "verdict is wrong, record their decision with eligibility_wrong=true."
     ),
-    "saved": f"The jobs the user saved, the latest first. {_CARDS}{_DECIDED}",
-    "applied": f"The jobs the user applied to, the latest first. {_CARDS}{_DECIDED}",
+    "saved": f"The jobs the user saved, {_DECIDED_ORDER} {_CARDS}{_DECIDED}",
+    "applied": f"The jobs the user applied to, {_DECIDED_ORDER} {_CARDS}{_DECIDED}",
     "archived": (
-        f"The jobs the user archived, the latest first. {_CARDS}{_DECIDED} To bring one back, "
+        f"The jobs the user archived, {_DECIDED_ORDER} {_CARDS}{_DECIDED} To bring one back, "
         "save it (record_decision with status 'saved')."
     ),
 }
