@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from src.app.drafting.habits import Habits, habits_of
 from src.app.profile.cv_review import ShownPart, unwritten_terms
 from src.app.profile.evidence import intervals_of, union_years, years_of
 from src.config.constants import LETTER_MAX_WORDS, MAX_OWN_PARAGRAPHS, OWN_PARAGRAPH_MIN_WORDS
@@ -61,6 +62,9 @@ class DraftContext:
     # The posting's names for parts the CV shows but never writes, the most needed first
     # (`unwritten_terms`): CV suggestions code makes, never the model.
     unwritten: tuple[ShownPart, ...] = ()
+    # What the user's own writing does that the form rules forbid: shown in STYLE, where it
+    # outranks form, and no longer a failure for the checks. One value for both.
+    habits: Habits = Habits()
 
 
 def shown_years(item: Evidence, today: date) -> float | None:
@@ -86,8 +90,12 @@ def draft_context(
     examples: Sequence[str] = (),  # letters the user corrected and sent for other jobs
     sign_off: str = "",  # the one in their corrected letters in the posting's language
     letter_cap: int = LETTER_MAX_WORDS,
+    # (the system's letter, the letter they sent) for the latest letters they changed by hand
+    hand_written: Sequence[tuple[str, str]] = (),
 ) -> DraftContext:
     active = [item for item in evidence if item.active]
+    own = own_paragraphs(active)
+    habits = habits_of(own, hand_written, style.phrases_to_avoid or ())
     job_years = {
         item.label: years
         for item in active
@@ -103,17 +111,13 @@ def draft_context(
     sections = [
         "## EVIDENCE\n" + "\n".join(_evidence_line(item, job_years) for item in active),
         *(["## INTRODUCTION\n" + introduction] if introduction else []),
-        "## STYLE\n" + _style_lines(style, sign_off, letter_cap),
+        "## STYLE\n" + _style_lines(style, sign_off, letter_cap, habits),
         "## JOB\n" + _job_lines(job, pairs, cv_language),
         "## CV\n" + cv_text.strip(),
         "## POSTING\n" + job.raw_text.strip(),
         # Last, right before the model writes: what it reads last weighs most, and the letters
         # they corrected are closer to a letter than their own paragraphs.
-        *(
-            ["## THEIR WRITING\n" + "\n\n---\n\n".join(own)]
-            if (own := own_paragraphs(active))
-            else []
-        ),
+        *(["## THEIR WRITING\n" + "\n\n---\n\n".join(own)] if own else []),
         *(["## STYLE EXAMPLES\n" + "\n\n---\n\n".join(examples)] if examples else []),
     ]
     return DraftContext(
@@ -135,6 +139,7 @@ def draft_context(
         title=job.title,
         letter_cap=letter_cap,
         total_years=total_years,
+        habits=habits,
         unwritten=tuple(
             unwritten_terms(
                 _shown_parts(requirements, levels, {item.label: item for item in active}),
@@ -236,10 +241,15 @@ def _evidence_line(item: Evidence, job_years: dict[str, float]) -> str:
     return " | ".join([item.label, item.kind, item.name, "; ".join(details), words])
 
 
-def _style_lines(style: WritingStyle, sign_off: str, letter_cap: int) -> str:
+def _style_lines(style: WritingStyle, sign_off: str, letter_cap: int, habits: Habits) -> str:
     lines = [f"Tone {style.tone or 'default'}", f"Length: at most {letter_cap} words"]
     if style.phrases_to_avoid:
         lines.append("Phrases the user avoids: " + ", ".join(style.phrases_to_avoid))
+    if described := habits.described():
+        lines.append(
+            "Their own writing uses (allowed in this letter, never required): "
+            + ", ".join(described)
+        )
     if style.signature:
         lines.append(f"Signature: {style.signature}")
     if sign_off:

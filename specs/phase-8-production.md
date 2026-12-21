@@ -136,6 +136,12 @@ Found after block Q on Azure, where Q1 and Q3 worked (the saved list by fit, "on
 - [x] R3 **One page at a time**: `list_jobs`'s hint and the recipe say to show only this page and stop; the next comes after their answer.
 - [x] R4 Decisions in `CLAUDE.md`, PR with CI green.
 
+### S. The user's style outranks form (user review, 2026-12-21)
+Found writing a letter by hand: the user lists technologies and writes "apasionado por", both forbidden to the model whatever their style, and a banned phrase is a truthfulness failure, so a sentence the model took from their voice was deleted. Not built: a blind reading (without own writing nothing changes; with it, the measure is whether they send letters as written), an explicit "allowed phrases" field (their writing already says it), detecting lists of technologies in code (a style note asks for one).
+- [x] S1 **Habits in code** (`app/drafting/habits.py`): banned phrases, semicolons and colons inside a sentence that text the user typed uses (their own paragraphs, what they added by hand to their last 3 sent letters), never a phrase they asked to avoid; listed in STYLE and skipped by the checks, one value for both.
+- [x] S2 **Order of the guidelines**: truthfulness and gaps, what the user asked, their habits, their letters and paragraphs, then the defaults; a list of technologies through a style note.
+- [x] S3 Decisions in `CLAUDE.md`, PR with CI green.
+
 ### D. Carried from phase 7
 - [ ] D1 **Letter experiment with sent letters**, once the user has 3 letters they corrected and sent: Luna with the 3 letters as examples vs Sol with them, plus Sol with 3 examples vs 2 (`MAX_STYLE_EXAMPLES`); the user reads blind; the rule is written before the run (Luna replaces Sol only on a tie). About USD 1.
 - [ ] D2 Read `cached_tokens` of `draft_write` (Sol) in Opik on a real letter.
@@ -155,4 +161,4 @@ Found after block Q on Azure, where Q1 and Q3 worked (the saved list by fit, "on
 - The user's whole flow from Claude Desktop with a new Descope account, read in Opik.
 - C5 figures written in this spec.
 
-Stopped at: block Q merged and deployed (PR #18); block R built (2026-12-21): R1–R4 done, PR open. Next: merge and deploy; then C5, D, E1.
+Stopped at: block Q merged and deployed (PR #18); block R built (2026-12-21): R1–R4 done, PR #19 open; block S built (2026-12-21): S1–S3 done, PR open on top of R. Next: merge and deploy R and S; then C5, D, E1.

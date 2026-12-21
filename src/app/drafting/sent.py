@@ -34,6 +34,14 @@ def with_sent_letter(stored: dict[str, Any], pasted: str) -> dict[str, Any]:
     return kept
 
 
+def hand_written(stored: dict[str, Any]) -> tuple[str, str] | None:
+    """(the system's letter, the letter they sent) when they changed it by hand, else None:
+    what they added is their own writing (`habits`)."""
+    if not stored.get(SENT_LETTER):
+        return None
+    return letter_text(DraftContent.model_validate(stored["content"])), stored[SENT_LETTER]
+
+
 def letter_as_sent(stored: dict[str, Any]) -> str:
     """The user's letter when they pasted one back, else the system's."""
     return stored.get(SENT_LETTER) or letter_text(DraftContent.model_validate(stored["content"]))

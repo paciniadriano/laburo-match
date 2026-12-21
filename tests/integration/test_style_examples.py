@@ -2,7 +2,8 @@
 went through feedback or that they changed by hand and pasted back, the posting's language
 first, then the newest; never one sent as written, never this job's, never another user's.
 And the letters whose length the next one takes: every letter sent, corrected or not, the
-latest decisions first, as the user sent them."""
+latest decisions first, as the user sent them. What they added by hand to those letters gives
+their habits; a letter only corrected through feedback gives none."""
 
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -11,9 +12,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.drafting.habits import habits_of
 from src.app.drafting.letter import letter_text
 from src.app.drafting.load import sign_off_in
-from src.app.drafting.sent import letter_as_sent
+from src.app.drafting.sent import hand_written, letter_as_sent
 from src.app.drafting.store import approved_drafts, sent_letters
 from src.db.models import Decision, Draft, Job, User
 from src.models.drafting import DraftContent, Paragraph, Sentence
@@ -177,3 +179,24 @@ async def test_a_letter_sent_as_written_and_then_pasted_back_changed_is_a_style_
     assert [letter_as_sent(s) for s in await sent_letters(session, user_id, uuid4(), 5)] == [
         "As I sent it"
     ]
+
+
+async def test_habits_come_from_what_they_added_by_hand_to_their_latest_sent_letters(
+    session: AsyncSession, user_id: UUID
+):
+    # The model left a banned phrase in a letter corrected through feedback, sent as it was.
+    await _drafted(session, user_id, "I am passionate about design.")
+    by_hand = await _drafted(session, user_id, "I built the checkout.", version=1)
+    draft = await session.scalar(select(Draft).where(Draft.job_id == by_hand))
+    assert draft is not None
+    draft.content = {
+        **draft.content,
+        "sent_letter": "I built the checkout; it is a team player win.",
+    }
+    await session.flush()
+
+    stored = await sent_letters(session, user_id, uuid4(), 3)
+    habits = habits_of([], [pair for s in stored if (pair := hand_written(s))], [])
+
+    assert habits.phrases == ("team player",)
+    assert habits.semicolons
