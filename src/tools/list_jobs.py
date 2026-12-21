@@ -31,6 +31,7 @@ from src.config.constants import LIST_JOBS_DEFAULT_LIMIT, LIST_JOBS_MAX_LIMIT
 from src.config.settings import Settings
 from src.core import clock
 from src.models.listing import ListJobsResult, ListStatus
+from src.prompts import next_steps
 from src.sources.base import JobSource
 
 
@@ -140,7 +141,8 @@ _CARDS = (
     "site it goes to (apply_site): 'See and apply on jobleads.com', in their language, never "
     "the site alone. When a card looks like a copy of one you showed (the same company or "
     "description, another site), say so next to it as your own reading ('looks like a copy "
-    "of 2'), never hiding or skipping it. Use the job_id of each one."
+    "of 2'), never hiding or skipping it. Use the job_id of each one. Once per conversation, "
+    f"after the cards, add one line: {next_steps.FIT_FROM_CV}."
 )
 _DECIDED = (
     " A card with no_longer_listed=true is a job its source closed: show only its title and "
@@ -187,11 +189,12 @@ def _next(status: ListStatus, page: JudgedPage, counts: dict[str, int]) -> str:
         ask = (
             "Then ask in one line: 'Which ones do you save? I archive the rest"
             + (" and show you the next ones" if page.next_after else "")
-            + ". Archived jobs can be listed and saved whenever you want.' Archive the rest "
-            "only when the user says which ones they save (a question about a card is not a "
-            "decision): record_decision once with the saved job_ids and once as 'archived' with "
-            "every other card you showed since they last decided (every page shown since then, "
-            "not only this one)"
+            + ". Archived jobs can be listed and saved whenever you want.' Show only this "
+            "page, then STOP until they answer: the next page comes after their answer, never "
+            "in the same message. Archive the rest only when the user says which ones they save "
+            "(a question about a card is not a decision): record_decision once with the saved "
+            "job_ids and once as 'archived' with every other card you showed since they last "
+            "decided (every page shown since then, not only this one)"
         )
         if page.next_after:
             return f"{ask}, then {more}. If they ask for more without deciding, {more}."

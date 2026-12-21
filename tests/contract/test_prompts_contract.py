@@ -276,3 +276,38 @@ def test_jobs_judged_again_after_a_profile_change_are_never_called_new():
     assert "never call them new" in screening_hint(0, 0, False, judged_again=30)
     assert "not new" not in screening_hint(0, 0, False)
     assert "not new" not in screening_hint(3, 0, False, judged_again=30)  # only with the totals
+
+
+def test_the_host_knows_what_the_about_me_is_before_any_letter():
+    """Asked how the "about me" is used, a host could not tell and offered to pass it to each
+    letter as feedback (Claude Desktop, 2026-12-20)."""
+    from src.prompts import next_steps
+    from src.tools.build_profile import COMPLETE_HINT, READY_HINT
+
+    for text in (server_instructions(), READY_HINT, COMPLETE_HINT):
+        assert next_steps.ABOUT_ME_FIELD in text and next_steps.ABOUT_ME_USE in text
+    assert "never pass it to a letter as `feedback`" in next_steps.ABOUT_ME_FIELD
+
+
+def test_wherever_a_fit_is_shown_the_host_says_telling_more_can_raise_it():
+    """A low fit may be what the CV does not say; the host never sees the CV, so it offers to
+    tell it instead of advising what to add (Claude Desktop, 2026-12-20)."""
+    from src.prompts import next_steps
+    from src.tools.analyze_posting import _HINT as analyze_hint
+    from src.tools.build_profile import COMPLETE_HINT, READY_HINT
+    from src.tools.explain_match import _HINT as explain_hint
+    from src.tools.list_jobs import _CARDS
+
+    for text in (explain_hint, analyze_hint, _CARDS, READY_HINT, COMPLETE_HINT):
+        assert next_steps.FIT_FROM_CV in text
+    assert review_jobs_prompt().count(next_steps.FIT_FROM_CV) == 2  # the cards and "why?"
+    assert "unasked" in explain_hint and "Once per conversation" in _CARDS
+    assert "never advise adding something to it" in next_steps.FIT_FROM_CV
+    assert "never promise that it will" in next_steps.FIT_FROM_CV
+
+
+def test_the_recipe_shows_one_page_of_cards_at_a_time():
+    """ "Then the next page" read as "fetch it now": 28 cards came in one message (2026-12-20)."""
+    assert "the next one comes after their answer, never in the same message" in (
+        review_jobs_prompt()
+    )

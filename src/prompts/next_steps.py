@@ -104,3 +104,23 @@ ABOUT_ME_USE = (
     "job, their ideas, tone and way of saying things, in its own sentences; never say letters "
     "use it as is"
 )
+
+# Asked what the "about me" is before any letter, a host said it could not tell and offered to
+# pass it to each letter as feedback (Claude Desktop, 2026-12-20).
+ABOUT_ME_FIELD = (
+    "Their 'about me' (`about`) is optional and theirs: they set or change it by telling it in "
+    "their own words, which update_profile saves; never pass it to a letter as `feedback`"
+)
+
+# What a reading of the CV misses or the CV never says counts as short in every job. Told once,
+# it counts everywhere and moves to a new CV, while what a reading finds among methods and
+# practices varies between readings (a new CV lost "Mentoring" and lowered a fit, 2026-12-20).
+# The host never sees the CV, so "add it to your CV" is a guess.
+FIT_FROM_CV = (
+    "the fit counts only what the system read in their CV: a part they do have may count as "
+    "missing or partly met because the CV does not say where or how they used it, or because "
+    "the reading missed it. You never see their CV, so never advise adding something to it as "
+    "if it were missing; say they can tell where and how they used it (update_profile), which "
+    "counts in every job from their next look at them and stays theirs when they upload a new "
+    "CV; it may raise a fit, never promise that it will"
+)
