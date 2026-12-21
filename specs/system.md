@@ -86,7 +86,7 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 
 | Host | Local (`http://localhost:8000/mcp`, no login) | Azure (`https://<app>/mcp`, Descope login) | Entry point |
 |---|---|---|---|
-| Terminal client (`client/`) | `make client` (in-memory for tests and evals) | `make client URL=https://<app>/mcp` (OAuth in the browser) | `/prompt review_jobs`, `/prompt setup_profile` |
+| Terminal client (`client/`) | `make client` (in-memory for tests and evals) | not supported: a local tool (its model runs on your machine with your OpenAI key) | `/prompt review_jobs`, `/prompt setup_profile` |
 | Claude Code | `.mcp.json` (`type: http`) | `claude mcp add --transport http laburo-match-azure <url>`, then `/mcp` to log in | Skill (auto) or prompts as slash commands |
 | Cursor | `.cursor/mcp.json` (`mcpServers` → `url`) | the same block with the https URL (OAuth with dynamic client registration) | Ask in chat; prompts if supported |
 | Claude apps (Desktop, Cowork, web, mobile) | Desktop only, through the `npx mcp-remote http://localhost:8000/mcp` bridge in `claude_desktop_config.json` (Node on Windows): a custom connector is reached from Anthropic's cloud and never sees `localhost` | custom connector with the Azure URL (on the claude.ai account, so every Claude app gets it) | Prompts from the "+" menu, or the skill uploaded as a zip |
