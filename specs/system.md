@@ -36,7 +36,7 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 
 ### Out of v1 (roadmap)
 - Scheduled daily search with email digest (Azure Container Apps Jobs).
-- Server-side fetching of posting URLs (hosts with web tools can read pages themselves); `research_company` (Tavily search + orchestrator-workers).
+- `research_company` (Tavily search + orchestrator-workers). Reading a posting's web page is not planned: every posting is pasted (see the sources decisions).
 - Remotive and other sources whose API terms do not fit a multi-user server.
 - Multiple profiles per user (e.g. frontend vs AI CVs).
 - Short per-user job numbers ("#47") instead of run-scoped positions.
