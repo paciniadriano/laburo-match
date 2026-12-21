@@ -416,7 +416,7 @@ How can I improve my CV?
 
 ### Terminal client
 
-`make client` opens a chat with the server (it must be running: `make up`, or `make db` + `make dev`). It uses your `OPENAI_API_KEY` for its own model. Enter sends; Alt+Enter adds a line break; a pasted posting stays one message, shown as `[Pasted text #1: 62 lines, …]` until it is sent; `/prompt review_jobs` runs the review workflow.
+`make client` opens a chat with the server in any terminal (VS Code's or Cursor's integrated terminal, Windows Terminal with WSL, macOS Terminal…); the server must be running: `make up`, or `make db` + `make dev`. It uses your `OPENAI_API_KEY` for its own model. Enter sends; Alt+Enter adds a line break; a pasted posting stays one message, shown as `[Pasted text #1: 62 lines, …]` until it is sent; `/prompt review_jobs` runs the review workflow.
 
 Terminals send the same keys for Enter and Shift+Enter. To break lines with Shift+Enter in VS Code or Cursor, add this to the editor's `keybindings.json`:
 
