@@ -47,7 +47,7 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 
 ### D. Close
 - [ ] D1 PR with CI green, merged (CD deploys); repo is public (`gh repo view`).
-- [ ] D2 Submission file `laburo-match-submission.txt` outside the repo, one line: `GitHub Repository: https://github.com/paciniadriano/laburo-match`; the user attaches it in the course.
+- [x] D2 Submission file `laburo-match-submission.txt` outside the repo, in the course's format (the repository line, the five mandatory requirements, the 16 custom features as named in the README); the user attaches it in the course after the merge.
 - [ ] D3 Current phase → "Delivered" in CLAUDE.md; Stopped at line.
 
 ### Results
