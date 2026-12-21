@@ -271,16 +271,26 @@ def _told_projects(items: Iterable[Evidence], cv_text: str) -> list[str]:
 
 
 def _language_row(items: Iterable[Evidence], cv_text: str, total: int) -> list[CvReviewItem]:
-    """One row for the language levels the user confirmed that the CV does not write."""
+    """One row for the language levels the user confirmed that the CV does not write.
+
+    A level confirmed in conversation has no CV words of its own, so the CV's line for that
+    language decides: a "Spanish: Native" line writes the C2 confirmed before that CV."""
+    active = [item for item in items if item.active and item.kind == "language"]
+    cv_lines = [item for item in active if item.source == "cv"]
+
+    def written(item: Evidence) -> bool:
+        return any(
+            cv_writes_level(line.quote, line.name, item.cefr)
+            for line in [item, *(row for row in cv_lines if row.language == item.language)]
+        )
+
     levels = [
         f"{item.name} {item.cefr}"
-        for item in items
-        if item.active
-        and item.kind == "language"
-        and item.cefr
+        for item in active
+        if item.cefr
         and item.level_source == "user_confirmed"
         and not _names(cv_text, item.cefr)
-        and not cv_writes_level(item.quote, item.name, item.cefr)
+        and not written(item)
     ]
     if not levels:
         return []

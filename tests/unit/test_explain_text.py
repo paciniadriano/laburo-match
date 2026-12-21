@@ -81,3 +81,19 @@ def test_a_level_the_job_site_declares_is_not_unsaid():
 
     assert "The seniority it is for" in not_stated(make_facts(), _job("remote"))
     assert "The seniority it is for" not in not_stated(make_facts(), job)
+
+
+def test_a_cv_skill_and_a_told_one_of_the_same_name_are_named_once():
+    from src.app.matching.explain import requirement_rows
+    from src.db.models import Evidence
+    from src.models.matching import RequirementLevel
+
+    node_cv = Evidence(label="E103", kind="skill", name="Node.js")
+    node_told = Evidence(label="E74", kind="skill", name="Node.js")
+    level = RequirementLevel(level="missing", reason="", related=["E103", "E74"])
+
+    [row] = requirement_rows(
+        [make_requirement(text="Backend with Node.js")], [level], [node_cv, node_told]
+    )
+
+    assert row.argue_with == ["Node.js"]

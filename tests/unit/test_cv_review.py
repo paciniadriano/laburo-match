@@ -318,3 +318,23 @@ def test_a_native_language_line_is_never_advised_to_write_c2():
 
     assert [line.split(":")[0] for line in updates] == ["English"]
     assert review[0].item == "English C1"
+
+
+def test_a_level_confirmed_in_conversation_is_not_advised_once_a_new_cv_writes_it():
+    """The native Spanish confirmed before the CV has no CV words of its own: the new CV's
+    "Spanish: Native" line writes it, so writing "C2" is never advised."""
+    confirmed = _told(
+        "Spanish", "", kind="language", language="es", cefr="C2", level_source="user_confirmed"
+    )
+    cv_line = _told(
+        "Spanish",
+        "Spanish: Native",
+        kind="language",
+        language="es",
+        cefr="C2",
+        level_source="self_assessed",
+        source="cv",
+    )
+
+    assert cv_review([confirmed, cv_line], CV, [[]], [set()]) == []
+    assert [r.item for r in cv_review([confirmed], CV, [[]], [set()])] == ["Spanish C2"]

@@ -5,7 +5,7 @@ the same thing every time. The levels come from `level_job`, the very computatio
 card's band, so the table can never contradict the card.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from uuid import UUID
@@ -149,8 +149,9 @@ def requirement_rows(
             necessity=requirement.required,
             level=level.level,
             why=REASON_TEXT.get(level.reason, level.reason),
-            evidence=[names.get(label, label) for label in level.evidence],
-            argue_with=[names.get(label, label) for label in level.related],
+            # A CV skill and a told one of the same name are two items, one name to the user.
+            evidence=_unique(names.get(label, label) for label in level.evidence),
+            argue_with=_unique(names.get(label, label) for label in level.related),
             years=_years(level.years, requirement.min_years, level.level),
             qualifier=requirement.qualifier,
         )
@@ -206,3 +207,7 @@ def _years(counted: float | None, asked: float, level: str) -> str:
         shown = "" if level == "missing" else "; your CV does not show how many"
         return f"asks for {asked:g} years{shown}"
     return f"{round(counted, 1):g} of {asked:g} years"
+
+
+def _unique(names: Iterable[str]) -> list[str]:
+    return list(dict.fromkeys(names))
