@@ -38,7 +38,7 @@ The connector lives on your claude.ai account, so Claude Desktop, Cowork and the
 ```bash
 claude mcp add --transport http laburo-match-azure https://laburo-match.jollyflower-a9dc6d86.brazilsouth.azurecontainerapps.io/mcp
 ```
-Then type `/mcp` inside Claude Code, pick `laburo-match-azure` and **Authenticate**: a browser opens on the Descope login.
+Run it from a folder outside any clone of this repo (inside one, the project's local server loads too), since the entry is saved for the folder you add it from (`--scope user` adds it everywhere). Then type `/mcp` inside Claude Code, pick `laburo-match-azure` and **Authenticate**: a browser opens on the Descope login.
 
 **Cursor.** Add this to `~/.cursor/mcp.json` (or **Settings → MCP → Add new MCP server**); Cursor opens the Descope login the first time it connects:
 ```json

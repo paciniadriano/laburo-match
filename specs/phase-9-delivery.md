@@ -43,7 +43,7 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 ### C. Fresh-clone test as an evaluator
 - [x] C1 Stop the dev stack (`make down` in the repo), clone the pushed branch into `~/laburo-prueba/`, use a separate env file from `.env.sample` (`ENV_FILE_PATH` set only in that shell), follow the README literally: `make setup`, `make up`, `/health`, `make test`, `make lint`. Findings fixed in the README or code.
 - [x] C2 **Route B, every host** on the fresh stack with the sample CV and fixtures (OpenAI key, a few cents; ask the user first): terminal client (`make client`), Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`, never tried before). Per host: connects, lists the tools, one call (`build_profile`) answers.
-- [ ] C3 **Route A, every host** read from the README as a newcomer: Claude app custom connector (user, in Desktop/Cowork), Claude Code (`claude mcp add --transport http`, `/mcp` login), Cursor (https block, OAuth through Descope: the open risk). Per host: login works and one call answers. A host that cannot log in is written in the README as not supported on that route, with the reason.
+- [x] C3 **Route A, every host** read from the README as a newcomer: Claude app custom connector (user, in Desktop/Cowork), Claude Code (`claude mcp add --transport http`, `/mcp` login), Cursor (https block, OAuth through Descope: the open risk). Per host: login works and one call answers. A host that cannot log in is written in the README as not supported on that route, with the reason.
 
 ### D. Close
 - [ ] D1 PR with CI green, merged (CD deploys); repo is public (`gh repo view`).
@@ -59,6 +59,8 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 - 2026-12-21 C2 on the fresh clone with a real OpenAI key in the test env file: the terminal client ran the whole setup with the fictional sample CV and a search; Claude Code and Cursor connect locally as the README says. Found: the client printed the upload link and its model wrote it again under it (`for_model` reduced cards and drafts but not `build_profile`'s link); fixed in 2dd87cb, the model gets the result without `upload_url`.
 
 - 2026-12-21 C3, Claude Desktop with the existing custom connector (user): connectors are created under Plugins → Add → Add custom connector and used in a chat from + → Plugins → Connectors, where the two prompts also appear; the connector showed a warning until it was reconnected (expired login), now a troubleshooting entry. Cursor on Azure passed earlier. README updated to the real menus.
+
+- 2026-12-21 C3, Claude Code on Azure (user): `claude mcp add --transport http` from a folder outside the clone, `/mcp` → Authenticate, Descope login, `build_profile` answered. Inside the clone the project's local entry loads too, so the README says where to run it and that the entry is saved per folder.
 
 ## Definition of done
 - README has no `[` placeholders from the template (`grep -n '\[Your\|\[your\|\[Provide\|\[API_KEY' README.md` empty) and every required section.
