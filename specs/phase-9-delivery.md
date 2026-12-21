@@ -21,8 +21,8 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 - [x] Branch `phase-9-delivery` from `main`; this spec.
 
 ### A. Small files
-- [ ] A1 `LICENSE` (MIT, Adriano Pacini, 2026); one CLAUDE.md decision line (MIT for code; data keeps its own terms).
-- [ ] A2 `.cursor/mcp.json` (HTTP url, same as `.mcp.json`).
+- [x] A1 `LICENSE` (MIT, Adriano Pacini, 2026); one CLAUDE.md decision line (MIT for code; data keeps its own terms).
+- [x] A2 `.cursor/mcp.json` (HTTP url, same as `.mcp.json`).
 - [ ] A3 `specs/system.md` §3: custom features list updated to the 16 claimed (drops "LLM judge", adds CAG); README row ticked. §4 hosts table updated with both routes per host.
 - [ ] A4 Terminal client against Azure: `client/main.py` passes `auth="oauth"` to FastMCP's `Client` when the URL is https (browser login with Descope, dynamic registration), plain for localhost; `make client` takes `URL=` (default `http://localhost:8000/mcp`). Test: the auth choice by URL (unit); the login checked by hand in C3. If the browser flow cannot complete from WSL, the README says the client is local-only and the code change is reverted.
 
