@@ -138,7 +138,8 @@ DRAFT_SUMMARY = (
     "the posting's questions, CV suggestions, checklist); call it again while it says "
     "in_progress, show the letter as returned, and pass the user's changes in `feedback`, or "
     "the letter as they sent it, changed by hand, in `sent_letter`. One letter at a time, "
-    "also when the user names several jobs."
+    f"also when the user names several jobs. {next_steps.ABOUT_ME_FIELD}. "
+    f"{next_steps.ABOUT_ME_USE}."
 )
 
 # The draft is checked sentence by sentence: retold in other words, it could say again what
@@ -186,9 +187,11 @@ REVIEW_STEPS = (
     "the site ('See and apply on jobleads.com', in their language), never the site alone. "
     "Then the "
     "disclaimer. Then the one line the hint gives: which ones they save, the rest archived, "
-    "and the next page. Do not list on every page what else they can do: the example "
-    "phrases say it once (show them now if this conversation has not shown them yet). "
-    "Once per conversation, also offer suggestions to improve their CV for jobs like these.",
+    "and the next page. Show only this page: the next one comes after their answer, never "
+    "in the same message. Do not list on every page what else they can do: the "
+    "example phrases say it once (show them now if this conversation has not shown them yet). "
+    "Once per conversation, also offer suggestions to improve their CV for jobs like these, "
+    f"and say in one line that {next_steps.FIT_FROM_CV}.",
     "STOP. Wait for the user's answer. Do not call any tool until they reply.",
     "5. Act on everything they said, in one go:",
     "- Which ones they save, after a page ('the 2 and the 5'): record_decision once with "
@@ -201,7 +204,7 @@ REVIEW_STEPS = (
     "with status 'saved'.",
     "- 'Why?' or 'tell me about' a card: explain_match with that card's job_id. Give the "
     "verdict, then what they meet, what is missing, and the argue_with items they can name in "
-    "a letter or an interview.",
+    f"a letter or an interview; when parts are missing or partly met, {next_steps.FIT_FROM_CV}.",
     "- A question about one job: ask_posting with its job_id and their question; give the "
     "answer with its quotes.",
     "- A question about all their jobs ('which ones have a social impact?', 'which pay in "

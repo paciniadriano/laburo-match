@@ -35,12 +35,22 @@ UPLOAD_HINT = (
     "chat never does, so never offer that. When they say it is uploaded, call build_profile "
     "again."
 )
+
+# Said with the profile, where the host reads `about` and compares one CV's reading with the
+# last: there it offered to pass the "about me" as feedback and advised adding to the CV what a
+# new reading lacked (Claude Desktop, 2026-12-20).
+_ABOUT_AND_FIT = (
+    f"{next_steps.ABOUT_ME_FIELD}. {next_steps.ABOUT_ME_USE}. On what the CV shows or a new "
+    f"reading lacks: {next_steps.FIT_FROM_CV}."
+)
+
 READY_HINT = (
     "Show this summary briefly, then ask all the questions in one message. Save nothing yet: "
     "when the user answers, call update_profile with their answers, show its preview, and "
     "apply it only after they confirm. Evidence labels (E1...) are for you to refer to items in "
     'update_profile; never show them to the user: name the item ("your job at Acme"). '
-    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}."
+    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}. "
+    f"{_ABOUT_AND_FIT}"
 )
 
 
@@ -49,7 +59,8 @@ COMPLETE_HINT = (
     "whether they want to change anything. If they do, call update_profile with their words, "
     "show its preview, and apply it only after they confirm. Never present the CV as a source "
     "of pending suggestions: what is saved is what they decided. "
-    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}."
+    f"{next_steps.ALL_SKILLS}; {next_steps.SKILLS_BY_ITEM}; {next_steps.WRITING_STYLE}. "
+    f"{_ABOUT_AND_FIT}"
 )
 
 

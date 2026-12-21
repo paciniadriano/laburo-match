@@ -16,14 +16,16 @@ from src.app.search.plan import source_query
 from src.config.settings import Settings
 from src.core import clock
 from src.models.explain import ExplainMatchResult
+from src.prompts import next_steps
 from src.sources.base import JobSource
 
 _HINT = (
     "Walk the user through the verdict, then the requirements: what they meet, what is "
     "missing, and the argue_with items they can name in a letter or interview. Offer to ask "
     "the recruiter the recruiter_questions and to check not_stated points before applying. "
-    "Eligibility is an estimate from the posting text, never legal advice. If the user says "
-    "the fit is wrong, ask which of the missing or partly met parts they do have and where."
+    "Eligibility is an estimate from the posting text, never legal advice. When parts are "
+    f"missing or partly met, end with one line, unasked: {next_steps.FIT_FROM_CV}. If the user "
+    "says the fit is wrong, ask which of the missing or partly met parts they do have and where."
 )
 
 

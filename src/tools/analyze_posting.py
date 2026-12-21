@@ -17,12 +17,14 @@ from src.config.settings import Settings
 from src.core import clock
 from src.core.errors import NotAJobPostingError
 from src.models.explain import ExplainMatchResult
+from src.prompts import next_steps
 
 _HINT = (
     "Tell the user whether they can apply and how well they fit, then the requirements they "
     "miss and the argue_with items they can name. The job is private to this user: pass its "
     "job_id to ask_posting or explain_match for more. Eligibility is an estimate from the "
-    "posting text, never legal advice."
+    "posting text, never legal advice. When parts are missing or partly met, end with one "
+    f"line, unasked: {next_steps.FIT_FROM_CV}."
 )
 
 
