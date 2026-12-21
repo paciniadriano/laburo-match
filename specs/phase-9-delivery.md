@@ -51,7 +51,7 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 - [ ] D3 Current phase → "Delivered" in CLAUDE.md; Stopped at line.
 
 ### Results
-- 2026-12-21 Cursor (never tried before), on Windows with the project opened through WSL: local through `.cursor/mcp.json` (13 tools, `build_profile` answered) and Azure through the global `mcp.json` block (Descope login through the browser and back, 13 tools, `build_profile` answered): both work as the README says.
+- 2026-12-21 Cursor (never tried before), on Windows with the project opened through WSL: local through `.cursor/mcp.json` (13 tools, `build_profile` answered) and Azure through the global `mcp.json` block (Descope login through the browser and back, 13 tools, `build_profile` answered): both work as the README says. Cursor also ran the project skill: it loads `.claude/skills/` for compatibility (Cursor's skills docs), so the skill must not assume Claude Code's tool names.
 - 2026-12-21 the project skill reviewed: it named the tool by the local server's name (`mcp__laburo-match__…`), which does not exist under the hosted entry `laburo-match-azure`; its description lacked `ask_jobs`, "which roles suit me" and deleting data; its "not available" line assumed the local route. Fixed.
 
 ## Definition of done

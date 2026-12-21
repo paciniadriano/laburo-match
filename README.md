@@ -53,7 +53,7 @@ Then type `/mcp` inside Claude Code, pick `laburo-match-azure` and **Authenticat
 Follow [Setup Instructions](#setup-instructions) and [Running the Server](#running-the-server), then connect any of these to `http://localhost:8000/mcp` (no login):
 
 - **Claude Code:** open Claude Code inside the cloned folder. The committed [`.mcp.json`](.mcp.json) declares the server, and the project skill (`.claude/skills/laburo-match/`) starts the workflow when you ask for jobs. Approve the project server when Claude Code asks.
-- **Cursor:** open the cloned folder. The committed [`.cursor/mcp.json`](.cursor/mcp.json) declares the server (enable it under **Settings → MCP** if Cursor asks). See [Connecting from an MCP Client](#connecting-from-an-mcp-client).
+- **Cursor:** open the cloned folder. The committed [`.cursor/mcp.json`](.cursor/mcp.json) declares the server (enable it under **Settings → Tools & MCP** if Cursor asks), and Cursor also loads the project skill from `.claude/skills/`. See [Connecting from an MCP Client](#connecting-from-an-mcp-client).
 - **Terminal client:** `make client` ([details](#terminal-client)).
 - **Claude Desktop:** a custom connector is reached from Anthropic's cloud and never sees your `localhost`, so locally Claude Desktop needs a bridge. With Node.js installed, add this to `claude_desktop_config.json` (Settings → Developer → Edit config) and restart Claude Desktop:
   ```json
