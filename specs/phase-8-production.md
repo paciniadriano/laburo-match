@@ -129,6 +129,13 @@ Found after block P on Azure: the saved list showed its Low fits first and its H
 - [x] Q4 **The checklist names what is missing**: of a requirement partly met, the interview item names its missing parts; a requirement missing whole keeps its text and its "or".
 - [x] Q5 Decisions in `CLAUDE.md`, contracts in `specs/system.md` with their code, PR with CI green.
 
+### R. What the fourth Claude Desktop session found (user review, 2026-12-21)
+Found after block Q on Azure, where Q1 and Q3 worked (the saved list by fit, "only 1 is new, the other 27 judged with the new CV") and so did P2 (saved jobs judged again after a new CV): asked how laburo-match uses their "about me", the host took four answers to say the field was empty and offered to pass it to each letter as feedback (Q2's line reaches it only with a letter's offer); after a new CV it compared the two readings and advised writing "Mentoring" and "Code reviews" in the CV, and again for Clearpoint's lower fit, though it never sees the CV and what a reading finds among methods varies between readings; after a search it showed all 28 cards in one message ("then list_jobs with after=…" read as "fetch it now"). A Low ZipISA ("0 and partly 7 of 15") is a posting of long lists whose activities the CV never names (routing, forms, retries): on the local data, 162 of 450 partly met requirements are short only of lowercase parts, in 81 of 153 jobs, mostly things a senior does but some real gaps (multimodal, pandas), so no rule in code; MongoDB and Stripe cap it at Medium anyway. Not built: "authorized to work in your country of residence" read as the user's country (7 of 603 local postings name work authorization, none this way), the card naming only the short part of an activity requirement (`explain_match` already does).
+- [x] R1 **What the "about me" is**: the server instructions and `build_profile`'s hints say it is optional, set in their words through `update_profile`, never passed as a letter's feedback, and how letters use it.
+- [x] R2 **The fit counts what the CV shows**: one line (`FIT_FROM_CV`) in `explain_match` and `analyze_posting` (unasked, when parts are short), once per conversation after the cards, and in `build_profile`'s hints: a part they have may be short because the CV does not say where or how they used it or the reading missed it; never advise adding it to the CV; telling it counts in every job and moves to a new CV; it may raise a fit, never promised.
+- [x] R3 **One page at a time**: `list_jobs`'s hint and the recipe say to show only this page and stop; the next comes after their answer.
+- [x] R4 Decisions in `CLAUDE.md`, PR with CI green.
+
 ### D. Carried from phase 7
 - [ ] D1 **Letter experiment with sent letters**, once the user has 3 letters they corrected and sent: Luna with the 3 letters as examples vs Sol with them, plus Sol with 3 examples vs 2 (`MAX_STYLE_EXAMPLES`); the user reads blind; the rule is written before the run (Luna replaces Sol only on a tie). About USD 1.
 - [ ] D2 Read `cached_tokens` of `draft_write` (Sol) in Opik on a real letter.
@@ -148,4 +155,4 @@ Found after block P on Azure: the saved list showed its Low fits first and its H
 - The user's whole flow from Claude Desktop with a new Descope account, read in Opik.
 - C5 figures written in this spec.
 
-Stopped at: block Q built (2026-12-20): Q1–Q5 done, PR open. Next: merge and deploy; then C5, D, E1.
+Stopped at: block Q merged and deployed (PR #18); block R built (2026-12-21): R1–R4 done, PR open. Next: merge and deploy; then C5, D, E1.
