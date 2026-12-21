@@ -195,6 +195,17 @@ def other_lines(rows: Sequence[Evidence]) -> list[OtherLine]:
 
 
 def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
+    """One line per language and level: a level the user confirmed in conversation and the
+    same level a later CV writes are one fact, shown once, as the confirmed one."""
+    languages = [row for row in rows if row.kind == "language"]
+    confirmed = {
+        (row.language, row.cefr) for row in languages if row.level_source == "user_confirmed"
+    }
+    shown = [
+        row
+        for row in languages
+        if row.level_source == "user_confirmed" or (row.language, row.cefr) not in confirmed
+    ]
     return [
         LanguageLine(
             label=row.label,
@@ -204,8 +215,7 @@ def language_lines(rows: Sequence[Evidence]) -> list[LanguageLine]:
             level_source=row.level_source,
             to_confirm=_to_confirm(row),
         )
-        for row in rows
-        if row.kind == "language"
+        for row in shown
     ]
 
 

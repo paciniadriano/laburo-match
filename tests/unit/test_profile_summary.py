@@ -477,3 +477,40 @@ def test_each_item_lists_the_skills_used_there_one_name_per_skill():
     assert jobs == {"E1": ["React", "TypeScript"], "E2": ["React"]}
     assert [line.skills for line in summary.project_lines(rows)] == [["React"]]
     assert [line.skills for line in summary.education_lines(rows)] == [["algorithms"]]
+
+
+def test_a_confirmed_level_a_new_cv_also_writes_is_shown_once():
+    rows = [
+        _row(
+            "E26",
+            "language",
+            "Spanish",
+            language="es",
+            cefr="C2",
+            level_source="user_confirmed",
+            source="user",
+        ),
+        _row(
+            "E150",
+            "language",
+            "Spanish",
+            language="es",
+            cefr="C2",
+            level_source="self_assessed",
+            quote="Spanish: Native",
+        ),
+        _row(
+            "E151",
+            "language",
+            "English",
+            language="en",
+            cefr="C1",
+            level_source="self_assessed",
+            quote="English: C1 (Advanced)",
+        ),
+    ]
+
+    assert [(line.label, line.name) for line in summary.language_lines(rows)] == [
+        ("E26", "Spanish"),
+        ("E151", "English"),
+    ]
