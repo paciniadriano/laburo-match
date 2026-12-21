@@ -118,7 +118,10 @@ def check_draft(
     the model read, and from nowhere else."""
     vocabulary = _alnum(context.text)
     links = links_in(context.text) | links_in(given)
-    avoided = (*BANNED_PHRASES, *(style.phrases_to_avoid or ()))
+    # A banned phrase the user writes themselves is their voice (`habits`); one they asked to
+    # avoid never is.
+    banned = (phrase for phrase in BANNED_PHRASES if phrase not in context.habits.phrases)
+    avoided = (*banned, *(style.phrases_to_avoid or ()))
     failures: list[CheckFailure] = []
     questions = {a: answer.question for a, answer in enumerate(draft.answers, 1)}
     for place, sentence in sentences_of(draft):
@@ -133,7 +136,8 @@ def check_draft(
     failures += _job_sentence_limit(draft, context)
     failures += _retells(draft)
     failures += _years_twice(draft, context)
-    failures += _semicolons(draft)
+    if not context.habits.semicolons:
+        failures += _semicolons(draft)
     failures += _form(draft, context)
     return failures
 
@@ -510,7 +514,8 @@ def _shared_run(told: Sentence, sentence: Sentence) -> str:
 
 def _semicolons(draft: DraftContent) -> list[CheckFailure]:
     """A letter is plain sentences: a semicolon reads like a document, and the user marked it
-    in every variant of the first letter experiment (2026-12-11). Form, never deleted."""
+    in every variant of the first letter experiment (2026-12-11). Form, never deleted; not
+    checked when the user writes them themselves (`habits`)."""
     return [
         CheckFailure(
             "semicolon",

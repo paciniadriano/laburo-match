@@ -5,7 +5,8 @@ The requirement levels come from `level_job`, the computation behind the card's 
 are cached by the verdict the caller has just made current, so this normally calls no model.
 The letters the user corrected and sent for other jobs come along as style examples, as they
 sent them when they pasted them back: their corrections show their voice better than any rule
-they could write.
+they could write. What they added by hand to their latest sent letters also tells their habits
+(`habits`), which the form rules then allow.
 """
 
 import math
@@ -19,7 +20,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.app.drafting.inputs import DraftContext, draft_context
-from src.app.drafting.sent import letter_as_sent, sign_off_as_sent
+from src.app.drafting.sent import hand_written, letter_as_sent, sign_off_as_sent
 from src.app.drafting.store import approved_drafts, sent_letters
 from src.app.jobs.extraction import extract_job_facts
 from src.app.matching.job_match import level_job
@@ -79,10 +80,9 @@ async def load_draft_inputs(
     style = WritingStyle.model_validate(profile.writing_style if profile else {})
     reading = await stored_suggestions(session, user_id)
     approved = await approved_drafts(session, user_id, job.id, job.language, MAX_STYLE_EXAMPLES)
-    sent = [
-        len(letter_as_sent(stored).split())  # counted as the length check counts its words
-        for stored in await sent_letters(session, user_id, job.id, LETTER_LEARNED_FROM)
-    ]
+    latest_sent = await sent_letters(session, user_id, job.id, LETTER_LEARNED_FROM)
+    # counted as the length check counts its words
+    sent = [len(letter_as_sent(stored).split()) for stored in latest_sent]
     context = draft_context(
         job,
         extracted.facts.requirements,
@@ -96,5 +96,6 @@ async def load_draft_inputs(
         [letter_as_sent(stored) for _, stored in approved],
         sign_off_in(approved, job.language),
         letter_cap(sent, from_feedback),
+        [pair for stored in latest_sent if (pair := hand_written(stored))],
     )
     return DraftInputs(context, style, extracted.facts.apply_email)

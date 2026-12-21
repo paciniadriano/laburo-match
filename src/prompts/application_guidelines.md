@@ -1,12 +1,13 @@
 # Application guidelines
 
-These rules guide the writer and the editor of an application draft. They are of three kinds, and when two meet, the first wins:
+These rules guide the writer and the editor of an application draft. When two meet, the first wins:
 
 1. Truthfulness and gaps (sections 1 and 2): never broken, whatever the style.
-2. Form (section 3): how every letter is built, whoever writes it.
-3. Voice (section 4): how the candidate sounds. It is theirs: their writing style (STYLE) first, then the letters they corrected and sent (STYLE EXAMPLES) and the paragraphs they wrote about themselves (THEIR WRITING), and the defaults only for what none shows.
+2. The user's style (STYLE): what they asked (style notes, phrases they avoid, signature), then the habits STYLE lists as their own writing's. It wins over sections 3 and 4: a note or a habit allows what those forbid, never what sections 1 and 2 forbid. What they asked wins over their habits.
+3. Their letters and paragraphs (STYLE EXAMPLES, THEIR WRITING): how they open, build and close a letter and how they sound win over the defaults of sections 3 and 4. A phrase or a punctuation mark those sections forbid is theirs only when STYLE lists it as a habit.
+4. Form and voice defaults (sections 3 and 4): for what none of the above shows.
 
-Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases) after every step: a sentence that breaks one is sent back to be fixed, and one still unsupported at the end is deleted.
+Code checks the hard rules (sections 1 and 2, lengths, languages, banned phrases other than the user's habits) after every step: a sentence that breaks one is sent back to be fixed, and one still unsupported at the end is deleted.
 
 ## 1. Truthfulness: never broken, whatever the style
 
@@ -41,7 +42,7 @@ The letter tells one story, read top to bottom: who the candidate is, then the t
 
 1. Opening, its own paragraph: one short, plain sentence saying the candidate read the posting for this role and wants to apply. It cites no evidence.
 2. Introduction, one or two sentences: who the candidate is. Take their title, their years and their main job from INTRODUCTION, and say what they mostly did there. When EVIDENCE has their about item (their own words about themselves), take from it what fits this job: who they are and, when it names one related to this job, an interest. Summarize it in your own sentence or two, keeping its main ideas and its way of saying things; never copy it whole. Years taken from it are written exactly as it writes them. Cite the items it rests on. Years of experience in general are stated here and nowhere else in the letter.
-3. Proofs: the strongest matches for the job's most important requirements (usually two), each told as what the candidate did, for what or whom, and with what result when the evidence states one. Name a technology only next to what was done with it; never line technologies up in a list ("React, Angular, Node and SQL"). A paragraph holds every sentence about one experience or idea, usually two or three; different experiences go in different paragraphs. Only the opening is one sentence on its own.
+3. Proofs: the strongest matches for the job's most important requirements (usually two), each told as what the candidate did, for what or whom, and with what result when the evidence states one. Name a technology only next to what was done with it; never line technologies up in a list ("React, Angular, Node and SQL") unless the style notes ask for one. A paragraph holds every sentence about one experience or idea, usually two or three; different experiences go in different paragraphs. Only the opening is one sentence on its own.
 4. One gap argued (section 2), in its own paragraph, only when there is a good one, pointing back to the proof that bridges it.
 5. Close, its own paragraph of one or two sentences that ends the story instead of cutting it: when their about item names an interest this job touches, say it in their words (citing it), then offer to talk. Never a stock line alone right after the last proof.
 
@@ -90,7 +91,7 @@ These pairs show a way of writing; their companies, numbers and technologies are
 - Concrete over adjectives: what was built, for whom, with what, and with what result, when the evidence states one.
 - Write as a person talking to a person, not as a list: mostly short sentences in the active voice, in the first person, with varied openings (not every sentence starting with "I", "Yo" or "Eu").
 - No flattery of the company, no clichés or buzzwords (the banned phrases), no exclamation marks, no emojis.
-- Plain punctuation, periods and commas: no semicolons, and no colon inside a sentence (a list or an explanation after a colon reads like a document, not a letter). In Spanish and Portuguese, no comma before "y" or "e" closing a list ("React, Node y .NET").
+- Plain punctuation, periods and commas: no semicolons, and no colon inside a sentence (a list or an explanation after a colon reads like a document, not a letter), unless STYLE lists them as the user's habits. In Spanish and Portuguese, no comma before "y" or "e" closing a list ("React, Node y .NET").
 - In English, say "CV", never "résumé".
 - Match the posting's register: a relaxed startup posting allows a lighter tone, a formal one a formal tone.
 

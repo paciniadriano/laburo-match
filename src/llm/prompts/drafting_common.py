@@ -17,14 +17,15 @@ def guidelines() -> str:
     )
 
 
-BANNED = "Banned phrases, in any language, whatever the style: " + ", ".join(
-    f'"{phrase}"' for phrase in BANNED_PHRASES
+BANNED = (
+    "Banned phrases, in any language, unless STYLE lists one as the user's habit: "
+    + ", ".join(f'"{phrase}"' for phrase in BANNED_PHRASES)
 )
 
 INPUT_SHAPE = """The input, between <draft> tags, has these sections:
 - EVIDENCE: one line per item: ID | kind | name | details | the CV's words (or the user's own words, for items they added in conversation). A job's details say whether it is ongoing or ended (and when): that is how it stands now, even where the CV's words still say "Present", so an ended job is told in the past tense. An item of kind about is the user's own text about themselves.
 - INTRODUCTION, when the candidate has dated jobs: the years of all their jobs together (computed for you: never add years up yourself; left out when their about item states years), their latest job and their longest one, by ID.
-- STYLE: the user's writing style, with the most words the letter may have.
+- STYLE: the user's writing style, with the most words the letter may have and, when they have any, the habits of their own writing that the form rules would forbid.
 - JOB: title, company, the posting's language and the CV's language, then each requirement with how the candidate meets it (met, partial or missing), the evidence it rests on, the years asked and counted, and related experience worth naming (hints only).
 - CV: the CV's text, to copy lines from exactly.
 - POSTING: the posting's text.
