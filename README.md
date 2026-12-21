@@ -27,7 +27,12 @@ It is used from any MCP host (Claude, Claude Code, Cursor, or the terminal clien
 
 The server scales to zero when idle: the first call after a quiet period takes about 30 seconds while it wakes up. Each user can spend up to $0.50 of model usage per day and the whole server $1.50; it accepts up to 10 accounts. If you hit a limit, the tools say so and when it resets (00:00 UTC).
 
-**Claude apps (Desktop, Cowork, web, mobile).** Open **Customize → Connectors → Add custom connector**, name it `Laburo Match` and paste the server URL above. Click **Connect** and sign up or log in with your email in the Descope window. The connector lives on your claude.ai account, so it appears in Claude Desktop, Cowork and the web app alike; enable it in a chat from the tools menu. The two workflows are in the **+** menu as *Set up my profile* and *Find and review jobs*, or just say *"find me jobs"*. (On the Free plan Claude allows one custom connector.)
+**Claude apps (Desktop, Cowork, web, mobile).**
+1. In Claude Desktop open **Plugins** in the sidebar → **Add** → **Add custom connector** (on claude.ai the same dialog is under **Customize → Connectors → Add custom connector**; menu names move between versions).
+2. Name it `Laburo Match`, paste the server URL above, then **Connect** and sign up or log in with your email in the Descope window.
+3. In a chat, turn it on from **+ → Plugins → Laburo Match**, and say *"set up my profile"* or *"find me jobs"*.
+
+The connector lives on your claude.ai account, so Claude Desktop, Cowork and the web app all get it. On the Free plan Claude allows one custom connector.
 
 **Claude Code.**
 ```bash
@@ -477,6 +482,9 @@ Every test gets a strict fake model through an autouse fixture, so no test can r
 
 ### Issue: the host offers to read my CV from a file attached to the chat
 **Solution:** a CV reaches laburo-match only through the upload link `build_profile` returns, which parses the PDF, checks it is readable and keeps the links behind its words. Ask for the link.
+
+### Issue: the connector shows a ⚠️ in Claude, or Claude Code lists the server as needing authentication
+**Solution:** the login expired. Reconnect it (in Claude, from the connector's entry; in Claude Code, `/mcp` → the server → Authenticate) and log in again with the same email: your profile and jobs are kept.
 
 ### Issue: a tool answers `PROFILE_REQUIRED`, `USAGE_LIMIT` or `JOB_NO_LONGER_LISTED`
 **Solution:** set up your profile first; you reached the day's limit on the hosted server (it resets at 00:00 UTC); the source stopped listing that job, so it can no longer be shown.
