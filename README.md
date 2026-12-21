@@ -30,7 +30,7 @@ The server scales to zero when idle: the first call after a quiet period takes a
 **Claude apps (Desktop, Cowork, web, mobile).**
 1. In Claude Desktop open **Plugins** in the sidebar → **Add** → **Add custom connector** (on claude.ai the same dialog is under **Customize → Connectors → Add custom connector**; menu names move between versions).
 2. Name it `Laburo Match`, paste the server URL above, then **Connect** and sign up or log in with your email in the Descope window.
-3. In a chat, turn it on from **+ → Plugins → Laburo Match**, and say *"set up my profile"* or *"find me jobs"*.
+3. In a chat, turn it on from **+ → Plugins → Connectors → Laburo Match**, and say *"set up my profile"* or *"find me jobs"*. The server's two MCP prompts are listed in the same **+ → Plugins** menu as *Set up my profile* and *Find and review jobs*.
 
 The connector lives on your claude.ai account, so Claude Desktop, Cowork and the web app all get it. On the Free plan Claude allows one custom connector.
 

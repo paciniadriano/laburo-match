@@ -58,6 +58,8 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 
 - 2026-12-21 C2 on the fresh clone with a real OpenAI key in the test env file: the terminal client ran the whole setup with the fictional sample CV and a search; Claude Code and Cursor connect locally as the README says. Found: the client printed the upload link and its model wrote it again under it (`for_model` reduced cards and drafts but not `build_profile`'s link); fixed in 2dd87cb, the model gets the result without `upload_url`.
 
+- 2026-12-21 C3, Claude Desktop with the existing custom connector (user): connectors are created under Plugins → Add → Add custom connector and used in a chat from + → Plugins → Connectors, where the two prompts also appear; the connector showed a warning until it was reconnected (expired login), now a troubleshooting entry. Cursor on Azure passed earlier. README updated to the real menus.
+
 ## Definition of done
 - README has no `[` placeholders from the template (`grep -n '\[Your\|\[your\|\[Provide\|\[API_KEY' README.md` empty) and every required section.
 - Fresh clone: `make setup`, `make up`, `make test`, `make lint` green with output; one flow from a host.
