@@ -55,17 +55,7 @@ Follow [Setup Instructions](#setup-instructions) and [Running the Server](#runni
 - **Claude Code:** open Claude Code inside the cloned folder. The committed [`.mcp.json`](.mcp.json) declares the server, and the project skill (`.claude/skills/laburo-match/`) starts the workflow when you ask for jobs. Approve the project server when Claude Code asks.
 - **Cursor:** open the cloned folder. The committed [`.cursor/mcp.json`](.cursor/mcp.json) declares the server (enable it under **Settings → Tools & MCP** if Cursor asks), and Cursor also loads the project skill from `.claude/skills/`. See [Connecting from an MCP Client](#connecting-from-an-mcp-client).
 - **Terminal client:** `make client` ([details](#terminal-client)).
-- **Claude Desktop:** a custom connector is reached from Anthropic's cloud and never sees your `localhost`, so locally Claude Desktop needs a bridge. With Node.js installed, add this to `claude_desktop_config.json` (Settings → Developer → Edit config) and restart Claude Desktop:
-  ```json
-  {
-    "mcpServers": {
-      "laburo-match": {
-        "command": "npx",
-        "args": ["mcp-remote", "http://localhost:8000/mcp"]
-      }
-    }
-  }
-  ```
+- **Claude apps (Desktop, Cowork, web):** use [route A](#a-on-azure). A custom connector is reached from Anthropic's cloud and never sees your `localhost`.
 
 On Windows with the server in WSL2 or Docker, Windows apps reach it through `localhost` as well.
 
@@ -294,7 +284,6 @@ This section is for route B (local). Route A needs no setup: see [Two ways to tr
 - [Docker](https://docs.docker.com/get-docker/) with Compose (Docker Desktop with WSL2 integration on Windows)
 - `make` and `git`
 - An [OpenAI API key](https://platform.openai.com/api-keys)
-- Node.js only for Claude Desktop's local bridge (`npx mcp-remote`)
 
 ### Installation
 
@@ -457,7 +446,7 @@ The server speaks Streamable HTTP only, so MCP clients connect by URL instead of
 }
 ```
 
-Claude Code uses the same shape in [`.mcp.json`](.mcp.json) (with `"type": "http"`). No key goes in these files: the server reads its own keys from the `.env` at `ENV_FILE_PATH`. For the hosted server use the https URL instead (see [route A](#a-on-azure)); for Claude Desktop, see [route B](#b-locally).
+Claude Code uses the same shape in [`.mcp.json`](.mcp.json) (with `"type": "http"`). No key goes in these files: the server reads its own keys from the `.env` at `ENV_FILE_PATH`. For the hosted server use the https URL instead, and for the Claude apps a custom connector (see [route A](#a-on-azure)).
 
 **Authentication.** Locally there is no login: every call runs as the local user. In production (`APP_ENV=production`) the server requires a Descope OAuth token; hosts get one through the login window the first time they connect. Setting up your own Descope project is described in [`docs/azure-deployment.md`](docs/azure-deployment.md).
 
@@ -483,8 +472,8 @@ Every test gets a strict fake model through an autouse fixture, so no test can r
 ### Issue: the first `make up` or `make migrate` takes about a minute
 **Solution:** expected: the GeoNames snapshot (~620k places) is loaded once, and again only when its hash changes.
 
-### Issue: Claude Desktop does not see the local server
-**Solution:** a custom connector cannot reach `localhost`; use the `mcp-remote` bridge from [route B](#b-locally). Claude Desktop installed from the Microsoft Store keeps its config in `%LOCALAPPDATA%\Claude-Data\<package>\claude_desktop_config.json` rather than `%APPDATA%\Claude`; open it from Settings → Developer → Edit config, and quit Claude from the tray before editing.
+### Issue: a Claude custom connector cannot reach `http://localhost:8000/mcp`
+**Solution:** expected: Claude connects to custom connectors from Anthropic's cloud, so it only reaches a public https server. Use [route A](#a-on-azure) for the Claude apps, and Claude Code, Cursor or the terminal client locally.
 
 ### Issue: the host offers to read my CV from a file attached to the chat
 **Solution:** a CV reaches laburo-match only through the upload link `build_profile` returns, which parses the PDF, checks it is readable and keeps the links behind its words. Ask for the link.
