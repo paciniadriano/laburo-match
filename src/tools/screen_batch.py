@@ -82,7 +82,12 @@ async def screen_batch_tool(
         await add_screening_counters(session, run.id, _funnel_counters(stats, elapsed_ms))
         asked = await gaps_asked_before(session, user_id, run.id)
         result = await build_screen_result(
-            session, run.id, user_id, judged_hash, asked_before=asked
+            session,
+            run.id,
+            user_id,
+            judged_hash,
+            asked_before=asked,
+            judged_again=run.funnel.get("judged_again", 0),
         )
         if result.status == "done":
             result.discard_reasons = discard_lines(

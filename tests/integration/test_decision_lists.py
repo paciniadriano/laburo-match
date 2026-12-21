@@ -111,22 +111,28 @@ async def test_a_left_out_job_the_user_saves_leaves_the_filtered_list(
     assert [item.eligibility for item in saved.items] == ["not_eligible"]
 
 
-async def test_the_latest_decision_comes_first_however_old_the_job_is(
+async def test_a_decision_list_shows_the_best_fit_first_however_old_the_job_is(
     committed_sessions: Sessions,
 ):
-    user_id, (older, newer) = await _screened_jobs(committed_sessions, 2)
-    await _decide(committed_sessions, user_id, older, "applied", NOW)
-    await _decide(committed_sessions, user_id, newer, "applied", NOW + timedelta(hours=1))
+    # The date of a decision is not on the card: what a decision list is asked is which job to
+    # apply to, as in the list to review.
+    user_id, (best, other) = await _screened_jobs(committed_sessions, 2)
+    await _decide(committed_sessions, user_id, best, "saved", NOW)
+    await _decide(committed_sessions, user_id, other, "saved", NOW + timedelta(hours=1))
     async with committed_sessions() as session:  # far past the profile's maximum age
         await session.execute(
-            update(Job).where(Job.id == older).values(posted_at=NOW - timedelta(days=365))
+            update(Job).where(Job.id == best).values(posted_at=NOW - timedelta(days=365))
         )
+        for job_id, band in ((best, "high"), (other, "low")):
+            await session.execute(
+                update(RunJob).where(RunJob.job_id == job_id).values(fit_band=band)
+            )
         await session.commit()
 
-    applied = await _list(committed_sessions, user_id, "applied")
+    saved = await _list(committed_sessions, user_id, "saved")
 
-    assert [item.job_id for item in applied.items] == [str(newer), str(older)]
-    assert applied.total == 2
+    assert [item.job_id for item in saved.items] == [str(best), str(other)]
+    assert saved.total == 2
 
 
 async def _change_profile(sessions: Sessions, user_id: UUID) -> None:
@@ -223,11 +229,18 @@ async def test_a_job_its_source_closed_shows_only_its_title(committed_sessions: 
         refresh_days=1,
         max_unseen_hours=24,
     )  # two days later, Get on Board lists only "Role 0"
+    async with committed_sessions() as session:  # its old verdict would put it first
+        for job_id, band in ((closed_job, "high"), (open_job, "low")):
+            await session.execute(
+                update(RunJob).where(RunJob.job_id == job_id).values(fit_band=band)
+            )
+        await session.commit()
 
     applied = await _list(
         committed_sessions, user_id, "applied", [getonbrd], NOW + timedelta(days=2)
     )
 
+    assert [item.job_id for item in applied.items] == [str(open_job), str(closed_job)]  # last
     cards = {item.job_id: item for item in applied.items}
     closed = cards[str(closed_job)]
     assert (closed.title, closed.no_longer_listed, closed.decision) == ("Role 1", True, "applied")
@@ -241,15 +254,13 @@ async def test_a_job_its_source_closed_shows_only_its_title(committed_sessions: 
     assert "no_longer_listed=true" in applied.next_step_hint
 
 
-async def test_saving_the_last_archived_card_does_not_lose_the_next_page(
+async def test_saving_an_archived_card_does_not_lose_the_next_page(
     committed_sessions: Sessions,
 ):
-    # Saving a card moves its decision to now; the cursor keeps where it was when shown.
+    # The cards that are left move up when one is saved; the cursor keeps where the page ended.
     user_id, (a, b, c) = await _screened_jobs(committed_sessions, 3)
-    for minutes, job_id in enumerate((c, b, a)):  # a archived last, so it comes first
-        await _decide(
-            committed_sessions, user_id, job_id, "archived", NOW + timedelta(minutes=minutes)
-        )
+    for job_id in (a, b, c):
+        await _decide(committed_sessions, user_id, job_id, "archived")
 
     first = await _list(committed_sessions, user_id, "archived", limit=2)
     await _decide(
@@ -257,6 +268,8 @@ async def test_saving_the_last_archived_card_does_not_lose_the_next_page(
     )
     rest = await _list(committed_sessions, user_id, "archived", limit=2, after=first.next_after)
 
-    assert [item.job_id for item in first.items] == [str(a), str(b)]
-    assert ([item.job_id for item in rest.items], rest.first_number) == ([str(c)], 3)
+    shown = [item.job_id for item in first.items]
+    assert len(shown) == 2
+    assert len({*shown, *(item.job_id for item in rest.items)}) == 3  # none lost, none twice
+    assert rest.first_number == 3 and len(rest.items) == 1
     assert "To bring one back, save it" in first.next_step_hint

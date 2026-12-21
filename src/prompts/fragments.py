@@ -231,7 +231,8 @@ REVIEW_STEPS = (
     "Ask whether they want changes or it is ready, and "
     f"{next_steps.AFTER_DRAFT}; when the result says their profile has no "
     "'about me', offer it in the same message, in one line (their text, word for word, through "
-    "update_profile; a summary their CV opens with can be pasted, if it is theirs). STOP. Wait "
+    "update_profile; a summary their CV opens with can be pasted, if it is theirs; "
+    f"{next_steps.ABOUT_ME_USE}). STOP. Wait "
     f"for the user's answer. Several letters: {next_steps.ONE_LETTER_AT_A_TIME}.",
     "- If you can write files on the user's computer, also save the letter in "
     "~/laburo-cartas/ (outside any repository), one file per job named by company and title, "

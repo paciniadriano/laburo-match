@@ -63,13 +63,24 @@ def _interview_gaps(draft: DraftContent, row: RunJob) -> list[str]:
     """The gap the letter argues first, then the job's main ones."""
     sentences = [s for p in draft.letter for s in p.sentences]
     sentences += [s for a in draft.answers for s in a.sentences]
-    argued = [s.gap for s in sentences if s.gap]
-    main = [Gap.model_validate(gap).text for gap in row.gaps[:_INTERVIEW_GAPS]]
+    gaps = [Gap.model_validate(gap) for gap in row.gaps]
+    short = {gap.text: _what_is_short(gap) for gap in gaps}
+    argued = [short.get(s.gap, s.gap) for s in sentences if s.gap]
+    main = [_what_is_short(gap) for gap in gaps[:_INTERVIEW_GAPS]]
     named = [gap.strip().rstrip(".;:").strip() for gap in [*argued, *main]]
     unique = list(dict.fromkeys(name for name in named if name))
     # A part inside a requirement also listed ("Kubernetes" in "Kubernetes or ECS in
     # production") is that requirement told twice: the requirement says more.
     return [name for name in unique if not _inside_another(name, unique)][:_INTERVIEW_GAPS]
+
+
+def _what_is_short(gap: Gap) -> str:
+    """The parts missing from a requirement partly met, else the whole requirement: "React,
+    Next.js and TypeScript" read as if React were missing to someone who uses it every day
+    (Claude Desktop, 2026-12-19), while a requirement missing whole keeps its "or"."""
+    if gap.level == "partial" and gap.missing:
+        return ", ".join(gap.missing)
+    return gap.text
 
 
 def _inside_another(name: str, names: list[str]) -> bool:

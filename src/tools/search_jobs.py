@@ -18,6 +18,7 @@ from src.app.search.plan import build_plan, source_query
 from src.app.search.runs import (
     create_run,
     job_ids_already_seen,
+    job_ids_judged_before,
     job_ids_left_unfinished,
     take_over_unfinished,
 )
@@ -72,6 +73,7 @@ async def search_jobs_tool(
 
     # 4. Save the run, take over the unfinished rows it now carries, and report.
     to_screen_ids = {job.job_id for job in selection.to_screen}
+    judged_before = await job_ids_judged_before(session, user_id, list(to_screen_ids))
     in_run_ids = to_screen_ids | {job.job_id for job, _ in selection.discarded}
     funnel = {
         "fetched": len(stored),
@@ -80,6 +82,7 @@ async def search_jobs_tool(
         "carried_over": len(unfinished & to_screen_ids),
         "discarded": selection.discard_counts,
         "to_screen": len(selection.to_screen),
+        "judged_again": len(judged_before),
         "over_cap": len(selection.left_for_later),
     }
     run = await create_run(session, user_id, plan, selection, funnel, now, judged_hash)

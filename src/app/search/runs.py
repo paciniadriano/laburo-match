@@ -55,6 +55,19 @@ async def job_ids_already_seen(
     return set(rows) | set(decided)
 
 
+async def job_ids_judged_before(
+    session: AsyncSession, user_id: UUID, job_ids: list[UUID]
+) -> set[UUID]:
+    """Jobs this user already has a verdict for: queued again, they were judged with another
+    profile, so the user has seen them and they are not new."""
+    rows = await session.scalars(
+        select(RunJob.job_id).where(
+            RunJob.user_id == user_id, RunJob.job_id.in_(job_ids), RunJob.status == "done"
+        )
+    )
+    return set(rows)
+
+
 async def job_ids_left_unfinished(
     session: AsyncSession, user_id: UUID, job_ids: list[UUID], stale_before: datetime
 ) -> set[UUID]:

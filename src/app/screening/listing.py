@@ -27,7 +27,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_, func, or_, select, true
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -151,38 +151,39 @@ async def list_decided_jobs(
     after: Cursor | None,
     current_hash: str,
     cutoffs: Cutoffs | None = None,
+    target_roles: tuple[str, ...] = (),
 ) -> JudgedPage:
-    """One page of the jobs the user decided on with `status`, the latest decision first,
-    starting after the cursor's card.
+    """One page of the jobs the user decided on with `status`, starting after the cursor's card,
+    in the list to review's order (`core.job_order`): what they ask of a decision list is
+    which one to apply to or to take back, and the date of a decision is not on the card.
 
     No maximum age, and a verdict made with another profile is shown with a badge: this is the
     user's record of what they did. A job its source no longer lists (or one never judged)
-    shows only what it can: its title, and while listed, its company and link.
+    shows only what it can, its title, and goes last.
     """
     latest = _latest_verdicts(user_id)
     row = aliased(RunJob, latest)
-    mine = (Decision.user_id == user_id) & (Decision.status == status)
-    total = await session.scalar(select(func.count()).select_from(Decision).where(mine))
     rows = await session.execute(
-        select(Job, row, Decision.updated_at)
+        select(Job, row)
         .select_from(Decision)
         .join(Job, Job.id == Decision.job_id)
         .outerjoin(row, row.job_id == Decision.job_id)
-        .where(mine, _after_decision(after))
-        .order_by(Decision.updated_at.desc(), Decision.job_id)
-        .limit(limit + 1)  # one more says whether there is a next page
+        .where(Decision.user_id == user_id, Decision.status == status)
     )
-    found = rows.all()
-    page = found[:limit]
+    # Ordered in Python, as the list to review: a user decides on at most a few hundred jobs.
+    keyed = sorted(
+        (as_key(_decided_order(job, run_job, cutoffs or {}, target_roles)), (job, run_job))
+        for job, run_job in rows.all()
+    )
+    rest = [(key, pair) for key, pair in keyed if _comes_after(key, after)]
+    page = rest[:limit]
     items = [
-        _decided_card(job, run_job, status, current_hash, cutoffs or {}) for job, run_job, _ in page
+        _decided_card(job, run_job, status, current_hash, cutoffs or {})
+        for _, (job, run_job) in page
     ]
     shown = after.shown if after else 0
-    next_after = ""
-    if len(found) > limit:
-        job, _, decided_at = page[-1]
-        next_after = encode([decided_at.isoformat(), str(job.id)], shown + len(page))
-    return JudgedPage(items, total or 0, 0, False, 0, shown + 1, next_after)
+    next_after = encode(page[-1][0], shown + len(page)) if len(rest) > len(page) else ""
+    return JudgedPage(items, len(keyed), 0, False, 0, shown + 1, next_after)
 
 
 async def stale_decided_jobs(
@@ -244,20 +245,6 @@ def _comes_after(key: list[Any], after: Cursor | None) -> bool:
         return after is None or key > after.key
     except TypeError:
         raise InvalidInputError(BAD_CURSOR) from None
-
-
-def _after_decision(after: Cursor | None) -> ColumnElement[bool]:
-    """The decisions that come after the cursor's card: older, or as old with a later id."""
-    if after is None:
-        return true()
-    try:
-        decided_at, job_id = datetime.fromisoformat(after.key[0]), UUID(after.key[1])
-    except IndexError, TypeError, ValueError:
-        raise InvalidInputError(BAD_CURSOR) from None
-    return or_(
-        Decision.updated_at < decided_at,
-        and_(Decision.updated_at == decided_at, Decision.job_id > job_id),
-    )
 
 
 def _decided_card(
@@ -371,3 +358,14 @@ def _order(
         run_job.eligibility, run_job.fit_band, job.posted_at, job.title, target_roles
     )
     return key, job.title, str(job.id)
+
+
+def _decided_order(
+    job: Job, run_job: RunJob | None, cutoffs: Cutoffs, target_roles: tuple[str, ...]
+) -> tuple[int, tuple[int, int, float, int], str, str]:
+    """A decision list's order: the list to review's, with the jobs that show only their title
+    (closed, or never judged) last."""
+    title_only = run_job is None or not still_listed(job.source, job.last_seen_at, cutoffs)
+    eligibility, band = (None, None) if run_job is None else (run_job.eligibility, run_job.fit_band)
+    key = most_useful_first(eligibility, band, job.posted_at, job.title, target_roles)
+    return int(title_only), key, job.title, str(job.id)

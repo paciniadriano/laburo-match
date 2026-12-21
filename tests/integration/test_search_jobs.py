@@ -480,6 +480,7 @@ async def test_after_a_profile_change_the_next_search_judges_again_what_it_bring
         changed = await search_jobs_tool(session, [source], SETTINGS, user_id)
 
     assert (changed.already_seen, changed.to_screen) == (0, 1)
+    assert (first.judged_again, changed.judged_again) == (0, 1)  # seen before: not new
 
 
 async def test_a_job_the_user_decided_on_is_not_judged_again_after_a_profile_change(

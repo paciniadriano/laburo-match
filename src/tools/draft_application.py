@@ -67,7 +67,7 @@ _NO_ABOUT_HINT = (
     " The profile has no 'about me': offer once, in one line, to add a few lines in their own "
     "words about who they are, what they mostly did and what interests them, for their "
     "letters (update_profile, their text word for word); a summary their CV opens with can be "
-    "pasted, if it is theirs. Never wait for it to show the draft."
+    f"pasted, if it is theirs. {next_steps.ABOUT_ME_USE}. Never wait for it to show the draft."
 )
 # Until the user has sent a letter, the one line after the draft also says why telling it
 # matters: otherwise they learned it only after sending one (Azure session, 2026-12-16).

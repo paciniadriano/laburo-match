@@ -5,7 +5,7 @@ from mcp.types import TextContent
 
 from src.config.settings import Settings
 from src.prompts import fragments
-from src.prompts.workflow import server_instructions
+from src.prompts.workflow import review_jobs_prompt, server_instructions
 from src.server import create_mcp_server
 
 
@@ -257,3 +257,22 @@ def test_the_profile_hints_say_where_skills_were_used_and_what_the_writing_style
     for hint in (READY_HINT, COMPLETE_HINT):
         assert next_steps.SKILLS_BY_ITEM in hint
         assert next_steps.WRITING_STYLE in hint
+
+
+def test_offering_an_about_me_says_letters_never_use_it_whole():
+    """Stored word for word read as "used word for word" (Claude Desktop, 2026-12-19)."""
+    from src.prompts import next_steps
+    from src.tools.draft_application import _NO_ABOUT_HINT
+
+    assert next_steps.ABOUT_ME_USE in _NO_ABOUT_HINT
+    assert next_steps.ABOUT_ME_USE in review_jobs_prompt()
+    assert "never used whole" in next_steps.ABOUT_ME_USE
+
+
+def test_jobs_judged_again_after_a_profile_change_are_never_called_new():
+    """ "31 new jobs", then one card marked new (Claude Desktop, 2026-12-19)."""
+    from src.app.screening.report import _hint as screening_hint
+
+    assert "never call them new" in screening_hint(0, 0, False, judged_again=30)
+    assert "not new" not in screening_hint(0, 0, False)
+    assert "not new" not in screening_hint(3, 0, False, judged_again=30)  # only with the totals

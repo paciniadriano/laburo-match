@@ -40,6 +40,8 @@ class ScreenBatchResult(BaseModel):
     discard_reasons: list[str] = []
     profile_questions: list[str] = []  # aggregated: asked once, not job by job
     common_gaps: list[CommonGap] = []  # asked once, with the profile questions
+    # Of this search's jobs, the ones judged before with another profile: not new to the user.
+    judged_again: int = 0
     disclaimer: str = ""
     # The decision list this run judged again with today's profile ("saved"); "" for a search,
     # whose totals and questions are the ones above.

@@ -16,7 +16,7 @@ from src.models.screening import ScreenBatchResult
 from src.prompts import next_steps
 
 
-def _hint(pending: int, failed: int, has_questions: bool) -> str:
+def _hint(pending: int, failed: int, has_questions: bool, judged_again: int = 0) -> str:
     """What the host does next. While jobs are left, another round at once, saying nothing:
     every job of a search is analyzed in the same reply, since checking them now costs what
     checking them on request would, and "3 jobs not checked yet" told the user nothing they
@@ -32,6 +32,14 @@ def _hint(pending: int, failed: int, has_questions: bool) -> str:
             "is analyzed (each call is short so that no call is cut)."
         )
     totals = f"Tell the user {next_steps.TOTALS}; {next_steps.SEE_FILTERED}."
+    if judged_again:
+        # After a profile change a search judges again the jobs the user already has: calling
+        # them all new contradicted the one card marked new (Claude Desktop, 2026-12-19).
+        totals += (
+            f" {judged_again} of the jobs analyzed are not new: they were judged before with the "
+            "user's previous profile and now with the current one; say so with the totals, and "
+            "never call them new."
+        )
     if has_questions:
         then = (
             " Do not show jobs yet. Ask the profile_questions and common_gaps once, numbered; "
@@ -97,11 +105,13 @@ async def build_screen_result(
     user_id: UUID,
     current_hash: str,
     asked_before: set[str] | None = None,
+    judged_again: int = 0,
 ) -> ScreenBatchResult:
     """The totals are this search's; the common gaps count over all the user's open jobs
     judged with the profile of `current_hash`, since a question is worth asking for what their
     market asks, not for what one search brought. `asked_before` holds the common gaps earlier
-    searches asked, never asked again."""
+    searches asked, never asked again; `judged_again` counts the search's jobs the user had
+    already seen, judged with another profile."""
     # Rows a prefilter already discarded are `done` too, but nobody screened them; a job left
     # out for requiring an avoided technology was screened, and is counted as a discard.
     screened_rows = RunJob.prefilter_reason.in_(("", AVOIDED_STACK))
@@ -128,7 +138,7 @@ async def build_screen_result(
         asked_before or set(),
     )
     profile_questions = await _profile_questions(session, run_id)
-    hint = _hint(by_status.get("pending", 0), failed, bool(gaps or profile_questions))
+    hint = _hint(by_status.get("pending", 0), failed, bool(gaps or profile_questions), judged_again)
     return ScreenBatchResult(
         status="partial" if remaining else "done",
         processed=processed,
@@ -140,6 +150,7 @@ async def build_screen_result(
         discarded=await _discarded(session, run_id, totals.get("not_eligible", 0)),
         profile_questions=profile_questions,
         common_gaps=gaps,
+        judged_again=judged_again,
         disclaimer=DISCLAIMER,
     )
 

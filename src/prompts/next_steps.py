@@ -96,3 +96,11 @@ ARCHIVE_FILTERS = (
     "it ('nothing that mentions crypto'). A reason about this job alone (its pay, its "
     "posting) needs no filter"
 )
+
+# The "about me" is stored word for word, which hosts read as "used word for word in letters"
+# (Claude Desktop, 2026-12-19), then could not say how letters use it.
+ABOUT_ME_USE = (
+    "It is saved as they write it, never used whole: each letter takes from it what fits the "
+    "job, their ideas, tone and way of saying things, in its own sentences; never say letters "
+    "use it as is"
+)
