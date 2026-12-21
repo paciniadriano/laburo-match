@@ -68,10 +68,10 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 | Public GitHub repo | `github.com/paciniadriano/laburo-match` |
 | `uv init --python 3.14.0 .` | Phase 0 |
 | Organized structure (`src/server.py`, `src/routers/…`, `src/tools/`, `src/app/`, `src/core/` as utils, `src/config/settings.py` with pydantic-settings) | Repository layout in `CLAUDE.md` |
-| README from the template, all placeholders replaced: description, setup (clone, uv, env vars, run), env vars and API keys, Cursor JSON config, required features, custom features | Phase 9 |
+| README from the template, all placeholders replaced: description, setup (clone, uv, env vars, run), env vars and API keys, Cursor JSON config, required features, custom features | `README.md` (phase 9) |
 | No API keys or credentials in the project folder or the repo; `.env.sample` with fake values | `.env` outside the repo via `ENV_FILE_PATH` |
-| ≥ 4 custom features | MCP client app, third-party APIs, resources, workflow patterns, advanced agentic pattern, memory, HITL generation→validation, Opik, eval with 20–30+ samples and LLM judge, custom data, CI/ruff/Docker, Descope auth, DB + docker-compose, cloud deploy, structured outputs |
-| Submission `.txt` with `GitHub Repository: https://github.com/...` | Phase 9 |
+| ≥ 4 custom features | 16 claimed: MCP client app, third-party APIs, resources, workflow patterns (sequential, parallel, conditional), advanced agentic pattern (ReAct client, evaluator-optimizer draft loop), three long-term memories, HITL generation→validation, CAG (`ask_posting`/`ask_jobs`: each posting whole in context, quotes verified), Opik, eval layer (labelled datasets, custom code evaluators; no LLM judge, by decision), custom data, code quality + CI + Docker, Descope auth, DB + docker-compose, cloud deploy, structured outputs. Not claimed: RAG, multi-agent, multimodal |
+| Submission `.txt` with `GitHub Repository: https://github.com/...` | Kept outside the repo, attached in the course (phase 9) |
 | Course lesson 35: deliberate allocation MCP / skill / CLI | README section "Capability channels" (§4) |
 
 ---
@@ -84,12 +84,12 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 | **Skill** (procedure) | `.claude/skills/laburo-match/SKILL.md`: entry point ("find me jobs"), fetches the workflow via `get_workflow_instructions` and follows it |
 | **CLI** (existing binaries) | `uv`, `docker compose`, `make`, `git`, `gh` — never wrapped in tools |
 
-| Host | Connection | Entry point |
-|---|---|---|
-| Terminal client (`client/`) | in-memory (dev, evals) or HTTP | `/prompt/review_jobs`, `/prompt/setup_profile` |
-| Claude Code | `.mcp.json` (`type: http`, `http://localhost:8000/mcp`) | Skill (auto) or prompts as slash commands |
-| Cursor | `"url": "http://localhost:8000/mcp"` (README JSON block) | Ask in chat; prompts if supported |
-| Claude Desktop | Local: `npx mcp-remote http://localhost:8000/mcp` (Node on Windows) or the `fastmcp-remote` bridge; remote: custom connector with the Azure URL | Skill uploaded as zip, or prompts from the "+" menu |
+| Host | Local (`http://localhost:8000/mcp`, no login) | Azure (`https://<app>/mcp`, Descope login) | Entry point |
+|---|---|---|---|
+| Terminal client (`client/`) | `make client` (in-memory for tests and evals) | `make client URL=https://<app>/mcp` (OAuth in the browser) | `/prompt review_jobs`, `/prompt setup_profile` |
+| Claude Code | `.mcp.json` (`type: http`) | `claude mcp add --transport http laburo-match-azure <url>`, then `/mcp` to log in | Skill (auto) or prompts as slash commands |
+| Cursor | `.cursor/mcp.json` (`mcpServers` → `url`) | the same block with the https URL (OAuth with dynamic client registration) | Ask in chat; prompts if supported |
+| Claude apps (Desktop, Cowork, web, mobile) | Desktop only, through the `npx mcp-remote http://localhost:8000/mcp` bridge in `claude_desktop_config.json` (Node on Windows): a custom connector is reached from Anthropic's cloud and never sees `localhost` | custom connector with the Azure URL (on the claude.ai account, so every Claude app gets it) | Prompts from the "+" menu, or the skill uploaded as a zip |
 
 - Windows hosts reach the server running in WSL2 or Docker through `localhost` (checked in spike 1.3).
 - Claude Desktop installed from the Microsoft Store keeps its config in `%LOCALAPPDATA%\Claude-Data\<package>\claude_desktop_config.json`, not in `%APPDATA%\Claude` (checked in spike 1.3); quit it from the tray before editing. Other people should use the remote custom connector (public HTTPS URL), not the local JSON route.
