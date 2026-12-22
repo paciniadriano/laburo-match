@@ -135,6 +135,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `DB_POOL_SIZE` | Connections per server process, never exceeded; independent of `LLM_CONCURRENCY` (a worker holds one for milliseconds) | 10 |
 | `LLM_BASE_MODEL` | Model for every task unless a task overrides it | `gpt-6-luna` **[verify]** |
 | `LLM_CLIENT_MODEL` | Terminal client ReAct loop | empty → base model |
+| `LLM_DRAFT_MODEL` | Letter writer and editor (`draft_write`, `draft_edit`) | `gpt-6.2-sol` |
 | `LLM_REQUEST_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | One model request's timeout; the SDK's retries of a 429, a 5xx or a timeout. Not part of any cache's version hash | 45, 2 |
 | `HTTP_TIMEOUT_SECONDS`, `HTTP_CONNECT_TIMEOUT_SECONDS` | Deadlines of the one shared HTTP client | 10, 5 |
 | `GOOGLE_JOBS_MAX_PAGES`, `GOOGLE_JOBS_TIMEOUT_SECONDS`, `GOOGLE_JOBS_DEPTH_SECONDS` | Pages per role (each a paid search), one answer's timeout, and no new page of a role after this long | 3, 20, 10 |
@@ -165,7 +166,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 
 ## 7. LLM layer
 
-All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, optional model override (default `LLM_BASE_MODEL`), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), opens the call's Opik span (`core/observability.llm_span`), records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
+All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, the setting its model comes from (`LLM_BASE_MODEL`, or `LLM_DRAFT_MODEL` for the letter writer and editor; an eval variant may name a model outright), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), opens the call's Opik span (`core/observability.llm_span`), records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
 
 | Task | Input (variable part) | Output | Notes |
 |---|---|---|---|
