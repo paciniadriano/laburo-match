@@ -272,7 +272,7 @@ def _years_rule(
         why = (
             f"the job's count for {', '.join(named)} is {limit}"
             if limit is not None
-            else (f"no years are shown for {', '.join(named)}; leave the years out")
+            else f"no years are shown for {', '.join(named)}"
         )
         for skill in skills:  # a cap, never a grant: the jobs it was used at
             used = _years_used(skill, context)
@@ -281,10 +281,10 @@ def _years_rule(
                 why = (
                     f"{skill} was used at jobs adding up to {used}"
                     if used is not None
-                    else (f"no dated job shows where {skill} was used; leave the years out")
+                    else f"no dated job shows where {skill} was used"
                 )
     elif skills:
-        limit, why = None, f"no years are counted for {', '.join(skills)}; leave the years out"
+        limit, why = None, f"no years are counted for {', '.join(skills)}"
     else:
         intervals = [i for item in items for i in context.job_intervals.get(item.label, [])]
         cited = math.floor(union_years(intervals) * 10) / 10 if intervals else None
@@ -294,11 +294,47 @@ def _years_rule(
             if limit is not None
             else "it cites no dated job"
         )
+        named = []  # the limit is the career itself: nothing to move the figure away from
     return [
-        CheckFailure("years_overstated", place, f"States {words}, but {why}.")
+        CheckFailure(
+            "years_overstated", place, _years_problem(words, years, why, limit, named, context)
+        )
         for words, years in stated
         if limit is None or years > limit
     ]
+
+
+def _years_problem(
+    words: str,
+    years: float,
+    why: str,
+    limit: float | None,
+    named: list[str],
+    context: DraftContext,
+) -> str:
+    """What the editor reads, so that it fixes the figure without breaking the sentence.
+
+    A figure no larger than the career's total, in a sentence that names a skill or a
+    requirement, may be the career itself ("18 years of experience, most recently at Publicis,
+    where I worked on a media optimization platform"): the fix is a sentence of its own for it.
+    Told only to leave the years out, the editor cut them and left "I'm a software engineer, most
+    recently as a…" (Azure, 2026-12-18), and told only the job's count it could lower the career
+    to that count. The check itself is unchanged: the figure still fails beside the name.
+    """
+    otherwise = "leave the years out" if limit is None else f"state at most {limit}"
+    if not named:
+        return f"States {words}, but {why}."
+    if context.total_years is None or years > context.total_years:
+        return (
+            f"States {words}, but {why}; {otherwise}."
+            if limit is None
+            else f"States {words}, but {why}."
+        )
+    return (
+        f"States {words}, but {why}. If {words} is the candidate's experience in general, say it "
+        f"in a sentence of its own that does not name {', '.join(named)}, and the rest in the next "
+        f"sentence; otherwise {otherwise}."
+    )
 
 
 def _years_used(skill: str, context: DraftContext) -> float | None:

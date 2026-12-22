@@ -255,6 +255,57 @@ def test_years_of_experience_in_general_go_up_to_every_job_together():
     assert "years_overstated" in _two_jobs_rules(_s(eight, "E1", "E5"))
 
 
+def _years_problem(sentence: Sentence, context: Any = TWO_JOBS_CONTEXT) -> str:
+    failures = check_draft(_draft(sentence), context, WritingStyle())
+    return next(f.problem for f in failures if f.rule == "years_overstated")
+
+
+def test_a_career_figure_next_to_a_name_is_moved_to_its_own_sentence_not_cut():
+    # Found on Azure (2026-12-18): "18 years of experience, most recently at Publicis, where I
+    # worked on a media optimization platform" failed as 18 years of the skill "Media
+    # optimization"; told to leave the years out, the editor cut them and left "I'm a software
+    # engineer, most recently as a…". A figure up to the career's total may be that total.
+    problem = _years_problem(
+        _s("I have more than 7 years of experience, lately building ASP.NET MVC apps.", "E1", "E6")
+    )
+    assert "no years are counted for ASP.NET MVC" in problem
+    assert "in a sentence of its own that does not name ASP.NET MVC" in problem
+    assert problem.endswith("otherwise leave the years out.")
+
+
+def test_a_career_figure_next_to_what_the_job_counts_is_never_lowered_to_that_count():
+    # Told only "the job's count for React is 3.0", the editor could write "more than 3 years of
+    # experience": no lie, but 4.9 years of career gone from the introduction.
+    react_at_pampa = draft_context(
+        Job(title="Front-End Engineer", company="Lumen", language="en", raw_text="React"),
+        [make_requirement(text="3+ years of React", min_years=3)],
+        [["React"]],
+        [RequirementLevel(level="met", reason="", years=3.0, evidence=["E5"])],
+        TWO_JOBS,
+        WritingStyle(),
+        "Built the checkout used by 10,000 merchants\nonboarding and payment flows\nReact",
+        "en",
+        TODAY,
+    )
+    sentence = _s("I have more than 7 years of experience, lately with React at Nimbus.", "E1")
+    problem = _years_problem(sentence, react_at_pampa)
+    assert "the job's count for React is 3.0" in problem
+    assert "in a sentence of its own that does not name React" in problem
+    assert problem.endswith("otherwise state at most 3.0.")
+
+
+def test_a_figure_above_the_career_is_never_offered_its_own_sentence():
+    problem = _years_problem(_s("I have more than 9 years of ASP.NET MVC.", "E1", "E6"))
+    assert (
+        problem == "States 9 years, but no years are counted for ASP.NET MVC; leave the years out."
+    )
+    # Nothing named: the limit is the career itself, so there is nothing to move.
+    general = _years_problem(
+        _s("I have more than 8 years of experience building web products.", "E1")
+    )
+    assert "of its own" not in general
+
+
 def test_years_of_experience_in_general_are_said_once():
     intro = _s("I have been a front-end developer for more than 7 years.", "E1")
     again = _s("Those 7 years taught me to ship small changes.", "E1")
