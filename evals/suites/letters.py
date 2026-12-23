@@ -168,7 +168,7 @@ def draft_tasks(variant: Variant) -> Iterator[None]:
         for name in DRAFT_TASKS:
             LLM_TASKS[name] = replace(
                 saved[name],
-                model=variant.model,
+                model=variant.model or get_settings().llm_base_model,
                 reasoning_effort=variant.reasoning_effort,  # type: ignore[arg-type]
             )
         yield

@@ -7,7 +7,7 @@ review question in one message and should not have to repeat the parts that were
 
 A skill or project the user adds that rests on a job, study or project of theirs is `detailed`
 (shown in use) unless they rate it basic: the common-gaps question asks where they used it, and
-"I used Python at Publicis" answers it. Its years still come only from jobs linked to the
+"I used Python at Nimbus" answers it. Its years still come only from jobs linked to the
 requirement, never from `based_on`.
 
 Pure function: the caller passes the active rows, so the rules are testable without a database.

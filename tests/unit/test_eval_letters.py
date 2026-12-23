@@ -4,7 +4,7 @@ import pytest
 
 from evals.letter_picks import PicksError, needs_plan_b, read_picks, summarize, winner
 from evals.suites.letters import VARIANTS, blind_document, draft_tasks
-from src.config.settings import get_settings
+from src.config.settings import Settings, get_settings
 from src.core.usage import cost_usd
 from src.llm.backend import Usage
 from src.llm.tasks import DRAFT_EDIT, DRAFT_WRITE, LLM_TASKS, get_task
@@ -29,11 +29,9 @@ def test_a_variant_changes_the_writer_and_the_editor_only_inside_its_block():
 
 def test_the_adopted_variant_is_the_product_setting_and_every_model_is_priced():
     adopted = VARIANTS[2]
-    assert (adopted.model, adopted.reasoning_effort) == (
-        DRAFT_WRITE.model,
-        DRAFT_WRITE.reasoning_effort,
-    )
-    assert DRAFT_EDIT.model == DRAFT_WRITE.model
+    default = Settings.model_fields["llm_draft_model"].default
+    assert (adopted.model, adopted.reasoning_effort) == (default, DRAFT_WRITE.reasoning_effort)
+    assert DRAFT_EDIT.model_setting == DRAFT_WRITE.model_setting == "llm_draft_model"
     for variant in VARIANTS:
         cost_usd(variant.model or get_settings().llm_base_model, Usage(1, 1, 0))  # never raises
 

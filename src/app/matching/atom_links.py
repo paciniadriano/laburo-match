@@ -9,7 +9,7 @@ still reused when, computed with today's evidence, it is `met` for the years and
 asked and every item it links is unchanged and active: a new item cannot improve a `met`, while
 a `partial` or `missing` atom is asked again, since the new item may be what it lacked. Without
 the qualifier, a skill the CV only lists counted as met, so "advanced SQL" never saw the
-user's own "SQL at Publicis" and asked them again (phase 5 demo).
+user's own "SQL at Nimbus" and asked them again (phase 5 demo).
 """
 
 import asyncio

@@ -171,6 +171,12 @@ PRINTED = (
     "The program already printed this result to the user exactly as the server returned it. "
     "Do not repeat, quote or describe it: where next_step_hint says to show it, that is done."
 )
+# The link carries a signed token: a copy the model retypes could break it, and two copies
+# under each other only confuse.
+PRINTED_LINK = (
+    "The program already printed the upload link to the user. Do not repeat or rewrite it: "
+    "tell them to open the link above and to say when the CV is uploaded."
+)
 _CARD_FACTS = ("job_id", "title", "company", "new", "eligibility", "fit_band", "decision")
 _LIST_PRINTED = ("items", "disclaimer")
 _DRAFT_KEPT = ("job_id", "title", "company", "status", "no_longer_listed", "next_step_hint")
@@ -179,6 +185,9 @@ _DRAFT_KEPT = ("job_id", "title", "company", "status", "no_longer_listed", "next
 def for_model(name: str, data: Any) -> Any:
     """What the model reads of a tool's structured result: everything, except for the results
     the program prints, where it gets only what it needs to act."""
+    if name == "build_profile" and data.get("status") == "upload_needed":
+        rest = {key: value for key, value in data.items() if key != "upload_url"}
+        return {"printed": PRINTED_LINK, **rest}
     if name == "draft_application":
         return {"printed": PRINTED, **{key: data[key] for key in _DRAFT_KEPT if key in data}}
     if name == "list_jobs":

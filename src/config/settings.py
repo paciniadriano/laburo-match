@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = SecretStr("")
     llm_base_model: str = "gpt-6-luna"
     llm_client_model: str = ""  # empty = base model
+    # The letter writer and editor: the user, reading blind, would send this model's letter in
+    # 5 of 5 postings and none of the base model's (2026-12-11). Any priced model works.
+    llm_draft_model: str = "gpt-6.2-sol"
     # One model request must leave room inside a ~30 s tool call (hosts cut at 60 s).
     llm_request_timeout_seconds: float = Field(default=45, gt=0)
     llm_max_retries: int = Field(default=2, ge=0)  # the SDK retries 429, 5xx and timeouts

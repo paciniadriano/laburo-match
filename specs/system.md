@@ -68,10 +68,10 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 | Public GitHub repo | `github.com/paciniadriano/laburo-match` |
 | `uv init --python 3.14.0 .` | Phase 0 |
 | Organized structure (`src/server.py`, `src/routers/…`, `src/tools/`, `src/app/`, `src/core/` as utils, `src/config/settings.py` with pydantic-settings) | Repository layout in `CLAUDE.md` |
-| README from the template, all placeholders replaced: description, setup (clone, uv, env vars, run), env vars and API keys, Cursor JSON config, required features, custom features | Phase 9 |
+| README from the template, all placeholders replaced: description, setup (clone, uv, env vars, run), env vars and API keys, Cursor JSON config, required features, custom features | `README.md` (phase 9) |
 | No API keys or credentials in the project folder or the repo; `.env.sample` with fake values | `.env` outside the repo via `ENV_FILE_PATH` |
-| ≥ 4 custom features | MCP client app, third-party APIs, resources, workflow patterns, advanced agentic pattern, memory, HITL generation→validation, Opik, eval with 20–30+ samples and LLM judge, custom data, CI/ruff/Docker, Descope auth, DB + docker-compose, cloud deploy, structured outputs |
-| Submission `.txt` with `GitHub Repository: https://github.com/...` | Phase 9 |
+| ≥ 4 custom features | 16 claimed: MCP client app, third-party APIs, resources, workflow patterns (sequential, parallel, conditional), advanced agentic pattern (ReAct client, evaluator-optimizer draft loop), three long-term memories, HITL generation→validation, CAG (`ask_posting`/`ask_jobs`: each posting whole in context, quotes verified), Opik, eval layer (labelled datasets, custom code evaluators; no LLM judge, by decision), custom data, code quality + CI + Docker, Descope auth, DB + docker-compose, cloud deploy, structured outputs. Not claimed: RAG, multi-agent, multimodal |
+| Submission `.txt` with `GitHub Repository: https://github.com/...` | Kept outside the repo, attached in the course (phase 9) |
 | Course lesson 35: deliberate allocation MCP / skill / CLI | README section "Capability channels" (§4) |
 
 ---
@@ -84,12 +84,12 @@ Status: v1 design, before implementation. Decisions and their reasons live in `C
 | **Skill** (procedure) | `.claude/skills/laburo-match/SKILL.md`: entry point ("find me jobs"), fetches the workflow via `get_workflow_instructions` and follows it |
 | **CLI** (existing binaries) | `uv`, `docker compose`, `make`, `git`, `gh` — never wrapped in tools |
 
-| Host | Connection | Entry point |
-|---|---|---|
-| Terminal client (`client/`) | in-memory (dev, evals) or HTTP | `/prompt/review_jobs`, `/prompt/setup_profile` |
-| Claude Code | `.mcp.json` (`type: http`, `http://localhost:8000/mcp`) | Skill (auto) or prompts as slash commands |
-| Cursor | `"url": "http://localhost:8000/mcp"` (README JSON block) | Ask in chat; prompts if supported |
-| Claude Desktop | Local: `npx mcp-remote http://localhost:8000/mcp` (Node on Windows) or the `fastmcp-remote` bridge; remote: custom connector with the Azure URL | Skill uploaded as zip, or prompts from the "+" menu |
+| Host | Local (`http://localhost:8000/mcp`, no login) | Azure (`https://<app>/mcp`, Descope login) | Entry point |
+|---|---|---|---|
+| Terminal client (`client/`) | `make client` (in-memory for tests and evals) | not supported: a local tool (its model runs on your machine with your OpenAI key) | `/prompt review_jobs`, `/prompt setup_profile` |
+| Claude Code | `.mcp.json` (`type: http`) | `claude mcp add --transport http laburo-match-azure <url>`, then `/mcp` to log in | Skill (auto) or prompts as slash commands |
+| Cursor | `.cursor/mcp.json` (`mcpServers` → `url`) | the same block with the https URL (OAuth with dynamic client registration) | Ask in chat; prompts if supported |
+| Claude apps (Desktop, Cowork, web, mobile) | not offered: a custom connector is reached from Anthropic's cloud and never sees `localhost` (the `npx mcp-remote` bridge of spike 1.3 works for Claude Desktop, but the user uses the Claude apps only with the hosted server, so the README leaves it out) | custom connector with the Azure URL (on the claude.ai account, so every Claude app gets it) | Prompts from the "+" menu, or the skill uploaded as a zip |
 
 - Windows hosts reach the server running in WSL2 or Docker through `localhost` (checked in spike 1.3).
 - Claude Desktop installed from the Microsoft Store keeps its config in `%LOCALAPPDATA%\Claude-Data\<package>\claude_desktop_config.json`, not in `%APPDATA%\Claude` (checked in spike 1.3); quit it from the tray before editing. Other people should use the remote custom connector (public HTTPS URL), not the local JSON route.
@@ -135,6 +135,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 | `DB_POOL_SIZE` | Connections per server process, never exceeded; independent of `LLM_CONCURRENCY` (a worker holds one for milliseconds) | 10 |
 | `LLM_BASE_MODEL` | Model for every task unless a task overrides it | `gpt-6-luna` **[verify]** |
 | `LLM_CLIENT_MODEL` | Terminal client ReAct loop | empty → base model |
+| `LLM_DRAFT_MODEL` | Letter writer and editor (`draft_write`, `draft_edit`) | `gpt-6.2-sol` |
 | `LLM_REQUEST_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | One model request's timeout; the SDK's retries of a 429, a 5xx or a timeout. Not part of any cache's version hash | 45, 2 |
 | `HTTP_TIMEOUT_SECONDS`, `HTTP_CONNECT_TIMEOUT_SECONDS` | Deadlines of the one shared HTTP client | 10, 5 |
 | `GOOGLE_JOBS_MAX_PAGES`, `GOOGLE_JOBS_TIMEOUT_SECONDS`, `GOOGLE_JOBS_DEPTH_SECONDS` | Pages per role (each a paid search), one answer's timeout, and no new page of a role after this long | 3, 20, 10 |
@@ -165,7 +166,7 @@ Settings via pydantic-settings; secrets as `SecretStr`. The real `.env` is outsi
 
 ## 7. LLM layer
 
-All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, optional model override (default `LLM_BASE_MODEL`), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), opens the call's Opik span (`core/observability.llm_span`), records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
+All calls go through `llm.run(task, variable_input, ...)`. The registry declares, per task: prompt (stable prefix), few-shot examples (stable prefix), output schema, the setting its model comes from (`LLM_BASE_MODEL`, or `LLM_DRAFT_MODEL` for the letter writer and editor; an eval variant may name a model outright), reasoning effort, temperature (only if the model supports it **[verify]**), max output tokens. The factory builds the prompt (stable prefix first), creates a `ChatOpenAI` client on the Responses API (`use_responses_api=True` **[verify]**), computes the **automatic version hash** (prompt + examples + schema + model + model parameters), opens the call's Opik span (`core/observability.llm_span`), records usage (including `cached_tokens`) in the usage module, and uses a `prompt_cache_key` per task.
 
 | Task | Input (variable part) | Output | Notes |
 |---|---|---|---|
@@ -353,7 +354,7 @@ The LLM **links**; code **decides**.
 **To validate and tune in phase 5** (open from spike 1.7; measure on the larger eval set with dev/test split, then decide):
 - **Requirement qualifiers** ("advanced", "strong", "solid"): the extraction stores the qualifier per requirement and the split drops it from the atoms; the level comes from the evidence, except that a skill the CV only lists (`mention`) becomes `partial` when a qualifier is asked, as when years are; detailed use stays `met`, and the card shows the qualifier next to the evidence ("the posting asks for advanced Node.js; your CV shows 2.7 years detailed: confirm it or prepare to argue it").
 - **Implied relations** (`SQL` ← `PostgreSQL`, judged `related` in every run of spike 1.7): add one-line invented examples to `requirement_linking` ("SQL" ← "MySQL": `direct`), never a general "A implies B" rule (it would turn Next.js into Node.js backend experience). Re-validate on postings not used for tuning.
-- **Years come only from jobs linked `direct`**, computed when needed (levels are never cached, only links), so a corrected job changes every level that counts it at once. A skill's `based_on` gives no years: a skill listed under a 14-year job counted all 14 in the first phase 5 demo.
+- **Years come only from jobs linked `direct`**, computed when needed (levels are never cached, only links), so a corrected job changes every level that counts it at once. A skill's `based_on` gives no years: a skill listed under a long job counted all its years in the first phase 5 demo.
 - Fix `LINKING_CHUNK_SIZE` with the experiment {1, 15, all} (spike 1.7 used 15 only), and measure the stability of `requirement_split` across calls.
 
 ### 11.5 `ask_posting(job_id, question)`

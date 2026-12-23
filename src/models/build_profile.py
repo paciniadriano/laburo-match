@@ -14,7 +14,7 @@ from src.models.profile import Constraints, Exclusions, Preferences, WritingStyl
 
 # What an item says of its skills: the ones used there, joined by name across the CV's reading
 # and what the user told. The item's period is the item's, never a skill's years: a skill used
-# at a 14-year job may have been used for two of them (see `intervals_of`).
+# at a 10-year job may have been used for two of them (see `intervals_of`).
 SkillsUsed = list[str]
 
 

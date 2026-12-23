@@ -35,7 +35,9 @@ class LLMTask:
     input_tag: str
     # (input, expected JSON) pairs, also part of the stable prefix.
     few_shots: tuple[tuple[str, str], ...] = ()
-    model: str = ""  # "" = use LLM_BASE_MODEL
+    model: str = ""  # an explicit model (eval variants); "" = the one `model_setting` names
+    # The setting the model comes from: every task uses the base model but the letter's.
+    model_setting: Literal["llm_base_model", "llm_draft_model"] = "llm_base_model"
     # `minimal` is rejected by the base model; `none` and `low` work.
     reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
     # Includes reasoning tokens. Set on the tasks that run inside a screening round, from their
@@ -98,17 +100,16 @@ JOB_QA = LLMTask(
 )
 
 # The draft tasks run on request, one job at a time, never inside a screening round. Their caps
-# only stop a runaway answer. They run on a larger model: in the letter experiment (phase 7.1,
-# 2026-12-11) the user, reading blind, would send its letter in 5 of 5 postings and none of the
-# base model's, for about $0.04 and 10 s more per letter.
-DRAFT_MODEL = "gpt-6.2-sol"
+# only stop a runaway answer. They run on LLM_DRAFT_MODEL, a larger model by default: in the
+# letter experiment (phase 7.1, 2026-12-11) the user, reading blind, would send its letter in 5
+# of 5 postings and none of the base model's, for about $0.04 and 10 s more per letter.
 
 DRAFT_WRITE = LLMTask(
     name="draft_write",
     system_prompt=draft_write.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
-    model=DRAFT_MODEL,
+    model_setting="llm_draft_model",
     max_output_tokens=6000,
 )
 
@@ -117,7 +118,7 @@ DRAFT_EDIT = LLMTask(
     system_prompt=draft_edit.SYSTEM_PROMPT,
     output_schema=DraftContent,
     input_tag="draft",
-    model=DRAFT_MODEL,
+    model_setting="llm_draft_model",
     max_output_tokens=6000,
 )
 

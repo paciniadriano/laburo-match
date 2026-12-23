@@ -57,7 +57,7 @@ def test_years_are_the_union_of_the_linked_jobs_not_their_sum():
 
 def test_a_skill_never_borrows_the_years_of_the_jobs_it_rests_on():
     # React rests on Nimbus and Pampa (7 years together), but how long it was used there is
-    # not in the CV: a 14-year job with a skill listed once would otherwise count 14 years.
+    # not in the CV: a 10-year job with a skill listed once would otherwise count 10 years.
     result = _level(3, ("E5", "direct"))
 
     assert (result.level, result.reason, result.years) == ("partial", "years_not_shown", None)

@@ -46,7 +46,7 @@ def _years(item: Evidence) -> float | None:
 
 
 def test_a_skill_has_no_years_of_its_own_whatever_jobs_it_rests_on():
-    # ASP .NET listed under a 14-year front-end job may have been used for two of them:
+    # ASP .NET listed under a 10-year front-end job may have been used for two of them:
     # `based_on` says where a skill was used, never for how long.
     _item("E1", "experience", periods=[["2012-07-01", "2026-09-01"]])
     asp_net = _item("E2", "skill", based_on=["E1"])

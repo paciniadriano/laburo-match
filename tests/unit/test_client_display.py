@@ -4,6 +4,7 @@ from fastmcp.client.client import CallToolResult
 
 from client.display import (
     PRINTED,
+    PRINTED_LINK,
     for_model,
     format_draft,
     format_listing,
@@ -235,6 +236,29 @@ def test_the_model_reads_printed_cards_only_as_what_it_picks_jobs_by():
         "For the next page, list_jobs with after='c'.",
     )
     assert "items" not in seen and "disclaimer" not in seen
+
+
+def test_the_model_never_sees_the_upload_link_the_program_printed():
+    # Seen on 2026-12-21 (fresh-clone run): the model repeated the link under the printed one.
+    data = {
+        "status": "upload_needed",
+        "upload_url": "http://localhost:8000/upload#t=signed",
+        "upload_link_minutes": 15,
+        "next_step_hint": "Give the user this link…",
+    }
+
+    seen = for_model("build_profile", data)
+
+    assert "upload_url" not in seen
+    assert "signed" not in str(seen)
+    assert seen["printed"] == PRINTED_LINK
+    assert seen["next_step_hint"] == data["next_step_hint"]
+
+
+def test_a_profile_with_a_cv_reaches_the_model_whole():
+    data = {"status": "ready", "upload_url": "", "skill_names": ["React"], "next_step_hint": "Show"}
+
+    assert for_model("build_profile", data) == data
 
 
 def test_results_the_program_does_not_print_reach_the_model_whole():

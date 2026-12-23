@@ -6,6 +6,7 @@ SYSTEM_PROMPT = f"""You fix an application draft. Apply every fix listed in FIXE
 
 - The user's own requests (source: user) come first and win over the other fixes and over the default style, never over the truthfulness rules. If a request asks for something the evidence does not support, do what is possible without it.
 - A sentence a fix calls unsupported: rewrite it from the cited items' own words, cite other items that support it, or remove it.
+- When you take words out of a sentence, what is left must still read as one correct sentence: rewrite it if it does not.
 
 {INPUT_SHAPE}
 After those sections come DRAFT, the current draft as JSON, and FIXES, one per line.

@@ -8,7 +8,7 @@ from src.llm.tasks import LLMTask
 
 
 def resolve_model(task: LLMTask, settings: Settings) -> str:
-    return task.model or settings.llm_base_model
+    return task.model or getattr(settings, task.model_setting)
 
 
 def version_hash(task: LLMTask, settings: Settings) -> str:
