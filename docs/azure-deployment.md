@@ -22,7 +22,7 @@ Postgres Flexible Server     OpenAI, Get on Board, SerpApi, Opik, Descope
 | Firewall: Azure services only (`--public-access 0.0.0.0`), TLS required | Container Apps' outbound IPs are not fixed, so a rule for them would break without warning; a private network (VNet) adds a subnet and a private DNS zone for one small server. What protects the port is a random 43-character password and TLS (`require_secure_transport` is on by default). |
 | Container Apps, consumption, 0.5 vCPU / 1 GiB, 0–2 replicas | Scales to zero (no traffic, no cost; a wake-up costs ~25 s). 1 GiB because the CV parser's subprocess may use up to 512 MB. Two replicas at most: B1ms allows ~50 connections and Azure reserves part of them, while each replica opens up to 12 (`DB_POOL_SIZE` 10 + the checkpointer's 2) and one more while it starts. |
 | Secrets in Container Apps, referenced as `secretref:` | Nothing secret in the repo or in the image; rotating one is one command. |
-| A placeholder image first | Descope (C2) needs the app's URL, and the server in production refuses to start without Descope's: the placeholder gives the URL, the first CD deploy swaps in the real image. |
+| A placeholder image first | Descope needs the app's URL, and the server in production refuses to start without Descope's: the placeholder gives the URL, the first CD deploy swaps in the real image. |
 
 ## Before you start
 
@@ -116,7 +116,7 @@ az containerapp secret set --resource-group "$RG" --name "$APP" --secrets \
 
 ## 6. Settings
 
-Everything except `DESCOPE_CONFIG_URL`, which comes from C2. The placeholder ignores them; the real image reads them from its first start.
+Everything except `DESCOPE_CONFIG_URL`, which comes from Descope in step 7. The placeholder ignores them; the real image reads them from its first start.
 
 ```bash
 read -r OPIK_WORKSPACE
@@ -132,7 +132,24 @@ az containerapp update --resource-group "$RG" --name "$APP" --set-env-vars \
 
 Every other setting keeps its default (`.env.sample` lists them); `OBS_CAPTURE_PII` stays off, which the privacy section relies on. The SerpApi plan is shared with local development: the server reads what is left from the account before each search, whichever server spent it.
 
-## 7. Check
+## 7. Login with Descope
+
+The server is only an OAuth resource server: Descope runs login, sign-up and client registration. Without `DESCOPE_CONFIG_URL` the real image refuses to start in production, so this step comes before the first deploy.
+
+1. In the [Descope console](https://app.descope.com/), create a project (the free plan is enough).
+2. Turn on **Dynamic Client Registration** at the project level (**Project Settings → OIDC → Client Registration**; Descope moves menus, so search for it if it is not there). Every MCP host then registers itself, with no client id to hand out.
+3. Create an **MCP Server** for the app (its URL is `$APP_URL/mcp`) and keep sign-up open, so anyone with the URL can create an account; the server's own `MAX_USERS` (10) caps how many.
+4. Copy the MCP Server's **Discovery URL**, which ends in `/.well-known/openid-configuration`, and set it:
+
+```bash
+read -r DESCOPE_CONFIG_URL    # https://api.<region>.descope.com/v1/apps/<project id>/.well-known/openid-configuration
+az containerapp update --resource-group "$RG" --name "$APP" --set-env-vars \
+  DESCOPE_CONFIG_URL="$DESCOPE_CONFIG_URL"
+```
+
+After the first real login (once step 9 has deployed the real image), check two things: a 401 right after logging in means the token's audience is not what the server expects; and `users.email` empty means the access token does not carry `email` (add it to the token through a JWT template in Descope).
+
+## 8. Check
 
 ```bash
 az containerapp show --resource-group "$RG" --name "$APP" --query "{
@@ -144,7 +161,7 @@ az containerapp show --resource-group "$RG" --name "$APP" --query "{
   secrets: properties.configuration.secrets[].name}"
 ```
 
-## 8. Continuous deployment
+## 9. Continuous deployment
 
 `.github/workflows/cd.yml` runs when CI passes on a push to `main`: it builds the image, pushes it to GHCR tagged with the commit SHA, points the app at it and checks that `/health` answers 200 and that `/mcp` without a token answers 401.
 
