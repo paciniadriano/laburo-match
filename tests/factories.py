@@ -96,9 +96,11 @@ def gob_page(items: list[Any], page: int = 1, total_pages: int = 1) -> dict[str,
 
 def make_source_job(external_id: str, title: str = "Frontend Engineer", **changes: Any) -> Any:
     """A normalized job as a source adapter would return it. Each one is a different opening
-    (its own employer) unless a test says otherwise."""
-    from datetime import UTC, datetime
+    (its own employer) unless a test says otherwise. Posted a day before `clock.now()`, never on
+    a fixed date, which the max-age filter would leave out once the calendar passed it."""
+    from datetime import timedelta
 
+    from src.core import clock
     from src.sources.base import SourceJob
 
     base: dict[str, Any] = {
@@ -111,7 +113,7 @@ def make_source_job(external_id: str, title: str = "Frontend Engineer", **change
         "location_text": "Remote",
         "body": f"[description]\nWork on {title}",
         "language": "en",
-        "posted_at": datetime(2026, 11, 23, 12, 0, tzinfo=UTC),
+        "posted_at": clock.now() - timedelta(days=1),
     }
     return SourceJob(**{**base, **changes})
 
