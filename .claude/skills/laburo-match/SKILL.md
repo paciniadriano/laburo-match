@@ -14,9 +14,10 @@ The procedure and its rules live in the server, so they are never copied here an
      one or about all of them, analyzing a pasted posting or a link, preparing an application.
    - Deleting their data needs no workflow: call `delete_my_data` and follow its result.
 2. Call the laburo-match server's `get_workflow_instructions` tool with that workflow. Hosts
-   prefix it with the name the server was added under (in Claude Code,
-   `mcp__laburo-match__…` for the project's local server, `mcp__laburo-match-azure__…` for the
-   hosted one): use whichever is connected.
+   prefix it with the name the server was added under; in Claude Code it is
+   `mcp__laburo-match__get_workflow_instructions` for the project's local server and
+   `mcp__laburo-match-azure__get_workflow_instructions` for the hosted one. Use whichever is
+   connected.
 3. Follow the returned steps and rules in order. Where they say STOP, end your turn and wait
    for the user: never answer for them and never call the next tool first.
 
