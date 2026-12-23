@@ -46,9 +46,9 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 - [x] C3 **Route A, every host** read from the README as a newcomer: Claude app custom connector (user, in Desktop/Cowork), Claude Code (`claude mcp add --transport http`, `/mcp` login), Cursor (https block, OAuth through Descope: the open risk). Per host: login works and one call answers. A host that cannot log in is written in the README as not supported on that route, with the reason.
 
 ### D. Close
-- [ ] D1 PR with CI green, merged (CD deploys); repo is public (`gh repo view`).
+- [x] D1 PR with CI green, merged (CD deploys); repo is public (`gh repo view`).
 - [x] D2 Submission file `laburo-match-submission.txt` outside the repo, in the course's format (the repository line, the five mandatory requirements, the 16 custom features as named in the README); the user attaches it in the course after the merge.
-- [ ] D3 Current phase → "Delivered" in CLAUDE.md; Stopped at line.
+- [x] D3 Current phase → "Delivered" in CLAUDE.md; Stopped at line.
 
 ### Results
 - 2026-12-21 Cursor (never tried before), on Windows with the project opened through WSL: local through `.cursor/mcp.json` (13 tools, `build_profile` answered) and Azure through the global `mcp.json` block (Descope login through the browser and back, 13 tools, `build_profile` answered): both work as the README says. Cursor also ran the project skill: it loads `.claude/skills/` for compatibility (Cursor's skills docs), so the skill must not assume Claude Code's tool names.
@@ -62,6 +62,8 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 
 - 2026-12-21 C3, Claude Code on Azure (user): `claude mcp add --transport http` from a folder outside the clone, `/mcp` → Authenticate, Descope login, `build_profile` answered. Inside the clone the project's local entry loads too, so the README says where to run it and that the entry is saved per folder.
 
+- 2026-12-23 pre-delivery review: gitleaks over every branch's history and the deployed server probed without a token (401 on `/mcp`, forged upload link refused, http redirected to https): nothing to fix; the author's employer and years left CLAUDE.md, comments, test examples and specs (the sample CV's employer instead); CLAUDE.md's command table matches the Makefile; `scripts/join_told_skills.py` kept (its tests are the unit tests of `absorb`, which `update_profile` uses).
+
 ## Definition of done
 - README has no `[` placeholders from the template (`grep -n '\[Your\|\[your\|\[Provide\|\[API_KEY' README.md` empty) and every required section.
 - Fresh clone: `make setup`, `make up`, `make test`, `make lint` green with output; one flow from a host.
@@ -70,3 +72,5 @@ Phase 8 closed (PR #21 merged, 5d28961): the server is live on Azure with Descop
 ## Verification
 - `make test` and `make lint` on the branch; mermaid renders on GitHub (PR preview); every file path cited in the README exists (a one-off check script in the scratchpad that greps backticked paths and tests `ls`).
 - Fresh-clone outputs pasted in the session (C1–C2).
+
+Stopped at: phase 9 done; PR #22 merged (CD deploys). Left for the user: attach the submission file in the course.
