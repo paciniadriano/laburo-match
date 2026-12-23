@@ -119,7 +119,7 @@ def test_added_evidence_rests_only_on_jobs_studies_or_projects():
 
 
 def test_where_they_used_it_makes_an_added_skill_shown_in_use():
-    # "Python lo usé en Publicis" answers the common-gaps question "where did you use it?".
+    # "Python lo usé en Nimbus" answers the common-gaps question "where did you use it?".
     diff = make_diff(evidence_added=[_evidence(["E1"], "mention")])
 
     check = check_labels(diff, ACTIVE)

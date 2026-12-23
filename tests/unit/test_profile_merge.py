@@ -18,9 +18,9 @@ def _skill(label: str, name: str, quote: str, **fields: object) -> Evidence:
 
 def test_told_twice_joins_into_the_oldest_keeping_every_statement_and_the_latest_level():
     rows = [
-        _skill("E27", "Python", "I used it at Publicis", strength="mention", based_on=["E1"]),
+        _skill("E27", "Python", "I used it at Nimbus", strength="mention", based_on=["E1"]),
         _skill("E34", "Python", "Good level, learned in courses"),
-        _skill("E81", "Python", "Tech stack at Publicis: Python", based_on=["E1", "E3"]),
+        _skill("E81", "Python", "Tech stack at Nimbus: Python", based_on=["E1", "E3"]),
     ]
 
     (joined,) = join_told_duplicates(rows)
@@ -29,9 +29,9 @@ def test_told_twice_joins_into_the_oldest_keeping_every_statement_and_the_latest
     assert kept.label == "E27"  # the label cached links and earlier letters cite
     assert kept.based_on == ["E1", "E3"]
     assert kept.quote.splitlines() == [
-        "I used it at Publicis",
+        "I used it at Nimbus",
         "Good level, learned in courses",
-        "Tech stack at Publicis: Python",
+        "Tech stack at Nimbus: Python",
     ]
     assert kept.strength == "detailed"  # the latest statement: how they rate themselves now
     assert [row.active for row in rows] == [True, False, False]  # deactivated, never deleted
@@ -50,7 +50,7 @@ def test_a_cv_skill_and_a_told_one_stay_two_rows():
     carry an old CV's line, and the next CV would add the skill again anyway."""
     rows = [
         _skill("E11", "Angular", "Front-end: Angular, React", source="cv"),
-        _skill("E73", "Angular", "Tech stack at Publicis: Angular"),
+        _skill("E73", "Angular", "Tech stack at Nimbus: Angular"),
     ]
 
     assert join_told_duplicates(rows) == []
@@ -59,11 +59,11 @@ def test_a_cv_skill_and_a_told_one_stay_two_rows():
 
 
 def test_a_statement_already_kept_is_not_repeated():
-    rows = [_skill("E1", "C#", "C#: yes, at Publicis"), _skill("E2", "C#", "C#: yes, at Publicis")]
+    rows = [_skill("E1", "C#", "C#: yes, at Nimbus"), _skill("E2", "C#", "C#: yes, at Nimbus")]
 
     (joined,) = join_told_duplicates(rows)
 
-    assert joined.kept.quote == "C#: yes, at Publicis"
+    assert joined.kept.quote == "C#: yes, at Nimbus"
 
 
 def test_variant_spellings_of_one_skill_are_joined_and_a_named_pattern_is_not():

@@ -354,7 +354,7 @@ The LLM **links**; code **decides**.
 **To validate and tune in phase 5** (open from spike 1.7; measure on the larger eval set with dev/test split, then decide):
 - **Requirement qualifiers** ("advanced", "strong", "solid"): the extraction stores the qualifier per requirement and the split drops it from the atoms; the level comes from the evidence, except that a skill the CV only lists (`mention`) becomes `partial` when a qualifier is asked, as when years are; detailed use stays `met`, and the card shows the qualifier next to the evidence ("the posting asks for advanced Node.js; your CV shows 2.7 years detailed: confirm it or prepare to argue it").
 - **Implied relations** (`SQL` ← `PostgreSQL`, judged `related` in every run of spike 1.7): add one-line invented examples to `requirement_linking` ("SQL" ← "MySQL": `direct`), never a general "A implies B" rule (it would turn Next.js into Node.js backend experience). Re-validate on postings not used for tuning.
-- **Years come only from jobs linked `direct`**, computed when needed (levels are never cached, only links), so a corrected job changes every level that counts it at once. A skill's `based_on` gives no years: a skill listed under a 14-year job counted all 14 in the first phase 5 demo.
+- **Years come only from jobs linked `direct`**, computed when needed (levels are never cached, only links), so a corrected job changes every level that counts it at once. A skill's `based_on` gives no years: a skill listed under a long job counted all its years in the first phase 5 demo.
 - Fix `LINKING_CHUNK_SIZE` with the experiment {1, 15, all} (spike 1.7 used 15 only), and measure the stability of `requirement_split` across calls.
 
 ### 11.5 `ask_posting(job_id, question)`

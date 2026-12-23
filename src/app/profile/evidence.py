@@ -53,7 +53,7 @@ def intervals_of(item: Evidence, today: date) -> list[tuple[date, date]]:
     """An item's own periods: a job's dates. A skill has none of its own.
 
     `based_on` says where a skill was used, never for how long: a skill listed under a
-    14-year front-end job may have been used for two of them, so its years come only from the
+    10-year front-end job may have been used for two of them, so its years come only from the
     jobs whose own work was that thing (the matching links those jobs directly)."""
     return resolve_periods(item.periods, item.counted_until, today)
 

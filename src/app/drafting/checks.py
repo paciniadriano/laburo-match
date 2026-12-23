@@ -315,8 +315,8 @@ def _years_problem(
     """What the editor reads, so that it fixes the figure without breaking the sentence.
 
     A figure no larger than the career's total, in a sentence that names a skill or a
-    requirement, may be the career itself ("18 years of experience, most recently at Publicis,
-    where I worked on a media optimization platform"): the fix is a sentence of its own for it.
+    requirement, may be the career itself ("12 years of experience, most recently at Nimbus,
+    where I worked on a logistics platform"): the fix is a sentence of its own for it.
     Told only to leave the years out, the editor cut them and left "I'm a software engineer, most
     recently as a…" (Azure, 2026-12-18), and told only the job's count it could lower the career
     to that count. The check itself is unchanged: the figure still fails beside the name.
@@ -510,7 +510,7 @@ def _years_twice(draft: DraftContent, context: DraftContext) -> list[CheckFailur
     """Years of experience in general are said once, in the introduction.
 
     Only sentences that name no technology or requirement count: "4 years of React" next to
-    "4 years at Publicis" are two facts, while "more than 14 years" next to "14 years of
+    "4 years at Nimbus" are two facts, while "more than 12 years" next to "12 years of
     experience" is one fact told twice, which `_retells` (5 words in a row) does not see.
     """
     names = _known_names(context)

@@ -96,8 +96,8 @@ def _shown_by_cv(items: Iterable[Evidence]) -> dict[str, set[str]]:
 
 def _already_shown(shown_at: set[str] | None, places: Sequence[Evidence]) -> bool:
     """Whether the CV already shows a told skill where the user used it: at every place they
-    named, or anywhere when they named none. React told "at Publicis" next to a CV that lists
-    React in the Publicis job adds nothing to write."""
+    named, or anywhere when they named none. React told "at Nimbus" next to a CV that lists
+    React in the Nimbus job adds nothing to write."""
     if not shown_at:
         return False
     return all(place.label in shown_at for place in places)

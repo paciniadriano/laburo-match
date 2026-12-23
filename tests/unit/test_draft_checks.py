@@ -261,9 +261,9 @@ def _years_problem(sentence: Sentence, context: Any = TWO_JOBS_CONTEXT) -> str:
 
 
 def test_a_career_figure_next_to_a_name_is_moved_to_its_own_sentence_not_cut():
-    # Found on Azure (2026-12-18): "18 years of experience, most recently at Publicis, where I
-    # worked on a media optimization platform" failed as 18 years of the skill "Media
-    # optimization"; told to leave the years out, the editor cut them and left "I'm a software
+    # Found on Azure (2026-12-18): "12 years of experience, most recently at Nimbus, where I
+    # worked on a logistics platform" failed as 12 years of the skill "Logistics
+    # platform"; told to leave the years out, the editor cut them and left "I'm a software
     # engineer, most recently as a…". A figure up to the career's total may be that total.
     problem = _years_problem(
         _s("I have more than 7 years of experience, lately building ASP.NET MVC apps.", "E1", "E6")

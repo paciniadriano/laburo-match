@@ -1,6 +1,6 @@
 """Keep what the user told resting on their jobs when a new CV replaces the old one.
 
-A skill or project the user added ("I used Python at Publicis") names the CV item it rests on
+A skill or project the user added ("I used Python at Nimbus") names the CV item it rests on
 by label (`based_on`). A new CV deactivates every item read from the old one and its reading
 stores the same jobs under new labels, so without this step the told item would point at a dead
 label: letters could not state its years and CV suggestions could not group it.
