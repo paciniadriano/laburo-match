@@ -1,4 +1,4 @@
-# laburo-match
+# Laburo Match (MCP Server)
 
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)
 [![CI](https://github.com/paciniadriano/laburo-match/actions/workflows/ci.yml/badge.svg)](https://github.com/paciniadriano/laburo-match/actions/workflows/ci.yml)
@@ -9,9 +9,11 @@
 
 ## Project Overview
 
-laburo-match is an MCP server for people looking for a tech job from wherever they live. It finds remote, hybrid and on-site jobs, tells you which ones you can actually apply to from your country (many "remote" postings only hire in the US or Europe, and the text says so in one sentence among forty), measures how well you fit each one with evidence quoted from your own CV, and helps you prepare the application without inventing anything about you. Eligibility is computed in code from verified quotes of the posting, so a model's guess can never discard a good job; fit is shown as High/Medium/Low with every requirement traced to the line of your CV that supports it.
+Laburo Match is an MCP server for people looking for a job from wherever they live. It finds remote, hybrid and on-site jobs, tells you which ones you can actually apply to from your country, measures how well you fit each one with evidence quoted from your own CV (a PDF), and helps you prepare the application without inventing anything about you. Eligibility is computed in code from verified quotes of the posting, so a model's guess can never discard a good job; fit is shown as High/Medium/Low with every requirement traced to the line of your CV that supports it.
 
-It is a **multi-user** system, designed for it from the start: each person logs in, and their profile, verdicts, decisions and letters are theirs alone, while the public jobs and the work of reading them are shared, so the server can serve many job seekers at a bounded cost. It is used from any MCP host (Claude, Claude Code, Cursor, or the terminal client in this repo) by talking: *"find me jobs"*, *"tell me about the 3: what I meet and what I'm missing"*, *"write the letter for the 4"*.
+It is a **multi-user** system: each user logs in, and their profile, verdicts, decisions and letters are theirs alone, while the job postings, and the model's reading of each one, are shared, so the server can serve many job seekers at a bounded cost. It can be used from any MCP host (Claude, Claude Code, Cursor, or the terminal client in this repo) by chatting: *"find me jobs"*, *"tell me about number 3: what I meet and what I'm missing"*, *"write the letter for number 4"*. (The numbers in these examples refer to positions in the job list.)
+
+Today it reads two job sources and is aimed at tech jobs, my own field. Both are starting points: a new source plugs in as one adapter file, and nothing in the profile, eligibility, fit or letters depends on the kind of work.
 
 ## Two ways to try it
 
@@ -19,7 +21,7 @@ It is a **multi-user** system, designed for it from the start: each person logs 
 |---|---|---|
 | What you need | A Claude, Claude Code or Cursor account; you log in with your email | Docker, uv, make and your own OpenAI API key |
 | Server | `https://laburo-match.jollyflower-a9dc6d86.brazilsouth.azurecontainerapps.io/mcp` | `http://localhost:8000/mcp` |
-| Job sources | Live (Get on Board and Google Jobs) | Recorded postings (fixtures), unless you set `LIVE_SOURCES` |
+| Job sources | Live: Get on Board and Google Jobs | Recorded postings (fixtures), unless you set `LIVE_SOURCES` |
 | Login | Descope (sign-up is open) | None |
 | Cost to you | None: the server pays, within daily limits | Your OpenAI usage (a full search and a letter cost cents) |
 
@@ -28,9 +30,17 @@ It is a **multi-user** system, designed for it from the start: each person logs 
 The server scales to zero when idle: the first call after a quiet period takes about 30 seconds while it wakes up. Each user can spend up to $0.50 of model usage per day and the whole server $1.50; it accepts up to 10 accounts. If you hit a limit, the tools say so and when it resets (00:00 UTC).
 
 **Claude apps (Desktop, Cowork, web, mobile).**
+
+*Option 1: with one link (the easiest).*
+
+Open **[this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Laburo%20Match&connectorUrl=https%3A%2F%2Flaburo-match.jollyflower-a9dc6d86.brazilsouth.azurecontainerapps.io%2Fmcp)** while logged in to claude.ai. It opens the *Add custom connector* dialog with the name and the URL already filled in: add it, then **Connect** and sign up or log in with your email in the Descope window.
+
+*Option 2: by hand.*
+
 1. In Claude Desktop open **Plugins** in the sidebar → **Add** → **Add custom connector** (on claude.ai the same dialog is under **Customize → Connectors → Add custom connector**; menu names move between versions).
-2. Name it `Laburo Match`, paste the server URL above, then **Connect** and sign up or log in with your email in the Descope window.
-3. In a chat, turn it on from **+ → Plugins → Connectors → Laburo Match**, and say *"set up my profile"* or *"find me jobs"*. The server's two MCP prompts are listed in the same **+ → Plugins** menu as *Set up my profile* and *Find and review jobs*.
+2. Name it `Laburo Match`, paste the server URL (`https://laburo-match.jollyflower-a9dc6d86.brazilsouth.azurecontainerapps.io/mcp`), then **Connect** and sign up or log in with your email in the Descope window.
+
+*Then, in a chat,* say *"set up my profile"* or *"find me jobs"*. The server's two MCP prompts are listed in the **+ → Plugins** menu as *Set up my profile* and *Find and review jobs*. If Laburo Match is not being called, check that it is turned on: **+ → Plugins → Connectors → Laburo Match**.
 
 The connector lives on your claude.ai account, so Claude Desktop, Cowork and the web app all get it. On the Free plan Claude allows one custom connector.
 
@@ -40,7 +50,7 @@ claude mcp add --transport http laburo-match-azure https://laburo-match.jollyflo
 ```
 Run it from a folder outside any clone of this repo (inside one, the project's local server loads too), since the entry is saved for the folder you add it from (`--scope user` adds it everywhere). Then type `/mcp` inside Claude Code, pick `laburo-match-azure` and **Authenticate**: a browser opens on the Descope login.
 
-**Cursor.** Add this to `~/.cursor/mcp.json` (or **Settings → MCP → Add new MCP server**); Cursor opens the Descope login the first time it connects:
+**Cursor.** Add this to `~/.cursor/mcp.json` (or add it under **Settings → Tools & MCP**); Cursor opens the Descope login the first time it connects:
 ```json
 {
   "mcpServers": {
@@ -71,14 +81,14 @@ flowchart TB
     subgraph Hosts
         CD[Claude apps]
         CC[Claude Code + skill]
-        CU[Cursor]
+        CU[Cursor + skill]
         TC[Terminal client<br/>ReAct loop]
     end
     Hosts -- "MCP over Streamable HTTP<br/>(Descope OAuth on Azure)" --> R
 
     subgraph Server["FastMCP 3.x server"]
         R["routers/<br/>13 tools · 2 prompts · 3 resources · /upload"]
-        T["tools/<br/>one file per tool: ordered steps"]
+        T["tools/<br/>one file per tool"]
         A["app/<br/>profile · search · screening · eligibility<br/>matching · jobs · drafting · decisions · geo"]
         L["llm/<br/>llm.run(task) · LLM_TASKS registry"]
         G["drafting graph<br/>LangGraph functional API"]
@@ -86,9 +96,11 @@ flowchart TB
         A --> L
         A --> G --> L
     end
-
-    A --> S1[Get on Board API]
-    A --> S2[Google Jobs via SerpApi]
+    subgraph APIs
+      S1[Get on Board API]
+      S2[Google Jobs via SerpApi]
+    end
+    A --> APIs
     L --> O[OpenAI Responses API]
     A --> DB[(PostgreSQL<br/>profiles · jobs · runs · decisions<br/>drafts · checkpoints · GeoNames)]
     L -. traces .-> OP[Opik]
@@ -154,14 +166,14 @@ data/                    # GeoNames snapshot, fictional sample CV
 alembic/                 # migrations
 docs/                    # evaluation report, Azure deployment
 specs/                   # system specification and one spec per phase
-.claude/skills/          # the laburo-match skill for Claude Code
+.claude/skills/          # the Laburo Match skill for Claude Code
 ```
 
 ### Dataset Sources
 
 | Dataset | Where | Format | Source and license |
 |---|---|---|---|
-| GeoNames snapshot: ~620k places (towns, neighbourhoods, administrative areas) with nested area codes, for resolving offices and commute areas | [`data/geonames/`](data/geonames/) (`places.tsv.gz` + `MANIFEST.json` with its hash) | gzipped TSV, loaded into the `geo_places` table at start when its hash changes | Filtered from [GeoNames](https://www.geonames.org/)' full dump by `make update-geonames`; **CC BY 4.0** |
+| GeoNames snapshot: ~970k places (towns, neighbourhoods, administrative areas) with nested area codes, for resolving offices and commute areas | [`data/geonames/`](data/geonames/) (`places.tsv.gz` + `MANIFEST.json` with its hash) | gzipped TSV, loaded into the `geo_places` table at start when its hash changes | Filtered from [GeoNames](https://www.geonames.org/)' full dump by `make update-geonames`; **CC BY 4.0** |
 | Recorded job postings: every Get on Board tech category and a few Google Jobs searches | [`fixtures/`](fixtures/) | JSON as the APIs returned it, contact data scrubbed (`make scrub-fixtures`, checked by a test) | Get on Board public API and SerpApi; replayed by tests, evals and the local route |
 | Evaluation datasets: hand-labelled postings, requirements, questions and drafts, split into dev and held-out test | [`evals/datasets/`](evals/datasets/) | JSON | Labelled by the author from the recorded postings |
 | Sample CV and profile (fictional person) | [`data/samples/`](data/samples/) | PDF, JSON | Written for this project; `make seed` loads the profile |
@@ -201,7 +213,7 @@ specs/                   # system specification and one spec per phase
 
 **1. MCP client application**
 - **Description:** *Implement an MCP client application that demonstrates how to use your MCP server programmatically (not just through Cursor) and with custom orchestration/planning.*
-- **Implementation:** [`client/`](client/) is a terminal chat over the server (`make client`). [`client/agent.py`](client/agent.py) is a ReAct loop written by hand (the model asks for a tool, the client calls it over MCP, the model reads the result, up to 12 steps); [`client/display.py`](client/display.py) prints cards, totals and drafts itself and gives the model only a reduced result (`for_model`), so the model does not repeat or reword what the user already sees; `/prompt review_jobs` runs a server prompt as the user's message; status lines show which tool is running and its progress notifications. Evals and e2e tests use the same server in memory.
+- **Implementation:** [`client/`](client/) is a terminal chat over the server (`make client`). [`client/agent.py`](client/agent.py) is a ReAct loop written by hand (the model asks for a tool, the client calls it over MCP, the model reads the result, up to 12 steps); [`client/display.py`](client/display.py) prints cards, totals and drafts itself and gives the model only a reduced result (`for_model`), so the model does not repeat or reword what the user already sees; `/prompt review_jobs` runs a server prompt as the user's message; status lines show which tool is running and its progress notifications.
 
 **2. Third-party APIs**
 - **Description:** *Integrate third-party APIs (e.g., web crawling, web search, weather data, financial data, social media APIs, etc.) to extend your server's functionality.*
@@ -253,9 +265,9 @@ specs/                   # system specification and one spec per phase
   | Eval | Samples (dev / test) | Gate | Result |
   |---|---|---|---|
   | Eligibility | 53 postings / 10, judged for several profiles | 0 valid jobs discarded; 0 verdicts moved by injected text or translation | PASS: 95 % accuracy dev, 100 % test after one relabel |
-  | Matching | 116 requirements / 51 | 0 false `met` | PASS dev (93–94 % level accuracy); test 89–91 %, one known split failure |
+  | Matching | 116 requirements / 51 | 0 false `met` | PASS dev (93–94 % level accuracy); test FAIL on one known split, the rest on the safe side (89–91 %) |
   | `ask_posting` | 28 questions × 3 runs | 0 invented answers | PASS: 59 of 59 quotes verified |
-  | Drafts | 5 postings × letters / 5 | 0 untrue sentences kept | PASS (30 and 15 letters) |
+  | Drafts | 5 postings / 5, 3 runs each | 0 untrue sentences kept | PASS (30 letters dev, 15 test) |
   | CV reading | real and fictional CVs | 0 personal identifiers in evidence | PASS |
 
 **11. Custom data**
@@ -337,18 +349,19 @@ SERPAPI_API_KEY=                      # Only with google_jobs in LIVE_SOURCES. G
                                       # (free plan: 250 searches/month)
 OPIK_API_KEY=                         # Traces in Opik. Get from: https://www.comet.com/opik (free account, API key in settings)
 OPIK_WORKSPACE=                       # Your Opik workspace name
-LLM_BASE_MODEL=gpt-6-luna             # Model for every task unless one overrides it
+LLM_BASE_MODEL=gpt-6-luna             # Every task but the letter's (see Models below)
 LLM_CLIENT_MODEL=                     # Model of the terminal client (empty = the base model)
+LLM_DRAFT_MODEL=gpt-6.2-sol           # The letter writer and editor (see Models below)
 
 # Production only (Azure); leave empty locally
-DESCOPE_CONFIG_URL=                   # Descope's OpenID discovery URL of your MCP server (see docs/azure-deployment.md)
+DESCOPE_CONFIG_URL=                   # Descope's OpenID discovery URL of your MCP server
 APP_ENV=local                         # "production" turns on login, https and the daily limits
 PUBLIC_BASE_URL=http://localhost:8000 # The server's public URL (upload links, login audience)
 ```
 
-The rest of `.env.sample` are operational limits (time budgets, concurrency, pool size, daily cost limits) with working defaults.
+**Models.** Every task but the letter runs on `gpt-6-luna`, a model built for extraction and classification at low cost (reading postings and CVs, splitting and linking requirements, answering questions about a posting); the [evals](#custom-features) measured those tasks with it. The letter writer and editor run on `gpt-6.2-sol`, chosen in a blind reading set up to favour the cheaper model: the rule, written before running, gave the win to the cheapest model whose letters were worth sending, and only Sol's were. Those letters had no examples of the user's writing, as for someone who has just started; from there each letter learns the user's voice from the letters they send, their "about me" and what they tell in their own words, while the code checks keep every letter truthful whatever the model. To spend less, set `LLM_DRAFT_MODEL=gpt-6-luna`: it works, but letters were measured with Sol. A model without a price in [`src/core/usage.py`](src/core/usage.py) fails with `UNKNOWN_MODEL_PRICE`, because the cost limits need it.
 
-**Important:** never put your `.env` inside the project folder or commit it. `.gitignore` ignores `.env*` except `.env.sample`, and gitleaks runs on every commit and in CI.
+The other variables in `.env.sample` are operational limits (time budgets, concurrency, pool size, daily cost limits) with working defaults.
 
 ## Running the Server
 
@@ -384,8 +397,8 @@ Set up my profile
 Find me jobs
 
 # One job in depth (explain_match, ask_posting)
-Tell me about the 3: what I meet and what I'm missing
-How much do they pay in the 2?
+Tell me about number 3: what I meet and what I'm missing
+How much do they pay in number 2?
 
 # A question over every job (ask_jobs)
 Which of my jobs have a social impact?
@@ -398,7 +411,7 @@ Don't show me jobs that ask for Java
 Nothing that mentions crypto
 
 # Applying (draft_application)
-Write the letter for the 4
+Write the letter for number 4
 Make it shorter and mention my React Native project
 
 # A posting from anywhere (analyze_posting): paste its whole text
@@ -457,7 +470,7 @@ The server speaks Streamable HTTP only, so MCP clients connect by URL instead of
 
 Claude Code uses the same shape in [`.mcp.json`](.mcp.json) (with `"type": "http"`). No key goes in these files: the server reads its own keys from the `.env` at `ENV_FILE_PATH`. For the hosted server use the https URL instead, and for the Claude apps a custom connector (see [route A](#a-on-azure)).
 
-**Authentication.** Locally there is no login: every call runs as the local user. In production (`APP_ENV=production`) the server requires a Descope OAuth token; hosts get one through the login window the first time they connect. Setting up your own Descope project is described in [`docs/azure-deployment.md`](docs/azure-deployment.md).
+**Authentication.** Locally there is no login: every call runs as the local user. In production (`APP_ENV=production`) the server requires a Descope OAuth token; hosts get one through the login window the first time they connect.
 
 ## Testing
 
@@ -479,13 +492,13 @@ Every test gets a strict fake model through an autouse fixture, so no test can r
 **Solution:** another server or Postgres is running. Stop it (`make down` in another clone, or your local Postgres service) and try again.
 
 ### Issue: the first `make up` or `make migrate` takes about a minute
-**Solution:** expected: the GeoNames snapshot (~620k places) is loaded once, and again only when its hash changes.
+**Solution:** expected: the GeoNames snapshot (~970k places) is loaded once, and again only when its hash changes.
 
 ### Issue: a Claude custom connector cannot reach `http://localhost:8000/mcp`
 **Solution:** expected: Claude connects to custom connectors from Anthropic's cloud, so it only reaches a public https server. Use [route A](#a-on-azure) for the Claude apps, and Claude Code, Cursor or the terminal client locally.
 
 ### Issue: the host offers to read my CV from a file attached to the chat
-**Solution:** a CV reaches laburo-match only through the upload link `build_profile` returns, which parses the PDF, checks it is readable and keeps the links behind its words. Ask for the link.
+**Solution:** a CV reaches Laburo Match only through the upload link `build_profile` returns, which parses the PDF, checks it is readable and keeps the links behind its words. Ask for the link.
 
 ### Issue: the connector shows a ⚠️ in Claude, or Claude Code lists the server as needing authentication
 **Solution:** the login expired. Reconnect it (in Claude, from the connector's entry; in Claude Code, `/mcp` → the server → Authenticate) and log in again with the same email: your profile and jobs are kept.
@@ -496,26 +509,27 @@ Every test gets a strict fake model through an autouse fixture, so no test can r
 ## Limitations
 
 - **Eligibility is an estimate** read from the posting's text, never legal advice; the employer has the final word.
-- **Two job sources today, centred on Latin America:** Get on Board is a LATAM job board, and Google Jobs is searched only in the markets its adapter lists (Spanish-speaking countries, Brazil and the US). Someone elsewhere gets fewer jobs; adding a market is a row in a table, and adding a source is one adapter, as long as the source is trustworthy and its terms allow reading it (see [Architecture](#architecture--system-design)).
-- **Tech roles first:** sources, fixtures and evals target tech jobs; the design does not depend on the domain.
-- **No posting web pages are read**, neither by the server nor by the host's web tools, to avoid legal problems with what job sites allow. A posting from another site is pasted as text.
+- **Where it searches:** Get on Board is a Latin American job board, and Google Jobs is searched only in the countries its adapter lists (Spanish-speaking countries, Brazil and the US). Someone elsewhere gets only the Get on Board jobs open to their country; adding a country is a row in that table, and adding a source is one adapter, as long as the source is trustworthy and its terms allow reading it (see [Architecture](#architecture--system-design)).
+- **Tech jobs first, because that is my field:** the Get on Board categories the adapter asks for, the recorded postings and the evals are tech ones. The profile, eligibility, fit and letters do not depend on the kind of work, and Google Jobs already searches any role, so another field needs its Get on Board categories in the adapter's word table (or a source of its own) and eval cases of its own, not a new design.
+- **No posting web pages are read**, neither by the server nor by the host's web tools, to avoid legal problems with what job sites allow. A posting from another site is pasted as text. Letting the host open the link and pass its text was tried first, and it did not work: the host's web tool returned a model's summary of the page instead of its text, and a summary can drop the one sentence that decides whether the user can apply.
 - **Fit counts what the CV shows:** a skill the CV does not tie to a job or project counts less until the user tells where they used it.
 - **Hosts cut a tool call at about 60 seconds**, so long work runs in rounds the host calls again; a server asleep on Azure adds ~25 s to the first call.
 
 ## Privacy
 
-laburo-match assists; you decide. It never applies to a job, never sends an email and never contacts an employer or recruiter: marking a job "applied" is only your own record, and a letter is a draft you send yourself.
+Laburo Match assists; you decide. It never applies to a job, never sends an email and never contacts an employer or recruiter: marking a job "applied" is only your own record, and a letter is a draft you send yourself.
 
 Whether you can apply to a job is an estimate read from the posting's text, not legal advice. The employer has the final word.
 
 **What the server keeps about you**, in its database, until you delete it:
 - your profile and what was read from your CV (contact details such as email, phone and address are left out of it);
+- what you tell the assistant about yourself: skills and where you used them, your answers to its questions, your "about me" and your writing style;
 - the CV files you uploaded, as PDFs, with their full text;
 - your searches and verdicts, the jobs you saved, archived or applied to, your letters, and the postings you pasted (those are visible to you only);
 - the email you log in with, as your login provider gives it.
 
 **Who else sees what:**
-- **OpenAI** receives the text the model works on: your CV when it is read and each time a letter is written, the postings, your questions and your letters. It processes them under its API terms, which say how long it keeps them and whether they are used for training.
+- **OpenAI** receives the text the model works on: your CV when it is read and each time a letter is written, what you tell about yourself, the postings, your questions and your letters. It processes them under its API terms, which say how long it keeps them and whether they are used for training.
 - **Descope** runs the login and keeps your email and login details.
 - **Opik**, where the server's traces go, receives timings, costs and a code that stands for you (a keyed hash), never your text, while `OBS_CAPTURE_PII` is off, as it is in production.
 - **Whoever runs the server** can read its database. Ask them before you share a CV you would not show them.
