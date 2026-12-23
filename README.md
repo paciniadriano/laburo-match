@@ -174,7 +174,7 @@ specs/                   # system specification and one spec per phase
 | Dataset | Where | Format | Source and license |
 |---|---|---|---|
 | GeoNames snapshot: ~970k places (towns, neighbourhoods, administrative areas) with nested area codes, for resolving offices and commute areas | [`data/geonames/`](data/geonames/) (`places.tsv.gz` + `MANIFEST.json` with its hash) | gzipped TSV, loaded into the `geo_places` table at start when its hash changes | Filtered from [GeoNames](https://www.geonames.org/)' full dump by `make update-geonames`; **CC BY 4.0** |
-| Recorded job postings: every Get on Board tech category and a few Google Jobs searches | [`fixtures/`](fixtures/) | JSON as the APIs returned it, contact data scrubbed (`make scrub-fixtures`, checked by a test) | Get on Board public API and SerpApi; replayed by tests, evals and the local route |
+| Recorded job postings: every Get on Board tech category and a few Google Jobs searches | [`fixtures/`](fixtures/) | JSON as the APIs returned it, contact data scrubbed (`scripts/scrub_fixtures.py`, checked by a test) | Get on Board public API and SerpApi; replayed by tests, evals and the local route |
 | Evaluation datasets: hand-labelled postings, requirements, questions and drafts, split into dev and held-out test | [`evals/datasets/`](evals/datasets/) | JSON | Labelled by the author from the recorded postings |
 | Sample CV and profile (fictional person) | [`data/samples/`](data/samples/) | PDF, JSON | Written for this project; `make seed` loads the profile |
 
